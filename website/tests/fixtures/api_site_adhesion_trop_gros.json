@@ -1,0 +1,11 @@
+{
+  "description": "POST /api/v1/site/adhesion/ : corps de plus de 13 Mo (12 Mo de pièces + champs), 413",
+  "status": 413,
+  "headers": {
+    "Content-Type": "application/json",
+    "Cache-Control": "no-store"
+  },
+  "body": {
+    "detail": "Requête trop volumineuse."
+  }
+}

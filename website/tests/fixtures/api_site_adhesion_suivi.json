@@ -1,0 +1,16 @@
+{
+  "description": "POST /api/v1/site/adhesion/suivi/ {reference, mail} : état public. etat = recue | en_verification | renvoyee | acceptee ; niveau = antenne | coordination | national | '' (vide une fois acceptée) ; motif seulement si renvoyee",
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json",
+    "Cache-Control": "no-store"
+  },
+  "body": {
+    "reference": "ADH-7K2M9PQ4XR",
+    "etat": "en_verification",
+    "niveau": "coordination",
+    "motif": "",
+    "mise_a_jour": "2026-10-16T15:10:00+01:00",
+    "paiement_recu": false
+  }
+}

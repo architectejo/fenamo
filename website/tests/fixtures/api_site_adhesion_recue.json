@@ -1,0 +1,13 @@
+{
+  "description": "POST /api/v1/site/adhesion/ (multipart) : demande enregistrée à l'état saisi, 201 ; la référence sert au suivi avec l'e-mail ; aucun écho des données",
+  "status": 201,
+  "headers": {
+    "Content-Type": "application/json",
+    "Cache-Control": "no-store"
+  },
+  "body": {
+    "statut": "recue",
+    "reference": "ADH-7K2M9PQ4XR",
+    "detail": "Votre demande d'adhésion a bien été reçue. Conservez votre référence : avec votre adresse e-mail, elle vous permet de suivre votre demande."
+  }
+}

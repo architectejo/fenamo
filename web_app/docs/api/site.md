@@ -2,12 +2,12 @@
 
 Référence : cahier des charges application web § 2.4 et F-60 à F-64 ; cahier des charges du site § 6. Erreurs communes : `erreurs.md`.
 Exemples de réponses (conformes, utilisés par les tests du site) : `website/tests/fixtures/api_site_*.json`.
-Livrés : lectures du lot 2a, dépôt de contact, annuaire des associations et vérification publique (lot 3, A1 et A2). Les routes inconnues sous `/api/v1/site/` répondent 404 JSON.
+Livrés : lectures du lot 2a, dépôt de contact, annuaire des associations, vérification publique, demande d'adhésion et suivi (lot 3, A1 à A3). Les routes inconnues sous `/api/v1/site/` répondent 404 JSON.
 
 ## Règles communes
 
-- **GET seulement** : toute autre méthode répond 405 (`Allow: GET`). Pas de HEAD ni d'OPTIONS.
-- **Ordre des contrôles** : verrou F-07 (503, avant tout) puis clé (401) puis limite de débit (429) puis méthode (405) puis **interrupteur « données réelles » (403 `inactif`)** puis paramètres (400) puis introuvable (404).
+- **Lectures : GET seulement** (405 `Allow: GET` sinon) ; **dépôts : POST seulement** (405 `Allow: POST`). Pas de HEAD ni d'OPTIONS.
+- **Ordre des contrôles** : verrou F-07 (503, avant tout) puis clé (401) puis limite de débit (429) puis méthode (405) puis **interrupteur « données réelles » (403 `inactif`)** puis, pour l'initiation d'un paiement seulement, **interrupteur F-65 (403 `paiement_inactif`)**, puis paramètres ou corps (413, 400), puis introuvable (404), puis limite par expéditeur (429).
 - **Données réelles ou jeu d'exemple** : `Config.donnees_reelles_actif` (faux par défaut ; seul un super-utilisateur le change, écran « Contenu du site », `POST /contenu-site/donnees-reelles/`, journalisé, purge du cache du site). Faux : le site affiche son jeu d'exemple et **tous** les points d'accès de données (`articles/`, `articles/<slug>/`, `galerie/`, `comite/`, `coordinations/`, `statistiques/`) répondent `403 {"statut": "inactif", "detail": "Données réelles désactivées."}` ; `config/` reste disponible mais minimale. Défense en profondeur : une erreur du site ne peut jamais exposer de donnée réelle.
 - **Aucun cookie ni session** ; `Cache-Control: no-cache` sur toutes les réponses (le cache est celui du site, voir S-12).
 - **Clé du site** : en-tête `X-Site-Key: fsk_<prefixe>_<jeton>`.
@@ -87,6 +87,45 @@ Fiche : l'élément, plus `ville_siege` (la ville seulement), `membres_actifs` (
 - La limite par adresse IP (20 par heure) reste au site, qui voit les adresses.
 
 Fixtures : `api_site_verifier_membre.json`, `api_site_verifier_engin.json`, `api_site_verifier_non_valide.json`, `api_site_verifier_inconnu.json`.
+
+## Dépôt : `POST /api/v1/site/adhesion/` et `adhesion/suivi/` (lot 3, S-04, S-05, F-12b)
+
+Mêmes contrôles que le contact (verrou 503, clé 401, débit par clé 429 sur le seau `POST`, méthode 405, données réelles 403 `inactif`, puis corps). Réponses personnelles : `Cache-Control: no-store`. **Mode exemple : tout répond 403 `inactif`** (le jeu d'exemple ne crée jamais de demande réelle).
+
+### `POST adhesion/`
+
+Corps **multipart** (`multipart/form-data`) ; autre type : 400 `non_field_errors`. Au plus 13 Mo (12 Mo de pièces, `UPLOAD_PIECES_ASSOCIATION_TOTAL_MAX_MO`, + 1 Mo de champs) : 413 sinon, avant toute lecture du corps. Champs inconnus ignorés (jamais écrits : l'état, la référence, le slug, l'origine sont posés par le serveur).
+
+| Champ | Règle |
+| --- | --- |
+| `nom`, `sigle`, `num_acte`, `ville_siege`, `adresse_siege`, `nom_responsable` | obligatoires ; 255, 50, 50, 100, 255, 255 caractères au plus ; texte brut (toute balise HTML retirée) |
+| `type_acte` | `f92` (récépissé) ou `arrete` |
+| `telephone` | `+243` suivi de 9 chiffres (espaces, points et tirets tolérés) |
+| `mail` | e-mail valide, 100 caractères au plus (celui du suivi) |
+| `charte_acceptee` | `true`, `1`, `on` ou `oui` : obligatoire |
+| `coordination` | **code** de la coordination (celui de `coordinations/`), jamais la clé primaire |
+| `antenne` | **code** d'une antenne **de cette coordination** (celui de `coordinations/`) |
+| `piece_statuts`, `piece_agrement` | obligatoires (statuts avec récépissé F92 ou arrêté ; certificat d'enregistrement ou agrément) ; PDF, JPEG ou PNG (type réel contrôlé), 5 Mo au plus |
+| `piece_paiement` | facultative, mêmes règles |
+| `ouvert_le` | horodatage Unix (secondes) de l'affichage du formulaire, posé par le site côté serveur ; mêmes règles que le contact (moins de 3 s : `non_field_errors` ; plus de 24 h ou futur : `ouvert_le`) |
+| `site_web` | **champ piège** : doit rester vide ; rempli, la réponse est un faux 201 (référence plausible mais fictive, rien d'enregistré) |
+
+Réponses :
+
+- **201** `{"statut": "recue", "reference": "ADH-XXXXXXXXXX", "detail": "<accusé>"}` : aucun écho des données saisies. La demande est une association membre à l'état « saisi », origine `site`, rattachée à l'antenne choisie ; le validateur d'antenne est notifié (F-12b) ; un e-mail d'accusé part au demandeur. Fixture : `api_site_adhesion_recue.json`.
+- **400** `{"champ": ["message"]}` : tous les champs en erreur d'un coup (`api_site_adhesion_invalide.json`).
+- **409** `{"num_acte": ["Ce numéro d'acte est déjà enregistré."]}` : doublon, casse et espaces ignorés (`api_site_adhesion_doublon.json`).
+- **413** `{"detail": "Requête trop volumineuse."}` (`api_site_adhesion_trop_gros.json`).
+- **429** `{"detail": "Trop de demandes envoyées : réessayez plus tard."}` : 3 demandes **valides** par heure pour un même e-mail ou un même numéro d'acte (empreintes dans le cache `limites`) ; les dépôts refusés en 400 ne comptent pas ; `Retry-After` (`api_site_adhesion_limite.json`).
+
+### `POST adhesion/suivi/`
+
+Corps JSON (objet, 2 000 octets au plus) ou formulaire encodé : `{reference, mail}` (obligatoires, textes ; référence 30 caractères au plus, e-mail 254).
+
+- **200** `{reference, etat, niveau, motif, mise_a_jour, paiement_recu}` : `etat` = `recue`, `en_verification`, `renvoyee` ou `acceptee` ; `niveau` = `antenne` (à corriger), `coordination`, `national` ou vide (acceptée) ; `motif` seulement pour une demande `renvoyee` au demandeur (les renvois internes restent invisibles) ; `paiement_recu` : frais payés en ligne. Jamais de nom de validateur ni de note interne. Fixture : `api_site_adhesion_suivi.json`.
+- **404** `{"detail": "Introuvable."}` strictement identique pour une référence inconnue et pour un e-mail qui ne correspond pas (comparaison à temps constant, casse ignorée) ; une demande supprimée ou saisie dans l'application est introuvable aussi (`api_site_adhesion_suivi_introuvable.json`).
+- **429** : 10 essais par heure et par référence (`api_site_adhesion_suivi_limite.json`). **Écart voulu avec l'ordre général** : cette limite est comptée **avant** la recherche (donc avant le 404), sinon elle ne freinerait pas les essais d'adresses e-mail sur une référence existante ; elle ne révèle rien (elle compte la valeur reçue, qu'elle existe ou non). Un tiers peut donc bloquer la consultation d'une référence pendant une heure s'il la connaît : le demandeur est informé par e-mail à chaque décision.
+- 400 `{"champ": ["message"]}` (champ absent ou qui n'est pas un texte) ; 413 au-delà de 2 000 octets.
 
 ## Dépôt : `POST /api/v1/site/contact/` (S-07, F-62)
 

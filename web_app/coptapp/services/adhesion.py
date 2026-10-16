@@ -190,6 +190,16 @@ def _valider_donnees(donnees, fichiers):
     return v, erreurs
 
 
+def valider_demande(donnees, fichiers=None):
+    """Valide une demande SANS rien écrire (même contrôle que ``recevoir_demande_adhesion``) : DemandeInvalide avec tous les champs en erreur,
+    ou les valeurs nettoyées (``nom``, ``mail``, ``num_acte``…). Permet à l'API d'appliquer ses limites entre la validation et l'écriture."""
+    fichiers = {c: f for c, f in (fichiers or {}).items() if f}
+    v, erreurs = _valider_donnees(donnees or {}, fichiers)
+    if erreurs:
+        raise DemandeInvalide(erreurs)
+    return v
+
+
 def recevoir_demande_adhesion(donnees, fichiers=None):
     """Enregistre une demande d'adhésion venue du site.
 

@@ -1,0 +1,11 @@
+{
+  "description": "POST /api/v1/site/adhesion/suivi/ : référence inconnue OU e-mail non concordant, 404 strictement identique",
+  "status": 404,
+  "headers": {
+    "Content-Type": "application/json",
+    "Cache-Control": "no-store"
+  },
+  "body": {
+    "detail": "Introuvable."
+  }
+}

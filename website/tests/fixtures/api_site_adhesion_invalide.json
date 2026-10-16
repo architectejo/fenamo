@@ -1,0 +1,22 @@
+{
+  "description": "POST /api/v1/site/adhesion/ : 400, un message par champ (nom, sigle, num_acte, ville_siege, adresse_siege, nom_responsable, type_acte, telephone, mail, charte_acceptee, coordination, antenne, piece_statuts, piece_agrement, piece_paiement, pieces, ouvert_le, non_field_errors)",
+  "status": 400,
+  "headers": {
+    "Content-Type": "application/json",
+    "Cache-Control": "no-store"
+  },
+  "body": {
+    "mail": [
+      "Adresse e-mail invalide."
+    ],
+    "telephone": [
+      "Format attendu : +243 suivi de 9 chiffres."
+    ],
+    "charte_acceptee": [
+      "L'acceptation de la charte est obligatoire."
+    ],
+    "piece_statuts": [
+      "Cette pièce est obligatoire."
+    ]
+  }
+}
