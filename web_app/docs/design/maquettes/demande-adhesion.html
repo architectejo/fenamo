@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="fr" data-sprite="../../../static/img/icons.svg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f4f2ed">
+<title>AMOTAK : demande d'adhésion · FENAMO-RDC</title>
+<link rel="icon" href="../../../static/img/favicon.png" type="image/png">
+<script src="../../../static/js/theme.js"></script>
+<script src="maquettes-theme.js"></script>
+<link rel="preload" href="../../../static/fonts/atkinson-hyperlegible-next-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../../static/fonts/barlow-condensed-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../static/css/tokens.css">
+<link rel="stylesheet" href="../../../static/css/app.css">
+<link rel="stylesheet" href="communication.css">
+<link rel="stylesheet" href="adhesion-paiement.css">
+</head>
+<body>
+<a class="aller-contenu" href="#contenu">Aller au contenu</a>
+<div class="chargement" aria-hidden="true"></div>
+<div class="coque">
+  <nav class="menu" id="menu" aria-label="Menu principal">
+    <div class="menu-tete">
+      <img src="../../../static/img/logo-160.webp" width="44" height="44" alt="">
+      <div><div class="menu-nom">FENAMO-RDC</div><div class="menu-devise">Unité, Discipline et Progrès</div></div>
+      <button type="button" class="bouton-icone menu-fermer pousse" data-menu-fermer aria-label="Fermer le menu"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-x"></use></svg></button>
+    </div>
+    <div class="menu-defile">
+      <a class="menu-lien" href="tableau-de-bord-president.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-layout-dashboard"></use></svg><span>Tableau de bord</span></a><a class="menu-lien" href="file-de-validation.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-list-checks"></use></svg><span>File de validation</span><span class="nombre">24</span></a><p class="menu-groupe">Dossiers</p><a class="menu-lien" href="liste-membres.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-users"></use></svg><span>Membres</span></a><a class="menu-lien" href="#"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-motorbike"></use></svg><span>Engins</span></a><a class="menu-lien" href="#"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-building-2"></use></svg><span>Associations membres</span></a><a class="menu-lien" href="demandes-adhesion.html" aria-current="page"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-inbox"></use></svg><span>Demandes d'adhésion</span><span class="nombre">3</span></a><p class="menu-groupe">Communication</p><a class="menu-lien" href="communiques.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-megaphone"></use></svg><span>Communiqués</span><span class="nombre">3</span></a><a class="menu-lien" href="#"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-bell"></use></svg><span>Notifications</span></a></div>
+    <button type="button" class="menu-lien menu-theme menu-bouton" data-theme-basculer><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-moon"></use></svg><span>Changer de thème</span></button>
+    <div class="menu-perimetre"><span class="meta">Validateur provincial</span><strong>Coordination Kinshasa-Ouest</strong></div>
+  </nav>
+  <div class="voile voile--menu" hidden></div>
+  <div class="corps">
+    <header class="haut">
+      <a class="haut-marque" href="tableau-de-bord-president.html"><img src="../../../static/img/logo-48.webp" width="32" height="32" alt=""><span>FENAMO-RDC</span></a>
+      <div class="recherche">
+        <svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-search"></use></svg>
+        <label class="lecteur" for="recherche-globale">Rechercher un membre ou un engin</label>
+        <input id="recherche-globale" type="search" placeholder="Rechercher" autocomplete="off">
+      </div>
+      <div class="rangee pousse rangee--serree">
+        <button type="button" class="bouton-icone masque-mobile" data-theme-basculer aria-label="Changer de thème"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-moon"></use></svg></button>
+        <a class="bouton-icone" href="communiques.html" aria-label="Communiqués, 3 non lus" data-demo-lien-communiques><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-megaphone"></use></svg><span class="compteur-pastille" data-demo-badge-communiques><span aria-hidden="true">3</span></span></a>
+        <button type="button" class="bouton-icone" aria-label="Notifications, 7 non lues"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-bell"></use></svg><span class="compteur-pastille" aria-hidden="true">7</span></button>
+        <button type="button" class="profil" aria-label="Mon compte"><span class="avatar" aria-hidden="true">CK</span><span class="profil-texte"><strong>Christian Kabeya</strong><span class="meta bloc">Validateur provincial</span></span></button>
+      </div>
+    </header>
+    <main class="contenu" id="contenu" tabindex="-1">
+      <div data-page>
+<nav class="fil" aria-label="Fil d'Ariane"><a href="demandes-adhesion.html">Demandes d'adhésion</a><span aria-hidden="true">/</span><span class="ident">ADH-QW8ZK4RT2N</span></nav>
+<div class="page-tete page-tete--haut">
+  <span class="avatar avatar--grand" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-building-2"></use></svg></span>
+  <div class="page-tete-texte">
+    <h1 class="page-titre">Association des Motocyclistes de Bandalungwa</h1>
+    <p class="page-contexte"><span class="ident texte-plein">AMOBAN</span> · demande venue du site · antenne de Bandalungwa</p>
+    <p class="u-mt-2 u-mb-0" data-demo-si="etat= niveau="><span class="etat etat--saisi"><span class="etat-pastilles" aria-hidden="true"><i></i><i></i></span>Saisie</span></p>
+    <p class="u-mt-2 u-mb-0" data-demo-si="etat= niveau=national"><span class="etat etat--valide_province"><span class="etat-pastilles" aria-hidden="true"><i class="plein"></i><i></i></span>Validée par la coordination</span></p>
+    <p class="u-mt-2 u-mb-0" data-demo-si="etat=renvoyee"><span class="etat etat--renvoye"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-undo-2"></use></svg>Renvoyée</span></p>
+  </div>
+  <div class="page-actions" data-demo-si="etat= niveau=">
+    <button class="bouton bouton--valider" type="button" aria-disabled="true" aria-describedby="pv-compte" data-demo-valider-demande data-bulle="Demande validée|Elle attend maintenant la décision du comité national."><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-check"></use></svg>Valider pour la coordination</button>
+    <button class="bouton bouton--danger" type="button" data-ouvre-modale="#modale-renvoi-demande"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-undo-2"></use></svg>Renvoyer</button>
+  </div>
+  <div class="page-actions" data-demo-si="etat= niveau=national">
+    <button class="bouton bouton--valider" type="button" data-demo-valider-demande data-bulle="Association acceptée|AMOBAN devient association membre active. Un e-mail l'informe."><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-check"></use></svg>Accepter l'association</button>
+    <button class="bouton bouton--danger" type="button" data-ouvre-modale="#modale-renvoi-demande"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-undo-2"></use></svg>Renvoyer</button>
+  </div>
+</div>
+
+<div class="alerte alerte--danger u-mb-4" data-demo-si="etat=renvoyee"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-undo-2"></use></svg><div><strong class="alerte-titre">Renvoyée à l'antenne de Bandalungwa le 16/10/2026 par Christian Kabeya</strong><p class="texte-saisi u-mb-0">L'agrément envoyé est celui de 2021 et il a expiré. Envoyez l'agrément en cours de validité délivré par la division provinciale des Transports.</p><p class="meta u-mt-2 u-mb-0">Motif envoyé par e-mail à l'association et visible dans son suivi en ligne.</p></div></div>
+
+<section class="panneau u-mb-4" aria-labelledby="pv-circuit">
+  <div class="panneau-corps">
+    <h2 id="pv-circuit" class="lecteur">Circuit de la demande</h2>
+    <ol class="circuit circuit--3" data-demo-si="etat= niveau=">
+      <li class="fait">Reçue<span class="quand">09/10 · site</span></li>
+      <li class="courant">Coordination<span class="quand">Kinshasa-Ouest, en attente</span></li>
+      <li>Comité national<span class="quand">à venir</span></li>
+    </ol>
+    <ol class="circuit circuit--3" data-demo-si="etat= niveau=national">
+      <li class="fait">Reçue<span class="quand">09/10 · site</span></li>
+      <li class="fait">Coordination<span class="quand">16/10 · C. Kabeya</span></li>
+      <li class="courant">Comité national<span class="quand">en attente</span></li>
+    </ol>
+    <ol class="circuit circuit--3" data-demo-si="etat=renvoyee">
+      <li class="fait">Reçue<span class="quand">09/10 · site</span></li>
+      <li class="renvoi">Coordination<span class="quand">renvoyée le 16/10</span></li>
+      <li>Comité national<span class="quand">à venir</span></li>
+    </ol>
+  </div>
+</section>
+
+<div class="grille grille--principale">
+  <div class="pile">
+    <section class="panneau" aria-labelledby="pv-pieces">
+      <div class="panneau-tete"><h2 id="pv-pieces">Pièces de l'article 9</h2></div>
+      <div class="panneau-corps">
+        <p class="petit doux u-mt-0">Ouvrez chaque pièce et cochez-la si elle est conforme. Une pièce non cochée bloque la validation.</p>
+        <ul class="pieces-verif" data-demo-pieces>
+          <li><label class="case"><input type="checkbox" name="verif_statuts" checked><span><strong>Statuts notariés avec F92 ou arrêté</strong><span class="meta bloc">F92/29.664 · statuts-amoban.pdf, 2,1 Mo</span></span></label><a class="bouton bouton--petit" href="#"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-eye"></use></svg>Ouvrir<span class="lecteur"> les statuts</span></a></li>
+          <li><label class="case"><input type="checkbox" name="verif_agrement"><span><strong>Agrément du ministère des Transports</strong><span class="meta bloc">agrement-2026.jpg, 3,4 Mo</span></span></label><a class="bouton bouton--petit" href="#"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-eye"></use></svg>Ouvrir<span class="lecteur"> l'agrément</span></a></li>
+          <li><label class="case"><input type="checkbox" name="verif_adresse" checked><span><strong>Adresse du siège</strong><span class="meta bloc">27, avenue Kimbondo, quartier Lubudi, Bandalungwa</span></span></label></li>
+          <li><label class="case"><input type="checkbox" name="verif_paiement"><span><strong>Frais d'enregistrement et d'adhésion</strong><span class="meta bloc">Payés en ligne le 09/10/2026 : 50&nbsp;000&nbsp;FC, M-Pesa, <span class="ident">PAY-4F7K2QMN</span></span></span></label></li>
+        </ul>
+      </div>
+      <div class="panneau-pied pieces-compte" id="pv-compte" aria-live="polite"><span data-demo-pieces-compte>2 pièces cochées sur 4.</span> <span data-demo-pieces-reste>Cochez les 4 pour valider.</span></div>
+    </section>
+
+    <section class="panneau" aria-labelledby="pv-asso">
+      <div class="panneau-tete"><h2 id="pv-asso">Association</h2><button class="bouton bouton--discret bouton--petit pousse" type="button"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-pencil"></use></svg>Corriger</button></div>
+      <div class="panneau-corps">
+        <dl class="definitions">
+          <div><dt>Nom</dt><dd>Association des Motocyclistes de Bandalungwa</dd></div>
+          <div><dt>Sigle</dt><dd>AMOBAN</dd></div>
+          <div><dt>Numéro F92</dt><dd class="ident sans-coupure">F92/29.664</dd></div>
+          <div><dt>Siège</dt><dd>27, avenue Kimbondo, quartier Lubudi, Bandalungwa, Kinshasa</dd></div>
+          <div><dt>Coordination provinciale</dt><dd>Kinshasa-Ouest <span class="doux">(KN-O)</span></dd></div>
+          <div><dt>Antenne choisie</dt><dd>Bandalungwa</dd></div>
+        </dl>
+      </div>
+    </section>
+  </div>
+
+  <div class="pile">
+    <section class="panneau" aria-labelledby="pv-demandeur">
+      <div class="panneau-tete"><h2 id="pv-demandeur">Demandeur</h2></div>
+      <div class="panneau-corps">
+        <dl class="definitions">
+          <div><dt>Responsable</dt><dd>Mbuyi Kalala Didier</dd></div>
+          <div><dt>Téléphone</dt><dd><a href="tel:+243998214567">+243 998 214 567</a></dd></div>
+          <div><dt>E-mail</dt><dd><a href="mailto:amoban.bandal@gmail.com">amoban.bandal@gmail.com</a></dd></div>
+          <div><dt>Charte acceptée</dt><dd>09/10/2026 à 14&nbsp;h&nbsp;12</dd></div>
+        </dl>
+      </div>
+    </section>
+    <section class="panneau" aria-labelledby="pv-hist">
+      <div class="panneau-tete"><h2 id="pv-hist">Historique</h2></div>
+      <div class="panneau-corps">
+        <ol class="historique">
+          <li data-demo-si="etat=renvoyee"><span class="point point--rouge"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-undo-2"></use></svg></span><div><p><strong>Renvoyée</strong> par Christian Kabeya</p><p class="meta">16/10/2026 à 09&nbsp;h&nbsp;30 · e-mail envoyé</p></div></li>
+          <li data-demo-si="niveau=national"><span class="point point--vert"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-check"></use></svg></span><div><p><strong>Validée par la coordination</strong>, Christian Kabeya</p><p class="meta">16/10/2026 à 09&nbsp;h&nbsp;30 · e-mail envoyé</p></div></li>
+          <li><span class="point point--vert"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-wallet"></use></svg></span><div><p><strong>Frais payés en ligne</strong>, 50&nbsp;000&nbsp;FC</p><p class="meta">09/10/2026 à 14&nbsp;h&nbsp;20 · confirmation FlexPaie</p></div></li>
+          <li><span class="point point--ciel"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-globe"></use></svg></span><div><p><strong>Reçue du site</strong>, antenne de Bandalungwa notifiée</p><p class="meta">09/10/2026 à 14&nbsp;h&nbsp;12 · e-mail de confirmation envoyé</p></div></li>
+        </ol>
+      </div>
+    </section>
+  </div>
+</div>
+      </div>
+    </main>
+    <footer class="pied">FENAMO-RDC asbl · Unité, Discipline et Progrès</footer>
+  </div>
+  <nav class="bas" aria-label="Navigation rapide"><a href="tableau-de-bord-president.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-house"></use></svg><span>Accueil</span></a><a href="file-de-validation.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-list-checks"></use></svg><span>À valider</span><span class="compteur-pastille">24</span></a><a href="#"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-bell"></use></svg><span>Notifications</span><span class="compteur-pastille">7</span></a><button type="button" data-menu-ouvrir aria-expanded="false" aria-controls="menu"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-menu"></use></svg><span>Menu</span></button></nav>
+</div>
+
+<!-- Modale : renvoyer la demande avec motif (F-13, F-12b) -->
+<div class="modale" id="modale-renvoi-demande" role="dialog" aria-modal="true" aria-labelledby="mr-titre" hidden>
+  <div class="modale-voile"></div>
+  <form class="feuille" novalidate data-demo-form-renvoi-demande>
+    <div class="feuille-tete">
+      <h2 id="mr-titre">Renvoyer la demande<span class="sous-titre">AMOBAN · ADH-QW8ZK4RT2N</span></h2>
+      <button type="button" class="bouton-icone" data-ferme-modale aria-label="Fermer"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-x"></use></svg></button>
+    </div>
+    <div class="feuille-corps formulaire">
+      <p class="doux u-mb-0">La demande revient à l'antenne de Bandalungwa. <strong class="texte-plein">L'association reçoit votre motif par e-mail</strong> et le lit dans son suivi en ligne&nbsp;: écrivez pour elle.</p>
+      <div class="champ" data-demo-champ-motif-demande>
+        <label class="champ-libelle" for="mr-motif">Motif du renvoi</label>
+        <div class="defile-horizontal">
+          <button type="button" class="puce" data-demo-motif-demande>Agrément expiré</button>
+          <button type="button" class="puce" data-demo-motif-demande>Statuts sans le récépissé F92</button>
+          <button type="button" class="puce" data-demo-motif-demande>Pièce illisible</button>
+          <button type="button" class="puce" data-demo-motif-demande>Frais non payés</button>
+        </div>
+        <textarea class="champ-saisie" id="mr-motif" name="motif" rows="4" maxlength="500" aria-describedby="mr-aide mr-compte mr-erreur" data-compte-caracteres="#mr-compte" placeholder="Dites ce qu'il faut envoyer ou corriger"></textarea>
+        <p class="champ-aide u-mb-0" id="mr-aide">Une phrase claire suffit&nbsp;: quelle pièce, quel problème, quoi envoyer.</p>
+        <p class="champ-aide compte-caracteres u-mb-0" id="mr-compte"><span data-compte-valeur>0 / 500</span><span class="lecteur" aria-live="polite" data-compte-annonce></span></p>
+        <p class="champ-erreur" id="mr-erreur" hidden><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-circle-alert"></use></svg>Écrivez le motif&nbsp;: l'association doit savoir quoi corriger.</p>
+      </div>
+    </div>
+    <div class="feuille-pied">
+      <button type="button" class="bouton" data-ferme-modale>Annuler</button>
+      <button type="submit" class="bouton bouton--danger-plein"><span class="roue" aria-hidden="true"></span><span>Renvoyer la demande</span></button>
+    </div>
+  </form>
+</div>
+
+<div class="bulles" aria-live="polite"></div>
+<script src="../../../static/js/design.js"></script>
+<script src="maquettes.js"></script>
+<script src="maquettes-adhesion-paiement.js"></script>
+</body>
+</html>

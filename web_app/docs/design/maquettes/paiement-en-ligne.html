@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="fr" data-sprite="../../../static/img/icons.svg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f4f2ed">
+<title>Paiement en ligne · FENAMO-RDC</title>
+<link rel="icon" href="../../../static/img/favicon.png" type="image/png">
+<script src="../../../static/js/theme.js"></script>
+<script src="maquettes-theme.js"></script>
+<link rel="preload" href="../../../static/fonts/atkinson-hyperlegible-next-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../../static/fonts/barlow-condensed-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../static/css/tokens.css">
+<link rel="stylesheet" href="../../../static/css/app.css">
+<link rel="stylesheet" href="communication.css">
+<link rel="stylesheet" href="adhesion-paiement.css">
+</head>
+<body>
+<a class="aller-contenu" href="#contenu">Aller au contenu</a>
+<div class="chargement" aria-hidden="true"></div>
+<div class="coque">
+  <nav class="menu" id="menu" aria-label="Menu principal">
+    <div class="menu-tete">
+      <img src="../../../static/img/logo-160.webp" width="44" height="44" alt="">
+      <div><div class="menu-nom">FENAMO-RDC</div><div class="menu-devise">Unité, Discipline et Progrès</div></div>
+      <button type="button" class="bouton-icone menu-fermer pousse" data-menu-fermer aria-label="Fermer le menu"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-x"></use></svg></button>
+    </div>
+    <div class="menu-defile">
+      <a class="menu-lien" href="tableau-de-bord-president.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-layout-dashboard"></use></svg><span>Tableau de bord</span></a><a class="menu-lien" href="file-de-validation.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-list-checks"></use></svg><span>File de validation</span><span class="nombre">24</span></a><p class="menu-groupe">Dossiers</p><a class="menu-lien" href="liste-membres.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-users"></use></svg><span>Membres</span></a><a class="menu-lien" href="#"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-motorbike"></use></svg><span>Engins</span></a><a class="menu-lien" href="#"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-building-2"></use></svg><span>Associations membres</span></a><a class="menu-lien" href="demandes-adhesion.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-inbox"></use></svg><span>Demandes d'adhésion</span><span class="nombre">3</span></a><p class="menu-groupe">Communication</p><a class="menu-lien" href="communiques.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-megaphone"></use></svg><span>Communiqués</span><span class="nombre">3</span></a><a class="menu-lien" href="#"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-bell"></use></svg><span>Notifications</span></a><p class="menu-groupe">Site public</p><a class="menu-lien" href="donnees-reelles.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-globe"></use></svg><span>Contenu du site</span></a><a class="menu-lien" href="messages-contact.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-mail"></use></svg><span>Messages reçus</span><span class="nombre">5</span></a><a class="menu-lien" href="paiement-en-ligne.html" aria-current="page"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-wallet"></use></svg><span>Paiement en ligne</span></a><p class="menu-groupe">Administration</p><a class="menu-lien" href="utilisateurs.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-user-check"></use></svg><span>Utilisateurs</span></a><a class="menu-lien" href="journal.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-history"></use></svg><span>Journal d'activités</span></a><a class="menu-lien" href="tarifs.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-list-filter"></use></svg><span>Tarifs des frais</span></a><a class="menu-lien" href="verrou-application.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-lock-open"></use></svg><span>Verrouillage</span></a>
+    </div>
+    <button type="button" class="menu-lien menu-theme menu-bouton" data-theme-basculer><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-moon"></use></svg><span>Changer de thème</span></button>
+    <div class="menu-perimetre"><span class="meta">Super-utilisateur</span><strong>Toute la fédération</strong></div>
+  </nav>
+  <div class="voile voile--menu" hidden></div>
+  <div class="corps">
+    <header class="haut">
+      <a class="haut-marque" href="tableau-de-bord-president.html"><img src="../../../static/img/logo-48.webp" width="32" height="32" alt=""><span>FENAMO-RDC</span></a>
+      <div class="recherche">
+        <svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-search"></use></svg>
+        <label class="lecteur" for="recherche-globale">Rechercher un membre ou un engin</label>
+        <input id="recherche-globale" type="search" placeholder="Rechercher" autocomplete="off">
+      </div>
+      <div class="rangee pousse rangee--serree">
+        <button type="button" class="bouton-icone masque-mobile" data-theme-basculer aria-label="Changer de thème"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-moon"></use></svg></button>
+        <a class="bouton-icone" href="communiques.html" aria-label="Communiqués, 3 non lus" data-demo-lien-communiques><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-megaphone"></use></svg><span class="compteur-pastille" data-demo-badge-communiques><span aria-hidden="true">3</span></span></a>
+        <button type="button" class="bouton-icone" aria-label="Notifications, 7 non lues"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-bell"></use></svg><span class="compteur-pastille" aria-hidden="true">7</span></button>
+        <button type="button" class="profil" aria-label="Mon compte"><span class="avatar" aria-hidden="true">AT</span><span class="profil-texte"><strong>Aimé Tshibangu</strong><span class="meta bloc">Super-utilisateur</span></span></button>
+      </div>
+    </header>
+    <main class="contenu" id="contenu" tabindex="-1">
+      <div data-page>
+<div class="page-tete">
+  <div class="page-tete-texte">
+    <h1 class="page-titre">Paiement en ligne</h1>
+    <p class="page-contexte"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-wallet"></use></svg>Frais d'adhésion sur fenamordc.cd · réservé aux super-utilisateurs</p>
+  </div>
+  <div class="page-actions"><a class="bouton" href="tarifs.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-list-filter"></use></svg>Tarifs des frais</a></div>
+</div>
+
+<div class="grille grille--principale">
+  <div class="pile">
+    <!-- État : désactivé (réglage d'origine) -->
+    <section class="panneau" aria-labelledby="pl-titre-off" data-demo-si="etat=">
+      <div class="panneau-corps">
+        <div class="verrou-tete">
+          <span class="verrou-sceau" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-circle-dashed"></use></svg></span>
+          <div>
+            <h2 class="verrou-intertitre u-mb-1" id="pl-titre-off">Paiement des frais d'adhésion</h2>
+            <p class="verrou-etat u-mb-0">Désactivé</p>
+            <p class="verrou-depuis">Réglage d'origine, jamais activé</p>
+          </div>
+        </div>
+        <p class="u-mt-5 u-mb-0">Le site ne propose pas le paiement&nbsp;: il invite à payer à la coordination contre un reçu.</p>
+        <ul class="verrou-effets u-mt-4" aria-label="Ce que le public voit en ce moment">
+          <li><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-globe"></use></svg><div><strong>Page « Payer les frais »</strong><span class="meta">Masquée du menu ; l'adresse affiche « Paiement en ligne fermé »</span></div><span class="etat etat--saisi"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-circle-dashed"></use></svg>Masquée</span></li>
+          <li><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-unplug"></use></svg><div><strong>API de paiement</strong><span class="meta">Refuse toute demande (403)</span></div><span class="etat etat--a_renouveler"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-ban"></use></svg>Fermée</span></li>
+          <li><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-list-filter"></use></svg><div><strong>Montant demandé</strong><span class="meta">Enregistrement 25&nbsp;000&nbsp;FC + adhésion 25&nbsp;000&nbsp;FC</span></div><span class="etat etat--actif"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-circle-check"></use></svg>Fixé</span></li>
+          <li><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-key-round"></use></svg><div><strong>Prestataire FlexPaie</strong><span class="meta">Clés présentes dans la configuration du serveur</span></div><span class="etat etat--actif"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-circle-check"></use></svg>Prêt</span></li>
+        </ul>
+      </div>
+      <div class="panneau-pied">
+        <button type="button" class="bouton bouton--danger bouton--bloc-mobile" data-ouvre-modale="#modale-activer-paiement"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-wallet"></use></svg>Activer le paiement en ligne</button>
+      </div>
+    </section>
+
+    <!-- État : activé -->
+    <section class="panneau verrou--ferme" aria-labelledby="pl-titre-on" data-demo-si="etat=actif">
+      <div class="panneau-corps">
+        <div class="verrou-tete">
+          <span class="verrou-sceau" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-wallet"></use></svg></span>
+          <div>
+            <h2 class="verrou-intertitre u-mb-1" id="pl-titre-on">Paiement des frais d'adhésion</h2>
+            <p class="verrou-etat u-mb-0">Activé</p>
+            <p class="verrou-depuis">Depuis le 16/10/2026 à 11&nbsp;h&nbsp;05, par <strong class="texte-plein">Aimé Tshibangu</strong></p>
+          </div>
+        </div>
+        <p class="u-mt-5 u-mb-0"><strong>Les associations paient en ligne</strong> sur fenamordc.cd, par mobile money.</p>
+        <ul class="verrou-effets u-mt-4" aria-label="Ce que le public voit en ce moment">
+          <li><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-globe"></use></svg><div><strong>Page « Payer les frais »</strong><span class="meta">Proposée après l'envoi d'une demande</span></div><span class="etat etat--actif"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-circle-check"></use></svg>Visible</span></li>
+          <li><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-unplug"></use></svg><div><strong>API de paiement</strong><span class="meta">7 paiements reçus, 1 en attente de confirmation</span></div><span class="etat etat--actif"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-circle-check"></use></svg>Ouverte</span></li>
+          <li><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-list-filter"></use></svg><div><strong>Montant demandé</strong><span class="meta">Enregistrement 25&nbsp;000&nbsp;FC + adhésion 25&nbsp;000&nbsp;FC</span></div><span class="etat etat--actif"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-circle-check"></use></svg>Fixé</span></li>
+          <li><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-key-round"></use></svg><div><strong>Prestataire FlexPaie</strong><span class="meta">Confirmations reçues par l'application, jamais par le site</span></div><span class="etat etat--actif"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-circle-check"></use></svg>Prêt</span></li>
+        </ul>
+      </div>
+      <div class="panneau-pied">
+        <button type="button" class="bouton bouton--bloc-mobile" data-ouvre-modale="#modale-desactiver-paiement"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-circle-dashed"></use></svg>Désactiver le paiement en ligne</button>
+      </div>
+    </section>
+
+    <!-- Activation impossible : configuration incomplète -->
+    <section class="panneau" aria-labelledby="pl-titre-bloque" data-demo-si="etat=incomplet">
+      <div class="panneau-corps">
+        <div class="verrou-tete">
+          <span class="verrou-sceau" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-circle-dashed"></use></svg></span>
+          <div>
+            <h2 class="verrou-intertitre u-mb-1" id="pl-titre-bloque">Paiement des frais d'adhésion</h2>
+            <p class="verrou-etat u-mb-0">Désactivé</p>
+          </div>
+        </div>
+        <div class="alerte alerte--alerte u-mt-5"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-triangle-alert"></use></svg><div><strong class="alerte-titre">Activation impossible pour le moment</strong>
+          <ul class="consequences"><li>le montant des frais d'adhésion n'est pas fixé&nbsp;: <a href="tarifs.html">fixer le montant</a>&nbsp;;</li><li>les clés FlexPaie manquent dans la configuration du serveur (à faire par l'hébergeur).</li></ul></div></div>
+      </div>
+      <div class="panneau-pied">
+        <button type="button" class="bouton bouton--danger bouton--bloc-mobile" aria-disabled="true" aria-describedby="pl-titre-bloque"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-wallet"></use></svg>Activer le paiement en ligne</button>
+      </div>
+    </section>
+  </div>
+
+  <aside class="panneau" aria-labelledby="pl-historique">
+    <div class="panneau-tete"><h2 id="pl-historique">Changements récents</h2></div>
+    <div class="panneau-corps">
+      <ol class="historique">
+        <li data-demo-si="etat=actif"><span class="point point--vert"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-wallet"></use></svg></span><div><p><strong>Activé</strong> par Aimé Tshibangu</p><p class="meta">16/10/2026 à 11&nbsp;h&nbsp;05</p><p class="petit doux texte-saisi">Motif : tarifs 2026 adoptés par le comité national.</p></div></li>
+        <li><span class="point"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-circle-dashed"></use></svg></span><div><p><strong>Désactivé</strong> (réglage d'origine)</p><p class="meta">Mise en service de l'application</p></div></li>
+      </ol>
+    </div>
+    <div class="panneau-pied"><a href="journal.html">Voir le journal d'activités</a></div>
+  </aside>
+</div>
+      </div>
+    </main>
+    <footer class="pied">FENAMO-RDC asbl · Unité, Discipline et Progrès</footer>
+  </div>
+  <nav class="bas" aria-label="Navigation rapide"><a href="tableau-de-bord-president.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-house"></use></svg><span>Accueil</span></a><a href="file-de-validation.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-list-checks"></use></svg><span>À valider</span><span class="compteur-pastille">24</span></a><a href="#"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-bell"></use></svg><span>Notifications</span><span class="compteur-pastille">7</span></a><button type="button" data-menu-ouvrir aria-expanded="false" aria-controls="menu"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-menu"></use></svg><span>Menu</span></button></nav>
+</div>
+
+<!-- Modale : activer le paiement en ligne -->
+<div class="modale" id="modale-activer-paiement" role="dialog" aria-modal="true" aria-labelledby="mp-activer-titre" hidden>
+  <div class="modale-voile"></div>
+  <form class="feuille" novalidate>
+    <div class="feuille-tete">
+      <h2 id="mp-activer-titre">Activer le paiement en ligne<span class="sous-titre">Frais d'adhésion sur fenamordc.cd</span></h2>
+      <button type="button" class="bouton-icone" data-ferme-modale aria-label="Fermer"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-x"></use></svg></button>
+    </div>
+    <div class="feuille-corps">
+      <div class="formulaire">
+        <div class="alerte alerte--danger"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-triangle-alert"></use></svg><div>
+          <strong class="alerte-titre">Le public pourra payer tout de suite.</strong>
+          <ul class="consequences">
+            <li>le site propose « Payer les frais » après chaque demande d'adhésion&nbsp;;</li>
+            <li>il demande <strong>50&nbsp;000&nbsp;FC</strong> (enregistrement et adhésion, tarifs en vigueur)&nbsp;;</li>
+            <li>l'argent arrive sur le compte FlexPaie de la fédération&nbsp;;</li>
+            <li>le changement est inscrit au journal d'activités.</li>
+          </ul>
+          <p class="u-mt-2 u-mb-0">Vérifiez d'abord les montants dans les <a href="tarifs.html">tarifs des frais</a>.</p>
+        </div></div>
+        <div class="champ">
+          <label class="champ-libelle" for="mp-motif-a">Motif <span class="facultatif">(facultatif)</span></label>
+          <p class="champ-aide u-mb-0" id="mp-motif-a-aide">Inscrit au journal d'activités.</p>
+          <textarea class="champ-saisie" id="mp-motif-a" name="motif" rows="2" maxlength="500" aria-describedby="mp-motif-a-aide mp-motif-a-compte" data-compte-caracteres="#mp-motif-a-compte"></textarea>
+          <p class="champ-aide compte-caracteres u-mb-0" id="mp-motif-a-compte"><span data-compte-valeur>0 / 500</span><span class="lecteur" aria-live="polite" data-compte-annonce></span></p>
+        </div>
+      </div>
+    </div>
+    <div class="feuille-pied">
+      <button type="button" class="bouton" data-ferme-modale>Annuler</button>
+      <button type="submit" class="bouton bouton--danger-plein" data-demo-bulle="Paiement en ligne activé|Les associations peuvent payer leurs frais sur le site."><span class="roue" aria-hidden="true"></span><span>Activer le paiement en ligne</span></button>
+    </div>
+  </form>
+</div>
+
+<!-- Modale : désactiver le paiement en ligne -->
+<div class="modale" id="modale-desactiver-paiement" role="dialog" aria-modal="true" aria-labelledby="mp-desactiver-titre" hidden>
+  <div class="modale-voile"></div>
+  <form class="feuille" novalidate>
+    <div class="feuille-tete">
+      <h2 id="mp-desactiver-titre">Désactiver le paiement en ligne<span class="sous-titre">Frais d'adhésion sur fenamordc.cd</span></h2>
+      <button type="button" class="bouton-icone" data-ferme-modale aria-label="Fermer"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-x"></use></svg></button>
+    </div>
+    <div class="feuille-corps">
+      <div class="formulaire">
+        <div class="alerte alerte--alerte"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-triangle-alert"></use></svg><div>
+          <strong class="alerte-titre">Le site cessera de proposer le paiement.</strong>
+          Les associations paieront à leur coordination contre un reçu. Le paiement en attente (1) sera quand même enregistré s'il est confirmé.
+        </div></div>
+        <div class="champ">
+          <label class="champ-libelle" for="mp-motif-d">Motif <span class="facultatif">(facultatif)</span></label>
+          <p class="champ-aide u-mb-0" id="mp-motif-d-aide">Inscrit au journal d'activités.</p>
+          <textarea class="champ-saisie" id="mp-motif-d" name="motif" rows="2" maxlength="500" aria-describedby="mp-motif-d-aide mp-motif-d-compte" data-compte-caracteres="#mp-motif-d-compte"></textarea>
+          <p class="champ-aide compte-caracteres u-mb-0" id="mp-motif-d-compte"><span data-compte-valeur>0 / 500</span><span class="lecteur" aria-live="polite" data-compte-annonce></span></p>
+        </div>
+      </div>
+    </div>
+    <div class="feuille-pied">
+      <button type="button" class="bouton" data-ferme-modale>Annuler</button>
+      <button type="submit" class="bouton bouton--principal" data-demo-bulle="Paiement en ligne désactivé|Le site invite à payer à la coordination."><span class="roue" aria-hidden="true"></span><span>Désactiver le paiement en ligne</span></button>
+    </div>
+  </form>
+</div>
+
+<div class="bulles" aria-live="polite"></div>
+<script src="../../../static/js/design.js"></script>
+<script src="maquettes.js"></script>
+<script src="maquettes-adhesion-paiement.js"></script>
+</body>
+</html>

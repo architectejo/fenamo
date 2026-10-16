@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fr" data-sprite="../../../static/img/icons.svg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f4f2ed">
+<title>Demandes d'adhésion · FENAMO-RDC</title>
+<link rel="icon" href="../../../static/img/favicon.png" type="image/png">
+<script src="../../../static/js/theme.js"></script>
+<script src="maquettes-theme.js"></script>
+<link rel="preload" href="../../../static/fonts/atkinson-hyperlegible-next-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../../static/fonts/barlow-condensed-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../static/css/tokens.css">
+<link rel="stylesheet" href="../../../static/css/app.css">
+<link rel="stylesheet" href="communication.css">
+<link rel="stylesheet" href="adhesion-paiement.css">
+</head>
+<body>
+<a class="aller-contenu" href="#contenu">Aller au contenu</a>
+<div class="chargement" aria-hidden="true"></div>
+<div class="coque">
+  <nav class="menu" id="menu" aria-label="Menu principal">
+    <div class="menu-tete">
+      <img src="../../../static/img/logo-160.webp" width="44" height="44" alt="">
+      <div><div class="menu-nom">FENAMO-RDC</div><div class="menu-devise">Unité, Discipline et Progrès</div></div>
+      <button type="button" class="bouton-icone menu-fermer pousse" data-menu-fermer aria-label="Fermer le menu"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-x"></use></svg></button>
+    </div>
+    <div class="menu-defile">
+      <a class="menu-lien" href="tableau-de-bord-president.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-layout-dashboard"></use></svg><span>Tableau de bord</span></a><a class="menu-lien" href="file-de-validation.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-list-checks"></use></svg><span>File de validation</span><span class="nombre">24</span></a><p class="menu-groupe">Dossiers</p><a class="menu-lien" href="liste-membres.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-users"></use></svg><span>Membres</span></a><a class="menu-lien" href="#"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-motorbike"></use></svg><span>Engins</span></a><a class="menu-lien" href="#"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-building-2"></use></svg><span>Associations membres</span></a><a class="menu-lien" href="demandes-adhesion.html" aria-current="page"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-inbox"></use></svg><span>Demandes d'adhésion</span><span class="nombre">3</span></a><p class="menu-groupe">Communication</p><a class="menu-lien" href="communiques.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-megaphone"></use></svg><span>Communiqués</span><span class="nombre">3</span></a><a class="menu-lien" href="#"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-bell"></use></svg><span>Notifications</span></a></div>
+    <button type="button" class="menu-lien menu-theme menu-bouton" data-theme-basculer><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-moon"></use></svg><span>Changer de thème</span></button>
+    <div class="menu-perimetre"><span class="meta">Validateur provincial</span><strong>Coordination Kinshasa-Ouest</strong></div>
+  </nav>
+  <div class="voile voile--menu" hidden></div>
+  <div class="corps">
+    <header class="haut">
+      <a class="haut-marque" href="tableau-de-bord-president.html"><img src="../../../static/img/logo-48.webp" width="32" height="32" alt=""><span>FENAMO-RDC</span></a>
+      <div class="recherche">
+        <svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-search"></use></svg>
+        <label class="lecteur" for="recherche-globale">Rechercher un membre ou un engin</label>
+        <input id="recherche-globale" type="search" placeholder="Rechercher" autocomplete="off">
+      </div>
+      <div class="rangee pousse rangee--serree">
+        <button type="button" class="bouton-icone masque-mobile" data-theme-basculer aria-label="Changer de thème"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-moon"></use></svg></button>
+        <a class="bouton-icone" href="communiques.html" aria-label="Communiqués, 3 non lus" data-demo-lien-communiques><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-megaphone"></use></svg><span class="compteur-pastille" data-demo-badge-communiques><span aria-hidden="true">3</span></span></a>
+        <button type="button" class="bouton-icone" aria-label="Notifications, 7 non lues"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-bell"></use></svg><span class="compteur-pastille" aria-hidden="true">7</span></button>
+        <button type="button" class="profil" aria-label="Mon compte"><span class="avatar" aria-hidden="true">CK</span><span class="profil-texte"><strong>Christian Kabeya</strong><span class="meta bloc">Validateur provincial</span></span></button>
+      </div>
+    </header>
+    <main class="contenu" id="contenu" tabindex="-1">
+      <div data-page>
+<div class="page-tete">
+  <div class="page-tete-texte">
+    <h1 class="page-titre">Demandes d'adhésion</h1>
+    <p class="page-contexte"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-map-pin"></use></svg>Coordination Kinshasa-Ouest · 1re validation (coordination)</p>
+  </div>
+</div>
+<div class="defile-horizontal u-mb-4" role="group" aria-label="Filtrer les demandes">
+  <a class="puce" href="demandes-adhesion.html" aria-current="page">À valider <span class="nombre">3</span></a>
+  <a class="puce" href="?etat=renvoye">Renvoyées <span class="nombre">1</span></a>
+  <a class="puce" href="?etat=valide_province">Chez le national <span class="nombre">2</span></a>
+  <a class="puce" href="?etat=actif">Acceptées <span class="nombre">14</span></a>
+  <a class="puce" href="?etat=tout">Toutes <span class="nombre">20</span></a>
+</div>
+<p class="resume-liste"><span>Venues du site fenamordc.cd et saisies par les antennes · les plus anciennes en premier</span><span>3 sur 3</span></p>
+<div class="liste-enveloppe">
+  <table class="liste demandes">
+    <caption class="lecteur">Demandes d'adhésion à valider par la coordination Kinshasa-Ouest</caption>
+    <thead><tr><th scope="col">Association</th><th scope="col">Antenne</th><th scope="col">Pièces (art. 9)</th><th scope="col">Reçue</th><th scope="col">État</th></tr></thead>
+    <tbody>
+      <tr>
+        <td data-role="titre"><div class="cellule-personne"><span class="avatar" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-building-2"></use></svg></span><div><a class="lien-ligne" href="demande-adhesion.html">Association des Motocyclistes de Bandalungwa</a><span class="meta"><span class="ident">AMOBAN</span> · <span class="ident">ADH-QW8ZK4RT2N</span> · site</span></div></div></td>
+        <td data-libelle="Antenne">Bandalungwa</td>
+        <td data-libelle="Pièces"><span class="pieces-mini" aria-label="4 pièces sur 4 : statuts, agrément, adresse, paiement"><span class="pieces-mini-cases" aria-hidden="true"><i class="fourni"></i><i class="fourni"></i><i class="fourni"></i><i class="fourni"></i></span>4 sur 4<span class="meta bloc">payé en ligne</span></span></td>
+        <td data-libelle="Reçue"><span class="chiffres">09/10/2026</span><span class="dossier-attente dossier-attente--longue bloc">depuis 7 j</span></td>
+        <td data-libelle="État" data-role="etat"><span class="etat etat--saisi"><span class="etat-pastilles" aria-hidden="true"><i></i><i></i></span>Saisie</span></td>
+      </tr>
+      <tr>
+        <td data-role="titre"><div class="cellule-personne"><span class="avatar" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-building-2"></use></svg></span><div><a class="lien-ligne" href="demande-adhesion.html">Association des Motards de Kalamu</a><span class="meta"><span class="ident">AMOTAK</span> · <span class="ident">ADH-7KQ2M9XHTP</span> · site</span></div></div></td>
+        <td data-libelle="Antenne">Kalamu</td>
+        <td data-libelle="Pièces"><span class="pieces-mini" aria-label="3 pièces sur 4 : paiement manquant"><span class="pieces-mini-cases" aria-hidden="true"><i class="fourni"></i><i class="fourni"></i><i class="fourni"></i><i></i></span>3 sur 4<span class="meta bloc">paiement manquant</span></span></td>
+        <td data-libelle="Reçue"><span class="chiffres">12/10/2026</span><span class="dossier-attente bloc">depuis 4 j</span></td>
+        <td data-libelle="État" data-role="etat"><span class="etat etat--saisi"><span class="etat-pastilles" aria-hidden="true"><i></i><i></i></span>Saisie</span></td>
+      </tr>
+      <tr>
+        <td data-role="titre"><div class="cellule-personne"><span class="avatar" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-building-2"></use></svg></span><div><a class="lien-ligne" href="demande-adhesion.html">Union des Motards de Ngaliema</a><span class="meta"><span class="ident">UMONG</span> · saisie par l'antenne</span></div></div></td>
+        <td data-libelle="Antenne">Ngaliema</td>
+        <td data-libelle="Pièces"><span class="pieces-mini" aria-label="2 pièces sur 4 : agrément et paiement manquants"><span class="pieces-mini-cases" aria-hidden="true"><i class="fourni"></i><i></i><i class="fourni"></i><i></i></span>2 sur 4<span class="meta bloc">agrément, paiement</span></span></td>
+        <td data-libelle="Reçue"><span class="chiffres">15/10/2026</span><span class="dossier-attente bloc">depuis 1 j</span></td>
+        <td data-libelle="État" data-role="etat"><span class="etat etat--saisi"><span class="etat-pastilles" aria-hidden="true"><i></i><i></i></span>Saisie</span></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<p class="meta u-mt-4">Une demande venue du site arrive à l'antenne choisie par l'association ; la coordination la valide, puis le comité national l'accepte. Chaque décision part par e-mail au demandeur.</p>
+      </div>
+    </main>
+    <footer class="pied">FENAMO-RDC asbl · Unité, Discipline et Progrès</footer>
+  </div>
+  <nav class="bas" aria-label="Navigation rapide"><a href="tableau-de-bord-president.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-house"></use></svg><span>Accueil</span></a><a href="file-de-validation.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-list-checks"></use></svg><span>À valider</span><span class="compteur-pastille">24</span></a><a href="#"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-bell"></use></svg><span>Notifications</span><span class="compteur-pastille">7</span></a><button type="button" data-menu-ouvrir aria-expanded="false" aria-controls="menu"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-menu"></use></svg><span>Menu</span></button></nav>
+</div>
+
+
+
+<div class="bulles" aria-live="polite"></div>
+<script src="../../../static/js/design.js"></script>
+<script src="maquettes.js"></script>
+<script src="maquettes-adhesion-paiement.js"></script>
+</body>
+</html>
