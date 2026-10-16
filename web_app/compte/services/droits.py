@@ -517,6 +517,29 @@ def peut_modifier_association(user):
     return profil.mode == 'nomination' and profil.role == roles.VP
 
 
+def _lit_referentiel_et_membres(user):
+    """Matrice § 4.3 : tout rôle sauf ED lit membres, engins, associations membres et géographie (« – » pour ED) ; compte inactif : non."""
+    profil = profil_de(user)
+    if profil.mode == 'aucun':
+        return False
+    return profil.mode != 'nomination' or profil.role != roles.ED
+
+
+def voit_membres(user):
+    """Accès aux écrans des membres et des engins (listes, fiches, recherche) : tout rôle sauf ED."""
+    return _lit_referentiel_et_membres(user)
+
+
+def voit_associations(user):
+    """Accès aux écrans des associations membres : tout rôle sauf ED."""
+    return _lit_referentiel_et_membres(user)
+
+
+def voit_geographie(user):
+    """Accès aux écrans des coordinations, villes héritées et antennes : tout rôle sauf ED."""
+    return _lit_referentiel_et_membres(user)
+
+
 def droits_menu(user):
     """Booléens pour le menu et la coque : ce que le compte peut ouvrir (sans requête de plus que le profil)."""
     profil = profil_de(user)
@@ -530,9 +553,9 @@ def droits_menu(user):
         'role': role,
         'role_libelle': str(roles.LIBELLES[role]) if role else '',
         'est_su': profil.mode == 'su',
-        'voit_membres': profil.mode != 'nomination' or role != roles.ED,
-        'voit_associations': profil.mode != 'nomination' or role != roles.ED,
-        'voit_geographie': profil.mode != 'nomination' or role != roles.ED,
+        'voit_membres': voit_membres(user),
+        'voit_associations': voit_associations(user),
+        'voit_geographie': voit_geographie(user),
         'peut_creer_membre': en_general['peut_creer_membre'],
         'peut_ecrire_referentiel': peut_ecrire_referentiel(user),
         'peut_creer_association': peut_creer_association(user),

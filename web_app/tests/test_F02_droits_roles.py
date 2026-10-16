@@ -404,7 +404,7 @@ def test_F02_vues_avec_roles(client, monde, acteurs_roles):
     assert client.get(url(monde['N'])).status_code == 200
     assert client.post(url(monde['N']), donnees).status_code == 403
     client.force_login(acteurs_roles['ED'])
-    assert client.get(url(monde['N'])).status_code == 404
+    assert client.get(url(monde['N'])).status_code == 403  # D5 : ED n'a aucun accès aux membres (matrice § 4.3)
     client.force_login(acteurs_roles['AT'])
     assert client.get(url(monde['M'])).status_code == 200 and client.get(url(monde['N2'])).status_code == 404
     client.force_login(acteurs_roles['VP'])

@@ -20,7 +20,8 @@ from coptapp.forms import *
 from coptapp.views.modales import rendre_formulaire
 from coptapp.validators import erreur_image
 from compte.permissions import (
-    association_creation_requise, association_modification_requise, editeur_requis, referentiel_ecriture_requis,
+    association_creation_requise, association_modification_requise, associations_lecture_requise, editeur_requis, geographie_lecture_requise,
+    membres_lecture_requise, referentiel_ecriture_requis,
 )
 from compte.services.droits import (
     droits_menu,
@@ -290,6 +291,7 @@ def edit_structure(request, id):
     structure.motocyclistes = membres_association.exclude(titre='PROPRIETAIRE').count()
     return rendre_formulaire(request, 'structure', locals(), status=locals().get('statut_formulaire', 200), page='app/structure.html')
 
+@associations_lecture_requise
 def structures_liste(request):
     """Associations membres du compte (toutes pour SU / privilege5)."""
     structures = list(associations_du_compte(request.user).select_related('antenne', 'ville').order_by('nom'))  # D9 : le gabarit lit str.antenne
@@ -298,6 +300,7 @@ def structures_liste(request):
     return render(request, 'app/structures.html', locals())
 
 #Home session
+@associations_lecture_requise
 def session(request):
     #Session of user
     user = request.user
@@ -362,6 +365,7 @@ def session(request):
     return render(request, 'app/index.html', locals())
 
 #Home session by id
+@associations_lecture_requise
 def sessionById(request, id):
     #Session of user
     user = request.user
@@ -425,6 +429,7 @@ def sessionById(request, id):
         #print(membreDuMois)
     return render(request, 'app/index.html', locals())
 
+@geographie_lecture_requise
 def antenneView(request, id):
     user = request.user
     antenne = get_object_or_404(antennes_du_perimetre(user), id=id)
@@ -785,6 +790,7 @@ def viewUser(request, id):
     return redirect('membre-view', id=id)
 
 #Vue de membreerrorPage
+@membres_lecture_requise
 def membre_view(request, id):
     """Fiche d'un membre : lecture et actions « modifier », « envoyer » (demande de modification), « privilege ».
 
@@ -828,6 +834,7 @@ def membre_view(request, id):
 
 
 #Vue de la moto
+@membres_lecture_requise
 def moto_view(request, id):
     """Fiche d'un engin : visible si son propriétaire est dans le périmètre du compte (404 sinon)."""
     user = request.user
@@ -839,6 +846,7 @@ def moto_view(request, id):
     return render(request, 'app/moto-view.html', locals())
 
 #Vue de la liste des villes dans la province
+@geographie_lecture_requise
 def province_view(request, id):
     """Coordination provinciale et ses villes : lecture dans le périmètre du compte (404 sinon)."""
     user = request.user
@@ -848,6 +856,7 @@ def province_view(request, id):
 
 #Recherche des membres ou de la moto
 #Recherche des membres ou de la moto
+@membres_lecture_requise
 def recherche(request):
     """Recherche de la barre du haut (POST) : membres et engins du PÉRIMÈTRE du compte, sans les supprimés.
 
@@ -868,6 +877,7 @@ def recherche(request):
     return render(request, 'app/resultats.html', locals())
 
 #Afficher la liste des antennes dans une ville
+@geographie_lecture_requise
 def ville_view(request, id):
     """Une ville (niveau hérité) et ses membres : lecture dans le périmètre du compte (404 sinon)."""
     user = request.user
@@ -881,6 +891,7 @@ def ville_view(request, id):
     return render(request, 'app/ville-view.html', locals())
 
 #Afficher la liste des membres
+@membres_lecture_requise
 def membreListe(request):
     """Liste des membres (F-28) : recherche, filtres et pagination serveur (25 par page).
 
@@ -933,6 +944,7 @@ def membreListe(request):
 
 
 @require_GET
+@membres_lecture_requise
 def enginListe(request):
     """Liste des engins (F-30) : GET seulement (405 sinon), dans le périmètre du compte (liste vide si rien n'est visible).
 
@@ -1023,7 +1035,7 @@ def site(request):
     
         if len(request.FILES) == 0:
             image = None
-            message = "Echec de selection d'image"
+            message = "Échec de la sélection de l'image : choisissez une image."
             classe = 'alert alert-danger text-center'
         else:
             image = request.FILES.get('image')

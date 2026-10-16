@@ -68,3 +68,23 @@ def association_modification_requise(vue):
             raise PermissionDenied
         return vue(request, *args, **kwargs)
     return enveloppe
+
+
+def _lecture_requise(nom_regle):
+    def decorateur(vue):
+        @wraps(vue)
+        def enveloppe(request, *args, **kwargs):
+            from compte.services import droits
+            if not getattr(droits, nom_regle)(request.user):
+                raise PermissionDenied
+            return vue(request, *args, **kwargs)
+        return enveloppe
+    return decorateur
+
+
+membres_lecture_requise = _lecture_requise('voit_membres')
+membres_lecture_requise.__doc__ = "Réserve la vue aux rôles qui lisent membres et engins (tous sauf ED ; matrice § 4.3) : 403 sinon."
+associations_lecture_requise = _lecture_requise('voit_associations')
+associations_lecture_requise.__doc__ = "Réserve la vue aux rôles qui lisent les associations membres (tous sauf ED) : 403 sinon."
+geographie_lecture_requise = _lecture_requise('voit_geographie')
+geographie_lecture_requise.__doc__ = "Réserve la vue aux rôles qui lisent coordinations, villes héritées et antennes (tous sauf ED) : 403 sinon."

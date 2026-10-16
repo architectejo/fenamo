@@ -121,9 +121,11 @@ def duree_en_texte(ecart):
 
 def sessions_ouvertes():
     """(super-utilisateurs connectés, autres comptes connectés) parmi les sessions non expirées : les autres seront fermés à leur prochaine
-    requête une fois verrouillé. Borné à SESSIONS_MAX sessions (les plus récentes) ; une session illisible est ignorée et signalée."""
+    requête une fois verrouillé. Un COMPTE est compté une fois, même avec plusieurs sessions ouvertes (D16). L'écran affiche le total
+    (SU compris) ; la modale de confirmation n'affiche que les comptes déconnectés par le verrou (hors SU) : deux nombres, deux définitions.
+    Borné à SESSIONS_MAX sessions (les plus récentes) ; une session illisible est ignorée et signalée."""
     ids_su = {str(pk) for pk in get_user_model().objects.filter(is_superuser=True).values_list('pk', flat=True)}
-    su = autres = 0
+    comptes_su, comptes_autres = set(), set()
     sessions = Session.objects.filter(expire_date__gt=timezone.now()).order_by('-expire_date').only('session_data')[:SESSIONS_MAX]
     for session in sessions:
         try:
@@ -133,11 +135,8 @@ def sessions_ouvertes():
             continue
         if not auteur:
             continue
-        if auteur in ids_su:
-            su += 1
-        else:
-            autres += 1
-    return su, autres
+        (comptes_su if auteur in ids_su else comptes_autres).add(auteur)
+    return len(comptes_su), len(comptes_autres)
 
 
 def historique_verrou(limite=5):
