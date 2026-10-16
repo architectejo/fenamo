@@ -906,6 +906,9 @@ def membreListe(request):
         from compte.services.nommage import annoter_nommage
         annoter_nommage(user, resultat.page_obj.object_list)
         contexte['avec_nommage'] = True
+    if not veut_fragment(request):
+        from coptapp.services.ajouts import cible_ajout_membre
+        contexte['cible_ajout'] = cible_ajout_membre(user)  # bouton « Ajouter un membre » (page complète seulement)
     modele = 'coptapp/membres/partials/_liste.html' if veut_fragment(request) else 'app/membre-list.html'
     return render(request, modele, contexte)
 
@@ -922,7 +925,40 @@ def enginListe(request):
     resultat = lister_engins(user, request.GET, request.GET.get('page'))
     contexte = {'user': user, 'page_obj': resultat.page_obj, 'filtres': resultat.filtres, 'filtres_actifs': resultat.filtres_actifs,
                 'choix': resultat.choix, 'droits': droits_membre(user)}
+    if not veut_fragment(request):
+        from coptapp.services.ajouts import peut_ajouter_engin
+        contexte['peut_ajouter_un_engin'] = peut_ajouter_engin(user)  # bouton « Ajouter un engin » (page complète seulement)
     modele = 'coptapp/engins/partials/_liste.html' if veut_fragment(request) else 'coptapp/engins/liste.html'
+    return render(request, modele, contexte)
+
+
+@require_GET
+def membre_choix_association(request):
+    """Modale de choix de l'association membre avant « Ajouter un membre » (GET seulement ; 403 sans droit de créer ni association)."""
+    from coptapp.services.ajouts import cible_ajout_membre
+    cible = cible_ajout_membre(request.user)
+    if cible.mode == 'aucun':
+        raise PermissionDenied
+    if cible.mode == 'fenamo':
+        return redirect('add-fenamo-membre')
+    if cible.mode == 'association':
+        return redirect('add-membre', id=cible.association.id)
+    return render(request, 'coptapp/ajouts/_modale_choix_association.html', {'associations': cible.associations})
+
+
+@require_GET
+def engin_choix_membre(request):
+    """Modale de choix du membre avant « Ajouter un engin » (GET seulement ; 403 sans droit d'ajouter un engin).
+
+    Recherche (``q``) : nom ou identifiant, dans le périmètre, membres pour lesquels l'ajout est permis. Une requête HTMX dont la cible est
+    ``choix-engin-resultats`` reçoit seulement la liste ; chaque résultat enchaîne vers ``add-moto``."""
+    from coptapp.services.ajouts import membres_pour_engin, peut_ajouter_engin
+    if not peut_ajouter_engin(request.user):
+        raise PermissionDenied
+    q = (request.GET.get('q') or '').strip()[:100]
+    contexte = {'membres': membres_pour_engin(request.user, q), 'q': q}
+    cible = getattr(getattr(request, 'htmx', None), 'target', None)
+    modele = 'coptapp/ajouts/_choix_membre_resultats.html' if cible == 'choix-engin-resultats' else 'coptapp/ajouts/_modale_choix_membre.html'
     return render(request, modele, contexte)
 
 

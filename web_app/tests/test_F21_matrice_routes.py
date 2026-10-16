@@ -80,6 +80,8 @@ ROUTES = [
     ('add-membre', 'get', lambda a: {'id': a['association'].id}, None, S(200, nu=404, p4=404, ed=404)),
     ('add-membre', 'get', lambda a: {'id': a['autre'].id}, None, S(404, p5=200, su=200)),
     ('add-fenamo-membre', 'get', {}, None, S(403, p5=200, su=200)),
+    ('add-membre-choix', 'get', {}, None, S(403, p1=302, p2=302, p3=302, p5=302, su=302)),  # modale de choix : une seule association : renvoi vers add-membre ; qui voit tout : formulaire FENAMO
+    ('add-engin-choix', 'get', {}, None, S(200, nu=403, p4=403, ed=403)),
     # associations
     ('str-list', 'get', {}, None, S(200)),
     ('structure-admin', 'get', lambda a: {'id': a['association'].id}, None, S(200, nu=404, p4=404, ed=404)),

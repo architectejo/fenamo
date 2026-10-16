@@ -1,0 +1,11 @@
+{% load i18n design %}{% comment %}Résultats de la recherche d'un membre pour lui ajouter un engin. Contexte : membres, q.{% endcomment %}
+{% if membres %}<ul class="choix-membre">{% for m in membres %}
+  <li><a class="bouton bouton--bloc" href="{% url 'add-moto' m.id %}" hx-get="{% url 'add-moto' m.id %}" hx-target="#modale-contenu" hx-swap="innerHTML" hx-disabled-elt="this">{% icone "motorbike" %}<span>{{ m.nom }}{% if m.idf %} · <span class="ident">{{ m.idf }}</span>{% endif %}{% if m.antenne %} · {{ m.antenne.nom }}{% endif %}</span></a></li>{% endfor %}
+</ul>
+{% elif q %}
+{% translate "Aucun membre trouvé" as t_vide %}{% translate "Vérifiez l'orthographe ou cherchez par identifiant." as t_msg %}
+{% include "components/_etat_vide.html" with icone="search" titre=t_vide texte=t_msg %}
+{% else %}
+{% translate "Ajoutez d'abord un membre" as t_vide %}{% translate "Un engin appartient à un membre : aucun membre de votre périmètre ne peut en recevoir pour le moment." as t_msg %}
+{% include "components/_etat_vide.html" with icone="users" titre=t_vide texte=t_msg %}
+{% endif %}

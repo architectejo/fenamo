@@ -1,0 +1,15 @@
+{% extends "components/modale_post.html" %}
+{% load i18n design %}{% comment %}
+Choix du membre avant « Ajouter un engin » (GET, aucune écriture). La recherche (nom ou identifiant) remplace #choix-engin-resultats ;
+chaque résultat charge la modale add-moto du membre choisi à la place de celle-ci.
+{% endcomment %}
+{% block titre %}{% translate "Ajouter un engin" %}{% endblock %}
+{% block corps %}
+<p class="doux">{% translate "Choisissez d'abord le membre propriétaire de l'engin." %}</p>
+<div class="champ">
+  <label class="champ-libelle" for="choix-engin-q">{% translate "Rechercher un membre" %}</label>
+  <input id="choix-engin-q" type="search" name="q" maxlength="100" autocomplete="off" placeholder="{% translate 'Nom ou identifiant' %}"
+         hx-get="{% url 'add-engin-choix' %}" hx-trigger="input changed delay:300ms, search" hx-target="#choix-engin-resultats" hx-swap="innerHTML" hx-indicator="#choix-engin-resultats">
+</div>
+<div id="choix-engin-resultats" class="zone-rafraichie" aria-live="polite">{% include "coptapp/ajouts/_choix_membre_resultats.html" %}</div>
+{% endblock %}

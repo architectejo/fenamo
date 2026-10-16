@@ -52,6 +52,7 @@ urlpatterns = [
     path('membres/', membreListe, name="liste-membre"),
     path('membres/valider-tous/', validerTous, name="valider-tous"),  # POST : « Valider tout le monde » (plafond VALIDER_TOUS_PLAFOND, 100 par défaut)
     path('membres/ajouter/', add_membre_from_fenamo, name="add-fenamo-membre"),
+    path('membres/ajouter/choix-association/', membre_choix_association, name="add-membre-choix"),  # GET : modale de choix
     path('membres/ajouter/association/<int:id>/', addMembre, name="add-membre"),
     path('membres/<int:id>/', membre_view, name="membre-view"),
     path('membres/<int:id>/valider/', validate, name="validate"),
@@ -71,6 +72,7 @@ urlpatterns = [
 
     # Engins (motos et tricycles)
     path('engins/', enginListe, name="engin-liste"),
+    path('engins/ajouter/', engin_choix_membre, name="add-engin-choix"),  # GET : modale de choix du membre, puis add-moto
     path('motos/<int:id>/', moto_view, name="view-moto"),
     path('motos/<int:id>/modifier/', editMoto, name="edit-moto"),
     path('motos/<int:id>/supprimer/', deleteMoto, name="delete-moto"),

@@ -9,7 +9,9 @@ Un seul formulaire #filtres-engins (recherche + coordination + antenne) envoie t
 <div class="page-tete"><div class="page-tete-texte">
   <h1 class="page-titre">{% translate "Engins" %}</h1>
   <p class="page-contexte">{% icone "motorbike" %}{% translate "Motos et tricycles de votre périmètre" %}</p>
-</div></div>
+</div>
+  {% if peut_ajouter_un_engin %}<div class="page-actions"><a class="bouton bouton--principal" href="{% url 'add-engin-choix' %}" hx-get="{% url 'add-engin-choix' %}" hx-target="#modale-contenu" hx-swap="innerHTML" hx-disabled-elt="this">{% icone "plus" %}<span>{% translate "Ajouter un engin" %}</span></a></div>{% endif %}
+</div>
 <form id="filtres-engins" method="get" action="{% url 'engin-liste' %}" role="search" hx-boost="false" hx-get="{% url 'engin-liste' %}"
       hx-trigger="input changed delay:300ms from:#e-q, change, submit" hx-target="#engins-zone" hx-push-url="true" hx-indicator="#engins-zone" hx-sync="this:replace">
   <div class="filtres">

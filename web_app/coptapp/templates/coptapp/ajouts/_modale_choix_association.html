@@ -1,0 +1,12 @@
+{% extends "components/modale_post.html" %}
+{% load i18n design %}{% comment %}
+Choix de l'association membre avant « Ajouter un membre » (GET, aucune écriture). Contexte : associations (du périmètre du compte).
+Chaque bouton charge la modale add-membre de l'association choisie à la place de celle-ci.
+{% endcomment %}
+{% block titre %}{% translate "Ajouter un membre" %}{% endblock %}
+{% block corps %}
+<p class="doux">{% translate "Choisissez l'association membre à laquelle ajouter le membre." %}</p>
+<ul class="choix-membre">{% for a in associations %}
+  <li><a class="bouton bouton--bloc" href="{% url 'add-membre' a.id %}" hx-get="{% url 'add-membre' a.id %}" hx-target="#modale-contenu" hx-swap="innerHTML" hx-disabled-elt="this">{% icone "user-plus" %}<span>{{ a.nom }}{% if a.sigle %} ({{ a.sigle }}){% endif %}</span></a></li>{% endfor %}
+</ul>
+{% endblock %}

@@ -14,6 +14,9 @@ Données personnelles : hx-history="false" (pas de copie de la page dans le stoc
     <h1 class="page-titre">{% translate "Membres" %}</h1>
     <p class="page-contexte">{% icone "users" %}{% if peut_valider %}{% translate "Consulter et valider les membres de votre périmètre." %}{% else %}{% translate "Consulter les membres de votre périmètre." %}{% endif %}</p>
   </div>
+  {% if cible_ajout.mode == 'fenamo' %}<div class="page-actions"><a class="bouton bouton--principal" href="{% url 'add-fenamo-membre' %}" hx-get="{% url 'add-fenamo-membre' %}" hx-target="#modale-contenu" hx-swap="innerHTML" hx-disabled-elt="this">{% icone "user-plus" %}<span>{% translate "Ajouter un membre" %}</span></a></div>
+  {% elif cible_ajout.mode == 'association' %}<div class="page-actions"><a class="bouton bouton--principal" href="{% url 'add-membre' cible_ajout.association.id %}" hx-get="{% url 'add-membre' cible_ajout.association.id %}" hx-target="#modale-contenu" hx-swap="innerHTML" hx-disabled-elt="this">{% icone "user-plus" %}<span>{% translate "Ajouter un membre" %}</span></a></div>
+  {% elif cible_ajout.mode == 'choix' %}<div class="page-actions"><a class="bouton bouton--principal" href="{% url 'add-membre-choix' %}" hx-get="{% url 'add-membre-choix' %}" hx-target="#modale-contenu" hx-swap="innerHTML" hx-disabled-elt="this">{% icone "user-plus" %}<span>{% translate "Ajouter un membre" %}</span></a></div>{% endif %}
 </div>
 
 <form id="filtres-liste" data-filtres-form method="get" action="{% url 'liste-membre' %}" role="search"
