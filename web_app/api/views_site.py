@@ -2,15 +2,17 @@
 import json
 import logging
 import math
+import re
 
 from django.core.exceptions import RequestDataTooBig
 from django.db.models import Max, Prefetch, Q
+from django.db.models.functions import Coalesce
 from django.utils import timezone
 
 from api import reponses, serialiseurs
 from virtrine.services import contact as service_contact
 from api.decorateurs import cle_site_requise
-from coptapp.models import Antenne, Province
+from coptapp.models import QUALITES_ASSOCIATION_CHOICES, Antenne, AssociationMembre, Membre, Province
 from coptapp.services.statistiques_publiques import statistiques_publiques
 from virtrine.models import Article, ArticleTraduction, Config, DocumentPublic, Galery, MembreComite, Partenaire, TelephoneSite
 
@@ -161,6 +163,50 @@ def coordinations(request):
 @cle_site_requise()
 def statistiques(request):
     return reponses.json_ok(serialiseurs.statistiques(statistiques_publiques(), timezone.now()))
+
+
+def _associations_publiques():
+    """Associations actives dont la charte est active (``actives()``), avec une adresse publique (slug)."""
+    return (AssociationMembre.objects.actives().exclude(slug__isnull=True).exclude(slug='')
+            .select_related('antenne__coordination', 'province'))
+
+
+@cle_site_requise()
+def associations(request):
+    """Annuaire public (A1) : ``q`` (2 à 100 caractères : nom ou sigle), ``coordination`` (code), ``qualite`` (art. 8), ``page``, ``taille``."""
+    try:
+        q = request.GET.get('q', '').strip()
+        if 'q' in request.GET and not (Q_MIN <= len(q) <= Q_MAX):
+            raise ParametreInvalide('q', f'La recherche doit contenir de {Q_MIN} à {Q_MAX} caractères.')
+        qualite = request.GET.get('qualite', '')
+        if qualite and qualite not in dict(QUALITES_ASSOCIATION_CHOICES):
+            raise ParametreInvalide('qualite', 'Qualité inconnue : ' + ', '.join(c for c, _l in QUALITES_ASSOCIATION_CHOICES) + '.')
+        code = request.GET.get('coordination', '').strip().upper()
+        if 'coordination' in request.GET and not re.fullmatch(r'[A-Z0-9]{1,5}', code):
+            raise ParametreInvalide('coordination', 'Code de coordination invalide.')
+        jeu = _associations_publiques()
+        if q:
+            jeu = jeu.filter(Q(nom__icontains=q) | Q(sigle__icontains=q))
+        if qualite:
+            jeu = jeu.filter(qualite=qualite)
+        if code:
+            jeu = jeu.annotate(code_coordination=Coalesce('antenne__coordination__code', 'province__code')).filter(code_coordination=code)
+        resultat = _page(request, jeu.order_by('nom', 'pk'))
+    except ParametreInvalide as e:
+        return reponses.champs_invalides({e.champ: e.message})
+    if resultat is None:
+        return reponses.introuvable()
+    elements, total, page, pages = resultat
+    return reponses.json_ok(_enveloppe([serialiseurs.association_liste(request, a) for a in elements], total, page, pages))
+
+
+@cle_site_requise()
+def association(request, slug):
+    """Fiche publique, recherchée par slug seulement (jamais par clé primaire). Inconnue, inactive ou charte non active : même 404."""
+    a = _associations_publiques().filter(slug=slug).first()
+    if a is None:
+        return reponses.introuvable()
+    return reponses.json_ok(serialiseurs.association_detail(request, a, Membre.objects.filter(structure=a, etat='actif').count()))
 
 
 CORPS_MAX = 20_000  # octets : un message de contact ne dépasse jamais cela

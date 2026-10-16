@@ -27,3 +27,15 @@ def inactif():
 
 def introuvable():
     return erreur(404, 'Introuvable.')
+
+
+def paiement_inactif():
+    """403 : le paiement en ligne est désactivé (F-65). Le site masque alors le bouton de paiement."""
+    return json_ok({'statut': 'paiement_inactif', 'detail': 'Le paiement en ligne est désactivé.'}, statut=403)
+
+
+def json_prive(donnees, statut=200):
+    """Réponse personnelle ou de contrôle : jamais stockée (vérification, suivi, paiement)."""
+    reponse = json_ok(donnees, statut)
+    reponse.headers['Cache-Control'] = 'no-store'
+    return reponse

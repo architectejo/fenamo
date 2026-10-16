@@ -1,0 +1,29 @@
+{
+  "description": "GET /api/v1/site/associations/<slug>/ : fiche publique (ville du siège seulement, jamais l'adresse)",
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json",
+    "Cache-Control": "no-cache"
+  },
+  "body": {
+    "slug": "alpha-motards",
+    "nom": "Alpha Motards",
+    "sigle": "ALP",
+    "f92": "F92/2019/0123",
+    "qualite": "fondateur",
+    "coordination": {
+      "code": "KIN",
+      "nom": "Kinshasa"
+    },
+    "etat": "active",
+    "logo": {
+      "url": "https://app.fenamordc.cd/media/logo/alpha.png",
+      "vignette": "https://app.fenamordc.cd/media/logo/alpha_vignette.png",
+      "largeur": 120,
+      "hauteur": 120
+    },
+    "ville_siege": "Kinshasa",
+    "membres_actifs": 42,
+    "mise_a_jour": "2026-10-10T08:15:00+01:00"
+  }
+}

@@ -210,3 +210,34 @@ def statistiques(calcul, maintenant):
                               'associations_membres': ligne['associations'], 'antennes': ligne['antennes'], 'engins_actifs': None}
                              for ligne in calcul['coordinations']],
     }
+
+
+# ---------------------------------------------------------------- associations membres (annuaire public, lot 3)
+
+def _coordination_association(association):
+    antenne = association.antenne
+    coordination = (antenne.coordination if antenne and antenne.coordination_id else None) or association.province
+    if coordination is None or not coordination.code:
+        return None
+    return {'code': coordination.code, 'nom': coordination.nom}
+
+
+def association_liste(request, association):
+    """Liste blanche de l'annuaire. ``f92`` : numéro de l'acte de reconnaissance (récépissé F92 ou arrêté). Jamais : adresse précise,
+    téléphone, e-mail, responsable, pièces, comptes, identifiant interne."""
+    return {
+        'slug': association.slug,
+        'nom': association.nom or '',
+        'sigle': association.sigle or '',
+        'f92': association.num_justice or '',
+        'qualite': association.qualite or '',
+        'coordination': _coordination_association(association),
+        'etat': association.statut_charte,
+        'logo': image(request, association.logo),
+    }
+
+
+def association_detail(request, association, membres_actifs):
+    """Fiche publique : l'élément de liste, plus la ville du siège (jamais l'adresse), le nombre de membres actifs et la date de mise à jour."""
+    return {**association_liste(request, association), 'ville_siege': association.ville_siege or '', 'membres_actifs': membres_actifs,
+            'mise_a_jour': date_heure(association.mise_a_jour)}

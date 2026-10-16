@@ -2,7 +2,7 @@
 
 Référence : cahier des charges application web § 2.4 et F-60 à F-64 ; cahier des charges du site § 6. Erreurs communes : `erreurs.md`.
 Exemples de réponses (conformes, utilisés par les tests du site) : `website/tests/fixtures/api_site_*.json`.
-Le dépôt de contact est livré (section « Dépôt » plus bas) ; les dépôts d'adhésion et de paiement et la vérification publique viennent aux lots suivants ; les routes inconnues sous `/api/v1/site/` répondent 404 JSON.
+Livrés : lectures du lot 2a, dépôt de contact, annuaire des associations (lot 3, A1). Les routes inconnues sous `/api/v1/site/` répondent 404 JSON.
 
 ## Règles communes
 
@@ -29,6 +29,8 @@ Le dépôt de contact est livré (section « Dépôt » plus bas) ; les dépôts
 | `comite/` | | Comité exécutif national |
 | `coordinations/` | | Coordinations avec code, et leurs antennes avec code ; non paginé |
 | `statistiques/` | | Agrégats seulement |
+| `associations/` | `q` (2 à 100 caractères : nom ou sigle), `coordination` (code), `qualite` (art. 8), `page`, `taille` | Annuaire public des associations membres |
+| `associations/<slug>/` | | Fiche d'une association ; recherche par slug uniquement |
 
 ### `config/`
 
@@ -61,6 +63,16 @@ Toujours disponible, avec `donnees_reelles` (booléen). **Faux** : réponse mini
 ### `statistiques/`
 
 `{date_calcul, membres_actifs, engins_actifs, engins_par_type, associations_membres, coordinations, par_coordination[{code, nom, membres_actifs, associations_membres, antennes, engins_actifs}]}`. `engins_actifs` et `engins_par_type` valent `null` tant que les états des engins ne sont pas faits (F-30, F-32) : le site ne doit afficher aucun chiffre d'engins.
+
+### `associations/` et `associations/<slug>/` (lot 3)
+
+Annuaire : seulement les associations à l'état « actif » **et** dont la charte est « active » (art. 10) ; les dossiers en cours, renvoyés, supprimés, suspendus, démissionnaires, exclus ou dissous n'apparaissent pas. Tri par nom. Fixtures : `api_site_associations.json`, `api_site_association_detail.json`.
+
+Élément : `{slug, nom, sigle, f92, qualite, coordination{code, nom} | null, etat, logo | null}`. `f92` est le numéro de l'acte de reconnaissance (récépissé F92 ou arrêté). `qualite` : `fondateur`, `cofondateur`, `effectif`, `sympathisant`, `honneur` (ou vide). `etat` : statut de la charte (toujours `active` ici). `coordination` : celle de l'antenne, à défaut celle de l'association. `logo` : image `{url, vignette, largeur, hauteur}`.
+
+Fiche : l'élément, plus `ville_siege` (la ville seulement), `membres_actifs` (nombre de membres à l'état « actif » de l'association) et `mise_a_jour`. Inconnue, inactive ou charte non active : 404 identique. Le slug est l'adresse publique stable (jamais la clé primaire).
+
+**Jamais exposés** : adresse précise du siège, téléphone, e-mail, responsable, pièces, comptes, identifiants internes, adresse du demandeur, motif de renvoi.
 
 ## Dépôt : `POST /api/v1/site/contact/` (S-07, F-62)
 

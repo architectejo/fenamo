@@ -1,0 +1,46 @@
+{
+  "description": "GET /api/v1/site/associations/ : annuaire public (actives, charte active), paginé ; filtres q, coordination, qualite",
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json",
+    "Cache-Control": "no-cache"
+  },
+  "body": {
+    "total": 2,
+    "page": 1,
+    "pages": 1,
+    "resultats": [
+      {
+        "slug": "alpha-motards",
+        "nom": "Alpha Motards",
+        "sigle": "ALP",
+        "f92": "F92/2019/0123",
+        "qualite": "fondateur",
+        "coordination": {
+          "code": "KIN",
+          "nom": "Kinshasa"
+        },
+        "etat": "active",
+        "logo": {
+          "url": "https://app.fenamordc.cd/media/logo/alpha.png",
+          "vignette": "https://app.fenamordc.cd/media/logo/alpha_vignette.png",
+          "largeur": 120,
+          "hauteur": 120
+        }
+      },
+      {
+        "slug": "beta-taximen",
+        "nom": "Beta Taximen",
+        "sigle": "BET",
+        "f92": "F92/2020/0456",
+        "qualite": "effectif",
+        "coordination": {
+          "code": "KC",
+          "nom": "Kongo Central"
+        },
+        "etat": "active",
+        "logo": null
+      }
+    ]
+  }
+}
