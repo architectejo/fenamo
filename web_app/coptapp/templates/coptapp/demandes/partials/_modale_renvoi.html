@@ -1,13 +1,13 @@
 {% extends "components/modale_base.html" %}
 {% load i18n design %}{% comment %}
-Renvoyer la demande (F-13, F-12b), maquette modale-renvoi-demande. Contexte : action, association, destination, motif_max,
+Renvoyer la demande (F-13, F-12b), maquette modale-renvoi-demande. Contexte : action, association, destination (vide : l'association elle-même), motif_max,
 valeurs (motif), erreur_motif (message sous le champ), erreur (alerte en tête). Le motif est LU par l'association (e-mail et suivi en ligne) : écrire pour elle.
 Les suggestions remplissent le champ (Alpine) sans rien envoyer.
 {% endcomment %}
 {% block titre %}{% translate "Renvoyer la demande" %}{% endblock %}
 {% block sous_titre %}{{ association.sigle }}{% if association.reference_suivi %} · {{ association.reference_suivi }}{% endif %}{% endblock %}
 {% block corps %}
-<p class="doux u-mb-0">{% blocktranslate with nom=destination %}La demande revient à {{ nom }}.{% endblocktranslate %}{% if association.origine == 'site' %} <strong class="texte-plein">{% translate "L'association reçoit votre motif par e-mail" %}</strong> {% translate "et le lit dans son suivi en ligne : écrivez pour elle." %}{% endif %}</p>
+<p class="doux u-mb-0">{% if destination %}{% blocktranslate with nom=destination %}La demande revient à {{ nom }}.{% endblocktranslate %}{% else %}{% translate "La demande revient à l'association." %}{% endif %}{% if association.origine == 'site' %} <strong class="texte-plein">{% translate "L'association reçoit votre motif par e-mail" %}</strong> {% translate "et le lit dans son suivi en ligne : écrivez pour elle." %}{% endif %}</p>
 <div class="champ{% if erreur_motif %} champ--erreur{% endif %}" x-data>
   <label class="champ-libelle" for="mr-motif">{% translate "Motif du renvoi" %}</label>
   <div class="defile-horizontal">

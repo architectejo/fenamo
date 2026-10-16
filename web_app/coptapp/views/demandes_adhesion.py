@@ -130,13 +130,11 @@ def demande_renvoyer(request, id):
     association = _demande_ou_404(request.user, id)
     if not circuit.droits_association(request.user, association)['peut_renvoyer']:
         raise PermissionDenied
-    if association.etat == 'saisi':
-        destination = association.antenne.nom if association.antenne_id else _("l'antenne")
-    else:
-        destination = (association.antenne.coordination.nom if association.antenne_id and association.antenne.coordination_id
-                       else _('la coordination'))
-    contexte = {'action': request.path, 'association': association, 'vers_antenne': association.etat == 'saisi',
-                'destination': destination, 'motif_max': circuit.MOTIF_MAX, 'valeurs': {'motif': ''}}
+    # Une demande « saisie » est renvoyée à l'association (le demandeur corrige) ; au niveau national, le renvoi reste interne (coordination).
+    destination = None if association.etat == 'saisi' else (
+        association.antenne.coordination.nom if association.antenne_id and association.antenne.coordination_id else _('la coordination'))
+    contexte = {'action': request.path, 'association': association, 'destination': destination, 'motif_max': circuit.MOTIF_MAX,
+                'valeurs': {'motif': ''}}
     if request.method == 'GET':
         return render(request, MODALE, contexte)
     motif = request.POST.get('motif', '')

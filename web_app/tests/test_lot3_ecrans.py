@@ -155,6 +155,17 @@ def test_F13_renvoi_motif_obligatoire_puis_renvoi(web, monde):
     assert 'Agrément expiré.' in page and 'alerte--danger' in page
 
 
+def test_F13_modale_de_renvoi_dit_que_la_demande_revient_a_l_association(web, monde):
+    complete(monde)
+    url = reverse('demande-adhesion-renvoyer', args=[monde['asso'].pk])
+    contenu = web('vp').get(url).content.decode().replace('&#x27;', "'")
+    assert "La demande revient à l'association." in contenu and 'Antenne 1' not in contenu
+    monde['asso'].etat = 'valide_province'
+    monde['asso'].save()
+    contenu = web('vn').get(url).content.decode().replace('&#x27;', "'")  # au niveau national, le renvoi reste interne : la coordination
+    assert "La demande revient à l'association." not in contenu and 'La demande revient à ' in contenu
+
+
 def test_F13_renvoi_refuse_au_va_et_hors_perimetre(web, monde):
     url = reverse('demande-adhesion-renvoyer', args=[monde['asso'].pk])
     assert web('va').get(url).status_code == 403

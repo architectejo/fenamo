@@ -98,14 +98,14 @@ def _mail_decision(association, etat, motif):
 # ---------------------------------------------------------------- état public
 
 def etat_public(association):
-    """(état, niveau, motif) de la demande tel que le demandeur le voit. ``niveau`` : où en est le dossier (antenne = à corriger,
+    """(état, niveau, motif) de la demande tel que le demandeur le voit. ``niveau`` : où en est le dossier (demandeur = à corriger,
     coordination, national ; vide une fois acceptée). Le motif n'existe que pour une demande RENVOYÉE au demandeur ; les renvois internes
     entre la coordination et le niveau national restent invisibles."""
     etat = association.etat
     if etat == 'actif':
         return 'acceptee', '', ''
     if etat == 'renvoye':
-        return 'renvoyee', 'antenne', association.motif_renvoi or ''
+        return 'renvoyee', 'demandeur', association.motif_renvoi or ''
     if etat == 'valide_province':
         return 'en_verification', 'national', ''
     verifiee = association.motif_renvoi or any(getattr(association, c) for c in ('verif_statuts', 'verif_agrement', 'verif_adresse', 'verif_paiement'))
@@ -256,7 +256,7 @@ def _trouver_demande(reference, mail):
 
 
 def suivre_demande(reference, mail):
-    """Suivi public. Retourne {reference, etat (recue|en_verification|renvoyee|acceptee), niveau (antenne|coordination|national|''),
+    """Suivi public. Retourne {reference, etat (recue|en_verification|renvoyee|acceptee), niveau (demandeur|coordination|national|''),
     motif (seulement si renvoyee), mise_a_jour (datetime), paiement_recu (bool)}. DemandeIntrouvable (404) sinon."""
     association = _trouver_demande(reference, mail)
     etat, niveau, motif = etat_public(association)

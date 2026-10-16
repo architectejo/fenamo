@@ -1,5 +1,5 @@
 {
-  "description": "POST /api/v1/site/adhesion/suivi/ {reference, mail} : état public. etat = recue | en_verification | renvoyee | acceptee ; niveau = antenne | coordination | national | '' (vide une fois acceptée) ; motif seulement si renvoyee",
+  "description": "POST /api/v1/site/adhesion/suivi/ {reference, mail} : état public. etat = recue | en_verification | renvoyee | acceptee ; niveau = demandeur (= à corriger) | coordination | national | '' (vide une fois acceptée) ; motif seulement si renvoyee",
   "status": 200,
   "headers": {
     "Content-Type": "application/json",

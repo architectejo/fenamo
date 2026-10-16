@@ -283,7 +283,7 @@ def test_F12b_decisions_emails_et_etats_publics(deposer, monde, django_capture_o
     with django_capture_on_commit_callbacks(execute=True):
         circuit.renvoyer(monde['vp'], a, 'Le récépissé est illisible')
     s = svc.suivre_demande(r.reference_suivi, MAIL)
-    assert (s['etat'], s['niveau'], s['motif']) == ('renvoyee', 'antenne', 'Le récépissé est illisible')
+    assert (s['etat'], s['niveau'], s['motif']) == ('renvoyee', 'demandeur', 'Le récépissé est illisible')
     assert len(mail.outbox) == 1 and 'Le récépissé est illisible' in mail.outbox[0].body
     # reprise puis acceptation (PR enchaîne les deux étapes)
     mail.outbox.clear()
