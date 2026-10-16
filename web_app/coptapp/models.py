@@ -161,6 +161,10 @@ class AssociationMembre(models.Model):
     reference_suivi = models.CharField(max_length=20, unique=True, null=True, blank=True, editable=False)
     charte_acceptee_le = models.DateTimeField(null=True, blank=True)
     mail_demandeur = models.EmailField(max_length=100, blank=True, default='')
+    # Nature de l'acte de reconnaissance : récépissé F92 ou arrêté ; son numéro est dans ``num_justice`` (unique).
+    type_acte = models.CharField(max_length=10, choices=[('f92', _('Récépissé F92')), ('arrete', _('Arrêté'))], blank=True, default='')
+    # Date du dernier changement (date de « mise à jour » du suivi de la demande, F-12b).
+    mise_a_jour = models.DateTimeField(auto_now=True, null=True, blank=True)
 
     def __str__(self):
         return f"{self.sigle}"
@@ -520,6 +524,43 @@ class TarifFrais(models.Model):
 
     def __str__(self):
         return f'{self.get_type_display()} : {self.montant_cdf} CDF dès le {self.date_effet}'
+
+
+def generer_reference_paiement():
+    """Référence interne d'un paiement : ``PAY-`` + 16 caractères tirés avec ``secrets`` (jamais un compteur, non devinable)."""
+    return 'PAY-' + ''.join(secrets.choice(ALPHABET_REFERENCE) for _i in range(16))
+
+
+class Paiement(models.Model):
+    """Paiement en ligne d'un frais statutaire (F-65, lot 3). Le montant est fixé par le SERVEUR (``tarif_en_vigueur``) à la création et
+    ne vient jamais d'une requête. Le numéro de téléphone n'est jamais conservé en entier (``telephone_masque``). Les transitions
+    sont écrites par ``coptapp.services.paiement`` seulement."""
+    STATUTS = [('initie', _('Initié')), ('en_attente', _('En attente')), ('reussi', _('Réussi')), ('echoue', _('Échoué')),
+               ('expire', _('Expiré'))]
+    MODES = [('mobile_money', _('Mobile money')), ('carte', _('Carte'))]
+
+    reference = models.CharField(max_length=20, unique=True, default=generer_reference_paiement, editable=False)
+    type = models.CharField(max_length=20, choices=TarifFrais.TYPES)
+    montant = models.PositiveIntegerField()
+    devise = models.CharField(max_length=3, default='CDF')
+    association = models.ForeignKey(AssociationMembre, on_delete=models.RESTRICT, null=True, blank=True, related_name='paiements')
+    mode = models.CharField(max_length=15, choices=MODES, default='mobile_money')
+    fournisseur = models.CharField(max_length=20, blank=True, default='')
+    reference_fournisseur = models.CharField(max_length=100, blank=True, default='', db_index=True)
+    statut = models.CharField(max_length=12, choices=STATUTS, default='initie', db_index=True)
+    telephone_masque = models.CharField(max_length=25, blank=True, default='')
+    issue_simulee = models.CharField(max_length=10, blank=True, default='')  # fournisseur de simulation seulement (DEBUG)
+    cree_le = models.DateTimeField(default=timezone.now, db_index=True)
+    confirme_le = models.DateTimeField(null=True, blank=True)
+    mise_a_jour = models.DateTimeField(auto_now=True, null=True, blank=True)
+
+    class Meta:
+        verbose_name = _('paiement')
+        verbose_name_plural = _('paiements')
+        ordering = ['-cree_le', '-id']
+
+    def __str__(self):
+        return f'{self.reference} ({self.statut})'
 
 
 class Communique(models.Model):

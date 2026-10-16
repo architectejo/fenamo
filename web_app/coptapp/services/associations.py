@@ -21,6 +21,7 @@ from compte.models import JournalAction, Nomination
 from compte.services.droits import associations_du_compte, profil_de
 from compte.services.journal import journaliser
 from coptapp.models import CIRCUIT_ASSOCIATION, QUALITES_ASSOCIATION_CHOICES, AssociationMembre, Notification
+from coptapp.services import adhesion
 from coptapp.validators import CHAMPS_PIECES_ASSOCIATION, valider_piece
 
 MOTIF_MAX = 500
@@ -92,7 +93,7 @@ def _ecrire(association, etat, precedent='', **champs):
     association.etat_precedent = precedent
     for nom, valeur in champs.items():
         setattr(association, nom, valeur)
-    association.save(update_fields=['etat', 'etat_precedent', *champs])
+    association.save(update_fields=['etat', 'etat_precedent', 'mise_a_jour', *champs])
 
 
 # ---------------------------------------------------------------- pièces de l'art. 9
@@ -100,11 +101,23 @@ def _ecrire(association, etat, precedent='', **champs):
 def pieces_manquantes(association):
     """Codes des pièces de l'art. 9 qui bloquent la validation : fichier absent (ou adresse vide) OU case non cochée."""
     manquantes = []
-    for code, (case, champ, ancien) in PIECES.items():
-        present = bool(association.adresse_siege.strip()) if champ is None else bool(getattr(association, champ) or (ancien and getattr(association, ancien)))
-        if not present or not getattr(association, case):
+    for code, (case, _champ, _ancien) in PIECES.items():
+        if not _piece_presente(association, code) or not getattr(association, case):
             manquantes.append(code)
     return manquantes
+
+
+def _piece_presente(association, code):
+    """Pièce de l'art. 9 présente : fichier (ou ancien champ), adresse du siège renseignée, ou frais payés EN LIGNE (preuve de paiement)."""
+    _case, champ, ancien = PIECES[code]
+    if champ is None:
+        return bool(association.adresse_siege.strip())
+    if getattr(association, champ) or (ancien and getattr(association, ancien)):
+        return True
+    if code == 'paiement':
+        from coptapp.services.paiement import paiement_adhesion_recu
+        return paiement_adhesion_recu(association)
+    return False
 
 
 @transaction.atomic
@@ -119,10 +132,9 @@ def cocher_pieces(auteur, association, cochees):
         raise ValueError(f'Pièce inconnue : {sorted(inconnues)}')
     avant, apres = {}, {}
     for code, valeur in cochees.items():
-        case, champ, ancien = PIECES[code]
+        case = PIECES[code][0]
         valeur = bool(valeur)
-        present = bool(association.adresse_siege.strip()) if champ is None else bool(getattr(association, champ) or (ancien and getattr(association, ancien)))
-        if valeur and not present:
+        if valeur and not _piece_presente(association, code):
             raise ValidationError(_('Impossible de cocher une pièce absente : %(piece)s.') % {'piece': _(LIBELLES_PIECES[code])})
         if getattr(association, case) != valeur:
             avant[case], apres[case] = getattr(association, case), valeur
@@ -230,6 +242,7 @@ def valider(auteur, association):
                     libelle=association.nom or association.sigle)
         courant = etape
     _ecrire(association, courant, motif_renvoi='')
+    adhesion.annoncer_decision(association)
     if courant == 'valide_province':
         _notifier(association, 'national', _('Association à valider : %(nom)s') % {'nom': association.nom or association.sigle})
     return etapes
@@ -253,6 +266,7 @@ def renvoyer(auteur, association, motif):
     journaliser(auteur, JournalAction.Action.RENVOI, association, avant={'etat': association.etat}, apres={'etat': cible}, motif=motif,
                 libelle=association.nom or association.sigle)
     _ecrire(association, cible, motif_renvoi=motif)
+    adhesion.annoncer_decision(association)
     niveau = 'antenne' if cible == 'renvoye' else 'coordination'
     _notifier(association, niveau, _('Association renvoyée : %(nom)s') % {'nom': association.nom or association.sigle}, motif)
     return 'renvoye'

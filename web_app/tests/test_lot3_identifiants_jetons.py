@@ -129,13 +129,12 @@ def test_F20_migration_par_etapes_et_unicite_posee_en_dernier(base_0064):
     assert M.objects.filter(jeton_qr__isnull=True).count() == 10 and M.objects.filter(identifiant_mbr__isnull=True).count() == 10
     etape2 = _migrer(DONNEES)
     assert etape2.get_model('coptapp', 'Membre').objects.filter(jeton_qr__isnull=True).count() == 0
-    _migrer(UNICITE)
+    etat_final = _migrer(UNICITE)  # état historique de la base (0067) : le modèle courant a des colonnes plus récentes
     # la migration de données est rejouable : une seconde exécution ne change rien
     from importlib import import_module
-    from django.apps import apps as apps_reelles
-    avant = set(apps_reelles.get_model('coptapp', 'Membre').objects.values_list('jeton_qr', flat=True))
-    import_module('coptapp.migrations.0066_lot3_donnees').remplir(apps_reelles, None)
-    assert set(apps_reelles.get_model('coptapp', 'Membre').objects.values_list('jeton_qr', flat=True)) == avant
+    avant = set(etat_final.get_model('coptapp', 'Membre').objects.values_list('jeton_qr', flat=True))
+    import_module('coptapp.migrations.0066_lot3_donnees').remplir(etat_final, None)
+    assert set(etat_final.get_model('coptapp', 'Membre').objects.values_list('jeton_qr', flat=True)) == avant
 
 
 @pytest.mark.django_db

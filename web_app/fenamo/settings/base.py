@@ -233,3 +233,14 @@ LOGGING = {
     },
     'root': {'handlers': ['console'], 'level': env('LOG_LEVEL', default='INFO')},
 }
+
+# Paiement en ligne (F-65) : fournisseur « flexpaie » ou « simulation » (simulation : DEBUG seulement ; `check --deploy` échoue sinon).
+# Vide = « simulation » en DEBUG, « flexpaie » sinon. Identifiants FlexPaie : uniquement dans .env.
+PAIEMENT_FOURNISSEUR = env('PAIEMENT_FOURNISSEUR', default='')
+PAIEMENT_DELAI_EXPIRATION_MINUTES = env.int('PAIEMENT_DELAI_EXPIRATION_MINUTES', default=60)
+FLEXPAIE_URL = env('FLEXPAIE_URL', default='')
+FLEXPAIE_MARCHAND = env('FLEXPAIE_MARCHAND', default='')
+FLEXPAIE_JETON = env('FLEXPAIE_JETON', default='')
+FLEXPAIE_SECRET_RAPPEL = env('FLEXPAIE_SECRET_RAPPEL', default='')
+FLEXPAIE_URL_RAPPEL = env('FLEXPAIE_URL_RAPPEL', default='')
+FLEXPAIE_DELAI_SECONDES = env.float('FLEXPAIE_DELAI_SECONDES', default=10)

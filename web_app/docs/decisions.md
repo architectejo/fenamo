@@ -94,3 +94,14 @@ implémenté ; en attendant, plus aucun message de contact ne peut être dépos�
 - Comptage des vérifications : date, objet, mode, résultat, sans adresse IP ni lien vers la fiche ; purge par `manage.py purger_verifications`
   (365 jours par défaut, `VERIFICATIONS_CONSERVATION_JOURS`) ; la limite de 20 vérifications par heure et par adresse IP reste celle du site.
 - Tarifs (F-66) : un montant est une ligne datée jamais modifiée ; la date d'effet ne peut pas être dans le passé ; PR et SU seulement.
+
+## 2026-10-16 : lot 3, suite serveur (paiement en ligne B4, demande d'adhésion B5)
+
+- Paiement : `coptapp.services.paiement` (fournisseurs `flexpaie` et `simulation`). Le montant vient toujours de `tarif_en_vigueur` ; le paiement
+  d'adhésion règle les frais d'enregistrement + d'adhésion (art. 9) : **à confirmer par la FENAMO**. Un rappel n'est jamais cru : signature vérifiée
+  puis état revérifié chez le fournisseur. Format FlexPaie (initiation, vérification, signature HMAC du rappel) = **hypothèses** documentées en tête
+  de `flexpaie.py`, à confirmer avec la documentation marchande. La simulation n'existe qu'avec DEBUG=True ; `check --deploy` échoue (fenamo.E002) sinon.
+- Un paiement d'adhésion réussi coche la preuve de paiement (`verif_paiement`) et tient lieu de pièce de paiement pour le circuit F-13.
+- Demande d'adhésion (F-12b) : `coptapp.services.adhesion`. Pièces statuts et agrément obligatoires, paiement facultatif. E-mail au demandeur à
+  CHAQUE décision (validation ou renvoi) ; un renvoi interne ne montre jamais son motif. Pas encore de service de correction par le demandeur après
+  un renvoi (à définir avec l'architecte).
