@@ -16,7 +16,7 @@ Colonne de droite (carte de membre, historique) : l'historique est un onglet tan
   <div class="onglets" role="tablist" aria-label="{% translate 'Sections de la fiche' %}">
     <button type="button" role="tab" class="onglet" id="onglet-informations" data-onglet="informations" aria-controls="panneau-informations"
             :aria-selected="(actif === 'informations').toString()" :tabindex="actif === 'informations' ? 0 : -1" @click="choisir('informations')">{% translate "Identité" %}</button>
-    {% if membre.qualite == 'PROPRIETAIRE' or membre.qualite == 'MOTARD ET PROPRIETAIRE' or peut_ajouter_engin and membre.qualite == 'MOTARD' %}
+    {% if nbrMoto or membre.qualite|upper == 'PROPRIETAIRE' or membre.qualite|upper == 'MOTARD ET PROPRIETAIRE' or peut_ajouter_engin and membre.qualite|upper == 'MOTARD' %}
     <button type="button" role="tab" class="onglet" id="onglet-engins" data-onglet="engins" aria-controls="panneau-engins"
             :aria-selected="(actif === 'engins').toString()" :tabindex="actif === 'engins' ? 0 : -1" @click="choisir('engins')">{% translate "Engins" %}{% if nbrMoto %} <span class="nombre">{{ nbrMoto }}</span>{% endif %}</button>
     {% endif %}

@@ -18,13 +18,18 @@ La suppression d'un article passe par la modale commune de confirmation (défini
     {% if articles %}
       <table class="liste">
         <caption class="lecteur">{% translate "Articles publiés" %}</caption>
-        <thead><tr><th scope="col">{% translate "Article" %}</th><th scope="col">{% translate "Mis à jour" %}</th><th scope="col"><span class="lecteur">{% translate "Actions" %}</span></th></tr></thead>
+        <thead><tr><th scope="col">{% translate "Article" %}</th><th scope="col">{% translate "Statut" %}</th><th scope="col">{% translate "Mis à jour" %}</th><th scope="col"><span class="lecteur">{% translate "Actions" %}</span></th></tr></thead>
         <tbody>
         {% for a in articles %}
           <tr>
             <td data-role="titre"><div class="cellule-personne"><span class="avatar">{% if a.image %}<img src="{{ a.image.url }}" alt="" width="40" height="40" loading="lazy">{% else %}{% icone "file-text" %}{% endif %}</span><div><a class="lien-ligne" href="{% url 'article' a.id %}" hx-get="{% url 'article' a.id %}" hx-target="#modale-contenu" hx-swap="innerHTML">{{ a.titre }}</a></div></div></td>
+            <td data-libelle="{% translate 'Statut' %}"><span class="etat {% if a.statut == 'publie' %}etat--actif{% else %}etat--saisi{% endif %}">{% if a.statut == 'publie' %}{% translate "Publié" %}{% else %}{% translate "Brouillon" %}{% endif %}</span>{% if a.type == 'communique' %} <span class="meta">{% translate "Communiqué" %}</span>{% endif %}</td>
             <td data-libelle="{% translate 'Mis à jour' %}" class="chiffres">{{ a.mise_a_jour|date:"d/m/Y" }}</td>
             <td data-role="actions">
+              <form method="post" action="{% url 'publier-article' a.id %}" hx-post="{% url 'publier-article' a.id %}" hx-disabled-elt="find button" class="u-inline" hx-boost="false">{% csrf_token %}
+                {% if a.statut == 'publie' %}<input type="hidden" name="action" value="depublier"><button type="submit" class="bouton bouton--petit"><span class="roue" aria-hidden="true"></span>{% icone "eye-off" %}<span>{% translate "Retirer" %}</span><span class="lecteur"> {{ a.titre }}</span></button>
+                {% else %}<input type="hidden" name="action" value="publier"><button type="submit" class="bouton bouton--petit bouton--valider"><span class="roue" aria-hidden="true"></span>{% icone "send" %}<span>{% translate "Publier" %}</span><span class="lecteur"> {{ a.titre }}</span></button>{% endif %}
+              </form>
               <a href="{% url 'article' a.id %}" hx-get="{% url 'article' a.id %}" hx-target="#modale-contenu" hx-swap="innerHTML" class="bouton-icone" aria-label="{% translate 'Modifier l’article' %}" title="{% translate 'Modifier l’article' %}">{% icone "pencil" %}</a>
               {% url 'delete-article' a.id as url_suppr %}{% translate "Supprimer l'article" as t_libelle %}{% translate "Supprimer définitivement cet article ? Cette action est irréversible." as t_message %}
               {% include "components/_confirmer.html" with prefixe="article" ident=a.id url=url_suppr libelle=t_libelle titre=t_libelle message=t_message libelle_envoi=t_libelle icone="trash-2" icone_seule=True %}

@@ -3,6 +3,7 @@
 Choix de l'association membre avant « Ajouter un membre » (GET, aucune écriture). Contexte : associations (du périmètre du compte).
 Chaque bouton charge la modale add-membre de l'association choisie à la place de celle-ci.
 {% endcomment %}
+{% block repli_debut %}{% if not request|veut_fragment %}{% include "components/_repli_debut.html" %}{% endif %}{% endblock %}{% block repli_fin %}{% if not request|veut_fragment %}{% include "components/_repli_fin.html" %}{% endif %}{% endblock %}
 {% block titre %}{% translate "Ajouter un membre" %}{% endblock %}
 {% block corps %}
 <p class="doux">{% translate "Choisissez l'association membre à laquelle ajouter le membre." %}</p>

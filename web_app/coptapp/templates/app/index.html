@@ -7,7 +7,7 @@ an, membreDuMois et motoDuMois (effectifs par mois), membres. Validation : POST 
 {% block contenu %}
 <div class="page-tete page-tete--haut">
   <span class="avatar avatar--grand">{% if structure.logo %}<img src="{{ structure.logo.url }}" alt="" width="88" height="88">{% else %}<img src="{% static 'img/logo-48.webp' %}" alt="" width="88" height="88">{% endif %}</span>
-  <div class="page-tete-texte"><h1 class="page-titre">{{ structure.nom }}</h1><p class="page-contexte"><span class="ident texte-plein">{{ structure.sigle }}</span> · {% translate "Mon association" %}</p></div>
+  <div class="page-tete-texte"><h1 class="page-titre">{{ structure.nom }}</h1><p class="page-contexte"><span class="ident texte-plein">{{ structure.sigle }}</span> · {% if request.resolver_match.url_name == "home-session" %}{% translate "Mon association" %}{% else %}{% translate "Association membre" %}{% endif %}</p></div>
   {% if structure and fn_droits.peut_creer_membre %}<div class="page-actions"><a class="bouton bouton--principal" href="{% url 'add-membre' structure.id %}" hx-get="{% url 'add-membre' structure.id %}" hx-target="#modale-contenu" hx-swap="innerHTML" hx-disabled-elt="this">{% icone "user-plus" %}<span>{% translate "Ajouter un membre" %}</span></a></div>{% endif %}
 </div>
 <div class="affichage">

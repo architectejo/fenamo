@@ -3,6 +3,7 @@
 Choix du membre avant « Ajouter un engin » (GET, aucune écriture). La recherche (nom ou identifiant) remplace #choix-engin-resultats ;
 chaque résultat charge la modale add-moto du membre choisi à la place de celle-ci.
 {% endcomment %}
+{% block repli_debut %}{% if not request|veut_fragment %}{% include "components/_repli_debut.html" %}{% endif %}{% endblock %}{% block repli_fin %}{% if not request|veut_fragment %}{% include "components/_repli_fin.html" %}{% endif %}{% endblock %}
 {% block titre %}{% translate "Ajouter un engin" %}{% endblock %}
 {% block corps %}
 <p class="doux">{% translate "Choisissez d'abord le membre propriétaire de l'engin." %}</p>

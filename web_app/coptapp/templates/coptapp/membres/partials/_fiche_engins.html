@@ -4,7 +4,7 @@ Droits (vue membre_view) : peut_ajouter_engin pour « Ajouter » et « Attribuer
 Contexte : membre, user, motos, nbrMoto, motoAttr. Conditions de l'écran hérité conservées.
 Le code de coordination de la plaque (KN-E) viendra avec la numérotation F-31 : la plaque affiche pour l'instant le numéro hérité.
 {% endcomment %}
-{% if membre.qualite == 'PROPRIETAIRE' or membre.qualite == 'MOTARD ET PROPRIETAIRE' %}
+{% if nbrMoto or membre.qualite|upper == 'PROPRIETAIRE' or membre.qualite|upper == 'MOTARD ET PROPRIETAIRE' %}
 <section class="panneau">
   <div class="panneau-tete"><h2>{% translate "Engins du membre" %} <span class="ident doux">{{ nbrMoto }}</span></h2>
     {% if peut_ajouter_engin %}<a href="{% url 'add-moto' membre.id %}" hx-get="{% url 'add-moto' membre.id %}" hx-target="#modale-contenu" hx-swap="innerHTML" class="bouton bouton--petit pousse">{% icone "plus" %}<span>{% translate "Ajouter un engin" %}</span></a>{% endif %}
@@ -42,7 +42,7 @@ Le code de coordination de la plaque (KN-E) viendra avec la numérotation F-31 :
 </section>
 {% endif %}
 
-{% if peut_ajouter_engin %}{% if membre.qualite == 'MOTARD' or membre.qualite == 'MOTARD ET PROPRIETAIRE' %}
+{% if peut_ajouter_engin %}{% if membre.qualite|upper == 'MOTARD' or membre.qualite|upper == 'MOTARD ET PROPRIETAIRE' %}
 <section class="panneau u-mt-4">
   <div class="panneau-tete"><h2>{% translate "Engin attribué" %}</h2>
     <button type="button" class="bouton bouton--petit pousse" data-modale-locale="#modale-attribuer">{% icone "plus" %}<span>{% translate "Attribuer un engin" %}</span></button>

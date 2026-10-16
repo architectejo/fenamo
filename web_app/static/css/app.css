@@ -613,7 +613,7 @@ select.champ-saisie { appearance: none; padding-right: 2.5rem; background-image:
    12. Listes : tableau sur grand écran, cartes sous 576 px
    ========================================================= */
 .liste { width: 100%; border-collapse: separate; border-spacing: 0; }
-.liste th { padding: var(--e-2) var(--e-3); background: var(--surface-2); border-bottom: 1px solid var(--trait); font-size: var(--t-2); font-weight: var(--graisse-forte); color: var(--texte-doux); text-align: left; white-space: nowrap; }
+.liste th { padding: var(--e-2) var(--e-3); background: var(--surface-2); border-bottom: 1px solid var(--trait); font-size: var(--t-2); font-weight: var(--graisse-forte); color: var(--texte-doux); text-align: left; white-space: normal; }
 .liste td { padding: var(--e-3); border-bottom: 1px solid var(--trait); vertical-align: middle; }
 .liste tbody tr { transition: background var(--d-court); }
 .liste tbody tr:hover { background: var(--surface-2); }
@@ -621,8 +621,8 @@ select.champ-saisie { appearance: none; padding-right: 2.5rem; background-image:
 .liste .lien-ligne { color: var(--texte); font-weight: var(--graisse-forte); text-decoration: none; }
 .liste .lien-ligne:hover { text-decoration: underline; }
 .liste .num { text-align: right; }
-@media (min-width: 1200px) { .liste td.sans-coupure-large { white-space: nowrap; } }
-@media (min-width: 576px) { .liste td[data-role="titre"]:has(.cellule-personne) { min-width: 15rem; } }
+@media (min-width: 1200px) { .liste td.sans-coupure-large { white-space: normal; overflow-wrap: anywhere; } } /* noms d'antenne longs : retour à la ligne plutôt que débordement de la colonne Actions */
+@media (min-width: 576px) { .liste td[data-role="titre"]:has(.cellule-personne) { min-width: 13rem; } }
 .cellule-personne { display: flex; align-items: center; gap: var(--e-3); min-width: 0; }
 .cellule-personne > div { min-width: 0; }
 .cellule-personne .meta { display: block; }
@@ -1047,7 +1047,7 @@ a.puce { text-decoration: none; }
 .action-ligne { --b-fond: transparent; --b-bord: transparent; z-index: 1; min-width: var(--cible); padding: 0 var(--e-2); }
 .action-ligne:hover { --b-fond: var(--surface-creuse); --b-bord: transparent; box-shadow: none; }
 .action-ligne--danger { --b-texte: var(--rouge); }
-@media (min-width: 576px) { .liste td[data-role="actions"] { width: 1%; white-space: nowrap; } .liste td[data-role="actions"] .meta { white-space: nowrap; } }
+@media (min-width: 576px) { .liste td[data-role="actions"] { width: 1%; white-space: normal; } .liste td[data-role="actions"] .meta { white-space: nowrap; } }
 @media (min-width: 576px) { .action-ligne-texte { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
 @media (max-width: 575.98px) {
   .actions-ligne { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e-2); }
@@ -1374,3 +1374,13 @@ a.puce { text-decoration: none; }
   .roue { animation-duration: 1.6s !important; animation-iteration-count: infinite !important; }
   .chargement::before { animation: none !important; width: 100%; opacity: .6; }
 }
+
+/* Repli en page complète d'une modale ouverte hors HTMX (components/_repli_debut.html) : la feuille s'affiche en place, sans animation. */
+.repli { background: var(--fond); min-height: 100dvh; }
+.repli-page { max-width: 640px; margin: 0 auto; padding: var(--e-4); }
+.repli-retour { margin-bottom: var(--e-3); }
+.repli .feuille { transform: none; opacity: 1; max-height: none; height: auto; max-width: none; border-radius: var(--r-panneau); border: 1px solid var(--trait); }
+.repli .feuille-pied { border-radius: 0 0 var(--r-panneau) var(--r-panneau); flex-wrap: wrap; }
+.repli .modale-contenu, .repli #modale-contenu { display: block; }
+.repli [data-ferme-modale] { display: none; } /* pas de fenêtre à fermer : le lien « Retour » tient lieu d'annulation */
+.repli .feuille-corps { overflow: visible; }

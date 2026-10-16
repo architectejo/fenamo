@@ -4,6 +4,7 @@ Modale « Nommer un membre » (maquette modale-nommer, F-02) : 2 étapes dans un
 Ouverte sur l'étape 2 quand membre_retenu est fourni (bouton « Nommer » de la fiche). Erreur de règle : statut 422, saisie conservée.
 Contexte : action, roles_choix, coordinations, antennes, associations, durees, membre_retenu, membre_fixe (parti d'une ligne de la liste : pas de retour à la recherche), raison_non_nommable (membre préchoisi refusé : alerte, envoi bloqué), saisie, erreur.
 {% endcomment %}
+{% if not request|veut_fragment %}{% include "components/_repli_debut.html" %}{% endif %}
 <form class="feuille feuille--large" method="post" action="{{ action }}" hx-post="{{ action }}" hx-target="this" hx-swap="outerHTML" hx-disabled-elt="find [type=submit]" hx-disinherit="hx-target hx-swap hx-disabled-elt" novalidate
       x-data="nommer($el.dataset)" data-etape="{% if membre_retenu %}2{% else %}1{% endif %}" data-role="{{ saisie.role|default:roles_choix.0.0 }}" data-durees="{{ durees_json }}" data-debut="{{ debut_texte }}" data-fin="{{ saisie.fin }}" data-nom="{{ membre_retenu.nom }}">
   {% csrf_token %}
@@ -76,3 +77,4 @@ Contexte : action, roles_choix, coordinations, antennes, associations, durees, m
     <button type="submit" class="bouton bouton--principal" x-show="etape === 2" x-cloak{% if raison_non_nommable %} disabled{% endif %}><span class="roue" aria-hidden="true"></span><span>{% translate "Nommer le membre" %}</span></button>
   </div>
 </form>
+{% if not request|veut_fragment %}{% include "components/_repli_fin.html" %}{% endif %}

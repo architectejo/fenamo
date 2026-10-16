@@ -4,5 +4,6 @@
   <div class="champ"><label class="champ-libelle" for="m-chassie">{% translate "Numéro de châssis" %}</label><input type="text" name="chassie" id="m-chassie" value="{{ moto.num_chassie|default_if_none:'' }}"></div>
   <div class="champ"><label class="champ-libelle" for="m-marque">{% translate "Marque" %}</label><input type="text" name="marque" id="m-marque" value="{{ moto.marque|default_if_none:'' }}"></div>
   <div class="champ"><label class="champ-libelle" for="m-couleur">{% translate "Couleur" %}</label><input type="text" name="couleur" id="m-couleur" value="{{ moto.couleur|default_if_none:'' }}"></div>
+  <div class="champ"><label class="champ-libelle" for="m-type">{% translate "Type d’engin" %}</label><select name="type_engin" id="m-type"><option value="moto"{% if moto.type_engin != "tricycle" %} selected{% endif %}>{% translate "Moto (deux roues)" %}</option><option value="tricycle"{% if moto.type_engin == "tricycle" %} selected{% endif %}>{% translate "Tricycle (trois roues)" %}</option></select></div>
   <div class="champ"><label class="champ-libelle" for="m-photo">{% translate "Photo de l’engin" %}</label><input type="file" name="photo" id="m-photo" accept="image/*"></div>
 </div>
