@@ -170,19 +170,22 @@ def _enveloppe(resultat, objet, maintenant, donnees=None):
     return _liste_blanche(reponse, CHAMPS_ENVELOPPE)
 
 
-def verifier(mode, valeur):
+def verifier(mode, valeur, objet=None):
     """Vérifie `valeur` selon `mode` ('identifiant' MBR, 'numero' d'engin ou 'jeton' du QR) et retourne le résultat PUBLIC.
 
     {'resultat': 'trouve', 'objet': 'membre'|'engin', 'consulte_le': ISO, 'donnees': {liste blanche}}, ou
     {'resultat': 'non_valide', 'objet': ..., 'consulte_le'} (sans autre détail), ou {'resultat': 'inconnu', 'objet': 'inconnu',
-    'consulte_le'}. ValueError si le mode est inconnu. La vérification est comptée (``VerificationPublique``) : date, objet, mode, résultat."""
+    'consulte_le'}. ``objet`` ('membre' ou 'engin') limite la recherche à cet objet : un jeton d'engin demandé comme membre est « inconnu »
+    (un lien de membre ne doit jamais afficher un engin). ValueError si le mode ou l'objet est inconnu. La vérification est comptée (``VerificationPublique``) : date, objet, mode, résultat."""
     if mode not in MODES:
         raise ValueError(f'Mode de vérification inconnu : {mode!r}')
+    if objet not in (None, 'membre', 'engin'):
+        raise ValueError(f'Objet de vérification inconnu : {objet!r}')
     valeur = valeur if isinstance(valeur, str) else ''
     valeur = valeur[:64]  # borne avant toute recherche
     maintenant = timezone.now()
     reponse = None
-    if mode in ('identifiant', 'jeton'):
+    if mode in ('identifiant', 'jeton') and objet in (None, 'membre'):
         membre = _membre(mode, valeur)
         if membre is not None:
             etat = etat_public_membre(membre)
@@ -190,7 +193,7 @@ def verifier(mode, valeur):
                 reponse = _enveloppe('non_valide', 'membre', maintenant)
             elif etat:
                 reponse = _enveloppe('trouve', 'membre', maintenant, _donnees_membre(membre, etat))
-    if reponse is None and mode in ('numero', 'jeton'):
+    if reponse is None and mode in ('numero', 'jeton') and objet in (None, 'engin'):
         moto = _engin(mode, valeur)
         if moto is not None:
             etat = etat_public_engin(moto, timezone.localdate())

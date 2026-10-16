@@ -1,0 +1,24 @@
+{
+  "description": "GET /api/v1/site/verifier/engin/<numéro ou jeton QR>/ : engin trouvé, liste blanche exacte (jamais moteur, châssis, jeton)",
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json",
+    "Cache-Control": "no-store"
+  },
+  "body": {
+    "resultat": "trouve",
+    "objet": "engin",
+    "consulte_le": "2026-10-16T14:30:00+01:00",
+    "donnees": {
+      "numero": "001KIN",
+      "type": "moto",
+      "marque": "Haojue",
+      "couleur": "Rouge",
+      "plaque": "AB123",
+      "proprietaire": "Jean Mukendi",
+      "motard": "Jean Mukendi",
+      "etat": "actif",
+      "validite_identification": null
+    }
+  }
+}

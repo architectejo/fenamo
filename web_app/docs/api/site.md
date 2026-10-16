@@ -2,7 +2,7 @@
 
 Référence : cahier des charges application web § 2.4 et F-60 à F-64 ; cahier des charges du site § 6. Erreurs communes : `erreurs.md`.
 Exemples de réponses (conformes, utilisés par les tests du site) : `website/tests/fixtures/api_site_*.json`.
-Livrés : lectures du lot 2a, dépôt de contact, annuaire des associations (lot 3, A1). Les routes inconnues sous `/api/v1/site/` répondent 404 JSON.
+Livrés : lectures du lot 2a, dépôt de contact, annuaire des associations et vérification publique (lot 3, A1 et A2). Les routes inconnues sous `/api/v1/site/` répondent 404 JSON.
 
 ## Règles communes
 
@@ -73,6 +73,20 @@ Annuaire : seulement les associations à l'état « actif » **et** dont la char
 Fiche : l'élément, plus `ville_siege` (la ville seulement), `membres_actifs` (nombre de membres à l'état « actif » de l'association) et `mise_a_jour`. Inconnue, inactive ou charte non active : 404 identique. Le slug est l'adresse publique stable (jamais la clé primaire).
 
 **Jamais exposés** : adresse précise du siège, téléphone, e-mail, responsable, pièces, comptes, identifiants internes, adresse du demandeur, motif de renvoi.
+
+## Vérification publique (lot 3, S-03)
+
+`GET verifier/membre/<x>/` et `GET verifier/engin/<x>/`. Mêmes contrôles que les lectures (verrou 503, clé 401, débit 429, méthode 405, données réelles 403 `inactif`) puis recherche. **Jamais de cache** : `Cache-Control: no-store` (le site ne met rien en cache non plus). Tout ce que le public voit est décidé par `coptapp/services/verification_publique.py` (liste blanche, aucun champ n'y passe par défaut).
+
+- `x` : motif de route `[A-Za-z0-9_-]{1,64}` (autre chose : 404 de route, sans appel du service). Membre : identifiant public `MBR` + chiffres (insensible à la casse) ou jeton QR. Engin : numéro FENAMO (moins de 16 caractères) ou jeton QR (16 caractères ou plus). La clé primaire n'ouvre jamais rien ; un jeton d'engin demandé comme membre (et l'inverse) est inconnu.
+- **200 `trouve`** (états `actif` et `a_renouveler`) : `{resultat, objet, consulte_le, donnees}`. Membre : `donnees = {identifiant, nom, qualite, association, coordination, antenne, parking, etat, validite_carte, photo}` ; `photo` est une vignette WebP en data URI base64 (15 Ko au plus) ou `null` ; `validite_carte` est `null` tant que F-27 n'existe pas. Engin : `donnees = {numero, type, marque, couleur, plaque, proprietaire, motard, etat, validite_identification}` ; `validite_identification` est `null` tant que l'identification annuelle n'existe pas. Un engin actif dont l'abonnement est échu est `a_renouveler`.
+- **200 `non_valide`** (dossier supprimé) : `{resultat, objet, consulte_le}` et rien d'autre.
+- **404** `{"detail": "Introuvable."}` : identifiant ou jeton inconnu **et** dossier non actif (saisi, en cours de validation, renvoyé) : réponse strictement identique, pour ne pas révéler qu'un dossier est en cours.
+- **Jamais exposés** : adresse, téléphone, e-mail, date et lieu de naissance, filiation, n° d'électeur, n° de permis, pièces jointes, famille, historique, paiements, moteur, châssis, identifiant interne, jeton QR.
+- **Comptage** : chaque appel qui atteint le service écrit une ligne `VerificationPublique` (date, objet, mode, résultat) : ni adresse IP, ni valeur saisie. Purge : `manage.py purger_verifications`. **Alerte** : au-delà de `VERIFICATION_ALERTE_INCONNU_PAR_HEURE` (`.env`, 100 par défaut, 0 = aucune) réponses « inconnu » dans l'heure, une ligne d'avertissement du journal `api.verification` et une notification (sans valeur saisie), une fois par heure.
+- La limite par adresse IP (20 par heure) reste au site, qui voit les adresses.
+
+Fixtures : `api_site_verifier_membre.json`, `api_site_verifier_engin.json`, `api_site_verifier_non_valide.json`, `api_site_verifier_inconnu.json`.
 
 ## Dépôt : `POST /api/v1/site/contact/` (S-07, F-62)
 

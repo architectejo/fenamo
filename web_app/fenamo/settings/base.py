@@ -192,6 +192,8 @@ UPLOAD_PIECE_ASSOCIATION_MAX_MO = env.float('UPLOAD_PIECE_ASSOCIATION_MAX_MO', d
 UPLOAD_PIECES_ASSOCIATION_TOTAL_MAX_MO = env.float('UPLOAD_PIECES_ASSOCIATION_TOTAL_MAX_MO', default=12)
 # Conservation des comptages de vérification publique (jours) : purge par « manage.py purger_verifications ».
 VERIFICATIONS_CONSERVATION_JOURS = env.int('VERIFICATIONS_CONSERVATION_JOURS', default=365)
+# Alerte d'abus de la vérification publique : au-delà de ce nombre de réponses « inconnu » dans l'heure, une alerte est journalisée et notifiée (0 = pas d'alerte).
+VERIFICATION_ALERTE_INCONNU_PAR_HEURE = env.int('VERIFICATION_ALERTE_INCONNU_PAR_HEURE', default=100)
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 

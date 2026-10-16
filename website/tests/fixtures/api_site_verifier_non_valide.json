@@ -1,0 +1,13 @@
+{
+  "description": "GET /api/v1/site/verifier/membre|engin/<x>/ : dossier supprimé, 200 non_valide SANS aucun autre champ",
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json",
+    "Cache-Control": "no-store"
+  },
+  "body": {
+    "resultat": "non_valide",
+    "objet": "membre",
+    "consulte_le": "2026-10-16T14:30:00+01:00"
+  }
+}

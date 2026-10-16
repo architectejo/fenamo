@@ -1,0 +1,11 @@
+{
+  "description": "GET /api/v1/site/verifier/membre|engin/<x>/ : identifiant ou jeton inconnu OU dossier non actif (saisi, en cours de validation, renvoyé) : 404 strictement identique",
+  "status": 404,
+  "headers": {
+    "Content-Type": "application/json",
+    "Cache-Control": "no-store"
+  },
+  "body": {
+    "detail": "Introuvable."
+  }
+}
