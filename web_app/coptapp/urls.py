@@ -106,6 +106,7 @@ urlpatterns = [
     path('contenu-site/paiement-en-ligne/', paiement_en_ligne, name="paiement-en-ligne"),  # F-65 : super-utilisateur seul
     path('contenu-site/paiement-en-ligne/changer/', paiement_en_ligne_changer, name="paiement-en-ligne-changer"),  # GET modale, POST + CSRF
     path('contenu-site/articles/<int:id>/modifier/', article, name="article"),
+    path('contenu-site/articles/<int:id>/publier/', publierArticle, name="publier-article"),  # POST + CSRF : action=publier|depublier
     path('contenu-site/articles/<int:id>/supprimer/', deleteArticle, name="delete-article"),
     path('contenu-site/messages/', contact, name='contact'),
     path('contenu-site/messages/<int:id>/', contactView, name='contact-view'),

@@ -67,6 +67,27 @@ def completer_antenne(membre):
     return membre
 
 
+def antenne_du_nouveau_membre(membre, association=None, auteur=None):
+    """Renseigne l'antenne (et la coordination si elle manque) d'un membre qui vient d'être créé, pour que le circuit de validation le voie
+    (D3). Ordre : antenne de l'association membre, puis antenne issue de la ville saisie, puis l'unique antenne du périmètre de l'auteur
+    (agent de terrain ou validateur d'antenne). Sans aucune de ces sources, l'antenne reste vide. Retourne le membre."""
+    antenne = association.antenne if association is not None and association.antenne_id else None
+    if antenne is None and membre.ville_id:
+        antenne = antenne_depuis_ville(membre.ville, creer=True)
+    if antenne is None and auteur is not None:
+        from compte.services.droits import antennes_du_perimetre
+        propres = list(antennes_du_perimetre(auteur)[:2])
+        antenne = propres[0] if len(propres) == 1 else None
+    if antenne is not None and membre.antenne_id != antenne.pk:
+        membre.antenne = antenne
+        champs = ['antenne']
+        if not membre.province_id and antenne.coordination_id:
+            membre.province_id = antenne.coordination_id
+            champs.append('province')
+        membre.save(update_fields=_colonnes(membre, *champs))
+    return membre
+
+
 @transaction.atomic
 def rattacher_antenne(auteur, objet, antenne):
     """Rattache `objet` (Membre) à `antenne`.

@@ -152,7 +152,7 @@ def test_F02_demo_reinitialiser_supprime_aussi_les_fichiers(debug, tmp_path, dja
     with django_capture_on_commit_callbacks(execute=True):  # le nettoyage des fichiers se fait à la validation de la transaction
         _lancer('--reinitialiser', '--membres', '0', '--associations', '0', '--engins', '0')
     restants = [p for p in dossier.rglob('*') if p.is_file()]
-    assert len(restants) <= 10  # seulement les 5 porteurs de rôle (photo + vignette)
+    assert len(restants) <= 16  # 5 porteurs de rôle (photo + vignette) et les 2 demandes d'adhésion rechargées (3 pièces chacune) : rien d'ancien
 
 
 @pytest.mark.django_db

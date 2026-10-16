@@ -35,6 +35,17 @@ OBLIGATOIRES = ('nom', 'sigle', 'num_acte', 'ville_siege', 'adresse_siege', 'nom
 LIBELLES_ETATS = {'recue': 'reçue', 'en_verification': 'en cours de vérification', 'renvoyee': 'renvoyée pour correction', 'acceptee': 'acceptée'}
 
 
+_TELEPHONE_CONTACT = re.compile(r'^\+243\d{8,15}$')
+
+
+def normaliser_telephone_contact(telephone):
+    """Téléphone de contact de la demande d'adhésion (D10) : ``+243`` suivi de 8 à 15 chiffres (espaces, points, tirets et parenthèses
+    tolérés) ; None si invalide. Règle volontairement plus large que celle du paiement mobile (``normaliser_telephone``, 9 chiffres, premier
+    non nul) : un numéro que le site accepte (9 chiffres) est toujours accepté ici."""
+    nettoye = re.sub(r'[\s.\-()]', '', str(telephone or ''))
+    return nettoye if _TELEPHONE_CONTACT.match(nettoye) else None
+
+
 class DemandeInvalide(Exception):
     """Données refusées : HTTP 422. ``erreurs`` = {champ: message}."""
 
@@ -147,10 +158,9 @@ def _valider_donnees(donnees, fichiers):
     v['type_acte'] = _texte(donnees, 'type_acte')
     if v['type_acte'] not in TYPES_ACTE:
         erreurs['type_acte'] = 'Choisir « f92 » ou « arrete ».'
-    try:
-        v['telephone'] = normaliser_telephone(donnees.get('telephone'))
-    except TelephoneInvalide:
-        erreurs['telephone'] = 'Format attendu : +243 suivi de 9 chiffres.'
+    v['telephone'] = normaliser_telephone_contact(donnees.get('telephone'))
+    if v['telephone'] is None:
+        erreurs['telephone'] = 'Format attendu : +243 suivi de 8 à 15 chiffres.'
     v['mail'] = _texte(donnees, 'mail').lower()
     try:
         if not v['mail'] or len(v['mail']) > 100:

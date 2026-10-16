@@ -14,11 +14,16 @@ $env:DATABASE_URL = "sqlite:///D:/Projects/fenamo/demo/demo.sqlite3"
 $env:MEDIA_ROOT = "D:/Projects/fenamo/demo/media"
 $env:PRIVATE_MEDIA_ROOT = "D:/Projects/fenamo/demo/media_prive"
 python manage.py migrate
+python manage.py createcachetable   # table cache_limites (limite de débit de l'API) ; charger_donnees_demo le fait aussi
 python manage.py charger_donnees_demo
 python manage.py runserver 8000      # même fenêtre : la démo tourne sur la base de démo
 ```
 
 Bash : `export DATABASE_URL=... MEDIA_ROOT=... PRIVATE_MEDIA_ROOT=...` (mêmes valeurs). Fermer la fenêtre (ou supprimer les variables) revient à `db.sqlite3`. Le dossier `demo/` est à créer **hors du dépôt**, ou sous un nom ignoré par Git. La commande affiche en première ligne la base qu'elle utilise : la lire avant de continuer.
+
+**Table `cache_limites`.** Le cache `limites` (limitation de débit de l'API du site) est en base : sans sa table, la limite est inactive et chaque appel journalise une erreur. `python manage.py createcachetable` la crée (sans effet si elle existe) ; `charger_donnees_demo` l'exécute elle-même au début, mais une base de démo qui n'a jamais reçu la commande doit la recevoir une fois à la main.
+
+**Purge du cache du site en local.** Sans `SITE_PURGE_URL` et `SITE_PURGE_SECRET` dans `.env` (ou l'environnement), aucune purge n'est envoyée : le site public garde l'ancien contenu (ou l'ancien mode « exemple / réel », F-67) jusqu'à l'expiration de son cache, soit 15 minutes au plus. Pour une démonstration immédiate, renseigner par exemple `SITE_PURGE_URL=http://localhost:8001/_purge/` (route du site) et le même secret des deux côtés : `SITE_PURGE_SECRET` dans `web_app/.env`, `PURGE_SECRET` dans `website/.env`, puis relancer les deux serveurs ; ou vider à la main le dossier `website/var/cache`. L'échec d'une purge est seulement journalisé (logger `virtrine.purge`), il ne bloque jamais l'éditeur.
 
 ## Options
 
@@ -37,11 +42,11 @@ La commande **refuse de tourner si `DEBUG` est faux**, et aucune option ne perme
 ## Ce qui est créé
 
 - Les 27 coordinations et les **antennes existantes** sont utilisées telles quelles (jamais modifiées ni supprimées). Si la base n'a aucune antenne, trois antennes de démo (code `DEMO-…`) sont créées et signalées.
-- Associations membres : états actif, saisi, validée par la coordination, renvoyée (avec motif) ; qualités de l'art. 8 ; logo généré une fois sur deux. Plus une demande d'adhésion « venue du site » à l'état saisi.
-- Membres : tous les états du circuit (saisi, validé antenne, validé province, actif, renvoyé, à renouveler, supprimé), environ 20 % hors association, environ 70 % avec photo, quelques demandes de suppression en cours, un jeton QR chacun.
+- Associations membres : états actif, saisi, validée par la coordination, renvoyée (avec motif) ; qualités de l'art. 8 ; type d'association `PROVINCIALE` ; logo généré une fois sur deux. Plus **deux demandes d'adhésion « venues du site »**, avec leurs trois pièces (PNG fictifs) : une à l'état saisi, une validée par la coordination avec les quatre pièces cochées (le national peut l'accepter).
+- Membres : valeurs des listes du formulaire (genre `HOMME` / `FEMME`, qualité `PROPRIETAIRE` / `MOTARD ET PROPRIETAIRE`, catégorie `H` / `F`, titre, fonction, rôle du comité), pour que les listes de modification soient présélectionnées ; tous les états du circuit (saisi, validé antenne, validé province, actif, renvoyé, à renouveler, supprimé), environ 20 % hors association, environ 70 % avec photo, quelques demandes de suppression en cours, un jeton QR chacun.
 - Engins : moto ou tricycle, états variés, numérotés par le vrai service (F-31), identification annuelle échue pour les « à renouveler ».
 - Communiqués : un national, un de coordination, un d'antenne, un ancien.
-- Comptes `demo.pr`, `demo.vn`, `demo.vp`, `demo.va`, `demo.at`, `demo.vi`, `demo.ed`, chacun avec une nomination valide (VP : coordination de la première antenne ; VA et AT : cette antenne). Il n'y a **pas** de compte super-utilisateur de démo : en créer un à part (`createsuperuser`) pour l'interrupteur du site.
+- Comptes `demo.pr`, `demo.vn`, `demo.vp`, `demo.va`, `demo.at`, `demo.vi`, `demo.ed`, chacun avec une nomination valide (VP : coordination de la première antenne ; VA et AT : cette antenne). La commande ne crée **aucun** compte super-utilisateur : en créer un à part (`createsuperuser`, ou un compte `demo.su` à la main comme dans le parcours de test) pour l'interrupteur du site et le verrouillage. Un compte `demo.su` créé à la main porte le préfixe `demo.` : `--reinitialiser` le supprime avec les autres comptes de démo, il faut alors le recréer.
 - Un membre `DEMO-MOB` avec mot de passe haché, pour l'espace mobile `/mob/`.
 
 Les **mots de passe temporaires** sont tirés au hasard et **affichés une seule fois** à la fin de la commande ; ils ne sont écrits nulle part (ni fichier, ni dépôt, ni journal). Chaque compte doit le changer à la première connexion. Les perdre : relancer avec `--reinitialiser`.

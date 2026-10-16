@@ -116,6 +116,7 @@ ROUTES = [
     ('article', 'get', lambda a: {'id': a['article'].id}, None, S(403, su=200, ed=200)),
     ('article', 'post', lambda a: {'id': a['article'].id}, {'titre': 'Nouveau', 'description': 'd'}, S(403, su=200, ed=200)),
     ('delete-article', 'post', lambda a: {'id': a['article'].id}, None, S(403, su=302, ed=302)),
+    ('publier-article', 'post', lambda a: {'id': a['article'].id}, None, S(403, su=302, ed=302)),
     ('config', 'get', {}, None, S(403, su=200, ed=200)),
 ]
 
@@ -179,6 +180,7 @@ def test_F21_privilege4_cumule_est_en_lecture_seule_sur_toutes_les_ecritures(cli
         ('post', reverse('add-antenne', kwargs={'id': a}), {'nom': 'X'}),
         ('post', reverse('message'), {'titre': 'x', 'message': 'x'}),
         ('post', reverse('delete-article', kwargs={'id': acteurs['article'].id}), {}),
+        ('post', reverse('publier-article', kwargs={'id': acteurs['article'].id}), {}),
         ('post', reverse('article', kwargs={'id': acteurs['article'].id}), {'titre': 'x'}),
     ]
     for methode, url, donnees in ecritures:

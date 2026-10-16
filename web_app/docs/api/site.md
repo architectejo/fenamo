@@ -100,7 +100,7 @@ Corps **multipart** (`multipart/form-data`) ; autre type : 400 `non_field_errors
 | --- | --- |
 | `nom`, `sigle`, `num_acte`, `ville_siege`, `adresse_siege`, `nom_responsable` | obligatoires ; 255, 50, 50, 100, 255, 255 caractères au plus ; texte brut (toute balise HTML retirée) |
 | `type_acte` | `f92` (récépissé) ou `arrete` |
-| `telephone` | `+243` suivi de 9 chiffres (espaces, points et tirets tolérés) |
+| `telephone` | contact de la demande : `+243` suivi de **8 à 15 chiffres** (espaces, points, tirets et parenthèses tolérés ; D10). Règle volontairement plus large que celle du paiement (`paiement/`, 9 chiffres dont le premier non nul) : un numéro à 9 chiffres accepté par le site l'est toujours ici |
 | `mail` | e-mail valide, 100 caractères au plus (celui du suivi) |
 | `charte_acceptee` | `true`, `1`, `on` ou `oui` : obligatoire |
 | `coordination` | **code** de la coordination (celui de `coordinations/`), jamais la clé primaire |

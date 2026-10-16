@@ -45,3 +45,26 @@ def referentiel_ecriture_requis(vue):
             raise PermissionDenied
         return vue(request, *args, **kwargs)
     return enveloppe
+
+
+def association_creation_requise(vue):
+    """Réserve la vue aux rôles qui créent une association membre (SU, PR, VN, VA ; matrice § 4.3) : 403 sinon."""
+    @wraps(vue)
+    def enveloppe(request, *args, **kwargs):
+        from compte.services.droits import peut_creer_association
+        if not peut_creer_association(request.user):
+            raise PermissionDenied
+        return vue(request, *args, **kwargs)
+    return enveloppe
+
+
+def association_modification_requise(vue):
+    """Réserve la vue aux rôles qui modifient une association membre (SU, PR, VN, VP ; matrice § 4.3) : 403 sinon.
+    Le périmètre (association d'une autre coordination : 404) reste à contrôler dans la vue."""
+    @wraps(vue)
+    def enveloppe(request, *args, **kwargs):
+        from compte.services.droits import peut_modifier_association
+        if not peut_modifier_association(request.user):
+            raise PermissionDenied
+        return vue(request, *args, **kwargs)
+    return enveloppe

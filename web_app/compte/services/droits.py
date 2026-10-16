@@ -499,13 +499,31 @@ def peut_ecrire_referentiel(user):
     return False
 
 
+def peut_creer_association(user):
+    """Créer une association membre (matrice § 4.3) : SU, PR, VN (écriture du référentiel) et validateur d'antenne (« C »). Le VA ne crée que
+    dans son antenne (la vue y rattache l'association) ; VP, AT, VI, ED : jamais."""
+    if peut_ecrire_referentiel(user):
+        return True
+    profil = profil_de(user)
+    return profil.mode == 'nomination' and profil.role == roles.VA and bool(profil.nomination.antenne_id)
+
+
+def peut_modifier_association(user):
+    """Modifier une association membre (matrice § 4.3) : SU, PR, VN, et VP (« V1, modifier ») ; le périmètre est contrôlé par la vue
+    (``associations_du_compte``). VA (« C » seulement), AT, VI, ED : jamais."""
+    if peut_ecrire_referentiel(user):
+        return True
+    profil = profil_de(user)
+    return profil.mode == 'nomination' and profil.role == roles.VP
+
+
 def droits_menu(user):
     """Booléens pour le menu et la coque : ce que le compte peut ouvrir (sans requête de plus que le profil)."""
     profil = profil_de(user)
     if profil.mode == 'aucun':
         return {'role': '', 'role_libelle': '', 'est_su': False, 'voit_membres': False, 'voit_associations': False,
                 'voit_geographie': False, 'peut_creer_membre': False, 'peut_ecrire_referentiel': False, 'est_editeur': False,
-                'voit_journal': False, 'peut_nommer': False, 'voit_demandes': False, 'peut_fixer_tarifs': False}
+                'peut_creer_association': False, 'peut_modifier_association': False, 'voit_journal': False, 'peut_nommer': False, 'voit_demandes': False, 'peut_fixer_tarifs': False}
     role = profil.role
     en_general = droits_membre(user)
     return {
@@ -517,6 +535,8 @@ def droits_menu(user):
         'voit_geographie': profil.mode != 'nomination' or role != roles.ED,
         'peut_creer_membre': en_general['peut_creer_membre'],
         'peut_ecrire_referentiel': peut_ecrire_referentiel(user),
+        'peut_creer_association': peut_creer_association(user),
+        'peut_modifier_association': peut_modifier_association(user),
         'est_editeur': est_editeur(user),
         'voit_journal': profil.mode == 'su',
         'peut_nommer': profil.mode == 'su' or bool(roles.roles_nommables_par(role)),

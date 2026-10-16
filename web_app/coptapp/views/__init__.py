@@ -14,17 +14,20 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 from coptapp.models import *
 from django.contrib.auth import authenticate, get_user_model, logout
 from virtrine.models import Article, Contact, Galery
-from virtrine.services import contact as contact_service
+from virtrine.services import contact as contact_service, contenu as contenu_site
+from django.core.exceptions import ValidationError
 from coptapp.forms import *
 from coptapp.views.modales import rendre_formulaire
 from coptapp.validators import erreur_image
-from compte.permissions import editeur_requis, referentiel_ecriture_requis
+from compte.permissions import (
+    association_creation_requise, association_modification_requise, editeur_requis, referentiel_ecriture_requis,
+)
 from compte.services.droits import (
     droits_menu,
     antennes_du_perimetre, associations_du_compte, cible_rattachable, droits_membre, engin_pour, engins_visibles,
-    membre_et_droits, membre_pour, membres_du_perimetre, provinces_du_perimetre, villes_du_perimetre, voit_tout,
+    membre_et_droits, membre_pour, membres_du_perimetre, peut_ecrire_referentiel, provinces_du_perimetre, villes_du_perimetre, voit_tout,
 )
-from coptapp.services.geographie import antenne_depuis_ville, completer_antenne, rattacher_antenne, rattacher_ville
+from coptapp.services.geographie import antenne_depuis_ville, antenne_du_nouveau_membre, completer_antenne, rattacher_antenne, rattacher_ville
 from coptapp.services.engins import (
     CoordinationInconnue, EnginDejaEnregistre, attribuer_engin, enregistrer_engin, lister_engins,
 )
@@ -177,25 +180,33 @@ def renvoyer(request, id):
 
 # Add structure
 
-@referentiel_ecriture_requis
+@association_creation_requise
 def add_structure(request):
+    """Ajout d'une association membre : SU, PR, VN, et validateur d'antenne (matrice § 4.3, « C ») dans son antenne seulement."""
     button = 'Ajouter'
     activeAdd = 'show active'
+    est_va = not peut_ecrire_referentiel(request.user)  # seul le VA arrive ici sans l'écriture du référentiel
     if request.method == 'POST':
         form = AssociationMembreIdentifyForm(request.POST, request.FILES)
+        if est_va:
+            form.fields['province'].queryset = provinces_du_perimetre(request.user)
         if form.is_valid():
             structure = form.save(commit=False)
+            if est_va:  # le validateur d'antenne crée dans SON antenne ; il ne valide ni ne modifie ensuite
+                structure.antenne = antennes_du_perimetre(request.user).first()
             structure.save()
             msg = "Nouvelle association membre ajoutée !"
             classMsg = 'alert alert-info'
-            return redirect('edit-structure', id=structure.id)
+            return redirect('structure-admin' if est_va else 'edit-structure', id=structure.id)
         return rendre_formulaire(request, 'structure', locals(), status=400, page='app/structure.html')
     else:
         form = AssociationMembreIdentifyForm()
+        if est_va:
+            form.fields['province'].queryset = provinces_du_perimetre(request.user)
     return rendre_formulaire(request, 'structure', locals(), page='app/structure.html')
 
 
-@referentiel_ecriture_requis
+@association_modification_requise
 def ville_select(request, id):
     structure = get_object_or_404(associations_du_compte(request.user), id=id)  # 404 hors du périmètre du compte
     if structure.ville:
@@ -215,7 +226,7 @@ def ville_select(request, id):
     return render(request, 'app/ville-select.html', locals())
 
 
-@referentiel_ecriture_requis
+@association_modification_requise
 @require_POST
 def ville_attr(request, id, sid):
     """Rattache l'association membre `sid` (de son périmètre : 404 sinon) à la ville `id` de SA coordination (404 sinon)."""
@@ -256,11 +267,11 @@ def structure_attr_membre(request, id, idM):
     return _rattacher_membre(request, idM, 'structure', AssociationMembre, id)
 
 
-@referentiel_ecriture_requis
+@association_modification_requise
 def edit_structure(request, id):
     button = 'Modifier'
     activeEdit = 'show active'
-    structure = get_object_or_404(AssociationMembre, id=id)
+    structure = get_object_or_404(associations_du_compte(request.user), id=id)  # VP : sa coordination seulement (404 sinon)
     if not structure.ville:
         return redirect('ville-select', id=structure.id)
     if request.method == 'POST':
@@ -281,7 +292,7 @@ def edit_structure(request, id):
 
 def structures_liste(request):
     """Associations membres du compte (toutes pour SU / privilege5)."""
-    structures = list(associations_du_compte(request.user).order_by('nom'))
+    structures = list(associations_du_compte(request.user).select_related('antenne', 'ville').order_by('nom'))  # D9 : le gabarit lit str.antenne
     for struct in structures:
         struct.membres = membres_du_perimetre(request.user).filter(structure=struct).count()
     return render(request, 'app/structures.html', locals())
@@ -499,10 +510,10 @@ def addMembre(request, id):
             membre.province = structure.province
             membre.user = user
             membre.save()
-            completer_antenne(membre)
+            antenne_du_nouveau_membre(membre, structure, user)
             classe = 'alert alert-info text-center'
             message = "Ajout du membre"
-            notify(user=user, titre="Ajout d'un membre")
+            notify(user=user, membre=membre, titre="Ajout d'un membre", description=membre.nom)
             return redirect('membre-view', id=membre.id)
         classe = 'alert alert-danger text-center'
         message = "Le membre est déjà ajouter"
@@ -523,7 +534,7 @@ def add_membre_from_fenamo(request):
                 membre.province = membre.ville.province
             membre.user = user
             membre.save()
-            completer_antenne(membre)
+            antenne_du_nouveau_membre(membre, None, user)
             return redirect('membre-view', id=membre.id)
     else:
         form = MembreFenamoForm()
@@ -558,7 +569,8 @@ def addMoto(request, id):
         try:
             engin = enregistrer_engin(membre, user, {
                 'num_plaque': donnees['plaque'], 'marque': donnees['marque'], 'couleur': donnees['couleur'],
-                'num_chassie': donnees['chassie'], 'num_moteur': donnees['moteur']}, photo=photo)
+                'num_chassie': donnees['chassie'], 'num_moteur': donnees['moteur'],
+                'type_engin': donnees['type_engin'] or 'moto'}, photo=photo)
         except CoordinationInconnue:
             message = _("La coordination provinciale du membre est inconnue : l'engin ne peut pas être numéroté.")
             classe = 'alert alert-danger text-center'
@@ -757,6 +769,8 @@ def editMoto(request, id):
         moto.num_moteur = donnees['moteur']
         moto.marque = donnees['marque']
         moto.couleur = donnees['couleur']
+        if donnees['type_engin']:  # absent du POST : le type actuel est conservé
+            moto.type_engin = donnees['type_engin']
         if photo:
             moto.photo = photo
         moto.save()
@@ -793,7 +807,7 @@ def membre_view(request, id):
                 statut = 400
                 membre = Membre.objects.get(pk=membre.pk)  # l'instance du formulaire porte des valeurs refusées
             elif modifie:
-                notify(user=membre.user, membre=membre, titre=_("Modification d'un membre"))
+                notify(user=membre.user, membre=membre, titre=_("Modification d'un membre"), description=membre.nom)
         elif 'envoyer' in request.POST:
             resultat = demander_modification(user, membre, request.POST.get('demande'))  # 403 sans droit
             message = {'creee': _("Votre demande a été envoyée"), 'existante': _("Votre demande a déjà été envoyée"),
@@ -1023,12 +1037,15 @@ def site(request):
             verify = Article.objects.filter(titre=titre).exists()
 
             if verify == False:
-                galery = Galery.objects.create(image=image, principale=True)
-                article = Article.objects.create(titre=titre,image=image,description=description)
-                article.galery.add(galery)
-                article.save()
-                message = "Publication de l'article effectuée !"
-                classe = 'alert alert-info text-center'
+                try:
+                    galery = Galery.objects.create(image=image, principale=True)
+                    article = enregistrer_article_depuis_post(request, Article(user=request.user), image)
+                    article.galery.add(galery)
+                    message = "Publication de l'article effectuée !" if article.statut == Article.Statut.PUBLIE else "Article enregistré en brouillon."
+                    classe = 'alert alert-info text-center'
+                except ValidationError as erreur:
+                    message = ' '.join(erreur.messages)
+                    classe = 'alert alert-danger text-center'
             else:
                 message = "Cet article a déjà été publié"
                 classe = 'alert alert-danger text-center'
@@ -1066,13 +1083,15 @@ def article(request, id):
             classe = 'alert alert-danger text-center'
             articles = Article.objects.order_by('-id')
             return rendre_formulaire(request, 'article', locals(), status=400, page='app/site.html')
-        article.titre = request.POST.get('titre')
-        article.description = request.POST.get('description')
-        if image:  # un nouveau fichier valide seulement ; l'ancien est supprimé après validation de la transaction (signal)
-            article.image = image
-        message = "Mise à jour de l'article !"
-        classe = 'alert alert-info text-center'
-        article.save()
+        try:
+            enregistrer_article_depuis_post(request, article, image)
+            message = "Mise à jour de l'article !"
+            classe = 'alert alert-info text-center'
+        except ValidationError as erreur:
+            message = ' '.join(erreur.messages)
+            classe = 'alert alert-danger text-center'
+            articles = Article.objects.order_by('-id')
+            return rendre_formulaire(request, 'article', locals(), status=400, page='app/site.html')
     
     #Articles
     articles = Article.objects.order_by('-id')
@@ -1082,5 +1101,40 @@ def article(request, id):
 @require_POST
 def deleteArticle(request, id):
     article = get_object_or_404(Article, id=id)
-    article.delete()  # les fichiers sont supprimés par le signal post_delete, après validation de la transaction
+    contenu_site.supprimer(request.user, article)  # journalisé, signal post_delete pour les fichiers, purge du site
     return redirect("site")
+
+
+@editeur_requis
+@require_POST
+def publierArticle(request, id):
+    """F-60 : publie (``action=publier``, défaut) ou retire (``action=depublier``, motif facultatif) un article. ED et SU, POST + CSRF."""
+    article = get_object_or_404(Article, id=id)
+    try:
+        if request.POST.get('action') == 'depublier':
+            contenu_site.depublier_article(request.user, article, request.POST.get('motif', '')[:500])
+            contrib_messages.success(request, _("L'article n'est plus publié."))
+        else:
+            contenu_site.publier_article(request.user, article)
+            contrib_messages.success(request, _("L'article est publié sur le site."))
+    except ValidationError as erreur:
+        contrib_messages.error(request, ' '.join(erreur.messages))
+    return redirect("site")
+
+
+def enregistrer_article_depuis_post(request, article, image=None):
+    """Enregistre un article depuis un POST (service ``contenu.enregistrer`` : liste blanche, journal, purge) puis applique le statut demandé
+    (champ ``statut`` = ``publie`` ou ``brouillon``, absent = inchangé). Champs lus : titre, description, resume, type, lien_video, image."""
+    donnees = {'titre': request.POST.get('titre'), 'description': request.POST.get('description')}
+    for champ in ('resume', 'type', 'lien_video'):
+        if champ in request.POST:
+            donnees[champ] = request.POST.get(champ)
+    if donnees.get('type') not in (None, *Article.Type.values):
+        raise ValidationError(_("Type d'article inconnu."))
+    article = contenu_site.enregistrer(request.user, article, donnees, {'image': image} if image else None)
+    statut = request.POST.get('statut')
+    if statut == Article.Statut.PUBLIE:
+        article = contenu_site.publier_article(request.user, article)
+    elif statut == Article.Statut.BROUILLON and article.statut != statut:
+        article = contenu_site.depublier_article(request.user, article)
+    return article

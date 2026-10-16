@@ -58,13 +58,13 @@ class MembreForm(forms.ModelForm):
     etat_civil_liste = [('Celibataire','Celibataire'),('Marié(e)','Marié(e)'),('Divorcé','Divorcé'),('Veuf(Veuve)','Veuf(Veuve)')]
     categorie_liste = [('H','H'),('F','F'),('S','S')]
     genre = forms.ChoiceField(choices=genre_liste)
-    qualite = forms.ChoiceField(choices=qualites_liste)
+    qualite = forms.ChoiceField(choices=qualites_liste, label="Qualité")
     titre = forms.ChoiceField(choices=titre_liste)
     fonction = forms.ChoiceField(choices=fonction_liste)
     comite = forms.ChoiceField(choices=comite_liste, label="Rôle")
-    etat_civil = forms.ChoiceField(choices=etat_civil_liste)
+    etat_civil = forms.ChoiceField(choices=etat_civil_liste, label="État civil")
     categorie =forms.ChoiceField(choices=categorie_liste, label="Catégorie")
-    date_naissance = forms.DateField(widget=forms.DateInput)
+    date_naissance = forms.DateField(widget=forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'), label="Date de naissance")
     class Meta:
         model = Membre
         fields = (
@@ -129,13 +129,13 @@ class MembreFenamoForm(forms.ModelForm):
     etat_civil_liste = [('Celibataire','Celibataire'),('Marié(e)','Marié(e)'),('Divorcé','Divorcé'),('Veuf(Veuve)','Veuf(Veuve)')]
     categorie_liste = [('H','H'),('F','F'),('S','S')]
     genre = forms.ChoiceField(choices=genre_liste)
-    qualite = forms.ChoiceField(choices=qualites_liste)
+    qualite = forms.ChoiceField(choices=qualites_liste, label="Qualité")
     titre = forms.ChoiceField(choices=titre_liste)
     fonction = forms.ChoiceField(choices=fonction_liste)
     comite = forms.ChoiceField(choices=comite_liste, label="Rôle")
-    etat_civil = forms.ChoiceField(choices=etat_civil_liste)
+    etat_civil = forms.ChoiceField(choices=etat_civil_liste, label="État civil")
     categorie =forms.ChoiceField(choices=categorie_liste, label="Catégorie")
-    date_naissance = forms.DateField(widget=forms.DateInput)
+    date_naissance = forms.DateField(widget=forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'), label="Date de naissance")
     class Meta:
         model = Membre
         fields = (
@@ -176,6 +176,17 @@ class MembreFenamoForm(forms.ModelForm):
             'brevet':"Numéro brevet",
             'nom_epouse':"Nom de l'épouse",
             'mail':"E-mail",
+            'fiche_id':"Numéro de fiche",
+            'lieux_naissance':"Lieu de naissance",
+            'telephone':"Téléphone",
+            'qualite':"Qualité",
+            'etat_civil':"État civil",
+            'numero_carte_d_electeur':"Numéro de la carte d'électeur",
+            'numero_carte_de_membre':"Numéro de la carte de membre",
+            'nom_pere':"Nom du père",
+            'nom_mere':"Nom de la mère",
+            'province_origine':"Province d'origine",
+            'code_parking':"Parking",
         }
 
     def __init__(self, *args, **kwargs):
@@ -250,10 +261,10 @@ class FamilleForm(forms.Form):
     """Proche d'un membre. Longueurs maximales alignées sur le modèle `Famille` (une valeur trop longue est une erreur
     de formulaire, jamais une DataError de la base) ; année entière."""
 
-    nom = forms.CharField(max_length=Famille._meta.get_field('beneficiere').max_length)
-    qualite = forms.CharField(max_length=Famille._meta.get_field('qualite').max_length)
-    genre = forms.CharField(max_length=Famille._meta.get_field('genre').max_length)
-    annee = forms.IntegerField(min_value=1, max_value=9999)
+    nom = forms.CharField(max_length=Famille._meta.get_field('beneficiere').max_length, label="Nom")
+    qualite = forms.CharField(max_length=Famille._meta.get_field('qualite').max_length, label="Lien")
+    genre = forms.CharField(max_length=Famille._meta.get_field('genre').max_length, label="Genre")
+    annee = forms.IntegerField(min_value=1, max_value=9999, label="Année de naissance")
 
 
 class EnginForm(forms.Form):
@@ -265,10 +276,12 @@ class EnginForm(forms.Form):
     couleur = forms.CharField(max_length=Moto._meta.get_field('couleur').max_length, required=False)
     chassie = forms.CharField(max_length=Moto._meta.get_field('num_chassie').max_length, required=False)
     moteur = forms.CharField(max_length=Moto._meta.get_field('num_moteur').max_length, required=False)
+    # D7 : moto ou tricycle. Facultatif à l'envoi (absent : « moto » à la création, inchangé à la modification), mais jamais une valeur inconnue.
+    type_engin = forms.ChoiceField(choices=TYPES_ENGIN_CHOICES, required=False, label="Type d'engin", initial='moto')
 
     def clean(self):
         donnees = super().clean()
-        absents = [nom for nom in self.fields if nom not in self.data]
+        absents = [nom for nom in self.fields if nom not in self.data and nom != 'type_engin']
         if absents:
             raise forms.ValidationError(MESSAGE_CHAMPS_MANQUANTS)
         return donnees
@@ -279,5 +292,8 @@ MESSAGE_CHAMPS_MANQUANTS = "Renseignez tous les champs du formulaire."
 
 def erreurs_en_texte(formulaire):
     """Texte unique des erreurs d'un formulaire (champ : message), pour le message d'une vue."""
-    return ' '.join(f"{champ} : {' '.join(messages)}" if champ != '__all__' else ' '.join(messages)
+    def libelle(champ):
+        champ_form = formulaire.fields.get(champ)
+        return str(champ_form.label) if champ_form is not None and champ_form.label else champ
+    return ' '.join(f"{libelle(champ)} : {' '.join(messages)}" if champ != '__all__' else ' '.join(messages)
                     for champ, messages in formulaire.errors.items())

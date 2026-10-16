@@ -153,7 +153,7 @@ def _identite(rng):
     """(nom complet, genre) : prénom, nom et post-nom tirés au hasard (trois éléments : les collisions avec une personne réelle sont négligeables)."""
     feminin = rng.random() < 0.2
     prenom = rng.choice(PRENOMS_F if feminin else PRENOMS_H)
-    return f'{prenom} {rng.choice(NOMS)} {rng.choice(NOMS)}'[:50], 'F' if feminin else 'M'
+    return f'{prenom} {rng.choice(NOMS)} {rng.choice(NOMS)}'[:50], 'FEMME' if feminin else 'HOMME'  # valeurs des choix du formulaire de membre (D11)
 
 
 def _telephone(n):
@@ -199,9 +199,11 @@ class _Generateur:
             idf=idf or f'{PREFIXE}-{n:04d}', nom=nom, genre=genre, etat=etat, etat_precedent=precedent,
             motif_renvoi="Pièce illisible : à reprendre (donnée fictive)." if etat == 'renvoye' else '',
             date_naissance=date(1970 + rng.randrange(34), 1 + rng.randrange(12), 1 + rng.randrange(28)),
-            lieux_naissance=rng.choice(LIEUX), etat_civil=rng.choice(['Célibataire', 'Marié(e)']),
+            lieux_naissance=rng.choice(LIEUX), etat_civil=rng.choice(['Celibataire', 'Marié(e)']),
+            titre='MME' if genre == 'FEMME' else 'MR', fonction='Membre simple', comite='ANTENNE',
             telephone=_telephone(n), mail=f'membre{n:04d}@demo.invalid', adresse=f'Avenue de la Démonstration n°{1 + n % 90}',
-            numero_carte_d_electeur=f'DEMO-EL-{n:05d}', permis=f'DEMO-P-{n:05d}', categorie='Motard', qualite='Motard',
+            numero_carte_d_electeur=f'DEMO-EL-{n:05d}', permis=f'DEMO-P-{n:05d}', categorie='F' if genre == 'FEMME' else 'H',
+            qualite=rng.choice(['PROPRIETAIRE', 'MOTARD ET PROPRIETAIRE']),
             code_parking=f'DEMO-PK-{1 + n % 9}', province=antenne.coordination, antenne=antenne, structure=association,
             user=auteur, **champs)
         return membre
@@ -275,7 +277,7 @@ def _associations(gen, antennes, n, bilan):
         responsable, _g = _identite(rng)
         association = AssociationMembre.objects.create(
             nom=f'Association démo {i:02d} des {rng.choice(GROUPES)} {rng.choice(QUALIFICATIFS)}', sigle=sigle,
-            type_de_structure="Association de motocyclistes (donnée fictive)", num_justice=f'{PREFIXE}-F92-{i:03d}', type_acte='f92',
+            type_de_structure='PROVINCIALE', num_justice=f'{PREFIXE}-F92-{i:03d}', type_acte='f92',
             nom_responsable=responsable, phone=_telephone(9000 + i), email=f'association{i:02d}@demo.invalid',
             adresse=f'Avenue de la Démonstration n°{i}', ville_siege=antenne.coordination.nom, adresse_siege=f'Rue de l\'Exemple n°{i}',
             antenne=antenne, province=antenne.coordination, qualite=rng.choice(QUALITES), statut_charte='active', etat=etat,
@@ -347,13 +349,20 @@ def _communiques(pr, antenne, bilan):
 
 
 def _demande_en_cours(gen, antenne, bilan):
-    AssociationMembre.objects.create(
-        nom='Association démo en demande d\'adhésion', sigle='ADDEM', type_de_structure="Association de motocyclistes (donnée fictive)",
-        num_justice=f'{PREFIXE}-F92-DEM01', type_acte='f92', nom_responsable=_identite(gen.rng)[0], phone=_telephone(9500),
-        email='demande@demo.invalid', mail_demandeur='demandeur@demo.invalid', adresse='Avenue de la Démonstration n°0',
-        ville_siege=antenne.coordination.nom, antenne=antenne, province=antenne.coordination, origine='site', etat='saisi',
-        charte_acceptee_le=timezone.now())
-    bilan.compter("demandes d'adhésion en cours")
+    """Deux demandes d'adhésion « venues du site », AVEC leurs pièces (PNG fictifs) : l'une à l'état saisi (la coordination la traite), l'autre
+    validée par la coordination avec les quatre pièces cochées (le national peut l'accepter). Valeurs des listes du formulaire (D11)."""
+    for numero, etat in ((1, 'saisi'), (2, 'valide_province')):
+        cochees = etat == 'valide_province'
+        AssociationMembre.objects.create(
+            nom=f"Association démo {numero} en demande d'adhésion", sigle=f'ADDEM{numero}', type_de_structure='PROVINCIALE',
+            num_justice=f'{PREFIXE}-F92-DEM{numero:02d}', type_acte='f92', nom_responsable=_identite(gen.rng)[0], phone=_telephone(9500 + numero),
+            email=f'demande{numero}@demo.invalid', mail_demandeur=f'demandeur{numero}@demo.invalid', adresse='Avenue de la Démonstration n°0',
+            ville_siege=antenne.coordination.nom, adresse_siege="Rue de l'Exemple n°0", antenne=antenne, province=antenne.coordination,
+            origine='site', etat=etat, charte_acceptee_le=timezone.now(),
+            piece_statuts=image_fictive(gen.rng, 'ST', cote=160, rond=True), piece_agrement=image_fictive(gen.rng, 'AG', cote=160, rond=True),
+            piece_paiement=image_fictive(gen.rng, 'PA', cote=160, rond=True),
+            verif_statuts=cochees, verif_agrement=cochees, verif_adresse=cochees, verif_paiement=cochees)
+    bilan.compter("demandes d'adhésion en cours", 2)
 
 
 def _tarifs(pr, bilan):

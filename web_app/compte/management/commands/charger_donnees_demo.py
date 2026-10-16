@@ -9,6 +9,7 @@
 Refuse de tourner si DEBUG est faux (aucune option ne permet de passer outre).
 """
 from django.conf import settings
+from django.core.management import call_command
 from django.core.management.base import BaseCommand, CommandError
 from django.db import connection
 
@@ -33,6 +34,8 @@ class Command(BaseCommand):
         w = self.stdout.write
         base = connection.settings_dict
         w(f"Base utilisée : {connection.vendor}, {base.get('NAME')}")
+        # Table du cache « limites » (limitation de débit de l'API, D18) : idempotent, sans effet si elle existe déjà.
+        call_command('createcachetable', verbosity=0)
         try:
             if options['reinitialiser']:
                 supprimes = demo.purger_demo()

@@ -9,7 +9,10 @@ class ConfigForm(forms.ModelForm):
 
     class Meta:
         model = Config
-        fields = '__all__'
+        # Liste blanche explicite (D2) : ni les interrupteurs réservés au SU (donnees_reelles_actif, paiement_en_ligne_actif,
+        # langues_actives), ni aucun futur champ ajouté au modèle, ne passent par ce formulaire d'éditeur.
+        fields = ('nom', 'slogant', 'welcome_text', 'description', 'adresse', 'facebook', 'twitter', 'youtube', 'gmail',
+                  'instagram', 'linkedin', 'logo', 'image_background', 'apk', 'apk_version', 'apk_date', 'apk_notice')
 
 
     def __init__(self, *args, **kwargs):

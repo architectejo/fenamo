@@ -53,9 +53,9 @@ def notifications_du_perimetre(user):
     profil = profil_de(user)
     messages_site = Q(titre=TITRE_NOTIFICATION, user__isnull=True)  # « Nouveau message du site » : ED et SU seulement (F-62)
     if profil.mode == 'su':
-        return Notification.objects.all()
+        return sans_doublons(Notification.objects.all(), user)
     if voit_toutes_notifications(user):  # PR, ou droits hérités (privilege5) : tout sauf les messages du site
-        return Notification.objects.exclude(messages_site)
+        return sans_doublons(Notification.objects.exclude(messages_site), user)
     if profil.mode == 'aucun':
         return Notification.objects.none()
     if profil.mode == 'nomination':
@@ -65,9 +65,29 @@ def notifications_du_perimetre(user):
             return Notification.objects.none()
         if profil.role in (roles.VN, roles.VP, roles.VA):
             nommes = Nomination.objects.filter(nomme_par=user, active=True).values('compte_id')
-            return Notification.objects.filter(
-                Q(user=user) | Q(membre__in=membres_du_perimetre(user).values('pk')) | Q(user__in=nommes)).distinct()
+            return sans_doublons(Notification.objects.filter(
+                Q(user=user) | Q(membre__in=membres_du_perimetre(user).values('pk')) | Q(user__in=nommes)), user)
     return Notification.objects.filter(user=user)
+
+
+def sans_doublons(notifications, user):
+    """Une seule ligne par notification identique (titre, description, dossier) pour qui voit celles des autres comptes (D8) : un communiqué
+    envoyé à N comptes crée N notifications (une par destinataire, chacune avec son état « lu »), mais le président n'en voit qu'une.
+    Les notifications de `user` lui-même sont toujours gardées ; pour les autres, la plus ancienne de chaque groupe représente le groupe,
+    sauf si `user` en possède déjà une copie."""
+    from django.db.models import Exists, OuterRef, Min, Q, TextField, Value
+    from django.db.models.functions import Coalesce
+
+    from coptapp.models import Notification
+    cle = {'k_titre': Coalesce('titre', Value('')), 'k_description': Coalesce('description', Value(''), output_field=TextField()),
+           'k_membre': Coalesce('membre_id', Value(0))}
+    mes_copies = Notification.objects.filter(user=user).annotate(**cle).filter(
+        k_titre=OuterRef('k_titre'), k_description=OuterRef('k_description'), k_membre=OuterRef('k_membre'))
+    candidates = Notification.objects.annotate(**cle).filter(pk__in=notifications.values('pk'))
+    representants = (candidates.exclude(user=user).values('k_titre', 'k_description', 'k_membre')
+                     .annotate(premiere=Min('pk')).values('premiere'))
+    gardees = candidates.filter(Q(user=user) | (Q(pk__in=representants) & ~Exists(mes_copies))).values('pk')
+    return Notification.objects.filter(pk__in=gardees)
 
 
 def donnees_coque(user, nombre=5):
