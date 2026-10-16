@@ -7,6 +7,7 @@ consultation d'une PIÈCE (pas d'une photo, consultée en continu dans les liste
 
 Droits :
 - photo d'un membre : membre dans le périmètre du compte (``membre_pour``) ;
+- logo d'une association membre (carte de membre, F-27) : association dans celles du compte, sans droit sur les pièces ;
 - pièce d'un membre (``fiche_id``) et pièces d'une association membre (``capture_justice``, ``preuve_de_paiement``) :
   idem plus le droit de voir les pièces (``peut_voir_pieces`` : jamais en lecture seule) ; association dans
   celles du compte (``associations_du_compte``).
@@ -24,7 +25,7 @@ from coptapp.services.fichiers_prives import reponse_fichier
 
 CHAMPS = {
     'membre': {'photo': False, 'fiche_id': True},  # champ -> est une pièce (journalisée, droit renforcé)
-    'association': {'capture_justice': True, 'preuve_de_paiement': True,
+    'association': {'logo': False, 'capture_justice': True, 'preuve_de_paiement': True,
                     'piece_statuts': True, 'piece_agrement': True, 'piece_paiement': True},  # pièces de l'art. 9
 }
 
@@ -41,8 +42,8 @@ def servir(request, type_objet, id, champ, vignette=False):
             raise PermissionDenied
     else:
         objet = get_object_or_404(associations_du_compte(user), id=id)
-        if not droits_membre(user)['peut_voir_pieces']:
-            raise PermissionDenied
+        if piece and not droits_membre(user)['peut_voir_pieces']:
+            raise PermissionDenied  # le logo (non-pièce) ne demande que le périmètre : il figure sur les cartes
     return reponse_fichier(request.user, objet, champ, piece, vignette)
 
 

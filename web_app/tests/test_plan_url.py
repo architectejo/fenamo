@@ -72,6 +72,7 @@ def table(j):
         ('add-fenamo-membre', {}, '/membres/ajouter/'),
         ('add-membre', {'id': a}, f'/membres/ajouter/association/{a}/'),
         ('add-membre-choix', {}, '/membres/ajouter/choix-association/'),
+        ('cartes-apercu', {}, '/membres/cartes/apercu/'),
         ('add-engin-choix', {}, '/engins/ajouter/'),
         ('membre-view', {'id': m}, f'/membres/{m}/'),
         ('validate', {'id': m}, f'/membres/{m}/valider/'),

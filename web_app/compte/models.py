@@ -56,6 +56,7 @@ class JournalAction(models.Model):
         VERROUILLAGE_APPLICATION = 'verrouillage_application', _("Verrouillage de l'application")
         DEVERROUILLAGE_APPLICATION = 'deverrouillage_application', _("Déverrouillage de l'application")
         PAIEMENT = 'paiement', _('Paiement')
+        IMPRESSION_CARTES = 'impression_cartes', _('Impression de cartes de membre')
         CREATION = 'creation', _('Création')  # objet créé sans action propre (communiqué…) : après = valeurs posées, avant vide
 
     auteur = models.ForeignKey(Compte, on_delete=models.SET_NULL, null=True, blank=True, related_name='+')

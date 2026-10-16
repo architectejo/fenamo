@@ -11,7 +11,7 @@ from django.urls import path
 from coptapp.views import *
 from coptapp.views.mobile import definir_mot_de_passe_mobile
 from coptapp.views.fichiers import fichier_par_nom, fichier_prive
-from coptapp.views import communiques, demandes_adhesion, tarifs as vues_tarifs
+from coptapp.views import cartes, communiques, demandes_adhesion, tarifs as vues_tarifs
 from coptapp.views.tableau_bord import tableau_bord
 from virtrine.views_donnees_reelles import donnees_reelles, donnees_reelles_etat
 from virtrine.views_paiement_en_ligne import paiement_en_ligne, paiement_en_ligne_changer
@@ -51,6 +51,7 @@ urlpatterns = [
     # Membres
     path('membres/', membreListe, name="liste-membre"),
     path('membres/valider-tous/', validerTous, name="valider-tous"),  # POST : « Valider tout le monde » (plafond VALIDER_TOUS_PLAFOND, 100 par défaut)
+    path('membres/cartes/apercu/', cartes.apercu, name="cartes-apercu"),  # F-27 : GET lecture seule, ?m=MBR… (8 au plus) ; VN, PR, SU
     path('membres/ajouter/', add_membre_from_fenamo, name="add-fenamo-membre"),
     path('membres/ajouter/choix-association/', membre_choix_association, name="add-membre-choix"),  # GET : modale de choix
     path('membres/ajouter/association/<int:id>/', addMembre, name="add-membre"),

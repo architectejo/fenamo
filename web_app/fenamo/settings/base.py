@@ -221,6 +221,8 @@ SITE_API_LIMITE_POST = env.int('SITE_API_LIMITE_POST', default=30)
 # Adresse publique (absolue, avec « / » final) des médias servis aux visiteurs : https://app.fenamordc.cd/media/ en production.
 # Vide : l'adresse est déduite de la requête (développement). Ne jamais y mettre le stockage privé.
 PUBLIC_MEDIA_BASE_URL = env('PUBLIC_MEDIA_BASE_URL', default='')
+# Adresse publique du site (QR des cartes de membre : <SITE_PUBLIC_URL>/v/<jeton_qr>/).
+SITE_PUBLIC_URL = env('SITE_PUBLIC_URL', default='https://fenamordc.cd')
 SITE_PURGE_URL = env('SITE_PURGE_URL', default='')
 SITE_PURGE_SECRET = env('SITE_PURGE_SECRET', default='')
 

@@ -1,0 +1,34 @@
+"""Aperçu des cartes de membre imprimables (F-27) : GET, lecture seule. Règles dans ``coptapp.services.cartes``."""
+from django.http import HttpResponseBadRequest
+from django.shortcuts import render
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_GET
+
+from coptapp.services import cartes as service
+
+
+@require_GET
+@never_cache
+def apercu(request):
+    """``GET /membres/cartes/apercu/?m=MBR…&m=…`` : 8 identifiants au plus.
+
+    403 sans le rôle VN, PR ou SU ; 400 si la sélection est vide, dépasse 8, répète un membre ou contient un membre dont la carte est
+    indisponible ; 404 identique pour un identifiant inconnu ou hors périmètre ; 503 si segno manque.
+    Contexte : ``cartes`` (liste de dicts, voir ``service._carte``), ``nombre``, ``emplacements_libres``, ``plafond``,
+    ``sans_photo`` (noms des membres sans photo). Chaque aperçu généré est journalisé (F-70). En-têtes : no-store, private, noindex."""
+    try:
+        cartes = service.preparer(request.user, request.GET.getlist('m'))
+    except service.SelectionInvalide as erreur:
+        return HttpResponseBadRequest(str(erreur), content_type='text/plain; charset=utf-8')
+    except service.QrIndisponible as erreur:
+        from django.http import HttpResponse
+        return HttpResponse(str(erreur), status=503, content_type='text/plain; charset=utf-8')
+    service.journaliser_impression(request.user, cartes)
+    reponse = render(request, 'coptapp/cartes/apercu.html', {
+        'cartes': cartes, 'nombre': len(cartes), 'plafond': service.PLAFOND,
+        'emplacements_libres': service.PLAFOND - len(cartes),
+        'sans_photo': [c['nom'] for c in cartes if not c['photo']],
+    })
+    reponse['Cache-Control'] = 'private, no-store'
+    reponse['X-Robots-Tag'] = 'noindex, nofollow'
+    return reponse

@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% comment %}Gabarit PROVISOIRE (F-27) : frontend-htmx le remplace par l'intégration des maquettes cartes-apercu.html.{% endcomment %}
+{% block titre %}Cartes de membre - FENAMO-RDC{% endblock %}
+{% block contenu %}
+<h1>Cartes de membre</h1>
+{% for carte in cartes %}<article>{{ carte.nom }} {{ carte.identifiant }} {{ carte.qr_svg }}</article>{% endfor %}
+{% endblock %}

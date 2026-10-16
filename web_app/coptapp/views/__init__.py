@@ -906,6 +906,11 @@ def membreListe(request):
         from compte.services.nommage import annoter_nommage
         annoter_nommage(user, resultat.page_obj.object_list)
         contexte['avec_nommage'] = True
+    from coptapp.services import cartes as service_cartes
+    if service_cartes.peut_imprimer_cartes(user):  # F-27 : cases de sélection ; case désactivée avec carte_motif si carte indisponible
+        service_cartes.annoter_eligibilite(resultat.page_obj.object_list)
+        contexte['avec_cartes'] = True
+        contexte['cartes_plafond'] = service_cartes.PLAFOND
     if not veut_fragment(request):
         from coptapp.services.ajouts import cible_ajout_membre
         contexte['cible_ajout'] = cible_ajout_membre(user)  # bouton « Ajouter un membre » (page complète seulement)

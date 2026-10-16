@@ -119,3 +119,21 @@ implémenté ; en attendant, plus aucun message de contact ne peut être dépos�
   plus de `DEMANDES_ABANDONNEES_CONSERVATION_MOIS` mois, effacées avec leurs pièces ; jamais une demande en cours ni rattachée à un membre, un engin ou
   un paiement. **Durée à fixer par la FENAMO** : 12 mois est une simple proposition par défaut, à confirmer ou remplacer dans `.env` avant la mise en
   production. Chaque purge écrit une ligne de journal sans donnée personnelle (référence de suivi et état seulement).
+
+## 2026-10-16 : cartes de membre imprimables (F-27), partie serveur
+
+- **Service** `coptapp.services.cartes` : `preparer(user, identifiants)` renvoie les dicts de carte ; vue `cartes-apercu` (`GET /membres/cartes/apercu/?m=MBR…`).
+  Droits : VN, PR (nomination active) et SU ; ni les droits hérités ni les autres rôles. Périmètre = `membres_du_perimetre`. 8 cartes au plus
+  (400 au-delà), sans doublon (400), au moins une (400) ; identifiant inconnu, hors périmètre ou mal formé : 404 identique.
+- **Conditions de délivrance** : aujourd'hui seul « membre actif » est appliqué (motif « Carte indisponible : membre non actif », case désactivée dans la
+  liste, 400 dans l'aperçu). Les deux autres conditions de F-27 (art. 11) **s'ajouteront avec F-29** (identification de l'année valide) **et F-80/F-81**
+  (cotisation payée) : leurs fonctions `condition_identification_valide` et `condition_cotisation_payee` existent déjà (elles ne refusent rien) ; il suffira
+  d'écrire leur corps et de les déplacer de `CONDITIONS_A_VENIR` vers `CONDITIONS`. La date de validité de la carte reste `None` jusqu'à F-29/F-80.
+- **Journal (décision de l'utilisateur)** : chaque aperçu généré écrit une ligne F-70, action `impression_cartes` (migration compte 0019, simple liste de
+  choix) : auteur, nombre de cartes, identifiants MBR, aucune autre donnée personnelle. C'est la seule écriture d'un GET d'aperçu ; aucune donnée métier
+  n'est modifiée.
+- **QR** : `segno` (Python pur, BSD, ajouté à `requirements.txt`), adresse `SITE_PUBLIC_URL` (défaut `https://fenamordc.cd`) + `/v/<jeton_qr>/`, jamais la
+  clé interne ni le MBR. Sans segno : `QrIndisponible`, réponse 503, aucune carte.
+- **Logo de l'association** : servi par la vue privée contrôlée `fichier` (champ `logo`, périmètre vérifié, sans droit sur les pièces). Photo : vue existante.
+- **Hors périmètre de cette passe** : numéro de gilet (F-27), PDF côté serveur, gabarits et CSS de l'aperçu (gabarit provisoire `coptapp/cartes/apercu.html`,
+  à remplacer par frontend-htmx).

@@ -81,6 +81,7 @@ ROUTES = [
     ('add-membre', 'get', lambda a: {'id': a['autre'].id}, None, S(404, p5=200, su=200)),
     ('add-fenamo-membre', 'get', {}, None, S(403, p5=200, su=200)),
     ('add-membre-choix', 'get', {}, None, S(403, p1=302, p2=302, p3=302, p5=302, su=302)),  # modale de choix : une seule association : renvoi vers add-membre ; qui voit tout : formulaire FENAMO
+    ('cartes-apercu', 'get', {}, None, S(403, su=400)),  # F-27 : VN, PR, SU seulement (aucun profil hérité) ; sans ?m=, le SU reçoit 400 (sélection vide)
     ('add-engin-choix', 'get', {}, None, S(200, nu=403, p4=403, ed=403)),
     # associations
     ('str-list', 'get', {}, None, S(200)),
