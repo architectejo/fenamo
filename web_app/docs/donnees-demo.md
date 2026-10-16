@@ -1,0 +1,65 @@
+# Données de démonstration (fictives)
+
+La commande `charger_donnees_demo` remplit une base avec un jeu **entièrement fictif** : associations membres, membres (avec photos générées), engins, communiqués, une demande d'adhésion en cours, un compte par rôle, un tarif par type de frais (F-66). Aucune donnée de l'ancien projet « coptam » n'est copiée : prénoms et noms sont tirés au hasard dans de courtes listes (trois éléments par nom), les images sont dessinées par la commande.
+
+## Utiliser une base séparée (ne pas toucher à `db.sqlite3`)
+
+Le réglage existe déjà : `DATABASE_URL` (django-environ), plus `MEDIA_ROOT` et `PRIVATE_MEDIA_ROOT` pour que les photos et logos générés n'aillent pas dans `media/` ni `media_prive/`. Utiliser des chemins **absolus**.
+
+PowerShell :
+
+```powershell
+cd D:\Projects\fenamo\web_app
+$env:DATABASE_URL = "sqlite:///D:/Projects/fenamo/demo/demo.sqlite3"
+$env:MEDIA_ROOT = "D:/Projects/fenamo/demo/media"
+$env:PRIVATE_MEDIA_ROOT = "D:/Projects/fenamo/demo/media_prive"
+python manage.py migrate
+python manage.py charger_donnees_demo
+python manage.py runserver 8000      # même fenêtre : la démo tourne sur la base de démo
+```
+
+Bash : `export DATABASE_URL=... MEDIA_ROOT=... PRIVATE_MEDIA_ROOT=...` (mêmes valeurs). Fermer la fenêtre (ou supprimer les variables) revient à `db.sqlite3`. Le dossier `demo/` est à créer **hors du dépôt**, ou sous un nom ignoré par Git. La commande affiche en première ligne la base qu'elle utilise : la lire avant de continuer.
+
+## Options
+
+| Option | Effet |
+|---|---|
+| (aucune) | Charge le jeu. **Idempotente** : si des objets marqués existent déjà, ne change rien. |
+| `--reinitialiser` | Supprime **uniquement** les objets marqués (voir plus bas), fichiers compris, puis recharge. |
+| `--graine N` | Graine du hasard (défaut 2026) : même graine, mêmes données. |
+| `--associations N` | Associations membres (défaut 12). |
+| `--membres N` | Membres, en plus des 5 porteurs de rôle (défaut 60). |
+| `--engins N` | Engins (défaut 40). |
+| `--activer-paiement` | Active aussi F-65 dans la configuration du site (réglage non purgé). Sans cette option, le tarif est prêt et le super-utilisateur peut l'activer depuis l'écran de contenu du site ; le fournisseur « simulation » est utilisé en DEBUG. |
+
+La commande **refuse de tourner si `DEBUG` est faux**, et aucune option ne permet de passer outre.
+
+## Ce qui est créé
+
+- Les 27 coordinations et les **antennes existantes** sont utilisées telles quelles (jamais modifiées ni supprimées). Si la base n'a aucune antenne, trois antennes de démo (code `DEMO-…`) sont créées et signalées.
+- Associations membres : états actif, saisi, validée par la coordination, renvoyée (avec motif) ; qualités de l'art. 8 ; logo généré une fois sur deux. Plus une demande d'adhésion « venue du site » à l'état saisi.
+- Membres : tous les états du circuit (saisi, validé antenne, validé province, actif, renvoyé, à renouveler, supprimé), environ 20 % hors association, environ 70 % avec photo, quelques demandes de suppression en cours, un jeton QR chacun.
+- Engins : moto ou tricycle, états variés, numérotés par le vrai service (F-31), identification annuelle échue pour les « à renouveler ».
+- Communiqués : un national, un de coordination, un d'antenne, un ancien.
+- Comptes `demo.pr`, `demo.vn`, `demo.vp`, `demo.va`, `demo.at`, `demo.vi`, `demo.ed`, chacun avec une nomination valide (VP : coordination de la première antenne ; VA et AT : cette antenne). Il n'y a **pas** de compte super-utilisateur de démo : en créer un à part (`createsuperuser`) pour l'interrupteur du site.
+- Un membre `DEMO-MOB` avec mot de passe haché, pour l'espace mobile `/mob/`.
+
+Les **mots de passe temporaires** sont tirés au hasard et **affichés une seule fois** à la fin de la commande ; ils ne sont écrits nulle part (ni fichier, ni dépôt, ni journal). Chaque compte doit le changer à la première connexion. Les perdre : relancer avec `--reinitialiser`.
+
+## Reconnaître et purger les données de démo
+
+| Objet | Marque |
+|---|---|
+| Compte | identifiant `demo.…` |
+| Membre | `idf` commençant par `DEMO` |
+| Association membre | numéro de justice commençant par `DEMO` |
+| Engin | numéro de châssis commençant par `DEMO` (plaque `DM…`) |
+| Communiqué, notification | titre commençant par `[DEMO]` |
+| Tarif | référence de décision commençant par `[DEMO]` |
+| Antenne (cas sans antenne) | code commençant par `DEMO` |
+
+Formes fictives : téléphones `+243 00 000 …` (préfixe sans opérateur), e-mails en `.invalid`, pièces `DEMO-…`, associations nommées « Association démo NN … ». Un tarif déjà en vigueur n'est jamais remplacé.
+
+## Vérification
+
+`tests/test_demo_charger_donnees.py` couvre le refus hors DEBUG, l'idempotence, le marquage, la purge ciblée, la graine, les mots de passe hachés. Pour vérifier en plus qu'aucune valeur fictive ne coïncide avec l'ancien projet : extraire `fenamo.zip` **hors du dépôt**, puis `FENAMO_ANCIEN_DB=<chemin de la copie de db.sqlite3> pytest tests/test_demo_charger_donnees.py` (sans cette variable, ce test est ignoré). Supprimer la copie extraite ensuite.
