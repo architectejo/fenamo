@@ -84,6 +84,17 @@ Attention : `axes_reset_ip` et `axes_reset` n'effacent pas le journal d'échecs 
 
 En production : `DJANGO_SETTINGS_MODULE=fenamo.settings.prod` ; les tâches périodiques passent par des commandes `manage.py` lancées par cron (ni Celery, ni Redis). Le guide de déploiement cPanel sera fourni à part (§ 11.5).
 
+### Tâches périodiques (cron)
+
+Chaque ligne se lance depuis `web_app/` avec l'environnement virtuel et `DJANGO_SETTINGS_MODULE=fenamo.settings.prod`. Fréquences conseillées :
+
+| Commande | Rôle | Fréquence conseillée |
+|---|---|---|
+| `python manage.py relancer_paiements_en_attente` | revérifie les paiements en ligne sans issue chez le fournisseur, expire ceux de plus d'une heure (F-65) | toutes les 5 minutes |
+| `python manage.py clearsessions` | supprime les sessions expirées | une fois par jour (nuit) |
+| `python manage.py purger_verifications` | efface les comptages de vérification publique plus vieux que `VERIFICATIONS_CONSERVATION_JOURS` (365) | une fois par semaine |
+| `python manage.py purger_demandes_abandonnees` | RGPD : efface les demandes du site refusées ou abandonnées et leurs pièces au-delà de `DEMANDES_ABANDONNEES_CONSERVATION_MOIS` (12, durée à fixer par la FENAMO) ; `--dry-run` pour compter d'abord | une fois par mois |
+
 ## Où se trouve quoi
 
 - `compte/` : comptes, rôles, périmètres. `coptapp/` : métier. `virtrine/` : contenu du site. `mobapp/` : application mobile actuelle (compatibilité). `api/` : `/api/v1/`.

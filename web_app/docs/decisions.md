@@ -67,8 +67,8 @@ implémenté ; en attendant, plus aucun message de contact ne peut être dépos�
 ### Décisions de l'utilisateur
 
 1. **Paiement en ligne FlexPaie dans le lot** (fournisseur SIMULÉ en développement). Cela contredit le § 5.9 du cahier des charges
-   (« elle n'encaisse rien en ligne dans ce chantier ») : le § 5.9 est corrigé en conséquence. Le paiement lui-même (B4) n'est pas dans la
-   présente passe ; F-65 reste l'interrupteur (SU, désactivé par défaut).
+   (« elle n'encaisse rien en ligne dans ce chantier ») : le § 5.9 est corrigé en conséquence. F-65 reste l'interrupteur (SU, désactivé par
+   défaut).
 2. **Circuit d'adhésion venue du site : coordination, puis national.** Le validateur d'antenne (VA) de l'antenne choisie REÇOIT la
    notification mais NE VALIDE PAS ; la matrice du § 4.3 est conservée (associations membres : VP = V1, VN = V2 finale, VA = créer).
    F-12b est corrigée en conséquence. Circuit implémenté (`coptapp.services.associations`) : saisi -> valide_province (VP) -> actif (VN) ;
@@ -105,3 +105,17 @@ implémenté ; en attendant, plus aucun message de contact ne peut être dépos�
 - Demande d'adhésion (F-12b) : `coptapp.services.adhesion`. Pièces statuts et agrément obligatoires, paiement facultatif. E-mail au demandeur à
   CHAQUE décision (validation ou renvoi) ; un renvoi interne ne montre jamais son motif. Pas encore de service de correction par le demandeur après
   un renvoi (à définir avec l'architecte).
+
+## 2026-10-16 : corrections de l'audit du lot 3 (paiement, limites, RGPD, circuit des demandes)
+
+- **Paiement** : un statut « réussi » n'est accepté que si FlexPaie renvoie le montant, la devise ET la référence interne, et que les trois
+  concordent avec le paiement. Une valeur différente rend le paiement `echoue` ; une valeur absente le laisse en attente ; dans les deux cas une ligne
+  est écrite au journal (F-70).
+- **Limites par expéditeur du suivi et du paiement** : comptées par couple (référence, e-mail), plus un plafond de 30 échecs 404 par référence et par
+  heure. Un tiers ne bloque donc plus une référence avec quelques essais ; il reste un déni de service résiduel d'une heure au prix de 30 échecs.
+- **Niveau public d'une demande renvoyée** : `niveau = "demandeur"` (à corriger par l'association), et non plus `"antenne"`, puisque le renvoi
+  revient à l'association.
+- **RGPD, purge des demandes du site non abouties** (commande `purger_demandes_abandonnees`) : demandes renvoyées ou supprimées, sans changement depuis
+  plus de `DEMANDES_ABANDONNEES_CONSERVATION_MOIS` mois, effacées avec leurs pièces ; jamais une demande en cours ni rattachée à un membre, un engin ou
+  un paiement. **Durée à fixer par la FENAMO** : 12 mois est une simple proposition par défaut, à confirmer ou remplacer dans `.env` avant la mise en
+  production. Chaque purge écrit une ligne de journal sans donnée personnelle (référence de suivi et état seulement).
