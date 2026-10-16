@@ -43,3 +43,6 @@ media_prive/
 
 # Archive de design fournie par l'utilisateur (hors dépôt)
 fenamo-ui-designer*.zip
+
+# Base et médias de démonstration (données fictives)
+/demo/
