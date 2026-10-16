@@ -71,6 +71,7 @@ def test_F02_demo_charge_associations_membres_engins_et_roles(debug):
     engins = Moto.objects.filter(num_chassie__startswith='DEMO')
     assert engins.count() == 12 and set(engins.values_list('type_engin', flat=True)) <= {'moto', 'tricycle'}
     assert all(e.jeton_qr and e.numero for e in engins)
+    assert all(e.proprietaire.qualite in ('PROPRIETAIRE', 'MOTARD ET PROPRIETAIRE') for e in engins)  # propriétaire d'un engin : jamais « motard » seul
     assert Communique.objects.filter(titre__startswith='[DEMO]').count() == 4
     assert {n.role for n in Nomination.objects.filter(active=True, compte__username__startswith='demo.')} == {'PR', 'VN', 'VP', 'VA', 'AT', 'VI', 'ED'}
     assert TarifFrais.objects.filter(decision_reference__startswith='[DEMO]').count() == 5

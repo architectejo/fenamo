@@ -58,6 +58,7 @@ GROUPES = ['Motocyclistes', 'Taximen', 'Motards', 'Conducteurs de moto']
 QUALIFICATIFS = ['Unis', 'Solidaires', 'du Progrès', 'de la Paix', 'Fraternels', 'Debout']
 MARQUES = [('TVS', 'Rouge'), ('Bajaj', 'Noire'), ('Haojue', 'Bleue'), ('Yamaha', 'Noire'), ('Honda', 'Rouge'), ('Lifan', 'Verte')]
 TARIFS_DEMO = [('enregistrement', 50000), ('adhesion', 25000), ('carte', 5000), ('numerotation', 10000), ('cotisation', 12000)]
+QUALITES_PROPRIETAIRE = ('PROPRIETAIRE', 'MOTARD ET PROPRIETAIRE')  # valeurs du formulaire de membre
 QUALITES = ['fondateur', 'cofondateur', 'effectif', 'sympathisant', 'honneur']
 # Cycles : tous les états sont présents dès qu'il y a assez de lignes ; l'ordre est mélangé par la graine.
 ETATS_ASSOCIATION = ['actif', 'actif', 'actif', 'valide_province', 'saisi', 'renvoye']
@@ -329,7 +330,11 @@ def _engins(gen, membres, n, agent, bilan):
         donnees = {'num_plaque': f'DM{k:04d}ZZ', 'num_moteur': f'{PREFIXE}-MO-{k:05d}', 'num_chassie': f'{PREFIXE}-CH-{k:05d}',
                    'marque': marque, 'couleur': couleur, 'etat': etat, 'is_delete': etat == 'supprime',
                    'type_engin': 'tricycle' if rng.random() < 0.25 else 'moto'}
-        engin = enregistrer_engin(rng.choice(proprietaires), agent, donnees)
+        proprietaire = rng.choice(proprietaires)
+        engin = enregistrer_engin(proprietaire, agent, donnees)
+        if proprietaire.qualite not in QUALITES_PROPRIETAIRE:  # qui possède un engin est propriétaire (ou motard et propriétaire), jamais « motard » seul
+            proprietaire.qualite = rng.choice(QUALITES_PROPRIETAIRE)
+            Membre.objects.filter(pk=proprietaire.pk).update(qualite=proprietaire.qualite)
         if etat == 'a_renouveler':  # identification annuelle échue
             Moto.objects.filter(pk=engin.pk).update(abonnement=aujourdhui - timedelta(days=rng.randrange(10, 200)))
     bilan.compter('engins', n)
