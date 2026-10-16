@@ -2,7 +2,7 @@
 
 Vues minces : les règles sont dans ``coptapp.services.paiement`` (montant calculé par le serveur, signature du rappel, revérification chez le
 fournisseur, idempotence). Ordre des contrôles : verrou F-07 (503) -> clé (401) -> débit (429) -> méthode (405) -> données réelles (403 inactif)
--> F-65 éteint (403 paiement_inactif) -> corps (413, 400) -> limite par référence (429, comptée avant la recherche : voir ``views_depots``)
+-> F-65 éteint (403 paiement_inactif) -> corps (413, 400) -> limites par couple et par échecs (429, lues avant la recherche : voir ``views_depots``)
 -> introuvable (404) -> conflits (409), téléphone (422), fournisseur (502)."""
 import logging
 
@@ -13,13 +13,13 @@ from django.views.decorators.csrf import csrf_exempt
 from api import reponses, serialiseurs
 from api.decorateurs import cle_site_requise
 from api.services import depots
-from api.views_depots import CorpsIllisible, _champ_texte, corps_json_ou_formulaire
+from api.views_depots import LIMITE_ECHECS_PAR_REFERENCE, CorpsIllisible, _champ_texte, corps_json_ou_formulaire
 from coptapp.services import adhesion as service_adhesion
 from coptapp.services import paiement as service_paiement
 
 logger = logging.getLogger('api.paiement')
 
-LIMITE_PAIEMENT_PAR_HEURE = 5  # initiations par référence d'adhésion
+LIMITE_PAIEMENT_PAR_HEURE = 5  # initiations par couple (référence d'adhésion, e-mail)
 CORPS_PAIEMENT_MAX = 2_000
 CORPS_RAPPEL_MAX = 10_000
 ACCUSE_PAIEMENT = ("Demande de paiement envoyée : confirmez-la sur votre téléphone (mobile money). "
@@ -35,7 +35,7 @@ def paiement(request):
     """Initie le paiement des frais d'une demande d'adhésion ``{reference_adhesion, mail, telephone}``. Le MONTANT est calculé par le serveur
     (tarifs F-66) : aucun montant n'est lu dans la requête. 202 ``{statut: en_attente, reference, montant, devise, detail}`` ; 403
     ``paiement_inactif`` (F-65 éteint, avant le corps) ; 400 par champ ; 404 identique si référence inconnue ou e-mail non concordant ; 409
-    déjà payé ou paiement en cours ; 422 numéro de téléphone ; 429 par référence ; 502 fournisseur ; 503 ``indisponible`` (aucun tarif fixé)."""
+    déjà payé ou paiement en cours ; 422 numéro de téléphone ; 429 par couple (référence, e-mail) ou par référence après 30 échecs 404 ; 502 fournisseur ; 503 ``indisponible`` (aucun tarif fixé)."""
     try:
         donnees = corps_json_ou_formulaire(request, CORPS_PAIEMENT_MAX)
     except RequestDataTooBig:
@@ -48,12 +48,15 @@ def paiement(request):
     telephone = _champ_texte(donnees, 'telephone', 40, erreurs)
     if erreurs:
         return reponses.champs_invalides(erreurs)
-    attente = depots.limiter('paiement', ''.join(reference.split()).upper(), LIMITE_PAIEMENT_PAR_HEURE)
+    cle_reference = ''.join(reference.split()).upper()
+    attente = depots.attente_max(depots.limiter('paiement', depots.couple(reference, mail), LIMITE_PAIEMENT_PAR_HEURE),
+                                 depots.echecs_atteints('paiement-echecs', cle_reference, LIMITE_ECHECS_PAR_REFERENCE))
     if attente is not None:
         return reponses.erreur(429, 'Trop de tentatives de paiement : réessayez plus tard.', Retry_After=attente)
     try:
         initie = service_adhesion.initier_paiement_adhesion(reference, mail, telephone)
     except service_adhesion.DemandeIntrouvable:
+        depots.noter_echec('paiement-echecs', cle_reference)
         return reponses.introuvable()
     except service_paiement.PaiementDesactive:  # éteint entre le contrôle du décorateur et l'initiation
         return reponses.paiement_inactif()

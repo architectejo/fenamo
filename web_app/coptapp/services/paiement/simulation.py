@@ -36,7 +36,8 @@ class FournisseurSimulation(Fournisseur):
 
     def verifier(self, paiement):
         if paiement.issue_simulee in ('reussi', 'echoue'):
-            return EtatFournisseur(paiement.issue_simulee, montant=paiement.montant, devise=paiement.devise)
+            return EtatFournisseur(paiement.issue_simulee, montant=paiement.montant, devise=paiement.devise,
+                                   reference=paiement.reference)
         return EtatFournisseur('en_attente')
 
     def lire_rappel(self, corps, entetes):

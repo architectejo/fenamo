@@ -19,7 +19,7 @@ Statut : le 503 « suspendu » et la santé sont **implémentés et testés** (`
 | 413 | Corps de dépôt trop volumineux | `{"detail": "Requête trop volumineuse."}` |
 | 404 | Identifiant, numéro ou jeton QR inconnu (même réponse pour « n'existe pas » et « non public ») | `{"detail": "Introuvable."}` |
 | 405 | Méthode non permise | `{"detail": "…"}` |
-| 429 | Limite de débit dépassée | `{"detail": "Trop de requêtes."}` + en-tête `Retry-After` (secondes) |
+| 429 | Limite de débit dépassée, ou limite par expéditeur d'un dépôt (suivi et paiement : par couple référence + e-mail, et par référence après 30 échecs 404 par heure ; adhésion : par e-mail et par numéro d'acte) | `{"detail": "Trop de requêtes."}` (ou le message propre au dépôt) + en-tête `Retry-After` (secondes) |
 | 503 | **Application verrouillée (F-07)** | voir ci-dessous |
 | 503 | Aucun tarif fixé pour les frais (paiement) : **pas** le verrou, `statut` vaut `indisponible` | `{"statut": "indisponible", "detail": "…"}` |
 

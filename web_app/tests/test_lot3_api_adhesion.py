@@ -56,7 +56,7 @@ def suivre(client, cle, reference, mail_, json_=True):
 
 # ---------------------------------------------------------------- nominal
 
-def test_nominal_201_cree_une_association_saisie_rattachee_a_l_antenne(client, cle, monde, django_capture_on_commit_callbacks):
+def test_S04_nominal_201_cree_une_association_saisie_rattachee_a_l_antenne(client, cle, monde, django_capture_on_commit_callbacks):
     avant = Notification.objects.count()
     with django_capture_on_commit_callbacks(execute=True):
         r = deposer(client, cle)
@@ -70,13 +70,13 @@ def test_nominal_201_cree_une_association_saisie_rattachee_a_l_antenne(client, c
     assert [m.to for m in mail.outbox] == [[MAIL.lower()]]  # accusé au demandeur
 
 
-def test_reponse_sans_echo_des_donnees_saisies(client, cle, monde):
+def test_S04_reponse_sans_echo_des_donnees_saisies(client, cle, monde):
     brut = deposer(client, cle).content.decode()
     for saisi in ('Association Fictive', 'AFT', 'F92-2026-001', 'Avenue fictive', 'Responsable', '812345678', 'example.invalid', 'PU-A1'):
         assert saisi not in brut
 
 
-def test_champs_inconnus_ignores_jamais_ecrits(client, cle, monde):
+def test_S04_champs_inconnus_ignores_jamais_ecrits(client, cle, monde):
     r = deposer(client, cle, etat='actif', slug='pirate', reference_suivi='ADH-PIRATE0001', statut_charte='active', is_staff='1', origine='interne',
                 province=str(monde['p2'].pk), id='1')
     a = AssociationMembre.objects.get(reference_suivi=corps(r)['reference'])
@@ -84,14 +84,14 @@ def test_champs_inconnus_ignores_jamais_ecrits(client, cle, monde):
     assert a.reference_suivi != 'ADH-PIRATE0001'
 
 
-def test_piece_de_paiement_facultative_acceptee(client, cle, monde):
+def test_S04_piece_de_paiement_facultative_acceptee(client, cle, monde):
     assert deposer(client, cle, piece_paiement=pdf('c.pdf')).status_code == 201
     assert AssociationMembre.objects.get().piece_paiement
 
 
 # ---------------------------------------------------------------- validation : 400 par champ
 
-def test_formulaire_vide_400_tous_les_champs_en_erreur(client, cle, monde):
+def test_S04_formulaire_vide_400_tous_les_champs_en_erreur(client, cle, monde):
     r = client.post(URL, {}, HTTP_X_SITE_KEY=cle)
     c = corps(r)
     assert r.status_code == 400
@@ -112,27 +112,27 @@ def test_formulaire_vide_400_tous_les_champs_en_erreur(client, cle, monde):
     ({'piece_statuts': SimpleUploadedFile('a.pdf', b'ceci est du texte', content_type='application/pdf')}, 'piece_statuts'),  # type réel
     ({'piece_inconnue': pdf('z.pdf')}, 'piece_inconnue'),
 ])
-def test_validation_400_par_champ(client, cle, monde, surcharge, champ):
+def test_S04_validation_400_par_champ(client, cle, monde, surcharge, champ):
     r = deposer(client, cle, **surcharge)
     assert r.status_code == 400 and champ in corps(r) and isinstance(corps(r)[champ], list), corps(r)
     assert not AssociationMembre.objects.exists()
 
 
-def test_coordination_et_antenne_jamais_par_cle_primaire(client, cle, monde):
+def test_S04_coordination_et_antenne_jamais_par_cle_primaire(client, cle, monde):
     r = deposer(client, cle, coordination=str(monde['p1'].pk), antenne=str(monde['a1'].pk))
     assert r.status_code == 400 and {'coordination', 'antenne'} <= set(corps(r))
 
 
-def test_code_de_coordination_insensible_a_la_casse(client, cle, monde):
+def test_S04_code_de_coordination_insensible_a_la_casse(client, cle, monde):
     assert deposer(client, cle, coordination='pu').status_code == 201
 
 
 @pytest.mark.parametrize('valeur,attendu', [('on', 201), ('1', 201), ('TRUE', 201), ('0', 400), ('', 400)])
-def test_charte_acceptee_formats_de_case_a_cocher(client, cle, monde, valeur, attendu):
+def test_S04_charte_acceptee_formats_de_case_a_cocher(client, cle, monde, valeur, attendu):
     assert deposer(client, cle, charte_acceptee=valeur).status_code == attendu
 
 
-def test_ouvert_le_absent_expire_futur_ou_trop_rapide(client, cle, monde):
+def test_S04_ouvert_le_absent_expire_futur_ou_trop_rapide(client, cle, monde):
     assert 'ouvert_le' in corps(deposer(client, cle, ouvert_le=None))
     assert 'ouvert_le' in corps(deposer(client, cle, ouvert_le='abc'))
     assert 'ouvert_le' in corps(deposer(client, cle, ouvert_le=str(time.time() - 90000)))
@@ -141,12 +141,12 @@ def test_ouvert_le_absent_expire_futur_ou_trop_rapide(client, cle, monde):
     assert r.status_code == 400 and 'non_field_errors' in corps(r) and not AssociationMembre.objects.exists()
 
 
-def test_corps_json_ou_non_multipart_400(client, cle, monde):
+def test_S04_corps_json_ou_non_multipart_400(client, cle, monde):
     r = client.post(URL, json.dumps({'nom': 'x'}), content_type='application/json', HTTP_X_SITE_KEY=cle)
     assert r.status_code == 400 and 'non_field_errors' in corps(r)
 
 
-def test_corps_trop_gros_413_avant_toute_lecture(client, cle, monde, settings):
+def test_S04_corps_trop_gros_413_avant_toute_lecture(client, cle, monde, settings):
     settings.UPLOAD_PIECES_ASSOCIATION_TOTAL_MAX_MO = 0.01
     r = deposer(client, cle, piece_statuts=pdf('a.pdf', PDF + b'0' * 3_000_000))
     assert r.status_code == 413 and corps(r) == {'detail': 'Requête trop volumineuse.'}
@@ -155,7 +155,7 @@ def test_corps_trop_gros_413_avant_toute_lecture(client, cle, monde, settings):
 
 # ---------------------------------------------------------------- 409, limites, piège
 
-def test_409_numero_d_acte_deja_enregistre_structure_par_champ(client, cle, monde):
+def test_S04_409_numero_d_acte_deja_enregistre_structure_par_champ(client, cle, monde):
     assert deposer(client, cle).status_code == 201
     r = deposer(client, cle, mail='autre@example.invalid', nom='Autre')
     assert r.status_code == 409 and corps(r) == {'num_acte': ["Ce numéro d'acte est déjà enregistré."]}
@@ -163,7 +163,7 @@ def test_409_numero_d_acte_deja_enregistre_structure_par_champ(client, cle, mond
     assert deposer(client, cle, mail='autre@example.invalid', num_acte='f92-2026-001 ').status_code == 409  # casse et espaces
 
 
-def test_429_au_quatrieme_depot_du_meme_email(client, cle, monde):
+def test_S04_429_au_quatrieme_depot_du_meme_email(client, cle, monde):
     for i in range(3):
         assert deposer(client, cle, num_acte=f'A-{i}', sigle=f'S{i}').status_code == 201
     r = deposer(client, cle, num_acte='A-9', sigle='S9')
@@ -172,27 +172,27 @@ def test_429_au_quatrieme_depot_du_meme_email(client, cle, monde):
     assert deposer(client, cle, num_acte='B-1', mail='autre@example.invalid').status_code == 201  # un autre e-mail passe
 
 
-def test_429_par_numero_d_acte_meme_avec_des_emails_differents(client, cle, monde):
+def test_S04_429_par_numero_d_acte_meme_avec_des_emails_differents(client, cle, monde):
     for i in range(3):
         assert deposer(client, cle, mail=f'm{i}@example.invalid').status_code in (201, 409)  # 1 création puis 409 : tous comptés
     r = deposer(client, cle, mail='m9@example.invalid')
     assert r.status_code == 429
 
 
-def test_les_depots_invalides_ne_comptent_pas_dans_la_limite_par_expediteur(client, cle, monde):
+def test_S04_les_depots_invalides_ne_comptent_pas_dans_la_limite_par_expediteur(client, cle, monde):
     for _ in range(5):
         assert deposer(client, cle, nom='').status_code == 400
     assert deposer(client, cle).status_code == 201
 
 
-def test_limite_de_debit_de_la_cle_429_avant_methode_et_corps(client, cle, monde, settings):
+def test_S04_limite_de_debit_de_la_cle_429_avant_methode_et_corps(client, cle, monde, settings):
     settings.SITE_API_LIMITE_POST = 1
     assert deposer(client, cle, nom='').status_code == 400
     assert deposer(client, cle).status_code == 429
     assert client.put(URL, HTTP_X_SITE_KEY=cle).status_code == 429  # le seau POST est épuisé : 429 avant 405
 
 
-def test_champ_piege_rempli_faux_succes_sans_rien_enregistrer(client, cle, monde):
+def test_S04_champ_piege_rempli_faux_succes_sans_rien_enregistrer(client, cle, monde):
     r = deposer(client, cle, site_web='http://spam.example', nom='')  # même invalide : pas de 400 qui renseignerait le robot
     c = corps(r)
     assert r.status_code == 201 and set(c) == {'statut', 'reference', 'detail'} and c['reference'].startswith('ADH-') and len(c['reference']) == 14
@@ -202,7 +202,7 @@ def test_champ_piege_rempli_faux_succes_sans_rien_enregistrer(client, cle, monde
 
 # ---------------------------------------------------------------- XSS
 
-def test_xss_html_retire_des_champs_texte(client, cle, monde):
+def test_S04_xss_html_retire_des_champs_texte(client, cle, monde):
     r = deposer(client, cle, nom='<script>alert(1)</script>Alpha <b>Gras</b>', sigle='<img src=x onerror=alert(1)>AL', ville_siege='<i>Kin</i>',
                 nom_responsable='Jean <script>x</script>')
     assert r.status_code == 201
@@ -214,21 +214,21 @@ def test_xss_html_retire_des_champs_texte(client, cle, monde):
 
 # ---------------------------------------------------------------- clé, méthode, verrou, mode exemple, ordre
 
-def test_cle_absente_ou_invalide_401_rien_enregistre(client, cle, monde):
+def test_S04_cle_absente_ou_invalide_401_rien_enregistre(client, cle, monde):
     assert deposer(client).status_code == 401
     assert deposer(client, cle[:-3] + 'xyz').status_code == 401
     assert not AssociationMembre.objects.exists()
 
 
 @pytest.mark.parametrize('url', [URL, URL_SUIVI])
-def test_methodes_autres_que_post_405(client, cle, url):
+def test_S04_methodes_autres_que_post_405(client, cle, url):
     for methode in ('get', 'put', 'delete'):
         r = getattr(client, methode)(url, HTTP_X_SITE_KEY=cle)
         assert r.status_code == 405 and r['Allow'] == 'POST'
 
 
 @pytest.mark.parametrize('url', [URL, URL_SUIVI])
-def test_application_verrouillee_503_rien_enregistre(client, jeu, cle, monde, url):
+def test_S04_application_verrouillee_503_rien_enregistre(client, jeu, cle, monde, url):
     verrouiller(jeu)
     avant = AssociationMembre.objects.count()
     for entetes in ({}, {'HTTP_X_SITE_KEY': cle}):
@@ -238,7 +238,7 @@ def test_application_verrouillee_503_rien_enregistre(client, jeu, cle, monde, ur
 
 
 @pytest.mark.parametrize('url', [URL, URL_SUIVI])
-def test_mode_exemple_403_inactif_avant_le_corps(client, cle, monde, url):
+def test_S04_mode_exemple_403_inactif_avant_le_corps(client, cle, monde, url):
     regler(donnees_reelles_actif=False)
     r = client.post(url, {}, HTTP_X_SITE_KEY=cle)  # corps invalide : le 403 passe avant le 400
     assert r.status_code == 403 and corps(r) == {'statut': 'inactif', 'detail': 'Données réelles désactivées.'}
@@ -252,7 +252,7 @@ def demande(client, cle, monde):
     return corps(deposer(client, cle))['reference']
 
 
-def test_suivi_nominal_champs_exacts(client, cle, demande):
+def test_S05_suivi_nominal_champs_exacts(client, cle, demande):
     r = suivre(client, cle, demande, MAIL)
     assert r.status_code == 200 and r['Cache-Control'] == 'no-store' and 'Set-Cookie' not in r.headers
     c = corps(r)
@@ -262,18 +262,18 @@ def test_suivi_nominal_champs_exacts(client, cle, demande):
     assert suivre(client, cle, demande.lower() + ' ', MAIL.upper(), json_=False).status_code == 200  # casse et formulaire encodé
 
 
-def test_suivi_404_identique_reference_inconnue_et_mauvais_mail(client, cle, demande):
+def test_S05_suivi_404_identique_reference_inconnue_et_mauvais_mail(client, cle, demande):
     inconnue = suivre(client, cle, 'ADH-INCONNUE00', MAIL)
     mauvais = suivre(client, cle, demande, 'autre@example.invalid')
     assert inconnue.status_code == mauvais.status_code == 404 and corps(inconnue) == corps(mauvais) == {'detail': 'Introuvable.'}
     assert inconnue.content == mauvais.content
 
 
-def test_suivi_ne_montre_que_l_etat_public(client, cle, demande):
+def test_S05_suivi_ne_montre_que_l_etat_public(client, cle, demande):
     a = AssociationMembre.objects.get()
     AssociationMembre.objects.filter(pk=a.pk).update(etat='renvoye', motif_renvoi='Statuts illisibles')
     c = corps(suivre(client, cle, demande, MAIL))
-    assert (c['etat'], c['niveau'], c['motif']) == ('renvoyee', 'antenne', 'Statuts illisibles')
+    assert (c['etat'], c['niveau'], c['motif']) == ('renvoyee', 'demandeur', 'Statuts illisibles')
     AssociationMembre.objects.filter(pk=a.pk).update(etat='valide_province', motif_renvoi='')
     assert corps(suivre(client, cle, demande, MAIL))['etat'] == 'en_verification'
     AssociationMembre.objects.filter(pk=a.pk).update(etat='actif')
@@ -284,7 +284,7 @@ def test_suivi_ne_montre_que_l_etat_public(client, cle, demande):
         assert interdit not in brut
 
 
-def test_suivi_demande_interne_ou_supprimee_introuvable(client, cle, demande):
+def test_S05_suivi_demande_interne_ou_supprimee_introuvable(client, cle, demande):
     AssociationMembre.objects.filter(reference_suivi=demande).update(etat='supprime')
     assert suivre(client, cle, demande, MAIL).status_code == 404
     AssociationMembre.objects.filter(reference_suivi=demande).update(etat='saisi', origine='interne')
@@ -294,25 +294,44 @@ def test_suivi_demande_interne_ou_supprimee_introuvable(client, cle, demande):
 @pytest.mark.parametrize('donnees,champ', [({'mail': MAIL}, 'reference'), ({'reference': 'ADH-X'}, 'mail'), ({'reference': ['a'], 'mail': MAIL}, 'reference'),
                                            ({'reference': 'x' * 31, 'mail': MAIL}, 'reference'), ({'reference': 'A', 'mail': 'x' * 255}, 'mail'),
                                            ({'reference': {'a': 1}, 'mail': 5}, 'reference')])
-def test_suivi_400_par_champ(client, cle, monde, donnees, champ):
+def test_S05_suivi_400_par_champ(client, cle, monde, donnees, champ):
     r = client.post(URL_SUIVI, json.dumps(donnees), content_type='application/json', HTTP_X_SITE_KEY=cle)
     assert r.status_code == 400 and champ in corps(r) and isinstance(corps(r)[champ], list)
 
 
-def test_suivi_corps_illisible_ou_trop_gros(client, cle, monde):
+def test_S05_suivi_corps_illisible_ou_trop_gros(client, cle, monde):
     assert client.post(URL_SUIVI, '[1,2]', content_type='application/json', HTTP_X_SITE_KEY=cle).status_code == 400
     assert client.post(URL_SUIVI, '{pas du json', content_type='application/json', HTTP_X_SITE_KEY=cle).status_code == 400
     r = client.post(URL_SUIVI, json.dumps({'reference': 'a', 'mail': 'a' * 5000}), content_type='application/json', HTTP_X_SITE_KEY=cle)
     assert r.status_code == 413
 
 
-def test_suivi_429_par_reference_comptee_avant_la_recherche(client, cle, demande):
+def test_S05_suivi_429_par_couple_reference_email_compte_avant_la_recherche(client, cle, demande):
     for _ in range(10):
         assert suivre(client, cle, demande, 'essai@example.invalid').status_code == 404
-    r = suivre(client, cle, demande, MAIL)  # même le bon e-mail : la référence est verrouillée pour l'heure
+    r = suivre(client, cle, demande, 'essai@example.invalid')  # même couple : verrouillé pour l'heure
     assert r.status_code == 429 and int(r['Retry-After']) >= 1
+    assert suivre(client, cle, demande, MAIL).status_code == 200  # un tiers ne bloque PAS le propriétaire de la référence
+    assert suivre(client, cle, 'ADH-AUTRE00000', 'essai@example.invalid').status_code == 404  # une autre référence n'est pas touchée
+
+
+def test_S05_suivi_frein_aux_essais_d_emails_differents_sur_une_reference_existante(client, cle, demande, settings):
+    settings.SITE_API_LIMITE_POST = 1000  # la limite de débit de la clé ne doit pas masquer celle de la référence
+    from api.views_depots import LIMITE_ECHECS_PAR_REFERENCE
+    for i in range(LIMITE_ECHECS_PAR_REFERENCE):
+        assert suivre(client, cle, demande, f'essai{i}@example.invalid').status_code == 404
+    r = suivre(client, cle, demande, 'encore-un-autre@example.invalid')
+    assert r.status_code == 429 and int(r['Retry-After']) >= 1
+    assert suivre(client, cle, demande, MAIL).status_code == 429  # le frein est avant la recherche : même le bon e-mail attend
     assert suivre(client, cle, 'ADH-AUTRE00000', MAIL).status_code == 404  # une autre référence n'est pas touchée
 
 
-def test_suivi_et_adhesion_sans_cle_401(client, demande):
+def test_S05_suivi_les_succes_ne_comptent_pas_dans_le_frein_par_reference(client, cle, demande):
+    from api.views_depots import LIMITE_SUIVI_PAR_HEURE
+    for _ in range(LIMITE_SUIVI_PAR_HEURE):
+        assert suivre(client, cle, demande, MAIL).status_code == 200
+    assert suivre(client, cle, demande, 'essai@example.invalid').status_code == 404  # aucun échec noté : le frein par référence est vierge
+
+
+def test_S05_suivi_et_adhesion_sans_cle_401(client, demande):
     assert client.post(URL_SUIVI, json.dumps({'reference': demande, 'mail': MAIL}), content_type='application/json').status_code == 401

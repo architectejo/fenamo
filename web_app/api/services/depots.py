@@ -26,7 +26,7 @@ def empreinte(valeur):
 def limiter(portee, valeur, maximum, fenetre=FENETRE, maintenant=None):
     """Compte un essai de `valeur` dans `portee` ; None s'il passe, sinon les secondes à attendre (``Retry-After``)."""
     maintenant = maintenant or time.time()
-    cle = f'site-depot:{portee}:{empreinte(valeur)}:{int(maintenant // fenetre)}'
+    cle = _cle(portee, valeur, fenetre, maintenant)
     cache = caches['limites']
     try:
         cache.add(cle, 0, fenetre + 5)
@@ -37,6 +37,40 @@ def limiter(portee, valeur, maximum, fenetre=FENETRE, maintenant=None):
     if compte > maximum:
         return max(1, int(fenetre - maintenant % fenetre) + 1)
     return None
+
+
+def _cle(portee, valeur, fenetre, maintenant):
+    return f'site-depot:{portee}:{empreinte(valeur)}:{int(maintenant // fenetre)}'
+
+
+def couple(reference, mail):
+    """Valeur de limite pour un COUPLE (référence, e-mail) : un tiers qui connaît une référence ne peut pas épuiser le compteur de son
+    propriétaire, qui n'est atteint qu'avec le même e-mail."""
+    return '|'.join((''.join(str(reference).split()).upper(), str(mail).strip().casefold()))
+
+
+def echecs_atteints(portee, valeur, maximum, fenetre=FENETRE, maintenant=None):
+    """Lecture seule : None si `valeur` a fait moins de `maximum` échecs dans `portee` ; sinon les secondes à attendre. Frein aux essais
+    d'e-mails sur UNE référence existante : seuls les échecs (404) comptent, jamais les succès ni les essais d'un autre couple."""
+    maintenant = maintenant or time.time()
+    try:
+        compte = caches['limites'].get(_cle(portee, valeur, fenetre, maintenant), 0)
+    except DatabaseError as erreur:
+        logger.error("Limite d'échecs indisponible (%s) : requête acceptée.", erreur)
+        return None
+    return max(1, int(fenetre - maintenant % fenetre) + 1) if compte >= maximum else None
+
+
+def noter_echec(portee, valeur, fenetre=FENETRE, maintenant=None):
+    """Compte un échec (404) de `valeur` dans `portee`."""
+    maintenant = maintenant or time.time()
+    cle = _cle(portee, valeur, fenetre, maintenant)
+    cache = caches['limites']
+    try:
+        cache.add(cle, 0, fenetre + 5)
+        cache.incr(cle)
+    except (DatabaseError, ValueError) as erreur:
+        logger.error("Limite d'échecs indisponible (%s).", erreur)
 
 
 def attente_max(*attentes):

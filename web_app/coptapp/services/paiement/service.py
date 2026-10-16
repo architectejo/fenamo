@@ -155,6 +155,27 @@ def _appliquer(paiement_id, etat, motif=''):
         return paiement
 
 
+def _concordance(paiement, etat):
+    """Compare le « réussi » du fournisseur au Paiement : ``'ok'``, ``'different'`` (une valeur fournie ne concorde pas) ou ``'incomplet'``
+    (montant, devise ou référence absent : un succès doit tout porter)."""
+    valeurs = ((etat.montant, paiement.montant), (etat.devise, paiement.devise), (etat.reference, paiement.reference))
+    if any(recu is not None and recu != attendu for recu, attendu in valeurs):
+        return 'different'
+    if any(recu is None for recu, _attendu in valeurs):
+        return 'incomplet'
+    return 'ok'
+
+
+def _laisser_en_attente(paiement, motif):
+    """Succès non prouvé : l'état ne change pas, une ligne de journal explique pourquoi (la relance périodique réessaie, puis l'expiration)."""
+    journal.warning('Paiement %s : %s', paiement.reference, motif)
+    with transaction.atomic():
+        courant = Paiement.objects.select_for_update().select_related('association__antenne__coordination').get(pk=paiement.pk)
+        if courant.statut not in TERMINAUX:
+            _journaliser(courant, {'statut': courant.statut}, {'statut': courant.statut}, motif)
+        return courant
+
+
 def confirmer_paiement(paiement):
     """Revérifie `paiement` (instance ou référence interne) AUPRÈS DU FOURNISSEUR puis applique le résultat. Idempotent.
 
@@ -167,10 +188,13 @@ def confirmer_paiement(paiement):
     if paiement.statut in TERMINAUX:
         return paiement
     etat = obtenir_fournisseur(paiement.fournisseur).verifier(paiement)
-    if etat.etat == 'reussi' and ((etat.montant is not None and etat.montant != paiement.montant)
-                                  or (etat.devise is not None and etat.devise != paiement.devise)):
-        journal.warning('Paiement %s : montant ou devise du fournisseur différents de ceux du serveur', paiement.reference)
-        return _appliquer(paiement.pk, 'echoue', 'Montant ou devise différents de ceux attendus : paiement refusé.')
+    if etat.etat == 'reussi':
+        refus = _concordance(paiement, etat)
+        if refus == 'different':
+            journal.warning('Paiement %s : montant, devise ou référence du fournisseur différents de ceux du serveur', paiement.reference)
+            return _appliquer(paiement.pk, 'echoue', 'Montant, devise ou référence différents de ceux attendus : paiement refusé.')
+        if refus == 'incomplet':
+            return _laisser_en_attente(paiement, 'Confirmation du fournisseur sans montant, devise ou référence : paiement laissé en attente.')
     if etat.etat in ('reussi', 'echoue'):
         return _appliquer(paiement.pk, etat.etat)
     return Paiement.objects.get(pk=paiement.pk)

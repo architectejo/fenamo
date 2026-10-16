@@ -5,6 +5,7 @@ et authentifier un rappel entrant). Le service (``service.py``) ne dépend que d
 ne touche que l'adaptateur.
 """
 from dataclasses import dataclass
+from decimal import Decimal
 from typing import Optional
 
 from django.conf import settings
@@ -21,10 +22,12 @@ class Initiation:
 
 @dataclass(frozen=True)
 class EtatFournisseur:
-    """Etat d'un paiement vu par le fournisseur. ``montant`` et ``devise`` (si fournis) sont comparés à ceux du serveur."""
+    """Etat d'un paiement vu par le fournisseur. Un état « reussi » n'est accepté que si ``montant``, ``devise`` ET ``reference`` (référence
+    INTERNE renvoyée par le fournisseur) sont fournis et concordent avec le Paiement (voir ``service.confirmer_paiement``)."""
     etat: str
-    montant: Optional[int] = None
+    montant: Optional[Decimal] = None
     devise: Optional[str] = None
+    reference: Optional[str] = None
 
 
 @dataclass(frozen=True)

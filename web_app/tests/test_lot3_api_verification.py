@@ -18,7 +18,7 @@ def _sans_date(c):
 
 # ---------------------------------------------------------------- nominal
 
-def test_membre_par_identifiant_champs_exacts(client, cle, monde):
+def test_S03_membre_par_identifiant_champs_exacts(client, cle, monde):
     r = get(client, f"verifier/membre/{monde['membre'].identifiant_mbr}/", cle)
     assert r.status_code == 200 and r['Cache-Control'] == 'no-store' and 'Set-Cookie' not in r.headers
     c = corps(r)
@@ -28,12 +28,12 @@ def test_membre_par_identifiant_champs_exacts(client, cle, monde):
         'Membre Fictif', 'AFI', 'Province Un', 'PK-01')
 
 
-def test_membre_par_jeton_et_identifiant_en_minuscules(client, cle, monde):
+def test_S03_membre_par_jeton_et_identifiant_en_minuscules(client, cle, monde):
     assert corps(get(client, f"verifier/membre/{monde['membre'].jeton_qr}/", cle))['donnees']['nom'] == 'Membre Fictif'
     assert get(client, f"verifier/membre/{monde['membre'].identifiant_mbr.lower()}/", cle).status_code == 200
 
 
-def test_engin_par_numero_et_par_jeton(client, cle, monde):
+def test_S03_engin_par_numero_et_par_jeton(client, cle, monde):
     for x in ('001PU', '001pu', monde['moto'].jeton_qr):
         r = get(client, f'verifier/engin/{x}/', cle)
         assert r.status_code == 200, x
@@ -45,7 +45,7 @@ def test_engin_par_numero_et_par_jeton(client, cle, monde):
 # ---------------------------------------------------------------- champs interdits, champ par champ
 
 @pytest.mark.parametrize('champ,valeur', sorted((k, str(v)) for k, v in SENTINELLES.items()))
-def test_champ_interdit_absent_membre_et_engin(client, cle, monde, champ, valeur):
+def test_S03_champ_interdit_absent_membre_et_engin(client, cle, monde, champ, valeur):
     for chemin in (f"verifier/membre/{monde['membre'].identifiant_mbr}/", f"verifier/membre/{monde['membre'].jeton_qr}/", 'verifier/engin/001PU/'):
         brut = aplatir(corps(get(client, chemin, cle)))
         assert valeur not in brut and champ not in corps(get(client, chemin, cle))['donnees'], (chemin, champ)
@@ -54,12 +54,12 @@ def test_champ_interdit_absent_membre_et_engin(client, cle, monde, champ, valeur
 @pytest.mark.parametrize('cle_interdite', ['telephone', 'phone', 'mail', 'email', 'adresse', 'date_naissance', 'lieux_naissance', 'nom_pere', 'nom_mere',
                                            'etat_civil', 'numero_carte_d_electeur', 'permis', 'brevet', 'password', 'jeton_qr', 'jeton', 'pk', 'id',
                                            'user', 'famille', 'paiement', 'piece', 'num_moteur', 'num_chassie', 'historique'])
-def test_cle_interdite_jamais_presente(client, cle, monde, cle_interdite):
+def test_S03_cle_interdite_jamais_presente(client, cle, monde, cle_interdite):
     for chemin in (f"verifier/membre/{monde['membre'].identifiant_mbr}/", 'verifier/engin/001PU/'):
         assert cle_interdite not in corps(get(client, chemin, cle))['donnees']
 
 
-def test_sentinelles_et_jetons_absents_du_corps_brut(client, cle, monde):
+def test_S03_sentinelles_et_jetons_absents_du_corps_brut(client, cle, monde):
     for chemin in (f"verifier/membre/{monde['membre'].identifiant_mbr}/", 'verifier/engin/001PU/'):
         r = get(client, chemin, cle)
         brut = r.content.decode()
@@ -69,7 +69,7 @@ def test_sentinelles_et_jetons_absents_du_corps_brut(client, cle, monde):
 
 # ---------------------------------------------------------------- 404 identique, non valide
 
-def test_404_identique_inconnu_dossier_en_cours_cle_primaire_et_mauvais_objet(client, cle, monde):
+def test_S03_404_identique_inconnu_dossier_en_cours_cle_primaire_et_mauvais_objet(client, cle, monde):
     inconnu = corps(get(client, 'verifier/membre/MBR9999999/', cle))
     assert inconnu == {'detail': 'Introuvable.'}
     Membre.objects.filter(pk=monde['membre'].pk).update(etat='saisi')
@@ -81,12 +81,12 @@ def test_404_identique_inconnu_dossier_en_cours_cle_primaire_et_mauvais_objet(cl
         assert r.status_code == 404 and corps(r) == inconnu and r['Cache-Control'] == 'no-store', chemin
 
 
-def test_engin_en_cours_404_identique(client, cle, monde):
+def test_S03_engin_en_cours_404_identique(client, cle, monde):
     Moto.objects.filter(pk=monde['moto'].pk).update(etat='saisi')
     assert corps(get(client, 'verifier/engin/001PU/', cle)) == corps(get(client, 'verifier/engin/777PU/', cle)) == {'detail': 'Introuvable.'}
 
 
-def test_non_valide_sans_aucun_autre_champ(client, cle, monde):
+def test_S03_non_valide_sans_aucun_autre_champ(client, cle, monde):
     Membre.objects.filter(pk=monde['membre'].pk).update(etat='supprime', etat_precedent='actif')
     Moto.objects.filter(pk=monde['moto'].pk).update(is_delete=True)
     for chemin in (f"verifier/membre/{monde['membre'].identifiant_mbr}/", 'verifier/engin/001PU/'):
@@ -96,25 +96,25 @@ def test_non_valide_sans_aucun_autre_champ(client, cle, monde):
         assert 'Membre Fictif' not in aplatir(c)
 
 
-def test_a_renouveler_affiche(client, cle, monde):
+def test_S03_a_renouveler_affiche(client, cle, monde):
     Membre.objects.filter(pk=monde['membre'].pk).update(etat='a_renouveler')
     assert corps(get(client, f"verifier/membre/{monde['membre'].identifiant_mbr}/", cle))['donnees']['etat'] == 'a_renouveler'
 
 
-def test_route_restreinte_caracteres_et_longueur(client, cle, monde):
+def test_S03_route_restreinte_caracteres_et_longueur(client, cle, monde):
     for x in ('a.b', 'a%20b', 'x' * 65, "MBR1'--"):
         assert get(client, f'verifier/membre/{x}/', cle).status_code == 404
     assert not VerificationPublique.objects.exists()  # rejeté par la route : jamais jusqu'au service
 
 
-def test_xss_dans_identifiant_jamais_reflete(client, cle, monde):
+def test_S03_xss_dans_identifiant_jamais_reflete(client, cle, monde):
     r = get(client, 'verifier/membre/%3Cscript%3E/', cle)
     assert r.status_code == 404 and '<script>' not in r.content.decode()
 
 
 # ---------------------------------------------------------------- comptage et alerte
 
-def test_chaque_appel_compte_sans_ip_ni_valeur(client, cle, monde):
+def test_S03_chaque_appel_compte_sans_ip_ni_valeur(client, cle, monde):
     get(client, f"verifier/membre/{monde['membre'].identifiant_mbr}/", cle)
     get(client, 'verifier/engin/001PU/', cle)
     get(client, 'verifier/membre/MBR9999999/', cle)
@@ -123,7 +123,7 @@ def test_chaque_appel_compte_sans_ip_ni_valeur(client, cle, monde):
         {'objet': 'inconnu', 'mode': 'identifiant', 'resultat': 'inconnu'}]
 
 
-def test_alerte_au_seuil_horaire_une_seule_fois_par_heure(client, cle, monde, settings, caplog):
+def test_S03_alerte_au_seuil_horaire_une_seule_fois_par_heure(client, cle, monde, settings, caplog):
     settings.VERIFICATION_ALERTE_INCONNU_PAR_HEURE = 3
     avant = Notification.objects.count()
     with caplog.at_level(logging.WARNING, logger='api.verification'):
@@ -137,7 +137,7 @@ def test_alerte_au_seuil_horaire_une_seule_fois_par_heure(client, cle, monde, se
     assert alerte.user_id is None and 'MBR000' not in alerte.description and '3' in alerte.description
 
 
-def test_alerte_desactivee_a_zero_et_les_trouves_ne_comptent_pas(client, cle, monde, settings):
+def test_S03_alerte_desactivee_a_zero_et_les_trouves_ne_comptent_pas(client, cle, monde, settings):
     settings.VERIFICATION_ALERTE_INCONNU_PAR_HEURE = 0
     avant = Notification.objects.count()
     for i in range(5):
@@ -153,20 +153,20 @@ def test_alerte_desactivee_a_zero_et_les_trouves_ne_comptent_pas(client, cle, mo
 # ---------------------------------------------------------------- ordre des contrôles
 
 @pytest.mark.parametrize('chemin', ['verifier/membre/MBR0000001/', 'verifier/engin/001PU/'])
-def test_cle_absente_ou_invalide_401_rien_compte(client, cle, monde, chemin):
+def test_S03_cle_absente_ou_invalide_401_rien_compte(client, cle, monde, chemin):
     assert get(client, chemin).status_code == 401
     assert get(client, chemin, cle[:-3] + 'xyz').status_code == 401
     assert not VerificationPublique.objects.exists()
 
 
 @pytest.mark.parametrize('chemin', ['verifier/membre/MBR0000001/', 'verifier/engin/001PU/'])
-def test_methodes_autres_que_get_405(client, cle, chemin):
+def test_S03_methodes_autres_que_get_405(client, cle, chemin):
     for methode in ('post', 'put', 'delete'):
         r = getattr(client, methode)(BASE + chemin, HTTP_X_SITE_KEY=cle)
         assert r.status_code == 405 and r['Allow'] == 'GET'
 
 
-def test_limite_de_debit_429_avant_tout(client, cle, monde, settings):
+def test_S03_limite_de_debit_429_avant_tout(client, cle, monde, settings):
     settings.SITE_API_LIMITE_GET = 1
     assert get(client, 'verifier/engin/001PU/', cle).status_code == 200
     r = get(client, 'verifier/engin/001PU/', cle)
@@ -174,7 +174,7 @@ def test_limite_de_debit_429_avant_tout(client, cle, monde, settings):
 
 
 @pytest.mark.parametrize('chemin', ['verifier/membre/MBR0000001/', 'verifier/engin/001PU/'])
-def test_application_verrouillee_503_rien_compte(client, jeu, cle, chemin):
+def test_S03_application_verrouillee_503_rien_compte(client, jeu, cle, chemin):
     verrouiller(jeu)
     for entetes in ({}, {'HTTP_X_SITE_KEY': cle}):
         r = client.get(BASE + chemin, **entetes)
@@ -183,7 +183,7 @@ def test_application_verrouillee_503_rien_compte(client, jeu, cle, chemin):
 
 
 @pytest.mark.parametrize('chemin', ['verifier/membre/MBR0000001/', 'verifier/engin/001PU/'])
-def test_mode_exemple_403_inactif_rien_compte(client, cle, monde, chemin):
+def test_S03_mode_exemple_403_inactif_rien_compte(client, cle, monde, chemin):
     regler(donnees_reelles_actif=False)
     r = get(client, chemin, cle)
     assert r.status_code == 403 and corps(r) == {'statut': 'inactif', 'detail': 'Données réelles désactivées.'}

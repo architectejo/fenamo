@@ -2,8 +2,10 @@
 
 Vues minces : les règles sont dans ``coptapp.services.adhesion`` et ``coptapp.services.paiement``. Ordre des contrôles (voir ``docs/api/site.md``) :
 verrou F-07 (503) -> clé (401) -> débit (429) -> méthode (405) -> données réelles (403 inactif) -> [paiement éteint : 403 paiement_inactif]
--> corps (413, 400) -> introuvable (404) -> limite par expéditeur (429). Exception documentée du suivi et du paiement : la limite par RÉFÉRENCE
-est comptée avant la recherche, sinon elle ne freinerait pas les essais d'adresses e-mail sur une référence existante."""
+-> corps (413, 400) -> introuvable (404) -> limite par expéditeur (429). Exception documentée du suivi et du paiement : les limites sont lues
+avant la recherche, sinon elles ne freineraient pas les essais d'adresses e-mail sur une référence existante. Elles sont par COUPLE
+(référence, empreinte de l'e-mail), donc un tiers ne peut pas bloquer le propriétaire d'une référence ; seul un plafond d'ÉCHECS 404 par
+référence (plus haut) freine les essais d'e-mails différents."""
 import json
 import logging
 
@@ -25,7 +27,8 @@ ACCUSE_ADHESION = ("Votre demande d'adhésion a bien été reçue. Conservez vot
 TEXTES = ('nom', 'sigle', 'num_acte', 'ville_siege', 'adresse_siege', 'nom_responsable')
 BRUT_MAX = 2000  # caractères lus par champ texte avant nettoyage ; au-delà, la limite du champ le refuse
 LIMITE_ADHESION_PAR_HEURE = 3  # demandes valides par e-mail et par numéro d'acte
-LIMITE_SUIVI_PAR_HEURE = 10  # essais par référence
+LIMITE_SUIVI_PAR_HEURE = 10  # essais par couple (référence, e-mail)
+LIMITE_ECHECS_PAR_REFERENCE = 30  # échecs 404 par référence (frein aux essais d'e-mails différents), suivi et paiement séparés
 CORPS_SUIVI_MAX = 2_000
 TYPES_CORPS_FORMULAIRE = ('multipart/form-data', 'application/x-www-form-urlencoded')
 
@@ -126,7 +129,8 @@ def _champ_texte(donnees, champ, maximum, erreurs):
 @cle_site_requise(methodes=('POST',), prive=True)
 def suivi(request):
     """A3 : suivi d'une demande ``{reference, mail}``. 200 ``{reference, etat, niveau, motif, mise_a_jour, paiement_recu}`` ; 404 IDENTIQUE si la
-    référence est inconnue ou si l'e-mail ne correspond pas ; 429 par référence (10 essais par heure, comptés avant la recherche)."""
+    référence est inconnue ou si l'e-mail ne correspond pas ; 429 par couple (référence, e-mail) : 10 essais par heure, et par référence : 30 échecs
+    404 par heure (frein aux essais d'e-mails). Les deux sont lus avant la recherche ; seuls les échecs comptent pour la référence."""
     try:
         donnees = corps_json_ou_formulaire(request, CORPS_SUIVI_MAX)
     except RequestDataTooBig:
@@ -138,11 +142,14 @@ def suivi(request):
     mail = _champ_texte(donnees, 'mail', 254, erreurs)
     if erreurs:
         return reponses.champs_invalides(erreurs)
-    attente = depots.limiter('suivi', ''.join(reference.split()).upper(), LIMITE_SUIVI_PAR_HEURE)
+    cle_reference = ''.join(reference.split()).upper()
+    attente = depots.attente_max(depots.limiter('suivi', depots.couple(reference, mail), LIMITE_SUIVI_PAR_HEURE),
+                                 depots.echecs_atteints('suivi-echecs', cle_reference, LIMITE_ECHECS_PAR_REFERENCE))
     if attente is not None:
         return reponses.erreur(429, 'Trop de consultations : réessayez plus tard.', Retry_After=attente)
     try:
         resultat = service_adhesion.suivre_demande(reference, mail)
     except service_adhesion.DemandeIntrouvable:
+        depots.noter_echec('suivi-echecs', cle_reference)
         return reponses.introuvable()
     return reponses.json_prive({**resultat, 'mise_a_jour': serialiseurs.date_heure(resultat['mise_a_jour'])})

@@ -44,7 +44,7 @@ def payer(client, cle_, monde, **autres):
 
 # ---------------------------------------------------------------- initiation
 
-def test_nominal_202_montant_calcule_par_le_serveur(client, cle, monde):
+def test_S06_nominal_202_montant_calcule_par_le_serveur(client, cle, monde):
     r = payer(client, cle, monde, montant=1, devise='USD', statut='reussi')  # champs inconnus ignorés : jamais de montant lu dans la requête
     assert r.status_code == 202 and r['Cache-Control'] == 'no-store' and 'Set-Cookie' not in r.headers
     c = corps(r)
@@ -53,7 +53,7 @@ def test_nominal_202_montant_calcule_par_le_serveur(client, cle, monde):
     assert (p.montant, p.statut, p.association) == (50000, 'en_attente', monde['asso']) and c['reference'].startswith('PAY-')
 
 
-def test_reponse_et_base_sans_telephone_complet(client, cle, monde):
+def test_S06_reponse_et_base_sans_telephone_complet(client, cle, monde):
     r = payer(client, cle, monde)
     p = Paiement.objects.get()
     for texte in (r.content.decode(), aplatir(list(JournalAction.objects.filter(action='paiement').values('avant', 'apres', 'motif')))):
@@ -61,27 +61,27 @@ def test_reponse_et_base_sans_telephone_complet(client, cle, monde):
     assert p.telephone_masque == '+24381*****78' and '812345678' not in aplatir(p.__dict__)
 
 
-def test_mode_formulaire_encode_accepte(client, cle, monde):
+def test_S06_mode_formulaire_encode_accepte(client, cle, monde):
     r = client.post(URL, {'reference_adhesion': monde['ref'], 'mail': MAIL, 'telephone': TEL}, HTTP_X_SITE_KEY=cle)
     assert r.status_code == 202
 
 
 # ---------------------------------------------------------------- F-65 : interrupteur, avant le corps
 
-def test_403_paiement_inactif_quand_f65_eteint_rien_cree(client, cle, monde):
+def test_S06_403_paiement_inactif_quand_f65_eteint_rien_cree(client, cle, monde):
     regler(paiement_en_ligne_actif=False)
     r = payer(client, cle, monde)
     assert r.status_code == 403 and corps(r) == {'statut': 'paiement_inactif', 'detail': 'Le paiement en ligne est désactivé.'}
     assert not Paiement.objects.exists()
 
 
-def test_403_paiement_inactif_avant_la_validation_du_corps(client, cle, monde):
+def test_S06_403_paiement_inactif_avant_la_validation_du_corps(client, cle, monde):
     regler(paiement_en_ligne_actif=False)
     r = client.post(URL, 'pas du json', content_type='application/json', HTTP_X_SITE_KEY=cle)
     assert r.status_code == 403 and corps(r)['statut'] == 'paiement_inactif'
 
 
-def test_403_inactif_des_donnees_reelles_passe_avant_paiement_inactif(client, cle, monde):
+def test_S06_403_inactif_des_donnees_reelles_passe_avant_paiement_inactif(client, cle, monde):
     regler(donnees_reelles_actif=False, paiement_en_ligne_actif=False)
     r = payer(client, cle, monde)
     assert r.status_code == 403 and corps(r)['statut'] == 'inactif'
@@ -93,30 +93,30 @@ def test_403_inactif_des_donnees_reelles_passe_avant_paiement_inactif(client, cl
                                              ({'reference_adhesion': ['x']}, 'reference_adhesion'), ({'mail': None}, 'mail'), ({'mail': 5}, 'mail'),
                                              ({'telephone': None}, 'telephone'), ({'telephone': {'a': 1}}, 'telephone'),
                                              ({'telephone': 'x' * 41}, 'telephone')])
-def test_400_par_champ(client, cle, monde, surcharge, champ):
+def test_S06_400_par_champ(client, cle, monde, surcharge, champ):
     r = payer(client, cle, monde, **surcharge)
     assert r.status_code == 400 and champ in corps(r) and isinstance(corps(r)[champ], list) and not Paiement.objects.exists()
 
 
-def test_400_corps_illisible_et_413(client, cle, monde):
+def test_S06_400_corps_illisible_et_413(client, cle, monde):
     assert client.post(URL, '[1]', content_type='application/json', HTTP_X_SITE_KEY=cle).status_code == 400
     r = client.post(URL, json.dumps({'reference_adhesion': 'x', 'mail': 'a' * 5000, 'telephone': TEL}), content_type='application/json', HTTP_X_SITE_KEY=cle)
     assert r.status_code == 413
 
 
-def test_404_identique_reference_inconnue_et_mauvais_mail(client, cle, monde):
+def test_S06_404_identique_reference_inconnue_et_mauvais_mail(client, cle, monde):
     inconnue = payer(client, cle, monde, reference_adhesion='ADH-INCONNUE00')
     mauvais = payer(client, cle, monde, mail='autre@example.invalid')
     assert inconnue.status_code == mauvais.status_code == 404 and inconnue.content == mauvais.content
     assert corps(inconnue) == {'detail': 'Introuvable.'} and not Paiement.objects.exists()
 
 
-def test_404_demande_interne_non_payable_depuis_le_site(client, cle, monde):
+def test_S06_404_demande_interne_non_payable_depuis_le_site(client, cle, monde):
     AssociationMembre.objects.filter(pk=monde['asso'].pk).update(origine='interne')
     assert payer(client, cle, monde).status_code == 404
 
 
-def test_409_paiement_en_cours_puis_deja_paye(client, cle, monde):
+def test_S06_409_paiement_en_cours_puis_deja_paye(client, cle, monde):
     assert payer(client, cle, monde).status_code == 202
     r = payer(client, cle, monde)
     assert r.status_code == 409 and corps(r)['statut'] == 'en_cours' and Paiement.objects.count() == 1
@@ -126,26 +126,37 @@ def test_409_paiement_en_cours_puis_deja_paye(client, cle, monde):
 
 
 @pytest.mark.parametrize('telephone', ['0812345678', '+243012345678', '+24381234', 'abc'])
-def test_422_telephone_invalide(client, cle, monde, telephone):
+def test_S06_422_telephone_invalide(client, cle, monde, telephone):
     r = payer(client, cle, monde, telephone=telephone)
     assert r.status_code == 422 and list(corps(r)) == ['telephone'] and isinstance(corps(r)['telephone'], list) and not Paiement.objects.exists()
 
 
-def test_429_par_reference_comptee_avant_la_recherche(client, cle, monde):
+def test_S06_429_par_couple_reference_email_compte_avant_la_recherche(client, cle, monde):
     for _ in range(5):
         assert payer(client, cle, monde, mail='essai@example.invalid').status_code == 404
-    r = payer(client, cle, monde)  # le bon e-mail aussi : la référence est verrouillée pour l'heure
+    r = payer(client, cle, monde, mail='essai@example.invalid')  # même couple : verrouillé pour l'heure
     assert r.status_code == 429 and int(r['Retry-After']) >= 1
+    assert not Paiement.objects.exists()
+    assert payer(client, cle, monde).status_code == 202  # un tiers ne bloque PAS le propriétaire de la référence
+
+
+def test_S06_frein_aux_essais_d_emails_differents_sur_une_reference_existante(client, cle, monde, settings):
+    settings.SITE_API_LIMITE_POST = 1000  # la limite de débit de la clé ne doit pas masquer celle de la référence
+    from api.views_depots import LIMITE_ECHECS_PAR_REFERENCE
+    for i in range(LIMITE_ECHECS_PAR_REFERENCE):
+        assert payer(client, cle, monde, mail=f'essai{i}@example.invalid').status_code == 404
+    assert payer(client, cle, monde, mail='encore-un-autre@example.invalid').status_code == 429
+    assert payer(client, cle, monde).status_code == 429  # avant la recherche : même le bon e-mail attend
     assert not Paiement.objects.exists()
 
 
-def test_503_aucun_tarif_fixe(client, cle, monde):
+def test_S06_503_aucun_tarif_fixe(client, cle, monde):
     TarifFrais.objects.filter(type='adhesion').delete()
     r = payer(client, cle, monde)
     assert r.status_code == 503 and corps(r)['statut'] == 'indisponible' and not Paiement.objects.exists()
 
 
-def test_502_fournisseur_mal_configure_ou_injoignable(client, cle, monde, settings, monkeypatch):
+def test_S06_502_fournisseur_mal_configure_ou_injoignable(client, cle, monde, settings, monkeypatch):
     settings.PAIEMENT_FOURNISSEUR = 'flexpaie'  # non configuré
     r = payer(client, cle, monde)
     assert r.status_code == 502 and corps(r)['statut'] == 'fournisseur_indisponible'
@@ -161,14 +172,14 @@ def test_502_fournisseur_mal_configure_ou_injoignable(client, cle, monde, settin
 
 # ---------------------------------------------------------------- ordre des contrôles
 
-def test_cle_absente_ou_invalide_401(client, cle, monde):
+def test_S06_cle_absente_ou_invalide_401(client, cle, monde):
     assert payer(client, None, monde).status_code == 401
     assert payer(client, cle[:-3] + 'xyz', monde).status_code == 401
     assert client.get(URL + 'PAY-ABCDEFGH23456789/').status_code == 401
     assert not Paiement.objects.exists()
 
 
-def test_methodes(client, cle, monde):
+def test_S06_methodes(client, cle, monde):
     for methode in ('get', 'put', 'delete'):
         r = getattr(client, methode)(URL, HTTP_X_SITE_KEY=cle)
         assert r.status_code == 405 and r['Allow'] == 'POST'
@@ -177,14 +188,14 @@ def test_methodes(client, cle, monde):
         assert r.status_code == 405 and r['Allow'] == 'GET'
 
 
-def test_limite_de_debit_de_la_cle_429_avant_paiement_inactif(client, cle, monde, settings):
+def test_S06_limite_de_debit_de_la_cle_429_avant_paiement_inactif(client, cle, monde, settings):
     settings.SITE_API_LIMITE_POST = 1
     regler(paiement_en_ligne_actif=False)
     assert payer(client, cle, monde).status_code == 403
     assert payer(client, cle, monde).status_code == 429
 
 
-def test_application_verrouillee_503_rien_cree(client, jeu, cle, monde):
+def test_S06_application_verrouillee_503_rien_cree(client, jeu, cle, monde):
     verrouiller(jeu)
     for entetes in ({}, {'HTTP_X_SITE_KEY': cle}):
         r = client.post(URL, json.dumps({}), content_type='application/json', **entetes)
@@ -196,7 +207,7 @@ def test_application_verrouillee_503_rien_cree(client, jeu, cle, monde):
 
 # ---------------------------------------------------------------- GET paiement/<ref>/
 
-def test_statut_nominal_sans_fuite(client, cle, monde):
+def test_S06_statut_nominal_sans_fuite(client, cle, monde):
     ref = corps(payer(client, cle, monde))['reference']
     r = get(client, f'paiement/{ref}/', cle)
     c = corps(r)
@@ -206,7 +217,7 @@ def test_statut_nominal_sans_fuite(client, cle, monde):
         assert interdit not in aplatir(c)
 
 
-def test_statut_404_inconnue_ou_mal_formee_et_jamais_par_cle_primaire(client, cle, monde):
+def test_S06_statut_404_inconnue_ou_mal_formee_et_jamais_par_cle_primaire(client, cle, monde):
     payer(client, cle, monde)
     pk = Paiement.objects.get().pk
     for ref in ('PAY-ABCDEFGH23456789', str(pk), 'x' * 40):
@@ -214,7 +225,7 @@ def test_statut_404_inconnue_ou_mal_formee_et_jamais_par_cle_primaire(client, cl
         assert r.status_code == 404 and corps(r) == {'detail': 'Introuvable.'}
 
 
-def test_statut_revérifie_chez_le_fournisseur_et_reste_disponible_f65_eteint(client, cle, monde):
+def test_S06_statut_revérifie_chez_le_fournisseur_et_reste_disponible_f65_eteint(client, cle, monde):
     ref = corps(payer(client, cle, monde))['reference']
     Paiement.objects.update(issue_simulee='reussi')
     regler(paiement_en_ligne_actif=False)  # un paiement déjà lancé reste consultable
@@ -226,7 +237,7 @@ def test_statut_revérifie_chez_le_fournisseur_et_reste_disponible_f65_eteint(cl
     assert JournalAction.objects.filter(action='paiement', objet_id=Paiement.objects.get().pk).count() == 2  # en_attente, reussi : une fois chacun
 
 
-def test_statut_mode_exemple_403_inactif(client, cle, monde):
+def test_S06_statut_mode_exemple_403_inactif(client, cle, monde):
     regler(donnees_reelles_actif=False)
     r = get(client, 'paiement/PAY-ABCDEFGH23456789/', cle)
     assert r.status_code == 403 and corps(r)['statut'] == 'inactif'
@@ -246,6 +257,7 @@ def flex(monde, settings, monkeypatch):
 
     def faux(self, methode, chemin, donnees=None):
         if methode == 'POST':
+            etat['reference'] = donnees['reference']  # le fournisseur renvoie la référence interne reçue
             return {'code': '0', 'message': 'ok', 'orderNumber': 'ORD123'}
         return {'code': '0', 'transaction': dict(etat)}
 
@@ -267,7 +279,7 @@ def _lance(client, cle, monde):
     return Paiement.objects.get()
 
 
-def test_rappel_signe_confirme_apres_reverification_et_sans_cle_du_site(client, cle, monde, flex):
+def test_S06_rappel_signe_confirme_apres_reverification_et_sans_cle_du_site(client, cle, monde, flex):
     p = _lance(client, cle, monde)
     flex['status'] = '0'
     r = rappeler(client)  # aucun en-tête X-Site-Key
@@ -277,7 +289,7 @@ def test_rappel_signe_confirme_apres_reverification_et_sans_cle_du_site(client, 
     assert p.statut == 'reussi' and p.confirme_le and monde['asso'].verif_paiement is True
 
 
-def test_rappel_rejoue_un_seul_effet(client, cle, monde, flex):
+def test_S06_rappel_rejoue_un_seul_effet(client, cle, monde, flex):
     p = _lance(client, cle, monde)
     flex['status'] = '0'
     assert rappeler(client).status_code == 200 and rappeler(client).status_code == 200 and rappeler(client).status_code == 200
@@ -287,7 +299,7 @@ def test_rappel_rejoue_un_seul_effet(client, cle, monde, flex):
 
 
 @pytest.mark.parametrize('signature', ['', 'faux', 'a' * 64])
-def test_rappel_forge_403_sans_aucun_effet(client, cle, monde, flex, signature):
+def test_S06_rappel_forge_403_sans_aucun_effet(client, cle, monde, flex, signature):
     p = _lance(client, cle, monde)
     flex['status'] = '0'  # même si le fournisseur dit « payé » : sans signature valable, rien n'est lu
     r = rappeler(client, signature=signature)
@@ -296,7 +308,7 @@ def test_rappel_forge_403_sans_aucun_effet(client, cle, monde, flex, signature):
     assert p.statut == 'en_attente'
 
 
-def test_rappel_signe_avec_un_autre_corps_403(client, cle, monde, flex):
+def test_S06_rappel_signe_avec_un_autre_corps_403(client, cle, monde, flex):
     p = _lance(client, cle, monde)
     signature = flexpaie.signer(json.dumps({'orderNumber': 'ORD123'}).encode(), 'secret-test')
     r = rappeler(client, {'orderNumber': 'ORD123', 'x': 1}, signature=signature)  # corps modifié après signature
@@ -305,13 +317,13 @@ def test_rappel_signe_avec_un_autre_corps_403(client, cle, monde, flex):
     assert p.statut == 'en_attente'
 
 
-def test_rappel_sans_secret_configure_refuse_tout(client, cle, monde, flex, settings):
+def test_S06_rappel_sans_secret_configure_refuse_tout(client, cle, monde, flex, settings):
     _lance(client, cle, monde)
     settings.FLEXPAIE_SECRET_RAPPEL = ''
     assert rappeler(client, signature=flexpaie.signer(b'x', '')).status_code == 403
 
 
-def test_rappel_signe_mais_etat_non_confirme_par_le_fournisseur_est_ignore(client, cle, monde, flex):
+def test_S06_rappel_signe_mais_etat_non_confirme_par_le_fournisseur_est_ignore(client, cle, monde, flex):
     p = _lance(client, cle, monde)
     r = rappeler(client, {'orderNumber': 'ORD123', 'status': 'reussi', 'statut': 'reussi'})  # le corps annonce « réussi » ; le fournisseur dit « en attente »
     assert r.status_code == 200
@@ -319,7 +331,7 @@ def test_rappel_signe_mais_etat_non_confirme_par_le_fournisseur_est_ignore(clien
     assert p.statut == 'en_attente'
 
 
-def test_rappel_montant_different_paiement_refuse(client, cle, monde, flex):
+def test_S06_rappel_montant_different_paiement_refuse(client, cle, monde, flex):
     p = _lance(client, cle, monde)
     flex.update(status='0', amount='100')
     assert rappeler(client).status_code == 200
@@ -328,7 +340,7 @@ def test_rappel_montant_different_paiement_refuse(client, cle, monde, flex):
     assert p.statut == 'echoue' and monde['asso'].verif_paiement is False
 
 
-def test_rappel_paiement_inconnu_404_corps_illisible_403(client, cle, monde, flex):
+def test_S06_rappel_paiement_inconnu_404_corps_illisible_403(client, cle, monde, flex):
     assert rappeler(client, {'orderNumber': 'INCONNU'}).status_code == 404
     brut = b'pas du json'
     r = client.post(RAPPEL, brut, content_type='application/json', HTTP_X_FLEXPAIE_SIGNATURE=flexpaie.signer(brut, 'secret-test'))
@@ -336,7 +348,7 @@ def test_rappel_paiement_inconnu_404_corps_illisible_403(client, cle, monde, fle
     assert rappeler(client, {'rien': 1}).status_code == 403
 
 
-def test_rappel_methode_taille_et_fournisseur_injoignable(client, cle, monde, flex, monkeypatch):
+def test_S06_rappel_methode_taille_et_fournisseur_injoignable(client, cle, monde, flex, monkeypatch):
     for methode in ('get', 'put', 'delete'):
         r = getattr(client, methode)(RAPPEL)
         assert r.status_code == 405 and r['Allow'] == 'POST'
@@ -351,7 +363,7 @@ def test_rappel_methode_taille_et_fournisseur_injoignable(client, cle, monde, fl
     assert Paiement.objects.get().statut == 'en_attente'
 
 
-def test_rappel_traite_meme_en_mode_exemple_et_f65_eteint(client, cle, monde, flex):
+def test_S06_rappel_traite_meme_en_mode_exemple_et_f65_eteint(client, cle, monde, flex):
     p = _lance(client, cle, monde)
     flex['status'] = '0'
     regler(donnees_reelles_actif=False, paiement_en_ligne_actif=False)  # l'argent a été pris : il faut l'enregistrer
@@ -360,7 +372,7 @@ def test_rappel_traite_meme_en_mode_exemple_et_f65_eteint(client, cle, monde, fl
     assert p.statut == 'reussi'
 
 
-def test_rappel_forge_avec_la_signature_de_simulation_refuse_en_production(client, cle, monde, flex):
+def test_S06_rappel_forge_avec_la_signature_de_simulation_refuse_en_production(client, cle, monde, flex):
     p = _lance(client, cle, monde)
     brut = json.dumps({'reference': p.reference}).encode()
     r = client.post(RAPPEL, brut, content_type='application/json', HTTP_X_SIMULATION_SIGNATURE=simulation.signer(brut))
@@ -369,7 +381,7 @@ def test_rappel_forge_avec_la_signature_de_simulation_refuse_en_production(clien
     assert p.statut == 'en_attente'
 
 
-def test_rappel_n_est_pas_sous_site_et_la_navigateur_ne_confirme_rien(client, cle, monde, flex):
+def test_S06_rappel_n_est_pas_sous_site_et_la_navigateur_ne_confirme_rien(client, cle, monde, flex):
     p = _lance(client, cle, monde)
     flex['status'] = '0'
     assert RAPPEL.startswith('/api/v1/paiement/') and '/site/' not in RAPPEL
@@ -381,7 +393,7 @@ def test_rappel_n_est_pas_sous_site_et_la_navigateur_ne_confirme_rien(client, cl
 
 # ---------------------------------------------------------------- config/ : frais (compatible v1)
 
-def test_config_frais_en_vigueur_et_null_sans_tarif(client, cle, monde):
+def test_S06_config_frais_en_vigueur_et_null_sans_tarif(client, cle, monde):
     c = corps(get(client, 'config/', cle))
     hier = (timezone.localdate() - timedelta(days=1)).isoformat()
     assert c['frais'] == {'enregistrement': 20000, 'adhesion': 30000, 'devise': 'CDF', 'date_effet': hier} and c['paiement_en_ligne'] is True
@@ -391,6 +403,6 @@ def test_config_frais_en_vigueur_et_null_sans_tarif(client, cle, monde):
     assert corps(get(client, 'config/', cle))['frais'] is None
 
 
-def test_config_minimale_en_mode_exemple_sans_frais(client, cle, monde):
+def test_S06_config_minimale_en_mode_exemple_sans_frais(client, cle, monde):
     regler(donnees_reelles_actif=False)
     assert 'frais' not in corps(get(client, 'config/', cle))

@@ -243,6 +243,7 @@ def flex(monde, settings, monkeypatch):
     def faux(self, methode, chemin, donnees=None):
         appels.append((methode, chemin, donnees))
         if methode == 'POST':
+            reponses['reference'] = donnees['reference']  # le fournisseur renvoie la référence interne reçue
             return {'code': '0', 'message': 'ok', 'orderNumber': 'ORD123'}
         return {'code': '0', 'transaction': dict(reponses)}
 
@@ -285,6 +286,29 @@ def test_F65_flexpaie_montant_different_refuse(flex):
     reponses.update(status='0', amount='100')
     assert svc.confirmer_paiement(p).statut == 'echoue'
     assert AssociationMembre.objects.get().verif_paiement is False
+
+
+@pytest.mark.parametrize('champ,valeur', [('amount', '49999'), ('amount', '50000.5'), ('currency', 'USD'), ('reference', 'PAY-AUTRE')])
+def test_F65_flexpaie_reussi_avec_valeur_differente_refuse_et_journalise(flex, champ, valeur):
+    _appels, reponses = flex
+    p = svc.initier_paiement('adhesion', AssociationMembre.objects.get(), '+243812345678')
+    reponses.update(status='0', **{champ: valeur})
+    assert svc.confirmer_paiement(p).statut == 'echoue'
+    assert AssociationMembre.objects.get().verif_paiement is False
+    assert lignes(p).filter(apres__statut='echoue').count() == 1
+
+
+@pytest.mark.parametrize('champ', ['amount', 'currency', 'reference'])
+def test_F65_flexpaie_reussi_sans_montant_devise_ou_reference_reste_en_attente_et_journalise(flex, champ):
+    _appels, reponses = flex
+    p = svc.initier_paiement('adhesion', AssociationMembre.objects.get(), '+243812345678')
+    reponses.update(status='0')
+    del reponses[champ]
+    assert svc.confirmer_paiement(p).statut == 'en_attente'
+    assert AssociationMembre.objects.get().verif_paiement is False
+    assert lignes(p).filter(motif__icontains='laissé en attente').count() == 1
+    reponses[champ] = {'amount': '50000', 'currency': 'cdf', 'reference': p.reference}[champ]  # complet : accepté (devise insensible à la casse)
+    assert svc.confirmer_paiement(p).statut == 'reussi'
 
 
 def test_F65_flexpaie_secret_absent_refuse_tout_rappel(flex, settings):

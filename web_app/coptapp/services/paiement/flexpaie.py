@@ -10,7 +10,9 @@ HYPOTHESES (la documentation marchande n'est pas dans le dépôt : à confirmer 
 3. Rappel (webhook) : ``POST`` JSON portant ``reference`` et/ou ``orderNumber``. Le corps BRUT est signé HMAC-SHA256 (hexadécimal) avec
    ``FLEXPAIE_SECRET_RAPPEL`` dans l'en-tête ``X-Flexpaie-Signature``. Sans secret configuré, tout rappel est refusé (échec fermé).
 4. Quelle que soit la signature, le service REVÉRIFIE l'état par l'appel (2) avant toute écriture : l'état annoncé par le rappel n'est pas cru.
-5. Un montant ou une devise différents de ceux du serveur rendent le paiement ``echoue`` (jamais accepté).
+5. Un « payé » n'est accepté que si la réponse de vérification porte le montant, la devise ET la référence interne (``transaction.reference``) et
+   que les trois concordent avec le Paiement. Une valeur différente rend le paiement ``echoue`` ; une valeur absente le laisse en attente
+   (journalisé). Jamais de « payé » sur la seule foi du statut.
 
 Les identifiants viennent de l'environnement (``FLEXPAIE_*``) ; aucun n'est journalisé.
 """
@@ -21,6 +23,7 @@ import logging
 import urllib.error
 import urllib.parse
 import urllib.request
+from decimal import Decimal, InvalidOperation
 
 from django.conf import settings
 
@@ -83,11 +86,15 @@ class FournisseurFlexPaie(Fournisseur):
         etat = ETATS.get(str(transaction.get('status')))
         if etat is None:
             raise FournisseurIndisponible('État de paiement inconnu du fournisseur.')
-        try:
-            montant = int(float(transaction['amount'])) if transaction.get('amount') not in (None, '') else None
-        except (TypeError, ValueError):
+        try:  # Decimal : « 100.5 » reste différent de 100 (aucune troncature)
+            montant = Decimal(str(transaction['amount']).strip()) if transaction.get('amount') not in (None, '') else None
+            if montant is not None and not montant.is_finite():
+                raise InvalidOperation
+        except (TypeError, ValueError, InvalidOperation):
             raise FournisseurIndisponible('Montant illisible.')
-        return EtatFournisseur(etat, montant=montant, devise=transaction.get('currency'))
+        devise = str(transaction['currency']).strip().upper() if transaction.get('currency') else None
+        reference = str(transaction['reference']).strip() if transaction.get('reference') else None
+        return EtatFournisseur(etat, montant=montant, devise=devise, reference=reference)
 
     def lire_rappel(self, corps, entetes):
         recu = lire_entete(entetes, ENTETE_SIGNATURE)
