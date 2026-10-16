@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f4f2ed">
+<title>Vérifier une carte ou un engin · FENAMO-RDC</title>
+<meta name="description" content="">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../../../static/img/favicon.png" type="image/png">
+<script src="../../../static/js/theme.js"></script>
+<script src="maquettes-theme.js"></script>
+<link rel="preload" href="../../../static/fonts/atkinson-hyperlegible-next-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../../static/fonts/barlow-condensed-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../static/css/tokens.css">
+<link rel="stylesheet" href="../../../static/css/site.css">
+</head>
+<body>
+<a class="aller-contenu" href="#contenu">Aller au contenu</a>
+<header class="site-tete">
+  <div class="enveloppe site-tete-rangee">
+    <a class="site-marque" href="accueil.html">
+      <img src="../../../static/img/logo-160.webp" width="48" height="48" alt="Logo de la FENAMO-RDC">
+      <span class="site-marque-nom">FENAMO-RDC</span>
+    </a>
+    <nav class="site-nav" aria-label="Menu principal"><a href="a-propos.html">La FENAMO-RDC</a><a href="associations.html">Associations membres</a><a href="actualites.html">Actualités</a><a href="application.html">Application mobile</a><a href="contact.html">Contact</a></nav>
+    <div class="langue masque-etroit">
+      <button type="button" class="langue-bouton" data-langue aria-expanded="false" aria-controls="langues-tete" aria-label="Langue : français. Changer de langue"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-globe"></use></svg><span class="chiffres">FR</span><svg class="ic ic--petite" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-chevron-down"></use></svg></button>
+      <ul class="langue-liste" id="langues-tete" hidden><li><a class="langue-choix" href="#" hreflang="fr" lang="fr" aria-current="true"><span class="langue-code">FR</span><span><span class="langue-nom">Français</span></span><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-check"></use></svg></a></li><li><a class="langue-choix" href="?langue=ln" hreflang="ln" lang="ln"><span class="langue-code">LN</span><span><span class="langue-nom">Lingála</span><span class="langue-fr" lang="fr">lingala</span></span><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-check"></use></svg></a></li><li><a class="langue-choix" href="?langue=sw" hreflang="sw" lang="sw"><span class="langue-code">SW</span><span><span class="langue-nom">Kiswahili</span><span class="langue-fr" lang="fr">kiswahili</span></span><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-check"></use></svg></a></li><li><a class="langue-choix" href="?langue=lua" hreflang="lua" lang="lua"><span class="langue-code">LUA</span><span><span class="langue-nom">Cilubà</span><span class="langue-fr" lang="fr">tshiluba</span></span><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-check"></use></svg></a></li><li><a class="langue-choix" href="?langue=kg" hreflang="kg" lang="kg"><span class="langue-code">KG</span><span><span class="langue-nom">Kikongo</span><span class="langue-fr" lang="fr">kikongo</span></span><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-check"></use></svg></a></li></ul>
+    </div>
+    <a class="bouton bouton--principal bouton--verifier" href="verifier.html" aria-current="page"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-scan-qr-code"></use></svg><span>Vérifier</span></a>
+    <button type="button" class="bouton-icone masque-large" data-menu-site aria-controls="menu-site" aria-expanded="false" aria-label="Ouvrir le menu" data-libelle-ouvrir="Ouvrir le menu" data-libelle-fermer="Fermer le menu"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-menu"></use></svg></button>
+  </div>
+</header>
+<div class="menu-site" id="menu-site" hidden>
+  <nav class="enveloppe menu-site-corps" aria-label="Menu principal">
+    <div class="menu-rubrique"><span>La FENAMO-RDC</span><ul><li><a href="a-propos.html">Présentation</a></li><li><a href="comite.html">Comité exécutif</a></li><li><a href="coordinations.html">Coordinations</a></li><li><a href="documents.html">Documents</a></li></ul></div><div class="menu-rubrique"><span>Associations membres</span><ul><li><a href="associations.html">Annuaire</a></li><li><a href="adhesion.html">Adhérer à la fédération</a></li><li><a href="suivi.html">Suivre une demande</a></li></ul></div><div class="menu-rubrique"><span>Actualités</span><ul><li><a href="actualites.html">Actualités et communiqués</a></li><li><a href="galerie.html">Galerie</a></li></ul></div><div class="menu-rubrique"><a href="application.html">Application mobile</a></div><div class="menu-rubrique"><a href="contact.html">Contact</a></div>
+    <p class="menu-site-titre" id="titre-langues-menu">Langue du site</p>
+    <div class="langue langue--plat" role="group" aria-labelledby="titre-langues-menu"><ul class="langue-liste" id="langues-menu"><li><a class="langue-choix" href="#" hreflang="fr" lang="fr" aria-current="true"><span class="langue-code">FR</span><span><span class="langue-nom">Français</span></span><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-check"></use></svg></a></li><li><a class="langue-choix" href="?langue=ln" hreflang="ln" lang="ln"><span class="langue-code">LN</span><span><span class="langue-nom">Lingála</span><span class="langue-fr" lang="fr">lingala</span></span><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-check"></use></svg></a></li><li><a class="langue-choix" href="?langue=sw" hreflang="sw" lang="sw"><span class="langue-code">SW</span><span><span class="langue-nom">Kiswahili</span><span class="langue-fr" lang="fr">kiswahili</span></span><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-check"></use></svg></a></li><li><a class="langue-choix" href="?langue=lua" hreflang="lua" lang="lua"><span class="langue-code">LUA</span><span><span class="langue-nom">Cilubà</span><span class="langue-fr" lang="fr">tshiluba</span></span><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-check"></use></svg></a></li><li><a class="langue-choix" href="?langue=kg" hreflang="kg" lang="kg"><span class="langue-code">KG</span><span><span class="langue-nom">Kikongo</span><span class="langue-fr" lang="fr">kikongo</span></span><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-check"></use></svg></a></li></ul></div>
+    <div class="menu-site-pied">
+      <a class="bouton bouton--grand bouton--bloc" href="https://app.fenamordc.cd/"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-log-in"></use></svg><span>Espace des utilisateurs</span></a>
+      <button type="button" class="bouton bouton--discret bouton--bloc" data-theme-basculer><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-moon"></use></svg><span>Thème sombre</span></button>
+    </div>
+  </nav>
+</div>
+<div class="bandeau-degrade bandeau-exemple" role="status" data-demo-param="cas" data-demo-valeur="exemple" hidden><div class="enveloppe"><svg class="ic ic--petite" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-info"></use></svg><span><strong>Données d'exemple.</strong> Les contenus, noms et chiffres affichés sont fictifs : ils servent à montrer le site.</span></div></div>
+<main id="contenu" tabindex="-1">
+<!-- Saisie (aucun paramètre) : la page d'entrée depuis l'en-tête ou l'accueil -->
+<header class="page-tete" data-demo-si="cas=|captcha|indisponible|exemple">
+  <div class="enveloppe verif-page">
+    <nav aria-label="Fil d'Ariane"><ol class="fil"><li><a href="accueil.html">Accueil</a></li><li aria-current="page">Vérifier</li></ol></nav>
+    <h1 class="page-titre">Vérifier une carte ou un engin</h1>
+    <p class="chapo">Saisissez le numéro imprimé sur la carte de membre ou sur l'autocollant de l'engin. Le QR code de la carte ouvre directement le résultat.</p>
+  </div>
+</header>
+
+<div class="section verif-page" data-demo-si="cas=">
+  <div class="enveloppe colonne">
+    <form action="verifier.html" method="get" role="search">
+      <label class="champ-libelle" for="v-numero">Numéro de carte ou d'engin</label>
+      <div class="verif-saisie espace-haut-2">
+        <input class="champ-saisie champ-saisie--numero" id="v-numero" name="numero" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="MBR0004127 ou 00147 KN-E" aria-describedby="v-numero-aide">
+        <button class="bouton bouton--principal bouton--grand" type="submit"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-scan-qr-code"></use></svg><span>Vérifier</span></button>
+      </div>
+      <p class="verif-exemples" id="v-numero-aide"><span>Carte&nbsp;: <span class="ident">MBR</span> et 7 chiffres</span><span>Engin&nbsp;: 5 chiffres et le code de coordination</span></p>
+    </form>
+    <h2 class="espace-haut-7 h-moyen">Ce que la vérification montre</h2>
+    <ul class="coches espace-haut-3">
+      <li><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-check"></use></svg><span>Pour un membre&nbsp;: sa photo, son nom, son association membre, sa coordination, son antenne, son parking et la validité de sa carte.</span></li>
+      <li><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-check"></use></svg><span>Pour un engin&nbsp;: son numéro, son type, sa marque, sa couleur, sa plaque, son propriétaire, son motard et la validité de son identification.</span></li>
+      <li><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-shield-check"></use></svg><span>Jamais d'adresse, de téléphone ni d'autre donnée personnelle.</span></li>
+    </ul>
+    <p class="verif-limite">20 vérifications par heure depuis une même connexion. Au-delà, une image à recopier vous est demandée.</p>
+  </div>
+</div>
+
+<!-- Membre actif, carte valide -->
+<div class="section verif-page" data-demo-param="cas" data-demo-valeur="actif" hidden>
+  <div class="enveloppe colonne">
+    <nav aria-label="Fil d'Ariane"><ol class="fil"><li><a href="accueil.html">Accueil</a></li><li><a href="verifier.html">Vérifier</a></li><li aria-current="page">Résultat</li></ol></nav>
+    <h1 class="verdict verdict--actif"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-circle-check"></use></svg><span><span class="verdict-mot">Carte valide</span><span class="verdict-detail">Membre actif. Identification 2026 à jour.</span></span></h1>
+    <div class="verif-fiche">
+      <figure class="photo"><span class="photo-initiales" aria-hidden="true">HM</span><figcaption class="lecteur">Photo du membre</figcaption></figure>
+      <div>
+        <p class="verif-nom">Mukendi Kasongo Héritier</p>
+        <dl class="verif-donnees">
+          <div><dt>Identifiant</dt><dd class="ident">MBR0004127</dd></div>
+          <div><dt>Qualité</dt><dd>Motard</dd></div>
+          <div><dt>Association membre</dt><dd>ALEMO asbl</dd></div>
+          <div><dt>Coordination</dt><dd><span class="rangee"><span class="plaque-code"><span>KN-E</span></span>Kinshasa-Est</span></dd></div>
+          <div><dt>Antenne</dt><dd>Lemba</dd></div>
+          <div><dt>Parking</dt><dd>Rond-point Ngaba</dd></div>
+          <div><dt>Carte valide jusqu'au</dt><dd>31/12/2026</dd></div>
+        </dl>
+      </div>
+    </div>
+    <p class="verif-heure"><svg class="ic ic--grande" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-clock"></use></svg><span><strong>Consulté le 16/10/2026 <span class="insecable">à 10&nbsp;h&nbsp;42</span></strong>Heure de Kinshasa. Ce résultat vaut pour ce moment.</span></p>
+    <div class="verif-suite">
+      <h2 class="h-moyen">Vérifier un autre numéro</h2>
+      <form class="verif-saisie espace-haut-3" action="verifier.html" method="get" role="search">
+        <label class="lecteur" for="v-autre-1">Numéro de carte ou d'engin</label>
+        <input class="champ-saisie champ-saisie--numero" id="v-autre-1" name="numero" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="MBR0004127 ou 00147 KN-E">
+        <button class="bouton bouton--grand" type="submit"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-scan-qr-code"></use></svg><span>Vérifier</span></button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Membre à renouveler -->
+<div class="section verif-page" data-demo-param="cas" data-demo-valeur="a-renouveler" hidden>
+  <div class="enveloppe colonne">
+    <nav aria-label="Fil d'Ariane"><ol class="fil"><li><a href="accueil.html">Accueil</a></li><li><a href="verifier.html">Vérifier</a></li><li aria-current="page">Résultat</li></ol></nav>
+    <h1 class="verdict verdict--renouveler"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-clock"></use></svg><span><span class="verdict-mot">À renouveler</span><span class="verdict-detail">Identification 2026 pas encore faite. La carte a expiré le 31/12/2025.</span></span></h1>
+    <div class="verif-fiche">
+      <figure class="photo"><span class="photo-initiales" aria-hidden="true">ON</span><figcaption class="lecteur">Photo du membre</figcaption></figure>
+      <div>
+        <p class="verif-nom">Ngandu Kapinga Olivier</p>
+        <dl class="verif-donnees">
+          <div><dt>Identifiant</dt><dd class="ident">MBR0002871</dd></div>
+          <div><dt>Qualité</dt><dd>Motard et propriétaire</dd></div>
+          <div><dt>Association membre</dt><dd>AWUMA asbl</dd></div>
+          <div><dt>Coordination</dt><dd><span class="rangee"><span class="plaque-code"><span>KN-E</span></span>Kinshasa-Est</span></dd></div>
+          <div><dt>Antenne</dt><dd>Masina</dd></div>
+          <div><dt>Parking</dt><dd>Marché de la Liberté</dd></div>
+          <div><dt>Carte valide jusqu'au</dt><dd>31/12/2025, expirée</dd></div>
+        </dl>
+      </div>
+    </div>
+    <p class="verif-heure"><svg class="ic ic--grande" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-clock"></use></svg><span><strong>Consulté le 16/10/2026 <span class="insecable">à 10&nbsp;h&nbsp;44</span></strong>Heure de Kinshasa. Ce résultat vaut pour ce moment.</span></p>
+    <p class="espace-haut-5">Le membre renouvelle son identification à l'antenne de Masina, avec sa carte et le reçu de sa cotisation 2026.</p>
+  </div>
+</div>
+
+<!-- Carte non valide (perdue, suspendue, membre supprimé) : aucun autre détail (§ 10.2) -->
+<div class="section verif-page" data-demo-param="cas" data-demo-valeur="non-valide" hidden>
+  <div class="enveloppe colonne">
+    <nav aria-label="Fil d'Ariane"><ol class="fil"><li><a href="accueil.html">Accueil</a></li><li><a href="verifier.html">Vérifier</a></li><li aria-current="page">Résultat</li></ol></nav>
+    <h1 class="verdict verdict--non-valide"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-circle-x"></use></svg><span><span class="verdict-mot">Carte non valide</span><span class="verdict-detail">N'acceptez pas cette carte.</span></span></h1>
+    <div class="verif-fiche verif-fiche--engin">
+      <dl class="verif-donnees">
+        <div><dt>Numéro vérifié</dt><dd class="ident">MBR0003318</dd></div>
+      </dl>
+      <p class="sans-marge">Une carte signalée perdue ou retirée s'affiche ainsi, sans autre détail. Le porteur s'adresse à son antenne.</p>
+    </div>
+    <p class="verif-heure"><svg class="ic ic--grande" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-clock"></use></svg><span><strong>Consulté le 16/10/2026 <span class="insecable">à 10&nbsp;h&nbsp;46</span></strong>Heure de Kinshasa. Ce résultat vaut pour ce moment.</span></p>
+  </div>
+</div>
+
+<!-- Numéro inconnu -->
+<div class="section verif-page" data-demo-param="cas" data-demo-valeur="inconnu" hidden>
+  <div class="enveloppe colonne">
+    <nav aria-label="Fil d'Ariane"><ol class="fil"><li><a href="accueil.html">Accueil</a></li><li><a href="verifier.html">Vérifier</a></li><li aria-current="page">Résultat</li></ol></nav>
+    <h1 class="verdict verdict--inconnu"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-search-x"></use></svg><span><span class="verdict-mot">Numéro inconnu</span><span class="verdict-detail">Aucune carte ni aucun engin ne porte le numéro <span class="ident">MBR0004172</span>.</span></span></h1>
+    <div class="verif-fiche verif-fiche--engin">
+      <p class="sans-marge">Relisez le numéro sur la carte ou l'autocollant, puis corrigez-le&nbsp;: <span class="ident">MBR</span> et 7 chiffres pour une carte, 5 chiffres et le code de coordination pour un engin.</p>
+      <form class="verif-saisie" action="verifier.html" method="get" role="search">
+        <label class="lecteur" for="v-corrige">Numéro de carte ou d'engin</label>
+        <input class="champ-saisie champ-saisie--numero" id="v-corrige" name="numero" value="MBR0004172" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        <button class="bouton bouton--principal bouton--grand" type="submit"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-scan-qr-code"></use></svg><span>Vérifier</span></button>
+      </form>
+    </div>
+    <p class="verif-heure"><svg class="ic ic--grande" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-clock"></use></svg><span><strong>Consulté le 16/10/2026 <span class="insecable">à 10&nbsp;h&nbsp;47</span></strong>Heure de Kinshasa. Ce résultat vaut pour ce moment.</span></p>
+  </div>
+</div>
+
+<!-- Engin identifié -->
+<div class="section verif-page" data-demo-param="cas" data-demo-valeur="engin" hidden>
+  <div class="enveloppe colonne">
+    <nav aria-label="Fil d'Ariane"><ol class="fil"><li><a href="accueil.html">Accueil</a></li><li><a href="verifier.html">Vérifier</a></li><li aria-current="page">Résultat</li></ol></nav>
+    <h1 class="verdict verdict--actif"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-circle-check"></use></svg><span><span class="verdict-mot">Engin identifié</span><span class="verdict-detail">Identification 2026 valide.</span></span></h1>
+    <div class="verif-fiche verif-fiche--engin">
+      <p class="rangee sans-marge"><span class="plaque-engin" aria-label="Engin numéro 00147 KN-E"><span class="plaque-engin-numero">00147</span><span class="plaque-engin-code">KN-E</span></span></p>
+      <dl class="verif-donnees">
+        <div><dt>Type</dt><dd>Moto (deux roues)</dd></div>
+        <div><dt>Marque</dt><dd>TVS HLX 125</dd></div>
+        <div><dt>Couleur</dt><dd>Rouge</dd></div>
+        <div><dt>Plaque</dt><dd class="ident">KIN 4821 BK</dd></div>
+        <div><dt>Propriétaire</dt><dd>Mukendi Kasongo Héritier</dd></div>
+        <div><dt>Motard rattaché</dt><dd>Ilunga Mbuyi Patrick <span class="ident">MBR0004203</span></dd></div>
+        <div><dt>Identification valide jusqu'au</dt><dd>31/12/2026</dd></div>
+      </dl>
+    </div>
+    <p class="verif-heure"><svg class="ic ic--grande" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-clock"></use></svg><span><strong>Consulté le 16/10/2026 <span class="insecable">à 10&nbsp;h&nbsp;51</span></strong>Heure de Kinshasa. Ce résultat vaut pour ce moment.</span></p>
+  </div>
+</div>
+
+<!-- Limite atteinte : captcha -->
+<div class="section verif-page" data-demo-param="cas" data-demo-valeur="captcha" hidden>
+  <div class="enveloppe colonne">
+    <div class="alerte alerte--alerte" role="status"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-hourglass"></use></svg><div><span class="alerte-titre">20 vérifications en une heure</span><p>Pour continuer, recopiez les caractères de l'image. C'est une protection contre les robots.</p></div></div>
+    <form class="captcha" action="verifier.html" method="post">
+      <div class="champ">
+        <label class="champ-libelle" for="v-numero-c">Numéro de carte ou d'engin</label>
+        <input class="champ-saisie champ-saisie--numero" id="v-numero-c" name="numero" value="00212 KN-E" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      </div>
+      <div class="champ">
+        <span class="champ-libelle" id="v-captcha-titre">Caractères de l'image</span>
+        <div class="captcha-ligne">
+          <svg class="captcha-image" viewBox="0 0 192 64" role="img" aria-labelledby="v-captcha-titre"><path d="M6 44 C40 18, 70 58, 110 30 S170 22, 188 40" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".55"/><path d="M4 22 C46 34, 96 8, 140 36 S176 50, 190 18" fill="none" stroke="currentColor" stroke-width="1" opacity=".4"/><g fill="currentColor" font-family="Barlow Condensed, sans-serif" font-weight="600" font-size="34"><text x="14" y="44" transform="rotate(-8 24 40)">K</text><text x="42" y="46" transform="rotate(6 52 40)">7</text><text x="70" y="42" transform="rotate(-4 80 38)">Q</text><text x="100" y="47" transform="rotate(9 110 40)">F</text><text x="126" y="43" transform="rotate(-10 136 38)">3</text><text x="154" y="46" transform="rotate(5 164 40)">M</text></g></svg>
+          <button class="bouton" type="button"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-refresh-cw"></use></svg><span>Autre image</span></button>
+        </div>
+        <input class="champ-saisie champ-saisie--numero" id="v-captcha" name="captcha" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-labelledby="v-captcha-titre" aria-describedby="v-captcha-aide">
+        <span class="champ-aide" id="v-captcha-aide">6 caractères, sans tenir compte des majuscules.</span>
+      </div>
+      <button class="bouton bouton--principal bouton--grand bouton--bloc" type="submit"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-scan-qr-code"></use></svg><span>Vérifier</span></button>
+    </form>
+  </div>
+</div>
+
+<!-- API injoignable -->
+<div class="section verif-page" data-demo-param="cas" data-demo-valeur="indisponible" hidden>
+  <div class="enveloppe colonne">
+    <div class="alerte alerte--alerte" role="status" id="v-indispo"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-wifi-off"></use></svg><div><span class="alerte-titre">Service momentanément indisponible</span><p>Le service de vérification ne répond pas. Réessayez dans quelques minutes&nbsp;: aucun résultat ancien n'est affiché.</p></div></div>
+    <form class="verif-suspendue espace-haut-6" aria-describedby="v-indispo">
+      <div class="champ"><label class="champ-libelle" for="v-numero-i">Numéro de carte ou d'engin</label><input class="champ-saisie champ-saisie--numero" id="v-numero-i" value="MBR0004127" disabled></div>
+    </form>
+    <div class="boutons espace-haut-5"><a class="bouton bouton--principal bouton--grand bouton--bloc-mobile" href="verifier.html?cas=actif"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-refresh-cw"></use></svg><span>Réessayer</span></a></div>
+    <div class="erreur-aide"><p class="sans-marge"><strong>En attendant, au contrôle&nbsp;:</strong> la date de validité est imprimée sur la carte, et le numéro du gilet doit être celui de la carte.</p></div>
+  </div>
+</div>
+
+<!-- Mode exemple : la vérification n'est pas ouverte -->
+<div class="section verif-page" data-demo-param="cas" data-demo-valeur="exemple" hidden>
+  <div class="enveloppe colonne">
+    <div class="alerte alerte--info" role="status" id="v-exemple"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-info"></use></svg><div><span class="alerte-titre">Vérification pas encore ouverte</span><p>Le site montre des données d'exemple. La vérification des cartes ouvrira avec les données réelles de la fédération.</p></div></div>
+    <form class="verif-suspendue espace-haut-6" aria-describedby="v-exemple">
+      <div class="champ"><label class="champ-libelle" for="v-numero-e">Numéro de carte ou d'engin</label><input class="champ-saisie champ-saisie--numero" id="v-numero-e" disabled placeholder="MBR0004127 ou 00147 KN-E"></div>
+      <button class="bouton bouton--grand bouton--bloc-mobile espace-haut-3" type="submit" disabled><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-scan-qr-code"></use></svg><span>Vérifier</span></button>
+    </form>
+    <div class="erreur-aide"><p class="sans-marge">Pour une question sur une carte, adressez-vous à l'antenne du membre ou <a href="contact.html">écrivez à la FENAMO-RDC</a>.</p></div>
+  </div>
+</div>
+</main>
+<footer class="site-pied">
+  <span class="gilet gilet--pied" aria-hidden="true"></span>
+  <div class="enveloppe">
+    <div class="pied-devise">
+      <p>Unité, Discipline et Progrès<span>Devise de la FENAMO-RDC, article 5 de la charte</span></p>
+    </div>
+    <div class="pied-colonnes">
+      <div>
+        <h2 class="pied-titre">Siège national</h2>
+        <address class="pied-adresse">
+          <p>04, avenue Kasa-Vubu, quartier Mariano<br>Commune de Ngiri-Ngiri, Kinshasa</p>
+          <p><a href="tel:+243812345678">+243 812 345 678</a><br><a href="tel:+243998765432">+243 998 765 432</a><br><a href="mailto:contact@fenamordc.cd">contact@fenamordc.cd</a></p>
+        </address>
+      </div>
+      <div>
+        <h2 class="pied-titre">La fédération</h2>
+        <ul class="pied-liste">
+          <li><a href="a-propos.html">Présentation</a></li>
+          <li><a href="comite.html">Comité exécutif</a></li>
+          <li><a href="coordinations.html">Coordinations</a></li>
+          <li><a href="documents.html">Documents</a></li>
+          <li><a href="adhesion.html">Adhérer à la fédération</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="pied-titre">Nous suivre</h2>
+        <ul class="pied-liste">
+          <li><a href="#">Facebook</a></li>
+          <li><a href="#">WhatsApp</a></li>
+          <li><a href="#">YouTube</a></li>
+          <li><a href="application.html">Application mobile</a></li>
+          <li><a href="https://app.fenamordc.cd/"><svg class="ic ic--petite" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-log-in"></use></svg>Espace des utilisateurs</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="pied-titre">Partenaires</h2>
+        <ul class="partenaires">
+          <li>Ministère des Transports et Voies de communication</li>
+          <li>Police de circulation routière</li>
+        </ul>
+      </div>
+    </div>
+    <div class="pied-bas">
+      <ul>
+        <li><a href="mentions-legales.html">Mentions légales</a></li>
+        <li><a href="mentions-legales.html#confidentialite">Confidentialité</a></li>
+        <li><span>© 2026 FENAMO-RDC asbl</span></li>
+      </ul>
+      <button type="button" class="pied-theme" data-theme-basculer><svg class="ic i-lune" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-moon"></use></svg><svg class="ic i-soleil" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-sun"></use></svg><span>Changer de thème</span></button>
+    </div>
+  </div>
+</footer>
+<script src="../../../static/js/site.js" defer></script>
+<script src="maquettes.js" defer></script>
+</body>
+</html>

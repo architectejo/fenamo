@@ -618,7 +618,8 @@ a.article:hover .article-titre, a.une-article:hover .article-titre { text-decora
 .pages-numeros a, .pages-numeros span { display: inline-grid; place-items: center; min-width: var(--cible); height: var(--cible); padding: 0 var(--e-2); border-radius: var(--r-champ); color: var(--texte); text-decoration: none; font-family: var(--police-chiffres); font-weight: var(--graisse-chiffres); font-size: var(--t-4); }
 .pages-numeros a:hover { background: var(--surface-creuse); }
 .pages-numeros [aria-current] { background: var(--texte); color: var(--surface); }
-.pages-position { font-size: var(--t-2); color: var(--texte-doux); }
+.pages-position { font-size: var(--t-2); color: var(--texte-doux); white-space: nowrap; }
+@media (max-width: 767.98px) { .pages .pages-masque { display: none; } }
 @media (min-width: 768px) { .pages-position { display: none; } }
 
 /* Mode dégradé (S-12) : contenu en cache, fonctions suspendues */
@@ -730,6 +731,237 @@ a.article:hover .article-titre, a.une-article:hover .article-titre { text-decora
 .lecteur-video-lien .ic { width: 48px; height: 48px; stroke-width: 1.5; }
 .lecteur-video-lien:hover span { text-decoration: underline; }
 .lecteur-video iframe, .visionneuse-image iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+/* =========================================================
+   21. Lot 3 : fonctions publiques (S-02 annuaire, S-03 vérification, S-04 adhésion, S-05 suivi, S-06 paiement)
+   Jetons seulement. Documentation : docs/design/systeme-de-design.md § 11.
+   ========================================================= */
+
+/* ---------- Bloc de page étroit pour les formulaires et les résultats ---------- */
+.colonne { max-width: 40rem; }
+.colonne--large { max-width: 46rem; }
+
+/* ---------- Choix en tuiles (opérateur mobile money, qualité) : radio de 56 px ---------- */
+.choix { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: var(--e-2); border: 0; margin: 0; padding: 0; min-width: 0; }
+.choix legend { padding: 0; margin-bottom: var(--e-2); font-weight: var(--graisse-forte); }
+.choix label {
+  position: relative; display: flex; align-items: center; gap: var(--e-2); min-height: 56px; padding: var(--e-2) var(--e-3);
+  border: 1px solid var(--trait-fort); border-radius: var(--r-champ); background: var(--surface); cursor: pointer; line-height: 1.25;
+}
+.choix input { position: absolute; opacity: 0; pointer-events: none; }
+.choix label:hover { border-color: var(--texte); }
+.choix label:has(input:checked) { border: 2px solid var(--texte); padding: calc(var(--e-2) - 1px) calc(var(--e-3) - 1px); font-weight: var(--graisse-forte); }
+.choix label:has(input:focus-visible) { box-shadow: 0 0 0 5px var(--focus-halo); }
+.choix-coche { margin-left: auto; width: 20px; height: 20px; flex: none; border-radius: var(--r-rond); border: 2px solid var(--trait-fort); }
+.choix label:has(input:checked) .choix-coche { border: 6px solid var(--texte); }
+.choix-sous { display: block; font-size: var(--t-1); font-weight: var(--graisse-normale); color: var(--texte-doux); }
+
+/* ---------- Case à cocher de 24 px avec libellé long (charte, consentement) ---------- */
+.case { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--e-3); align-items: start; min-height: var(--cible); padding: var(--e-3) 0; cursor: pointer; }
+.case input { width: 24px; height: 24px; margin: 0; accent-color: var(--encre); }
+:root[data-theme="sombre"] .case input { accent-color: var(--texte); }
+.case--cadre { padding: var(--e-4); border: 1px solid var(--trait-fort); border-radius: var(--r-champ); background: var(--surface); }
+.champ--erreur .case--cadre, .case--cadre.champ--erreur { border: 2px solid var(--rouge); }
+
+/* ---------- Saisie de numéros (identifiant, référence) : Barlow, comme le numéro imprimé ---------- */
+.champ-saisie--numero { font-family: var(--police-chiffres); font-weight: var(--graisse-chiffres); font-size: var(--t-5); letter-spacing: .03em; text-transform: uppercase; }
+.champ-saisie--numero::placeholder { font-family: var(--police-texte); font-weight: var(--graisse-normale); font-size: var(--t-3); letter-spacing: 0; text-transform: none; }
+.champ-prefixe { display: grid; grid-template-columns: auto minmax(0, 1fr); }
+.champ-prefixe > span { display: grid; place-items: center; padding: 0 var(--e-3); border: 1px solid var(--trait-fort); border-right: 0; border-radius: var(--r-champ) 0 0 var(--r-champ); background: var(--surface-2); font-family: var(--police-chiffres); font-weight: var(--graisse-chiffres); font-size: var(--t-4); }
+.champ-prefixe .champ-saisie { border-radius: 0 var(--r-champ) var(--r-champ) 0; }
+.ligne-champs { display: grid; gap: var(--e-5); }
+.ligne-champs + .champ, .champ + .ligne-champs, .ligne-champs + .ligne-champs { margin-top: var(--e-5); }
+@media (min-width: 576px) { .ligne-champs { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ligne-champs > .champ + .champ { margin-top: 0; } }
+.groupe-champs { margin: var(--e-7) 0 var(--e-4); padding-top: var(--e-5); border-top: 1px solid var(--trait); font-size: var(--t-4); }
+.groupe-champs:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+
+/* ---------- Référence (demande, paiement, transaction) : grande, recopiable, avec « Copier » ---------- */
+.reference { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2) var(--e-4); margin: var(--e-2) 0 var(--e-4); }
+.reference-valeur { padding: var(--e-1) var(--e-3); border: 2px solid var(--texte); border-radius: var(--r-plaque); background: var(--surface); font-family: var(--police-chiffres); font-weight: var(--graisse-chiffres); font-size: var(--t-6); line-height: 1.15; letter-spacing: .06em; white-space: nowrap; }
+
+/* ---------- Plaque d'engin (numéro + code de coordination) : même objet que dans l'application ---------- */
+.plaque-engin { display: inline-flex; align-items: stretch; overflow: hidden; border: 2px solid var(--texte); border-radius: var(--r-plaque); background: var(--surface); font-family: var(--police-chiffres); font-weight: var(--graisse-chiffres); font-size: var(--t-5); line-height: 1; white-space: nowrap; }
+.plaque-engin::before { content: ""; width: 5px; flex: none; background: linear-gradient(var(--drapeau-ciel) 0 34%, var(--drapeau-jaune) 34% 66%, var(--drapeau-rouge) 66%); }
+.plaque-engin-numero { padding: 6px var(--e-3) 5px; letter-spacing: .05em; }
+.plaque-engin-code { padding: 6px var(--e-2) 5px; background: var(--texte); color: var(--surface); letter-spacing: .05em; }
+
+/* ---------- Vérification (S-03) : verdict d'abord, tout le texte en AAA ---------- */
+.verif-page { --texte-doux: var(--texte); }
+.verif-page a:not(.bouton) { color: var(--texte); text-decoration-thickness: 2px; }
+.verif-saisie { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--e-2); }
+@media (min-width: 420px) { .verif-saisie { grid-template-columns: minmax(0, 1fr) auto; } }
+.verif-saisie .bouton { min-height: var(--cible-confort); }
+.verif-exemples { display: flex; flex-wrap: wrap; gap: var(--e-1) var(--e-4); margin-top: var(--e-2); font-size: var(--t-2); }
+
+.verdict { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--e-3); align-items: center; padding: var(--e-4) var(--e-5); border-radius: var(--r-panneau) var(--r-panneau) 0 0; }
+.verdict .ic { width: 40px; height: 40px; stroke-width: 2.5; }
+.verdict-mot { display: block; font-family: var(--police-chiffres); font-weight: var(--graisse-chiffres); font-size: var(--t-6); line-height: 1; letter-spacing: .01em; }
+.verdict-detail { display: block; margin-top: var(--e-1); font-size: var(--t-3); font-weight: var(--graisse-normale); line-height: 1.35; }
+.verdict--actif { background: var(--etat-actif-fg); color: var(--surface); }
+.verdict--renouveler { background: var(--jaune); color: var(--encre); }
+.verdict--non-valide { background: var(--etat-renvoye-fg); color: var(--surface); }
+.verdict--inconnu { background: var(--surface-creuse); color: var(--texte); border: 2px dashed var(--trait-fort); border-bottom: 0; }
+:root[data-theme="sombre"] .verdict--actif, :root[data-theme="sombre"] .verdict--non-valide { color: var(--encre); }
+.verdict--seul { border-radius: var(--r-panneau); }
+.verdict--inconnu.verdict--seul { border-bottom: 2px dashed var(--trait-fort); }
+
+.verif-fiche { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: var(--e-4); padding: var(--e-5); border: 1px solid var(--trait-fort); border-top: 0; background: var(--surface); }
+.verif-fiche--engin { grid-template-columns: minmax(0, 1fr); }
+.verif-fiche .photo { aspect-ratio: 3 / 4; border-radius: var(--r-plaque); }
+.verif-fiche .photo-initiales { font-size: var(--t-6); color: var(--texte); }
+.verif-nom { margin: 0 0 var(--e-1); font-size: var(--t-5); font-weight: var(--graisse-forte); line-height: 1.2; }
+.verif-donnees { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; margin: var(--e-3) 0 0; border-top: 1px solid var(--trait); }
+.verif-donnees div { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: var(--e-3); padding: var(--e-2) 0; border-bottom: 1px solid var(--trait); }
+.verif-donnees dt { font-size: var(--t-2); }
+.verif-donnees dd { margin: 0; font-weight: var(--graisse-forte); overflow-wrap: anywhere; }
+.verif-donnees .ident { font-size: var(--t-5); line-height: 1.1; }
+@media (max-width: 419.98px) {
+  .verif-fiche { grid-template-columns: 4.5rem minmax(0, 1fr); padding: var(--e-4); }
+  .verif-fiche .verif-donnees { grid-column: 1 / -1; }
+  .verif-donnees div { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}
+.verif-engins { padding: var(--e-4) var(--e-5) var(--e-5); border: 1px solid var(--trait-fort); border-top: 0; background: var(--surface); }
+.verif-engins h2 { margin-bottom: var(--e-3); font-size: var(--t-3); }
+.verif-engin { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2) var(--e-3); }
+.verif-engin + .verif-engin { margin-top: var(--e-3); padding-top: var(--e-3); border-top: 1px solid var(--trait); }
+/* Heure de consultation : la preuve d'un contrôle au bord de la route */
+.verif-heure { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--e-3); align-items: center; padding: var(--e-3) var(--e-5); border: 1px solid var(--trait-fort); border-top: 3px solid var(--texte); border-radius: 0 0 var(--r-panneau) var(--r-panneau); background: var(--surface-2); }
+.verif-heure strong { display: block; font-family: var(--police-chiffres); font-weight: var(--graisse-chiffres); font-size: var(--t-5); line-height: 1.1; }
+.verif-heure > span { font-size: var(--t-2); }
+.verif-suite { margin-top: var(--e-6); }
+.verif-limite { margin-top: var(--e-6); font-size: var(--t-2); }
+
+/* Captcha après la limite (20 par heure) : image servie par le site, sans service extérieur */
+.captcha { display: grid; gap: var(--e-3); margin-top: var(--e-5); padding: var(--e-5); border: 1px solid var(--trait-fort); border-radius: var(--r-panneau); background: var(--surface); }
+.captcha-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2); }
+.captcha-image { width: 12rem; height: 4rem; border: 1px solid var(--trait-fort); border-radius: var(--r-plaque); background: var(--surface-2); color: var(--texte); }
+
+/* ---------- Progression d'un formulaire en étapes (adhésion) : une vraie suite, trois barres ---------- */
+.progression { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e-2); margin: 0 0 var(--e-6); padding: 0; }
+.progression li { position: relative; padding-top: var(--e-4); font-size: var(--t-2); color: var(--texte-doux); line-height: 1.25; }
+.progression li::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 6px; border-radius: var(--r-plaque); background: var(--surface-creuse); transition: background var(--d-moyen); }
+.progression li.fait { color: var(--texte); }
+.progression li.fait::before { background: var(--texte); }
+.progression li[aria-current] { color: var(--texte); font-weight: var(--graisse-forte); }
+.progression li[aria-current]::before { background: var(--jaune); box-shadow: inset 0 0 0 1px var(--jaune-texte); }
+.progression-position { display: block; margin-bottom: var(--e-1); font-size: var(--t-2); color: var(--texte-doux); }
+.etape-titre { margin-bottom: var(--e-2); font-size: var(--t-5); }
+.etape-pied { display: flex; flex-wrap: wrap-reverse; justify-content: space-between; gap: var(--e-3); margin-top: var(--e-7); padding-top: var(--e-5); border-top: 1px solid var(--trait); }
+@media (max-width: 575.98px) { .etape-pied > .bouton { flex: 1 1 100%; } }
+.sauvegarde { display: flex; gap: var(--e-2); align-items: flex-start; margin: var(--e-4) 0 0; font-size: var(--t-2); color: var(--texte-doux); }
+.sauvegarde .ic { margin-top: 2px; }
+
+/* ---------- Pièces jointes (art. 9) : dépôt, progression par fichier, total ---------- */
+.pieces { list-style: none; display: grid; gap: var(--e-4); }
+.piece { display: grid; gap: var(--e-2); padding: var(--e-4); border: 1px solid var(--trait-fort); border-radius: var(--r-champ); background: var(--surface); }
+.piece-tete { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--e-1) var(--e-3); }
+.piece-titre { font-weight: var(--graisse-forte); }
+.piece-aide { margin: 0; font-size: var(--t-2); color: var(--texte-doux); }
+.depot-fichier { position: relative; display: flex; align-items: center; gap: var(--e-3); min-height: 56px; padding: var(--e-2) var(--e-4); border: 1.5px dashed var(--trait-fort); border-radius: var(--r-champ); background: var(--surface-2); cursor: pointer; font-weight: var(--graisse-forte); }
+.depot-fichier:hover { border-color: var(--texte); }
+.depot-fichier input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.depot-fichier:has(input:focus-visible) { outline: 2px solid var(--focus-anneau); outline-offset: 2px; box-shadow: 0 0 0 5px var(--focus-halo); }
+.depot-fichier .meta { display: block; font-weight: var(--graisse-normale); }
+.fichier { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--e-1) var(--e-3); align-items: center; }
+.fichier-type { display: grid; place-items: center; width: 2.5rem; height: 3rem; border: 1.5px solid var(--texte); border-radius: var(--r-plaque); font-family: var(--police-chiffres); font-weight: var(--graisse-chiffres); font-size: var(--t-1); letter-spacing: .04em; }
+.fichier-nom { display: block; font-weight: var(--graisse-forte); overflow-wrap: anywhere; line-height: 1.3; }
+.fichier-etat { display: block; font-size: var(--t-2); color: var(--texte-doux); }
+.fichier-etat .ic { display: inline-block; width: 16px; height: 16px; margin-right: var(--e-1); vertical-align: -3px; }
+@media (max-width: 575.98px) { .fichier { grid-template-columns: auto minmax(0, 1fr); } .fichier > .bouton { grid-column: 2; grid-row: 3; justify-self: start; } .fichier .progres { grid-column: 2; } }
+.fichier .progres { grid-column: 2 / -1; }
+.fichier--envoye .fichier-etat { color: var(--succes-fg); font-weight: var(--graisse-forte); }
+.fichier--erreur .fichier-type { border-color: var(--rouge); color: var(--danger-fg); }
+.fichier--erreur .fichier-etat { color: var(--danger-fg); font-weight: var(--graisse-forte); }
+.progres { appearance: none; -webkit-appearance: none; display: block; width: 100%; height: 6px; border: 0; border-radius: var(--r-plaque); background: var(--surface-creuse); color: var(--texte); overflow: hidden; }
+.progres::-webkit-progress-bar { background: var(--surface-creuse); border-radius: var(--r-plaque); }
+.progres::-webkit-progress-value { background: var(--texte); border-radius: var(--r-plaque); transition: width var(--d-moyen); }
+.progres::-moz-progress-bar { background: var(--texte); border-radius: var(--r-plaque); }
+.progres--fait::-webkit-progress-value { background: var(--vert); }
+.progres--fait::-moz-progress-bar { background: var(--vert); }
+.total-pieces { display: grid; gap: var(--e-2); margin-top: var(--e-5); padding-top: var(--e-4); border-top: 3px solid var(--texte); }
+.total-pieces p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--e-1) var(--e-3); margin: 0; font-size: var(--t-2); }
+.total-pieces strong { font-family: var(--police-chiffres); font-weight: var(--graisse-chiffres); font-size: var(--t-4); }
+.total-pieces .progres { height: 10px; }
+
+/* ---------- Récapitulatif avant envoi ---------- */
+.recap { margin: 0; border-top: 1px solid var(--trait); }
+.recap-groupe { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--e-1) var(--e-3); margin: var(--e-6) 0 var(--e-2); }
+.recap-groupe:first-child { margin-top: 0; }
+.recap-groupe h3 { font-size: var(--t-4); }
+.recap-groupe a { display: inline-flex; align-items: center; min-height: var(--cible); font-weight: var(--graisse-forte); }
+.recap div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 var(--e-4); padding: var(--e-2) 0; border-bottom: 1px solid var(--trait); }
+@media (min-width: 576px) { .recap div { grid-template-columns: 12rem minmax(0, 1fr); } }
+.recap dt { font-size: var(--t-2); color: var(--texte-doux); }
+.recap dd { margin: 0; font-weight: var(--graisse-forte); overflow-wrap: anywhere; }
+
+/* ---------- Circuit d'une demande (S-05) : même objet que le circuit de l'application ---------- */
+.circuit { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e-2); margin: var(--e-5) 0; padding: 0; }
+.circuit li { position: relative; padding-top: var(--e-4); font-size: var(--t-2); color: var(--texte-doux); line-height: 1.3; overflow-wrap: anywhere; }
+.circuit li::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 6px; border-radius: var(--r-plaque); background: var(--surface-creuse); }
+.circuit li.fait { color: var(--texte); }
+.circuit li.fait::before { background: var(--vert); }
+.circuit li.courant { color: var(--texte); font-weight: var(--graisse-forte); }
+.circuit li.courant::before { background: var(--jaune); box-shadow: inset 0 0 0 1px var(--jaune-texte); }
+.circuit li.renvoi { color: var(--danger-fg); font-weight: var(--graisse-forte); }
+.circuit li.renvoi::before { background: var(--rouge); }
+.circuit .quand { display: block; font-weight: var(--graisse-normale); color: var(--texte-doux); }
+.suivi-etat { padding: var(--e-5); border: 1px solid var(--trait-fort); border-radius: var(--r-panneau); background: var(--surface); }
+.suivi-etat h2 { font-family: var(--police-chiffres); font-weight: var(--graisse-chiffres); font-size: var(--t-6); line-height: 1.05; }
+.suivi-motif { margin: var(--e-4) 0; padding: var(--e-1) 0 var(--e-1) var(--e-4); border-left: 4px solid var(--rouge); }
+.suivi-motif p { margin: 0; font-size: var(--t-4); line-height: 1.4; white-space: pre-line; }
+.suivi-motif footer { margin-top: var(--e-2); font-size: var(--t-2); color: var(--texte-doux); }
+
+/* ---------- Paiement (S-06) : facture, total, attente de confirmation ---------- */
+.facture { margin: 0; border-top: 3px solid var(--texte); }
+.facture div { display: flex; justify-content: space-between; gap: var(--e-3); padding: var(--e-3) 0; border-bottom: 1px solid var(--trait); }
+.facture dt { line-height: 1.35; }
+.facture dd { margin: 0; font-family: var(--police-chiffres); font-weight: var(--graisse-chiffres); font-size: var(--t-4); white-space: nowrap; }
+.facture .facture-total dt { font-weight: var(--graisse-forte); }
+.facture .facture-total dd { font-size: var(--t-7); line-height: 1; }
+.facture-source { margin-top: var(--e-2); font-size: var(--t-1); color: var(--texte-doux); }
+.attente { display: grid; gap: var(--e-4); padding: var(--e-5); border: 2px solid var(--texte); border-radius: var(--r-panneau); background: var(--surface); }
+.attente-tete { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--e-3); align-items: center; }
+.attente-tete h2 { font-size: var(--t-5); }
+.attente-roue { width: 32px; height: 32px; color: var(--texte); animation: tourne 1.2s linear infinite; }
+.attente .etapes-liste { gap: var(--e-3); }
+.attente .etapes-liste li { grid-template-columns: 2rem minmax(0, 1fr); }
+.attente .etapes-liste li::before { width: 2rem; height: 2rem; font-size: var(--t-4); }
+.attente .etapes-liste strong { display: inline; }
+.encart .facture { border-top: 1px solid var(--trait); }
+.attente-delai { margin: 0; font-size: var(--t-2); color: var(--texte-doux); }
+
+/* ---------- Annuaire des associations membres (S-02) et fiche ---------- */
+.filtres-annuaire { display: grid; gap: var(--e-4); margin-bottom: var(--e-6); }
+@media (min-width: 768px) { .filtres-annuaire { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: end; } .filtres-annuaire .puces { grid-column: 1 / -1; } }
+.filtres-annuaire .champ + .champ { margin-top: 0; }
+.annuaire { list-style: none; border-top: 3px solid var(--texte); }
+.association { position: relative; display: grid; grid-template-columns: 4rem minmax(0, 1fr); gap: var(--e-1) var(--e-4); align-items: start; padding-block: var(--e-4); border-bottom: 1px solid var(--trait); }
+@media (min-width: 768px) { .association { grid-template-columns: 4rem minmax(0, 1fr) auto; align-items: center; } }
+.association:hover .association-nom a { text-decoration: underline; }
+.association-nom { font-size: var(--t-4); line-height: 1.25; }
+.association-nom a { color: var(--texte); text-decoration: none; }
+.association-nom a::after { content: ""; position: absolute; inset: 0; }
+.association-nom a:focus-visible { box-shadow: none; outline: none; }
+.association:has(a:focus-visible) { outline: 2px solid var(--focus-anneau); outline-offset: 2px; box-shadow: 0 0 0 5px var(--focus-halo); border-radius: var(--r-plaque); }
+.association-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-1) var(--e-3); margin-top: var(--e-1); font-size: var(--t-2); color: var(--texte-doux); }
+.association-lieu { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2); font-size: var(--t-2); }
+@media (min-width: 768px) { .association-lieu { grid-column: auto; justify-content: flex-end; text-align: right; } }
+.qualite { display: inline-flex; align-items: center; padding: 1px var(--e-2); border: 1px solid var(--trait-fort); border-radius: var(--r-plaque); color: var(--texte); font-size: var(--t-1); font-weight: var(--graisse-forte); white-space: nowrap; }
+/* Logo : l'image fournie par l'association ; sans logo, le sigle en Barlow (jamais une image de démonstration) */
+.logo-asso { position: relative; display: grid; place-items: center; overflow: hidden; width: 4rem; aspect-ratio: 1 / 1; border: 1px solid var(--trait); border-radius: var(--r-plaque); background: var(--surface); }
+.logo-asso img { width: 100%; height: 100%; object-fit: contain; }
+.logo-asso-sigle { padding: 0 var(--e-1); font-family: var(--police-chiffres); font-weight: var(--graisse-chiffres); font-size: var(--t-1); line-height: 1; letter-spacing: 0; text-align: center; white-space: nowrap; color: var(--texte-doux); }
+.logo-asso--grand { width: 6rem; }
+.logo-asso--grand .logo-asso-sigle { font-size: var(--t-4); }
+.fiche-asso-tete { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: var(--e-4); align-items: center; }
+.fiche-asso-tete .page-titre { font-size: var(--t-6); max-width: none; }
+.fiche-asso-tete .chapo { margin-top: var(--e-2); }
+.donnees { margin: 0; border-top: 3px solid var(--texte); }
+.donnees div { display: grid; grid-template-columns: minmax(0, 1fr); padding: var(--e-3) 0; border-bottom: 1px solid var(--trait); }
+@media (min-width: 576px) { .donnees div { grid-template-columns: 13rem minmax(0, 1fr); gap: var(--e-4); } }
+.donnees dt { font-size: var(--t-2); color: var(--texte-doux); }
+.donnees dd { margin: 0; font-weight: var(--graisse-forte); overflow-wrap: anywhere; }
+.donnees .ident { font-size: var(--t-4); }
 
 /* Impression (communiqué, mentions) : texte seul */
 @media print {

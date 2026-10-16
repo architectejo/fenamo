@@ -14,7 +14,7 @@ Référence de `frontend-htmx` et `site-web` pour le site `fenamordc.cd` : appli
 | Captures 360 px et 1280 px, clair et sombre | `docs/design/captures/` |
 | Contrôle des copies (jetons et polices identiques, pas de couleur en dur, sprite complet) | `tests/test_design_jetons.py` |
 
-Ouvrir les maquettes : depuis `website/`, `python -m http.server 8079`, puis `http://localhost:8079/docs/design/maquettes/`. Paramètres : `?theme=sombre`, `?menu=ouvert`, `?langue=ouverte`, `?langue=ln` (article non traduit), `?etat=recherche|vide` (actualités), `?etat=erreur|envoye` (contact), `?visionneuse=1` (galerie), `?code=500` (erreur), `?cas=panne` (service suspendu), `#coord-HK` (coordinations).
+Ouvrir les maquettes : depuis `website/`, `python -m http.server 8079`, puis `http://localhost:8079/docs/design/maquettes/`. Paramètres : `?theme=sombre`, `?menu=ouvert`, `?langue=ouverte`, `?langue=ln` (article non traduit), `?etat=recherche|vide` (actualités), `?etat=erreur|envoye` (contact), `?visionneuse=1` (galerie), `?code=500` (erreur), `?cas=panne` (service suspendu), `#coord-HK` (coordinations). Lot 3 : § 11.
 
 ---
 
@@ -94,7 +94,7 @@ Pages intérieures : fil d'Ariane, titre Barlow (--t-7), chapô, sous-navigation
 de la rubrique ; lecture en 1 colonne de 66 caractères + colonne de 300 px.
 ```
 
-Rubriques (5) : **La FENAMO-RDC** (présentation, comité exécutif, coordinations, documents), **Associations membres** (annuaire, adhésion, suivi — lot 3), **Actualités** (actualités et communiqués, galerie), **Application mobile**, **Contact**. Le regroupement suit le § 4.1 du cahier des charges ; le schéma « plan du site » du cahier (contenu intégré non lisible dans le Markdown) est à confirmer.
+Rubriques (5) : **La FENAMO-RDC** (présentation, comité exécutif, coordinations, documents), **Associations membres** (annuaire, adhésion, suivi, paiement : lot 3, § 11), **Actualités** (actualités et communiqués, galerie), **Application mobile**, **Contact**. Le regroupement suit le § 4.1 du cahier des charges ; le schéma « plan du site » du cahier (contenu intégré non lisible dans le Markdown) est à confirmer.
 
 ---
 
@@ -254,3 +254,81 @@ Maquette `service-suspendu.html` (vérification), deux cas :
 - Seuils de couleur de la carte des coordinations ; carte schématique en cases acceptée à la place d'une carte en contours (le cahier dit « carte de la RDC avec les 27 coordinations ») ?
 - Photos réelles (accroche, actualités, dirigeants), avec accord de publication ; nom de l'hébergeur pour les mentions ; durées de conservation.
 - Toutes les données des maquettes sont fictives (noms, effectifs, articles, téléphones, frais de 50 000 FC).
+- Lot 3 : opérateurs mobile money acceptés par FlexPaie ; « suspendu » de S-03 affiché « Carte non valide » ; place de l'antenne dans le circuit d'une demande (F-12b la cite, le circuit de l'application passe de « saisi » à la coordination).
+
+---
+
+## 11. Lot 3 : fonctions publiques (S-02 annuaire, S-03 vérification, S-04 adhésion, S-05 suivi, S-06 paiement)
+
+Maquettes : `verifier.html`, `associations.html`, `association.html`, `adhesion.html`, `suivi.html`, `paiement.html` (en-tête, menu et pied identiques aux autres pages). Les liens provisoires `index.html#lot-suivant` de toutes les maquettes pointent maintenant vers ces pages ; le bouton « Vérifier » de l'en-tête et le formulaire de l'accroche mènent à `verifier.html`. Règles CSS : `site.css` § 21 (jetons seulement, aucun jeton ajouté). Icônes ajoutées au sprite : `upload`, `wallet`, `loader-circle`, `rotate-ccw` (Lucide 1.55, copiées du sprite de l'application). Captures : `captures/verifier-*.png`, `associations-*.png`, `association-*.png`, `adhesion-*.png`, `suivi-*.png`, `paiement-*.png` (360 px, et 1280 px pour les écrans principaux).
+
+Simulation des états (`maquettes.js`, à ne pas intégrer) : nouvel attribut `data-demo-si="cle=a|b autre="` (visible si chaque paramètre a l'une des valeurs ; valeur vide = paramètre absent). Paramètres : voir `index.html`.
+
+### 11.1 Composants ajoutés
+
+| Composant | Classes | Règles |
+| --- | --- | --- |
+| Bloc étroit | `.colonne`, `.colonne--large` | 40 rem : formulaires et résultats d'une seule colonne. |
+| Tuiles de choix | `.choix` (fieldset), `.choix-coche`, `.choix-sous` | Radios de 56 px (opérateur mobile money). Même nom et même rendu que dans l'application. |
+| Case longue | `.case`, `.case--cadre` | Case de 24 px ; cadre pour l'acceptation de la charte (bordure rouge de 2 px en erreur, via `.champ--erreur`). |
+| Saisie de numéro | `.champ-saisie--numero`, `.champ-prefixe` | Barlow, majuscules (identifiant MBR, numéro d'engin, référence ADH-) ; `+243` en préfixe. |
+| Lignes de champs | `.ligne-champs`, `.groupe-champs` | Deux champs côte à côte dès 576 px ; intertitre de groupe. |
+| Référence | `.reference`, `.reference-valeur` | Grande plaque Barlow + « Copier la référence » (`data-copier-lien="ADH-…"` et `data-copier-fait="Référence copiée"`, déjà gérés par `site.js`). |
+| Plaque d'engin | `.plaque-engin`, `-numero`, `-code` | Numéro + code de coordination en négatif + liseré du drapeau : le même objet que l'autocollant et que `.plaque` de l'application. |
+| Verdict | `.verif-page`, `.verdict` (`--actif`, `--renouveler`, `--non-valide`, `--inconnu`), `.verdict-mot`, `.verdict-detail` | Le verdict est le `<h1>` de la page de résultat (§ 11.2). |
+| Fiche vérifiée | `.verif-fiche` (`--engin` sans photo), `.verif-nom`, `.verif-donnees`, `.verif-heure`, `.verif-suite`, `.verif-saisie`, `.verif-exemples`, `.verif-limite` | Vignette 3:4 (WebP ≤ 8 Ko ; `.photo-initiales` sinon). |
+| Captcha | `.captcha`, `.captcha-ligne`, `.captcha-image` | Image générée par le site (aucun service extérieur), bouton « Autre image ». |
+| Progression | `.progression` (`li.fait`, `li[aria-current="step"]`), `.progression-position`, `.etape-titre`, `.etape-pied`, `.sauvegarde` | Trois barres : encre = faite, jaune = en cours ; « Étape 2 sur 3 » au-dessus. |
+| Pièces jointes | `.pieces`, `.piece`, `.piece-titre`, `.piece-aide`, `.depot-fichier`, `.fichier` (`--envoye`, `--erreur`), `.fichier-type`, `.fichier-nom`, `.fichier-etat`, `.progres` (`--fait`), `.total-pieces` | `<progress>` natif par fichier et pour le total. Sous 576 px, le bouton du fichier passe sous le nom. |
+| Récapitulatif | `.recap`, `.recap-groupe` | « Modifier » par groupe ramène à l'étape. |
+| Circuit public | `.circuit` (`fait`, `courant`, `renvoi`, `.quand`), `.suivi-etat`, `.suivi-motif` | Même objet que `.circuit` de l'application, en trois étapes. |
+| Paiement | `.facture` (`.facture-total`), `.facture-source`, `.attente`, `.attente-tete`, `.attente-roue`, `.attente-delai` | Montants en Barlow, insécables (`50&nbsp;000&nbsp;FC`) ; la roue est figée si le mouvement est réduit. |
+| Annuaire | `.filtres-annuaire`, `.annuaire`, `.association`, `.association-nom`, `.association-meta`, `.association-lieu`, `.qualite`, `.logo-asso` (`--grand`), `.logo-asso-sigle`, `.fiche-asso-tete`, `.donnees` | Ligne entière cliquable (lien étiré). Sans logo : le sigle en Barlow, jamais une image de démonstration. Qualités au trait, toutes identiques. |
+
+### 11.2 Vérification (S-03) : `/verifier/` et `/v/<jeton>/`
+
+- **Page légère** (mesurée sur la maquette) : HTML 5,7 Ko compressé + `site.css` 14,7 Ko compressé + jetons, `site.js`, sprite, logo et polices ≈ **90 Ko transférés** (< 150 Ko). Aucune image hors vignette. Pas de HTMX : formulaire GET ordinaire. `noindex`.
+- **Verdict d'abord**, en `<h1>` pleine largeur, lisible sans la couleur (mot + icône) :
+
+| Cas (API) | Classe | Icône | Mot | Ce qui suit |
+| --- | --- | --- | --- | --- |
+| Membre actif, carte valide | `verdict--actif` | `circle-check` | Carte valide | Fiche : vignette, nom, identifiant, qualité, association membre, coordination (`.plaque-code`), antenne, parking, validité |
+| Membre à renouveler | `verdict--renouveler` (jaune, texte encre) | `clock` | À renouveler | Même fiche + où renouveler |
+| Non valide (perdue, suspendue, supprimée) | `verdict--non-valide` | `circle-x` | Carte non valide | **Seulement** le numéro vérifié (§ 10.2) |
+| Inconnu | `verdict--inconnu` (tirets) | `search-x` | Numéro inconnu | Format attendu + champ prérempli à corriger |
+| Engin | `verdict--actif` (ou `--renouveler`) | `circle-check` | Engin identifié | `.plaque-engin`, type, marque, couleur, plaque, propriétaire, motard rattaché, validité |
+
+- Le cahier écrit « suspendu » : affiché « Carte non valide », sans détail (§ 10.2). Une fiche de membre **n'affiche pas ses engins** (non listés au § 10.2) ; un engin se vérifie par son numéro.
+- **Heure de consultation** (`.verif-heure`) sous chaque résultat : « Consulté le JJ/MM/AAAA à HH h MM », « Heure de Kinshasa » (la RDC a deux fuseaux ; le serveur affiche celui de Kinshasa). « à HH h MM » en `.insecable`.
+- **AAA** : `.verif-page` remplace `--texte-doux` par `--texte` et les liens par du texte souligné ; verdicts blanc sur vert 7,9:1, blanc sur rouge 7,9:1, encre sur jaune 11:1 ; en sombre, encre sur couleur claire (≥ 9:1).
+- **Limite** (20 par heure et par IP) : alerte jaune « 20 vérifications en une heure » + `.captcha` en POST + CSRF ; le numéro saisi est gardé.
+- **API injoignable** : « Service momentanément indisponible », champ désactivé, « Réessayer », jamais de résultat ancien. **Verrou F-07** : `service-suspendu.html`. **Mode exemple** : bandeau d'exemple + « Vérification pas encore ouverte », champ désactivé.
+
+### 11.3 Adhésion (S-04) : `/adhesion/`
+
+- Conditions de l'art. 9 et frais (F-66) dans la colonne de droite (`.encart`, `.facture`) ; sur téléphone, sous le formulaire.
+- **Trois étapes** dans un seul `.formulaire` (fragment remplacé par HTMX, `hx-post` par étape, saisie gardée en session) : 1 L'association (identité, F92 ou arrêté, ville et adresse du siège ; coordination puis antenne, liste des antennes rechargée par `hx-get` ; responsable, téléphone +243, e-mail) ; 2 Les pièces ; 3 L'envoi (récapitulatif, case de la charte, champ piège). « Continuer », puis « Envoyer la demande » ; « Retour » discret à gauche.
+- **Pièces** : PDF, JPG ou PNG ; **5 Mo par fichier, 12 Mo au total** (aide écrite, contrôlée côté serveur, type réel). Chaque fichier part dès qu'il est choisi (`hx-post`, `hx-encoding="multipart/form-data"`, l'événement `htmx:xhr:progress` met à jour le `<progress>`). États : envoyé (« Remplacer »), en cours (« Annuler »), connexion coupée (« Reprendre », `?reseau=coupe`), refusé (message qui dit quoi faire). « Continuer » attend la fin des envois. Preuve de paiement facultative.
+- **Erreurs** : alerte en tête + message sous le champ. F92 déjà enregistré : « Ce numéro est déjà enregistré par une association membre. Vérifiez-le sur le récépissé ; si votre association est déjà membre, contactez votre coordination. » Charte : « Cochez la case : la demande ne part pas sans l'accord de la charte. »
+- **Envoyée** : « Demande envoyée », référence `ADH-` + 10 caractères en `.reference` avec « Copier la référence », la suite en `.etapes-liste`, « Payer les frais : 50 000 FC » **seulement si F-65 est actif**, « Suivre ma demande ».
+- **Mode exemple** (et verrou) : « Formulaire indisponible » + e-mail et téléphone, comme le contact.
+
+### 11.4 Suivi (S-05) : `/adhesion/suivi/`
+
+Formulaire (référence + e-mail, POST + CSRF + champ piège, `noindex`). Résultat en `.suivi-etat` : nom de l'association, référence, `.circuit` **Reçue → Coordination → Comité national** (circuit `saisi → valide_province → actif` de l'application). Correspondance : `saisi` = « En vérification à la coordination » ; `valide_province` = « En décision au comité national » ; `actif` = « Demande acceptée » (lien vers la fiche de l'annuaire) ; `renvoye` = « Demande à compléter » + motif en `.suivi-motif` (texte du validateur, échappé, `white-space: pre-line`) + « Que faire ? ». Aucune donnée interne (nom du validateur, notes). Introuvable : alerte qui rappelle le format (sans 0, O, 1 ni I). Frais : payés (date, montant) ou lien « Payer en ligne » si F-65 est actif.
+
+### 11.5 Paiement (S-06) : `/adhesion/paiement/`
+
+- Formulaire : référence de la demande (nom de l'association en aide une fois reconnue), opérateur en `.choix` (M-Pesa, Orange Money, Airtel Money, Afrimoney : **à confirmer avec FlexPaie**), numéro +243, « Payer 50 000 FC » (montant lu dans l'API, F-66). Phrase de sécurité : la FENAMO-RDC ne demande jamais le code secret.
+- **Attente** : `.attente` (`aria-live="polite"`), trois consignes, heure d'expiration, rafraîchissement `hx-get` toutes les 10 s **et** bouton « Actualiser » (la page marche sans JavaScript). Le résultat vient de l'application (confirmation FlexPaie reçue par elle), jamais du navigateur.
+- **Réussi** : « Paiement reçu », référence `PAY-…` en `.reference`, transaction de l'opérateur. **Échoué** : « Paiement non abouti », « Aucun montant n'a été débité », « Réessayer le paiement ». **Inactif** (F-65 désactivé) : la page n'est pas proposée ; son adresse affiche « Paiement en ligne fermé » + payer à la coordination. **Mode exemple** : « Formulaire indisponible ».
+
+### 11.6 Annuaire (S-02) : `/associations/` et `/associations/<sigle>/`
+
+Recherche pendant la frappe (`hx-get`, `delay:300ms`, `hx-push-url`) ; coordination en `<select>` (envoi au changement) ; qualité (art. 8) en puces-liens avec effectifs. Liste `.annuaire` : sigle ou logo, nom (`<h2>`), sigle, F92 ou arrêté, qualité, coordination (`.plaque-code` + nom). 20 par page, `.pages`. État vide qui dit quoi faire. Fiche : `.fiche-asso-tete`, `.donnees` (sigle, F92, qualité, coordination, **siège : ville seulement**), membres actifs en `.chiffre-valeur` daté, « Vérifier la carte d'un membre ». Ni contact, ni nom de responsable.
+
+### 11.7 Autocritique du lot 3
+
+- Corrigé à la vérification visuelle : noms de fichiers coupés lettre à lettre à côté du bouton (bouton passé dessous sur téléphone) ; icône d'état seule sur sa ligne ; « à 10 h 42 » séparé de la date ; sigles longs coupés dans la case du logo ; « Page 1 sur 21 » sur trois lignes (bouton masqué retiré sur téléphone, règle générale) ; roue d'attente pleine ; double filet sous « Montant » ; montants coupés entre les milliers (insécables) ; « F92 F92/18.204 » répété.
+- Ornement retiré : qualité « Fondateur » en négatif (hiérarchie inutile entre associations membres).
+- Ce qui peut encore faire « modèle » : l'encart de droite des frais se répète sur l'adhésion et le paiement ; acceptable, c'est la même information.
