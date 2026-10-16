@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% load i18n %}{% comment %}
+Fiche d'une demande d'adhésion (F-12b, F-13), maquette demande-adhesion.html. Contexte : voir partials/_fiche.html.
+La zone #demande-zone se rafraîchit après une validation ou un renvoi (événement demandeMaj).
+{% endcomment %}
+{% block titre %}{{ association.sigle|default:association.nom }} - {% translate "Demandes d'adhésion" %} - FENAMO-RDC{% endblock %}
+{% block contenu %}
+<div id="demande-zone" tabindex="-1" hx-get="{% url 'demande-adhesion' association.pk %}" hx-trigger="demandeMaj from:body">
+  {% include "coptapp/demandes/partials/_fiche.html" %}
+</div>
+{% endblock %}

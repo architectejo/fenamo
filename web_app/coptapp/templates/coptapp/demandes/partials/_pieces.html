@@ -1,0 +1,19 @@
+{% load i18n design %}{% comment %}
+Panneau « Pièces de l'article 9 » : une case par pièce, enregistrée par hx-post (CSRF par hx-headers de <body>) ; « Ouvrir » passe par la vue contrôlée /fichiers/association/….
+Contexte : association, pieces (code, case, libelle, presente, cochee, modifiable, detail, extension, taille, url, ouvrir, paiement), compte (cochees, total, complet), droits.
+{% endcomment %}
+<section class="panneau" id="demande-pieces" aria-labelledby="pv-pieces">
+  <div class="panneau-tete"><h2 id="pv-pieces">{% translate "Pièces de l'article 9" %}</h2></div>
+  <div class="panneau-corps">
+    <p class="petit doux u-mt-0">{% if droits.peut_cocher %}{% translate "Ouvrez chaque pièce et cochez-la si elle est conforme. Une pièce non cochée bloque la validation." %}{% else %}{% translate "Pièces fournies par l'association. Seul le validateur de ce niveau les coche." %}{% endif %}</p>
+    <ul class="pieces-verif">
+      {% for p in pieces %}
+      <li>
+        <label class="case"><input type="checkbox" id="piece-{{ p.code }}" name="cochee" value="1"{% if p.cochee %} checked{% endif %}{% if not p.modifiable %} disabled{% endif %} hx-post="{% url 'demande-adhesion-piece' association.pk %}" hx-vals='{"piece": "{{ p.code }}"}' hx-trigger="change" hx-target="#demande-pieces" hx-swap="outerHTML" hx-disabled-elt="this"><span><strong>{{ p.libelle }}</strong><span class="meta bloc">{% if p.paiement %}{% blocktranslate with date=p.paiement.confirme_le|date:"d/m/Y" montant=p.paiement.montant|floatformat:"0g" %}Payés en ligne le {{ date }} : {{ montant }} FC{% endblocktranslate %}, {{ p.paiement.get_mode_display }}, <span class="ident">{{ p.paiement.reference }}</span>{% elif not p.presente %}{% translate "Non fournie" %}{% else %}{{ p.detail }}{% if p.extension %}{% if p.detail %} · {% endif %}{{ p.extension }}{% endif %}{% if p.taille %} · {{ p.taille|filesizeformat }}{% endif %}{% endif %}</span></span></label>
+        {% if p.ouvrir %}<a class="bouton bouton--petit" href="{{ p.url }}" target="_blank" rel="noopener">{% icone "eye" %}{% translate "Ouvrir" %}<span class="lecteur"> {{ p.libelle }}</span></a>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  <div class="panneau-pied pieces-compte{% if compte.complet %} est-complet{% endif %}" id="pv-compte" aria-live="polite">{% blocktranslate count n=compte.cochees with total=compte.total %}{{ n }} pièce cochée sur {{ total }}.{% plural %}{{ n }} pièces cochées sur {{ total }}.{% endblocktranslate %} {% if not compte.complet %}{% blocktranslate with total=compte.total %}Cochez les {{ total }} pour valider.{% endblocktranslate %}{% else %}{% translate "Le dossier est complet." %}{% endif %}</div>
+</section>

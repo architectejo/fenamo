@@ -63,3 +63,36 @@ def fixer_tarif(auteur, type_frais, montant_cdf, date_effet, decision_reference=
                 apres={'type': type_frais, 'montant_cdf': montant_cdf, 'date_effet': date_effet,
                                                 'decision_reference': decision_reference, 'decision_date': decision_date}, libelle=str(tarif))
     return tarif
+
+
+# ---------------------------------------------------------------- lecture pour l'écran des tarifs
+
+def tarif_a_venir(type_frais, a_la_date=None):
+    """Prochaine ligne de TarifFrais de `type_frais` dont la date d'effet est APRÈS `a_la_date` (la plus proche) ; None s'il n'y en a pas."""
+    a_la_date = a_la_date or timezone.localdate()
+    return TarifFrais.objects.filter(type=type_frais, date_effet__gt=a_la_date).order_by('date_effet', 'id').first()
+
+
+def tableau_des_tarifs(a_la_date=None):
+    """Une ligne par type de frais, dans l'ordre de ``TarifFrais.TYPES`` : ``{type, libelle, en_vigueur, a_venir}`` (TarifFrais ou None)."""
+    a_la_date = a_la_date or timezone.localdate()
+    return [{'type': code, 'libelle': libelle, 'en_vigueur': tarif_en_vigueur(code, a_la_date), 'a_venir': tarif_a_venir(code, a_la_date)}
+            for code, libelle in TarifFrais.TYPES]
+
+
+def historique_des_tarifs(limite=30):
+    """Dernières fixations, la plus récente d'abord : liste de ``{tarif, avant}`` ; ``avant`` = montant (entier) qui s'appliquait au même
+    type juste avant sa date d'effet, ou None pour la première fixation du type."""
+    lignes = list(TarifFrais.objects.select_related('auteur').order_by('-cree_le', '-id')[:limite])
+    resultat = []
+    for tarif in lignes:
+        precedent = (TarifFrais.objects.filter(type=tarif.type, date_effet__lt=tarif.date_effet).order_by('-date_effet', '-id')
+                     .values_list('montant_cdf', flat=True).first())
+        resultat.append({'tarif': tarif, 'avant': precedent})
+    return resultat
+
+
+def date_effet_par_defaut(aujourdhui=None):
+    """Premier jour du mois suivant (proposé dans la modale « Fixer un nouveau montant »)."""
+    jour = aujourdhui or timezone.localdate()
+    return date(jour.year + (jour.month == 12), jour.month % 12 + 1, 1)

@@ -1,0 +1,3 @@
+{% comment %}Réponse à la coche d'une pièce : le panneau des pièces (cible) et, hors bande, les boutons d'action dont l'état dépend du compte.{% endcomment %}
+{% include "coptapp/demandes/partials/_pieces.html" %}
+<div class="page-actions" id="demande-actions" hx-swap-oob="true">{% include "coptapp/demandes/partials/_actions.html" %}</div>

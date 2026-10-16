@@ -1,0 +1,81 @@
+{% load i18n design %}{% comment %}
+Fiche d'une demande : fil, en-tête et actions, motif du renvoi, circuit, pièces à cocher, association, demandeur, historique.
+Contexte : association, droits, pieces, compte, evenements, circuit, renvoi, action_valider, coordination, peut_corriger.
+{% endcomment %}
+<nav class="fil" aria-label="{% translate "Fil d'Ariane" %}"><a href="{% url 'demandes-adhesion' %}">{% translate "Demandes d'adhésion" %}</a><span aria-hidden="true">/</span><span class="ident">{{ association.reference_suivi|default:association.sigle }}</span></nav>
+<div class="page-tete page-tete--haut">
+  <span class="avatar avatar--grand" aria-hidden="true">{% icone "building-2" %}</span>
+  <div class="page-tete-texte">
+    <h1 class="page-titre">{{ association.nom|default:association.sigle }}</h1>
+    <p class="page-contexte">{% if association.sigle %}<span class="ident texte-plein">{{ association.sigle }}</span> · {% endif %}{% if association.origine == 'site' %}{% translate "demande venue du site" %}{% else %}{% translate "saisie par l'antenne" %}{% endif %}{% if association.antenne %} · {% blocktranslate with nom=association.antenne.nom %}antenne de {{ nom }}{% endblocktranslate %}{% endif %}</p>
+    <p class="u-mt-2 u-mb-0">{% badge_etat_association association.etat %}</p>
+  </div>
+  <div class="page-actions" id="demande-actions">{% include "coptapp/demandes/partials/_actions.html" %}</div>
+</div>
+
+{% if renvoi %}
+<div class="alerte alerte--danger u-mb-4">{% icone "undo-2" %}<div><strong class="alerte-titre">{% if renvoi.niveau == 'antenne' %}{% blocktranslate with nom=association.antenne.nom|default:"" %}Renvoyée à l'antenne {{ nom }}{% endblocktranslate %}{% else %}{% translate "Renvoyée à la coordination par le comité national" %}{% endif %}{% if renvoi.date %} {% translate "le" %} {{ renvoi.date|date:"d/m/Y" }}{% endif %}{% if renvoi.auteur %} {% translate "par" %} {{ renvoi.auteur }}{% endif %}</strong><p class="texte-saisi u-mb-0">{{ renvoi.motif }}</p>{% if association.origine == 'site' and association.mail_demandeur and renvoi.niveau == 'antenne' %}<p class="meta u-mt-2 u-mb-0">{% translate "Motif envoyé par e-mail à l'association et visible dans son suivi en ligne." %}</p>{% endif %}</div></div>
+{% endif %}
+
+<section class="panneau u-mb-4" aria-labelledby="pv-circuit">
+  <div class="panneau-corps">
+    <h2 id="pv-circuit" class="lecteur">{% translate "Circuit de la demande" %}</h2>
+    {% include "components/_circuit.html" with etapes=circuit classe="circuit--3" %}
+  </div>
+</section>
+
+<div class="grille grille--principale">
+  <div class="pile">
+    {% include "coptapp/demandes/partials/_pieces.html" %}
+
+    <section class="panneau" aria-labelledby="pv-asso">
+      <div class="panneau-tete"><h2 id="pv-asso">{% translate "Association" %}</h2>{% if peut_corriger and droits.peut_enregistrer %}<a class="bouton bouton--discret bouton--petit pousse" href="{% url 'edit-structure' association.pk %}">{% icone "pencil" %}{% translate "Corriger" %}</a>{% endif %}</div>
+      <div class="panneau-corps">
+        <dl class="definitions">
+          <div><dt>{% translate "Nom" %}</dt><dd>{{ association.nom|default:"—" }}</dd></div>
+          <div><dt>{% translate "Sigle" %}</dt><dd>{{ association.sigle|default:"—" }}</dd></div>
+          <div><dt>{% if association.type_acte == 'arrete' %}{% translate "Numéro de l'arrêté" %}{% else %}{% translate "Numéro F92" %}{% endif %}</dt><dd class="ident sans-coupure">{{ association.num_justice|default:"—" }}</dd></div>
+          <div><dt>{% translate "Siège" %}</dt><dd>{% if association.adresse_siege %}{{ association.adresse_siege }}{% if association.ville_siege %}, {{ association.ville_siege }}{% endif %}{% else %}—{% endif %}</dd></div>
+          <div><dt>{% translate "Coordination provinciale" %}</dt><dd>{{ coordination.nom|default:"—" }}{% if coordination.code %} <span class="doux">({{ coordination.code }})</span>{% endif %}</dd></div>
+          <div><dt>{% translate "Antenne choisie" %}</dt><dd>{{ association.antenne.nom|default:"—" }}</dd></div>
+        </dl>
+      </div>
+    </section>
+  </div>
+
+  <div class="pile">
+    <section class="panneau" aria-labelledby="pv-demandeur">
+      <div class="panneau-tete"><h2 id="pv-demandeur">{% translate "Demandeur" %}</h2></div>
+      <div class="panneau-corps">
+        <dl class="definitions">
+          <div><dt>{% translate "Responsable" %}</dt><dd>{{ association.nom_responsable|default:"—" }}</dd></div>
+          {% if association.phone and association.phone != '+243...' %}<div><dt>{% translate "Téléphone" %}</dt><dd><a href="tel:{{ association.phone|cut:' ' }}">{{ association.phone }}</a></dd></div>{% endif %}
+          {% with courriel=association.mail_demandeur|default:association.email %}{% if courriel and courriel != '@' %}<div><dt>{% translate "E-mail" %}</dt><dd><a href="mailto:{{ courriel }}">{{ courriel }}</a></dd></div>{% endif %}{% endwith %}
+          {% if association.charte_acceptee_le %}<div><dt>{% translate "Charte acceptée" %}</dt><dd>{{ association.charte_acceptee_le|date_heure_fr }}</dd></div>{% endif %}
+        </dl>
+      </div>
+    </section>
+    <section class="panneau" aria-labelledby="pv-hist">
+      <div class="panneau-tete"><h2 id="pv-hist">{% translate "Historique" %}</h2></div>
+      <div class="panneau-corps">
+        {% if evenements %}
+        <ol class="historique">
+          {% for e in evenements %}
+          <li>
+            {% if e.type == 'renvoyee' %}<span class="point point--rouge">{% icone "undo-2" %}</span>
+            {% elif e.type == 'paiement' %}<span class="point point--vert">{% icone "wallet" %}</span>
+            {% elif e.type == 'recue' %}<span class="point point--ciel">{% icone "globe" %}</span>
+            {% else %}<span class="point point--vert">{% icone "check" %}</span>{% endif %}
+            <div>
+              <p><strong>{% if e.type == 'renvoyee' %}{% translate "Renvoyée" %}{% elif e.type == 'paiement' %}{% translate "Frais payés en ligne" %}{% elif e.type == 'recue' %}{% translate "Reçue du site" %}{% elif e.type == 'acceptee' %}{% translate "Acceptée par le comité national" %}{% else %}{% translate "Validée par la coordination" %}{% endif %}</strong>{% if e.montant %}, {{ e.montant|floatformat:"0g" }}&nbsp;FC{% endif %}{% if e.auteur %}{% if e.type == 'renvoyee' %} {% translate "par" %}{% else %},{% endif %} {{ e.auteur }}{% endif %}</p>
+              <p class="meta">{{ e.date|date_heure_fr }}{% if e.email %} · {% translate "e-mail envoyé" %}{% endif %}</p>
+              {% if e.motif and e.type == 'renvoyee' %}<p class="petit doux texte-saisi">{{ e.motif }}</p>{% endif %}
+            </div>
+          </li>
+          {% endfor %}
+        </ol>
+        {% else %}<p class="doux u-mb-0">{% translate "Aucun événement enregistré." %}</p>{% endif %}
+      </div>
+    </section>
+  </div>
+</div>

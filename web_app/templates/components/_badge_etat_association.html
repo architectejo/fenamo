@@ -1,0 +1,5 @@
+{% comment %}
+Badge d'état d'une association membre : texte + DEUX pastilles (validation de la coordination, décision du comité national), jamais la couleur seule.
+Paramètres : etat = "saisi" | "valide_province" | "actif" | "renvoye" | "supprime" ; libelle (ETATS_ASSOCIATION_CHOICES) ; change=True pour l'animation « tampon ».
+Renvoyée : icône undo-2 à la place des pastilles. Usage : {% badge_etat_association association.etat %}
+{% endcomment %}<span class="etat etat--{{ etat }}{% if change %} change{% endif %}">{% if etat == "renvoye" %}{% include "components/_icone.html" with nom="undo-2" classe="" %}{% elif etat == "supprime" %}{% include "components/_icone.html" with nom="trash-2" classe="" %}{% else %}<span class="etat-pastilles" aria-hidden="true"><i{% if etat == "valide_province" or etat == "actif" %} class="plein"{% endif %}></i><i{% if etat == "actif" %} class="plein"{% endif %}></i></span>{% endif %}{{ libelle }}</span>

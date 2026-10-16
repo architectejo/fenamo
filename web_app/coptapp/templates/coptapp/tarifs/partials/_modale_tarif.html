@@ -1,0 +1,34 @@
+{% extends "components/modale_base.html" %}
+{% load i18n design %}{% comment %}
+Fixer un nouveau montant (F-66), maquette modale-tarif. Contexte : action, types (code, libelle, en_vigueur), valeurs (type, montant_cdf, date_effet, decision),
+erreurs (champ -> texte : montant_cdf, date_effet, decision), aujourdhui ; chaque type porte en_vigueur (TarifFrais ou None). Crée une NOUVELLE ligne, jamais une modification.
+Le montant actuel du frais choisi s'affiche sous la liste (Alpine, sans requête).
+{% endcomment %}
+{% block titre %}{% translate "Fixer un nouveau montant" %}{% endblock %}
+{% block sous_titre %}{% translate "Le montant actuel reste dans l'historique" %}{% endblock %}
+{% block corps %}
+<div class="champ" x-data="{ type: '{{ valeurs.type|escapejs }}' }">
+  <label class="champ-libelle" for="mt-type">{% translate "Frais" %}</label>
+  <select class="champ-saisie" id="mt-type" name="type" x-model="type">{% for t in types %}<option value="{{ t.code }}"{% if valeurs.type == t.code %} selected{% endif %}>{{ t.libelle }}</option>{% endfor %}</select>
+  {% for t in types %}<p class="champ-aide u-mb-0" x-show="type === '{{ t.code }}'"{% if valeurs.type != t.code %} x-cloak{% endif %}>{% if t.en_vigueur %}{% translate "Montant actuel" %}&nbsp;: <strong class="chiffres">{{ t.en_vigueur.montant_cdf|floatformat:"0g" }}&nbsp;FC</strong> {% translate "depuis le" %} {{ t.en_vigueur.date_effet|date:"d/m/Y" }}.{% else %}{% translate "Aucun montant fixé pour ce frais." %}{% endif %}</p>{% endfor %}
+</div>
+<div class="champ{% if erreurs.montant_cdf %} champ--erreur{% endif %}">
+  <label class="champ-libelle" for="mt-montant">{% translate "Nouveau montant" %}</label>
+  <div class="champ-suffixe"><input class="champ-saisie" id="mt-montant" name="montant_cdf" inputmode="numeric" autocomplete="off" value="{{ valeurs.montant_cdf }}" aria-describedby="mt-montant-aide{% if erreurs.montant_cdf %} mt-montant-err{% endif %}"{% if erreurs.montant_cdf %} aria-invalid="true"{% endif %}><span>FC</span></div>
+  <p class="champ-aide u-mb-0" id="mt-montant-aide">{% translate "En francs congolais, sans centimes." %}</p>
+  {% if erreurs.montant_cdf %}<p class="champ-erreur" id="mt-montant-err" role="alert">{% icone "circle-alert" %}{{ erreurs.montant_cdf }}</p>{% endif %}
+</div>
+<div class="champ{% if erreurs.date_effet %} champ--erreur{% endif %}">
+  <label class="champ-libelle" for="mt-date">{% translate "Date d'effet" %}</label>
+  <input class="champ-saisie" id="mt-date" name="date_effet" type="date" min="{{ aujourdhui|date:'Y-m-d' }}" value="{{ valeurs.date_effet }}" aria-describedby="mt-date-aide{% if erreurs.date_effet %} mt-date-err{% endif %}"{% if erreurs.date_effet %} aria-invalid="true"{% endif %}>
+  <p class="champ-aide u-mb-0" id="mt-date-aide">{% translate "Jusqu'à cette date, l'ancien montant s'applique." %}</p>
+  {% if erreurs.date_effet %}<p class="champ-erreur" id="mt-date-err" role="alert">{% icone "circle-alert" %}{{ erreurs.date_effet }}</p>{% endif %}
+</div>
+<div class="champ{% if erreurs.decision %} champ--erreur{% endif %}">
+  <label class="champ-libelle" for="mt-decision">{% translate "Décision du comité national" %} <span class="facultatif">({% translate "facultatif" %})</span></label>
+  <input class="champ-saisie" id="mt-decision" name="decision" maxlength="100" value="{{ valeurs.decision }}" placeholder="{% translate 'Par exemple CN/2026/031' %}"{% if erreurs.decision %} aria-invalid="true" aria-describedby="mt-decision-err"{% endif %}>
+  {% if erreurs.decision %}<p class="champ-erreur" id="mt-decision-err" role="alert">{% icone "circle-alert" %}{{ erreurs.decision }}</p>{% endif %}
+</div>
+<div class="alerte alerte--info">{% icone "info" %}<div>{% translate "Les frais d'enregistrement et d'adhésion s'affichent sur le site public à leur date d'effet. Un paiement en ligne déjà lancé garde l'ancien montant." %}</div></div>
+{% endblock %}
+{% block pied %}<button type="button" class="bouton" data-ferme-modale>{% translate "Annuler" %}</button><button type="submit" class="bouton bouton--principal"><span class="roue" aria-hidden="true"></span><span>{% translate "Fixer le montant" %}</span></button>{% endblock %}

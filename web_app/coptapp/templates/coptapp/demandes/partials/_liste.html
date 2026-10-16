@@ -1,0 +1,34 @@
+{% load i18n design %}{% comment %}
+Zone de la liste des demandes. Contexte : page_obj, etat_choisi, puces (code, libelle, nombre), attente_pertinente.
+Chaque ligne porte pieces_mini (cases, fournies, manquantes, en_ligne), attente (jours) et longue.
+{% endcomment %}
+<div class="defile-horizontal u-mb-4" role="group" aria-label="{% translate 'Filtrer les demandes' %}">
+  {% for p in puces %}<a class="puce" href="{% url 'demandes-adhesion' %}?etat={{ p.code }}" hx-get="{% url 'demandes-adhesion' %}?etat={{ p.code }}" hx-target="#demandes-zone" hx-push-url="true" hx-indicator="#demandes-zone"{% if p.code == etat_choisi %} aria-current="page"{% endif %}>{{ p.libelle }} <span class="nombre">{{ p.nombre }}</span></a>{% endfor %}
+</div>
+<p class="resume-liste" role="status"><span>{% translate "Venues du site fenamordc.cd et saisies par les antennes · les plus anciennes en premier" %}</span><span>{% if page_obj.paginator.count %}{% blocktranslate with debut=page_obj.start_index fin=page_obj.end_index total=page_obj.paginator.count %}{{ debut }} à {{ fin }} sur {{ total }}{% endblocktranslate %}{% else %}{% translate "Aucune demande" %}{% endif %}</span></p>
+{% if page_obj.paginator.count %}
+<div class="liste-enveloppe">
+  <table class="liste demandes">
+    <caption class="lecteur">{% translate "Demandes d'adhésion des associations membres" %}</caption>
+    <thead><tr><th scope="col">{% translate "Association" %}</th><th scope="col">{% translate "Antenne" %}</th><th scope="col">{% translate "Pièces (art. 9)" %}</th><th scope="col">{% translate "Reçue" %}</th><th scope="col">{% translate "État" %}</th></tr></thead>
+    <tbody id="resultats-lignes">
+      {% for d in page_obj %}
+      <tr>
+        <td data-role="titre"><div class="cellule-personne"><span class="avatar" aria-hidden="true">{% icone "building-2" %}</span><div><a class="lien-ligne" href="{% url 'demande-adhesion' d.pk %}">{{ d.nom|default:d.sigle }}</a><span class="meta">{% if d.sigle %}<span class="ident">{{ d.sigle }}</span> · {% endif %}{% if d.reference_suivi %}<span class="ident">{{ d.reference_suivi }}</span> · {% endif %}{% if d.origine == 'site' %}{% translate "site" %}{% else %}{% translate "saisie par l'antenne" %}{% endif %}</span></div></div></td>
+        <td data-libelle="{% translate 'Antenne' %}">{{ d.antenne.nom|default:"—" }}</td>
+        {% with p=d.pieces_mini %}
+        <td data-libelle="{% translate 'Pièces' %}"><span class="pieces-mini" aria-label="{% blocktranslate with n=p.fournies %}{{ n }} pièces sur 4{% endblocktranslate %}{% if p.manquantes %}. {% translate 'Manquantes' %} : {{ p.manquantes|join:', ' }}{% endif %}"><span class="pieces-mini-cases" aria-hidden="true">{% for ok in p.cases %}<i{% if ok %} class="fourni"{% endif %}></i>{% endfor %}</span>{% blocktranslate with n=p.fournies %}{{ n }} sur 4{% endblocktranslate %}{% if p.manquantes %}<span class="meta bloc">{{ p.manquantes|join:", " }}</span>{% elif p.en_ligne %}<span class="meta bloc">{% translate "payé en ligne" %}</span>{% endif %}</span></td>
+        {% endwith %}
+        <td data-libelle="{% translate 'Reçue' %}"><span class="chiffres">{{ d.recue_le|date:"d/m/Y" }}</span>{% if attente_pertinente %}<span class="dossier-attente{% if d.longue %} dossier-attente--longue{% endif %} bloc">{% blocktranslate with n=d.attente %}depuis {{ n }} j{% endblocktranslate %}</span>{% endif %}</td>
+        <td data-libelle="{% translate 'État' %}" data-role="etat">{% badge_etat_association d.etat %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "components/_pagination.html" with page_obj=page_obj cible="#demandes-zone" %}
+{% else %}
+{% translate "Aucune demande" as t_vide %}{% translate "Aucune demande dans cet onglet pour votre périmètre." as t_msg %}
+{% include "components/_etat_vide.html" with icone="inbox" titre=t_vide texte=t_msg %}
+{% endif %}
+<p class="meta u-mt-4">{% translate "Une demande venue du site arrive à l'antenne choisie par l'association ; la coordination la valide, puis le comité national l'accepte. Chaque décision part par e-mail au demandeur." %}</p>

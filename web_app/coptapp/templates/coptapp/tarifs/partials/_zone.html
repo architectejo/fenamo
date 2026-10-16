@@ -1,0 +1,41 @@
+{% load i18n design %}{% comment %}
+Montants en vigueur (tableau devenu cartes sous 576 px) et historique. Contexte : lignes (type, libelle, en_vigueur, a_venir), historique (tarif, avant), aujourdhui.
+Un montant enregistré ne se modifie pas : « Changer » ouvre la modale qui en fixe un nouveau.
+{% endcomment %}
+<div class="pile">
+<section class="panneau" aria-labelledby="t-titre">
+  <div class="panneau-tete"><h2 id="t-titre">{% translate "Montants en vigueur" %}</h2><span class="meta pousse">{% translate "au" %} {{ aujourdhui|date:"d/m/Y" }}</span></div>
+  <div class="panneau-corps">
+    <table class="liste tarifs">
+      <caption class="lecteur">{% translate "Montants des frais en vigueur et à venir" %}</caption>
+      <thead><tr><th scope="col">{% translate "Frais" %}</th><th scope="col" class="num">{% translate "Montant" %}</th><th scope="col">{% translate "En vigueur depuis" %}</th><th scope="col">{% translate "Prochain montant" %}</th><th scope="col"><span class="lecteur">{% translate "Actions" %}</span></th></tr></thead>
+      <tbody>
+        {% for l in lignes %}
+        <tr>
+          <td data-role="titre"><strong>{{ l.libelle }}</strong><span class="meta bloc">{% if l.type == 'enregistrement' or l.type == 'adhesion' %}{% translate "Association membre, une fois" %}{% elif l.type == 'cotisation' %}{% translate "Par membre, chaque année" %}{% elif l.type == 'carte' %}{% translate "Par carte de membre" %}{% else %}{% translate "Par engin numéroté" %}{% endif %}</span></td>
+          <td data-libelle="{% translate 'Montant' %}" class="num">{% if l.en_vigueur %}<span class="montant">{{ l.en_vigueur.montant_cdf|floatformat:"0g" }}&nbsp;FC</span>{% else %}<span class="montant montant--absent">{% translate "Non fixé" %}</span>{% endif %}</td>
+          <td data-libelle="{% translate 'En vigueur depuis' %}"{% if l.en_vigueur %} class="chiffres"{% endif %}>{% if l.en_vigueur %}{{ l.en_vigueur.date_effet|date:"d/m/Y" }}{% else %}<span class="doux">—</span>{% endif %}</td>
+          <td data-libelle="{% translate 'Prochain montant' %}">{% if l.a_venir %}<span class="a-venir">{% icone "calendar-clock" "ic--petite" %}<span><strong class="chiffres">{{ l.a_venir.montant_cdf|floatformat:"0g" }}&nbsp;FC</strong> {% translate "dès le" %} <span class="chiffres">{{ l.a_venir.date_effet|date:"d/m/Y" }}</span></span></span>{% else %}<span class="doux">{% translate "Aucun" %}</span>{% endif %}</td>
+          <td data-role="actions"><button type="button" class="bouton bouton--petit" hx-get="{% url 'tarif-fixer' %}?type={{ l.type }}" hx-target="#modale-contenu" hx-swap="innerHTML" hx-disabled-elt="this">{% if l.en_vigueur %}{% translate "Changer" %}{% else %}{% translate "Fixer" %}{% endif %}<span class="lecteur"> {{ l.libelle }}</span></button></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="panneau-pied petit doux">{% translate "Un montant enregistré ne se modifie pas : on en fixe un nouveau, avec sa date d'effet. Le site public affiche les frais d'enregistrement et d'adhésion." %}</div>
+</section>
+
+<section class="panneau" aria-labelledby="t-hist">
+  <div class="panneau-tete"><h2 id="t-hist">{% translate "Historique des montants" %}</h2></div>
+  <div class="panneau-corps">
+    {% if historique %}
+    <ol class="historique">
+      {% for h in historique %}
+      <li><span class="point{% if h.tarif.date_effet > aujourdhui %} point--ciel{% endif %}">{% if h.tarif.date_effet > aujourdhui %}{% icone "calendar-clock" %}{% else %}{% icone "list-filter" %}{% endif %}</span><div><p><strong>{{ h.tarif.get_type_display }}&nbsp;: {{ h.tarif.montant_cdf|floatformat:"0g" }}&nbsp;FC</strong> {% translate "dès le" %} {{ h.tarif.date_effet|date:"d/m/Y" }}{% if h.avant %} <span class="doux">({% translate "avant" %}&nbsp;: {{ h.avant|floatformat:"0g" }}&nbsp;FC)</span>{% endif %}</p><p class="meta">{% translate "Fixé le" %} {{ h.tarif.cree_le|date:"d/m/Y" }}{% if h.tarif.auteur %} {% translate "par" %} {{ h.tarif.auteur.get_full_name|default:h.tarif.auteur|identifiant_affiche }}{% endif %}{% if h.tarif.decision_reference %} · {% translate "décision" %} {{ h.tarif.decision_reference }}{% endif %}</p></div></li>
+      {% endfor %}
+    </ol>
+    {% else %}<p class="doux u-mb-0">{% translate "Aucun montant n'a encore été fixé." %}</p>{% endif %}
+  </div>
+  <div class="panneau-pied"><a href="{% url 'journal' %}">{% translate "Voir le journal d'activités" %}</a></div>
+</section>
+</div>

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load i18n design %}{% comment %}
+Paiement en ligne (F-65), maquette paiement-en-ligne.html. Super-utilisateur seul. Contexte : etat (voir virtrine.services.etat_paiement_en_ligne).
+La zone #paiement-zone se rafraîchit après un changement (événement paiementEnLigneModifie).
+{% endcomment %}
+{% block titre %}{% translate "Paiement en ligne" %} - FENAMO-RDC{% endblock %}
+{% block contenu %}
+<div class="page-tete">
+  <div class="page-tete-texte">
+    <h1 class="page-titre">{% translate "Paiement en ligne" %}</h1>
+    <p class="page-contexte">{% icone "wallet" %}<span>{% translate "Frais d'adhésion sur fenamordc.cd · réservé aux super-utilisateurs" %}</span></p>
+  </div>
+  <div class="page-actions"><a class="bouton" href="{% url 'tarifs' %}">{% icone "list-filter" %}{% translate "Tarifs des frais" %}</a></div>
+</div>
+<div id="paiement-zone" class="zone-rafraichie" tabindex="-1" hx-get="{% url 'paiement-en-ligne' %}" hx-trigger="paiementEnLigneModifie from:body">
+  {% include "virtrine/partials/_paiement_en_ligne.html" %}
+</div>
+{% endblock %}

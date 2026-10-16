@@ -1,0 +1,10 @@
+{% load i18n design %}{% comment %}
+Boutons de la fiche (dans #demande-actions, aussi renvoyés hors bande par le panneau des pièces). Contexte : association, droits, compte, action_valider.
+La validation reste aria-disabled tant qu'une pièce manque (le serveur refuse aussi, F-13).
+{% endcomment %}
+{% if droits.peut_valider %}
+<button class="bouton bouton--valider" type="button"{% if compte.complet %} hx-post="{% url 'demande-adhesion-valider' association.pk %}" hx-swap="none" hx-disabled-elt="this"{% else %} aria-disabled="true" aria-describedby="pv-compte"{% endif %}><span class="roue" aria-hidden="true"></span>{% icone "check" %}<span>{{ action_valider }}</span></button>
+<button class="bouton bouton--danger" type="button" hx-get="{% url 'demande-adhesion-renvoyer' association.pk %}" hx-target="#modale-contenu" hx-swap="innerHTML" hx-disabled-elt="this">{% icone "undo-2" %}<span>{% translate "Renvoyer" %}</span></button>
+{% elif association.etat == 'saisi' or association.etat == 'valide_province' %}
+<p class="meta u-mb-0">{% if association.etat == 'saisi' %}{% translate "Vous suivez cette demande : la validation revient à la coordination." %}{% else %}{% translate "Cette demande attend la décision du comité national." %}{% endif %}</p>
+{% endif %}

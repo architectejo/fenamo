@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load i18n design %}{% comment %}
+Demandes d'adhésion (F-12b, F-13), maquette demandes-adhesion.html. Contexte : page_obj, etat_choisi, puces, niveau, attente_pertinente.
+La zone #demandes-zone (puces, résumé, tableau, pagination) est la seule remplacée par HTMX : une seule source de HTML avec le fragment.
+{% endcomment %}
+{% block titre %}{% translate "Demandes d'adhésion" %} - FENAMO-RDC{% endblock %}
+{% block contenu %}
+<div class="page-tete">
+  <div class="page-tete-texte">
+    <h1 class="page-titre">{% translate "Demandes d'adhésion" %}</h1>
+    <p class="page-contexte">{% icone "map-pin" %}<span>{% if fn_perimetre %}{{ fn_perimetre }}{% if niveau %} · {% endif %}{% endif %}{{ niveau }}</span></p>
+  </div>
+</div>
+<div id="demandes-zone" class="zone-rafraichie" tabindex="-1" hx-get="{% url 'demandes-adhesion' %}" hx-trigger="demandeMaj from:body" hx-vals='{"etat": "{{ etat_choisi }}"}'>
+  {% include "coptapp/demandes/partials/_liste.html" %}
+</div>
+{% endblock %}

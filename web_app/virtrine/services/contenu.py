@@ -180,16 +180,20 @@ def definir_donnees_reelles(auteur, actif, motif=''):
 
 
 @transaction.atomic
-def definir_paiement_en_ligne(auteur, actif):
-    """F-65 : interrupteur unique du paiement en ligne (désactivé par défaut). SUPER-UTILISATEUR seul ; changement journalisé ; purge."""
+def definir_paiement_en_ligne(auteur, actif, motif=''):
+    """F-65 : interrupteur unique du paiement en ligne (désactivé par défaut). SUPER-UTILISATEUR seul ; motif facultatif (MOTIF_MAX
+    caractères au plus, ValidationError sinon) ; changement journalisé avec le motif ; purge."""
     _exiger_super_utilisateur(auteur)
+    motif = (motif or '').strip()
+    if len(motif) > MOTIF_MAX:
+        raise ValidationError(_("Le motif est limité à %(max)s caractères.") % {'max': MOTIF_MAX})
     config = Config.instance()
     actif = bool(actif)
     if config.paiement_en_ligne_actif != actif:
         avant = {'paiement_en_ligne_actif': config.paiement_en_ligne_actif}
         config.paiement_en_ligne_actif = actif
         config.save(update_fields=['paiement_en_ligne_actif'])
-        _journaliser(auteur, config, avant, {'paiement_en_ligne_actif': actif}, ['paiement_en_ligne_actif'], False)
+        _journaliser(auteur, config, avant, {'paiement_en_ligne_actif': actif}, ['paiement_en_ligne_actif'], False, motif=motif)
         demander_purge()
     return config
 

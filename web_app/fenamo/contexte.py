@@ -65,6 +65,8 @@ def compteurs_menu(request):
     if est_editeur(user):  # le champ « éditeur » couvre ED et SU
         from virtrine.services.contact import messages_a_traiter
         donnees['nb_a_traiter_menu'] = messages_a_traiter()
+    from coptapp.services.demandes_adhesion import a_traiter
+    donnees['nb_demandes_menu'] = a_traiter(user)  # demandes d'adhésion à traiter à mon niveau (0 hors VP, VN, PR, SU)
     return donnees
 
 

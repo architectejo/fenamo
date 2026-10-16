@@ -120,6 +120,11 @@ def _piece_presente(association, code):
     return False
 
 
+def piece_fournie(association, code):
+    """Vrai si la pièce `code` (clé de PIECES) est fournie : fichier, adresse du siège renseignée, ou frais payés en ligne. Lecture seule."""
+    return _piece_presente(association, code)
+
+
 @transaction.atomic
 def cocher_pieces(auteur, association, cochees):
     """Coche (ou décoche) les pièces de l'art. 9 : `cochees` = {'statuts': True, ...} (codes de PIECES ; codes inconnus : ValueError).

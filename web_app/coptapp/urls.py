@@ -11,9 +11,10 @@ from django.urls import path
 from coptapp.views import *
 from coptapp.views.mobile import definir_mot_de_passe_mobile
 from coptapp.views.fichiers import fichier_par_nom, fichier_prive
-from coptapp.views import communiques
+from coptapp.views import communiques, demandes_adhesion, tarifs as vues_tarifs
 from coptapp.views.tableau_bord import tableau_bord
 from virtrine.views_donnees_reelles import donnees_reelles, donnees_reelles_etat
+from virtrine.views_paiement_en_ligne import paiement_en_ligne, paiement_en_ligne_changer
 
 urlpatterns = [
     # Tableau de bord
@@ -21,6 +22,12 @@ urlpatterns = [
 
     # Associations membres
     path('associations/', structures_liste, name="str-list"),
+    # Demandes d'adhésion (F-12b, F-13) : VA, VP, VN, PR, SU ; cases des pièces, validation et renvoi en POST
+    path('associations/demandes/', demandes_adhesion.demandes_liste, name="demandes-adhesion"),
+    path('associations/demandes/<int:id>/', demandes_adhesion.demande_fiche, name="demande-adhesion"),
+    path('associations/demandes/<int:id>/pieces/', demandes_adhesion.demande_piece, name="demande-adhesion-piece"),  # POST : coche une pièce
+    path('associations/demandes/<int:id>/valider/', demandes_adhesion.demande_valider, name="demande-adhesion-valider"),  # POST
+    path('associations/demandes/<int:id>/renvoyer/', demandes_adhesion.demande_renvoyer, name="demande-adhesion-renvoyer"),  # GET modale, POST motif
     path('associations/mon-association/', session, name="home-session"),
     path('associations/ajouter/', add_structure, name="add-structure"),
     path('associations/<int:id>/', sessionById, name="structure-admin"),
@@ -85,10 +92,16 @@ urlpatterns = [
     path('communiques/<int:id>/', communiques.messageView, name="communique"),  # lecture seule (GET)
     path('communiques/<int:id>/lu/', communiques.lu, name="communique-lu"),  # POST : marque lu pour le compte connecté
 
+    # Tarifs des frais (F-66) : PR et SU
+    path('administration/tarifs/', vues_tarifs.tarifs, name="tarifs"),
+    path('administration/tarifs/fixer/', vues_tarifs.tarif_fixer, name="tarif-fixer"),  # GET modale, POST : nouvelle ligne datée
+
     # Contenu du site public
     path('contenu-site/', site, name="site"),
     path('contenu-site/donnees-reelles/', donnees_reelles, name="donnees-reelles"),
     path('contenu-site/donnees-reelles/etat/', donnees_reelles_etat, name="donnees-reelles-etat"),  # super-utilisateur seul, POST + CSRF
+    path('contenu-site/paiement-en-ligne/', paiement_en_ligne, name="paiement-en-ligne"),  # F-65 : super-utilisateur seul
+    path('contenu-site/paiement-en-ligne/changer/', paiement_en_ligne_changer, name="paiement-en-ligne-changer"),  # GET modale, POST + CSRF
     path('contenu-site/articles/<int:id>/modifier/', article, name="article"),
     path('contenu-site/articles/<int:id>/supprimer/', deleteArticle, name="delete-article"),
     path('contenu-site/messages/', contact, name='contact'),

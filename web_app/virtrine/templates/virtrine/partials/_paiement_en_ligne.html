@@ -1,0 +1,60 @@
+{% load i18n design %}{% comment %}
+Carte d'état du paiement en ligne (F-65), même famille que la carte « Données réelles ». Contexte : etat (actif, depuis, par, motif, historique, enregistrement,
+adhesion, montant_total, prestataire_pret, recus, en_attente, blocages, peut_activer).
+Activation impossible (blocages non vide) : alerte jaune qui dit quoi faire ; le bouton reste aria-disabled et le serveur refuse aussi.
+{% endcomment %}
+<div class="grille grille--principale">
+  <div class="pile">
+    <section class="panneau{% if etat.actif %} verrou--ferme{% endif %}" aria-labelledby="pl-titre">
+      <div class="panneau-corps">
+        <div class="verrou-tete">
+          <span class="verrou-sceau" aria-hidden="true">{% if etat.actif %}{% icone "wallet" %}{% else %}{% icone "circle-dashed" %}{% endif %}</span>
+          <div>
+            <h2 class="verrou-intertitre u-mb-1" id="pl-titre">{% translate "Paiement des frais d'adhésion" %}</h2>
+            <p class="verrou-etat u-mb-0">{% if etat.actif %}{% translate "Activé" %}{% else %}{% translate "Désactivé" %}{% endif %}</p>
+            {% if etat.depuis %}<p class="verrou-depuis">{% if etat.actif %}{% translate "Depuis le" %}{% else %}{% translate "Depuis le" %}{% endif %} {{ etat.depuis|date_heure_fr }}{% if etat.par %}, {% translate "par" %} <strong class="texte-plein">{{ etat.par }}</strong>{% endif %}</p>
+            {% else %}<p class="verrou-depuis">{% translate "Réglage d'origine, jamais activé" %}</p>{% endif %}
+          </div>
+        </div>
+        {% if not etat.actif and etat.blocages %}
+        <div class="alerte alerte--alerte u-mt-5">{% icone "triangle-alert" %}<div><strong class="alerte-titre">{% translate "Activation impossible pour le moment" %}</strong>
+          <ul class="consequences">{% if 'montant' in etat.blocages %}<li>{% translate "le montant des frais d'adhésion n'est pas fixé :" %} <a href="{% url 'tarifs' %}">{% translate "fixer le montant" %}</a> ;</li>{% endif %}{% if 'prestataire' in etat.blocages %}<li>{% translate "les clés FlexPaie manquent dans la configuration du serveur (à faire par l'hébergeur)." %}</li>{% endif %}</ul></div></div>
+        {% else %}
+        <p class="u-mt-5 u-mb-0">{% if etat.actif %}<strong>{% translate "Les associations paient en ligne" %}</strong> {% translate "sur fenamordc.cd, par mobile money." %}{% else %}{% translate "Le site ne propose pas le paiement : il invite à payer à la coordination contre un reçu." %}{% endif %}</p>
+        <ul class="verrou-effets u-mt-4" aria-label="{% translate 'Ce que le public voit en ce moment' %}">
+          <li>{% icone "globe" %}<div><strong>{% translate "Page « Payer les frais »" %}</strong><span class="meta">{% if etat.actif %}{% translate "Proposée après l'envoi d'une demande" %}{% else %}{% translate "Masquée du menu ; l'adresse affiche « Paiement en ligne fermé »" %}{% endif %}</span></div>{% if etat.actif %}<span class="etat etat--actif">{% icone "circle-check" %}{% translate "Visible" %}</span>{% else %}<span class="etat etat--saisi">{% icone "circle-dashed" %}{% translate "Masquée" %}</span>{% endif %}</li>
+          <li>{% icone "unplug" %}<div><strong>{% translate "API de paiement" %}</strong><span class="meta">{% if etat.actif %}{% blocktranslate count n=etat.recus with attente=etat.en_attente %}{{ n }} paiement reçu, {{ attente }} en attente de confirmation{% plural %}{{ n }} paiements reçus, {{ attente }} en attente de confirmation{% endblocktranslate %}{% else %}{% translate "Refuse toute demande (403)" %}{% endif %}</span></div>{% if etat.actif %}<span class="etat etat--actif">{% icone "circle-check" %}{% translate "Ouverte" %}</span>{% else %}<span class="etat etat--a_renouveler">{% icone "ban" %}{% translate "Fermée" %}</span>{% endif %}</li>
+          <li>{% icone "list-filter" %}<div><strong>{% translate "Montant demandé" %}</strong><span class="meta">{% translate "Enregistrement" %} {{ etat.enregistrement.montant_cdf|floatformat:"0g" }}&nbsp;FC + {% translate "adhésion" %} {{ etat.adhesion.montant_cdf|floatformat:"0g" }}&nbsp;FC</span></div><span class="etat etat--actif">{% icone "circle-check" %}{% translate "Fixé" %}</span></li>
+          <li>{% icone "key-round" %}<div><strong>{% translate "Prestataire FlexPaie" %}</strong><span class="meta">{% if etat.actif %}{% translate "Confirmations reçues par l'application, jamais par le site" %}{% else %}{% translate "Clés présentes dans la configuration du serveur" %}{% endif %}</span></div><span class="etat etat--actif">{% icone "circle-check" %}{% translate "Prêt" %}</span></li>
+        </ul>
+        {% endif %}
+        {% if etat.actif and etat.motif %}<p class="meta u-mt-4 u-mb-0">{% translate "Motif" %}&nbsp;: <span class="texte-saisi">{{ etat.motif }}</span></p>{% endif %}
+      </div>
+      <div class="panneau-pied">
+        {% if etat.actif %}
+        <button type="button" class="bouton bouton--bloc-mobile" hx-get="{% url 'paiement-en-ligne-changer' %}" hx-target="#modale-contenu" hx-swap="innerHTML" hx-disabled-elt="this">{% icone "circle-dashed" %}<span>{% translate "Désactiver le paiement en ligne" %}</span></button>
+        {% elif etat.peut_activer %}
+        <button type="button" class="bouton bouton--danger bouton--bloc-mobile" hx-get="{% url 'paiement-en-ligne-changer' %}" hx-target="#modale-contenu" hx-swap="innerHTML" hx-disabled-elt="this">{% icone "wallet" %}<span>{% translate "Activer le paiement en ligne" %}</span></button>
+        {% else %}
+        <button type="button" class="bouton bouton--danger bouton--bloc-mobile" aria-disabled="true" aria-describedby="pl-titre">{% icone "wallet" %}<span>{% translate "Activer le paiement en ligne" %}</span></button>
+        {% endif %}
+      </div>
+    </section>
+  </div>
+
+  <aside class="panneau" aria-labelledby="pl-historique">
+    <div class="panneau-tete"><h2 id="pl-historique">{% translate "Changements récents" %}</h2></div>
+    <div class="panneau-corps">
+      {% if etat.historique %}
+      <ol class="historique">
+        {% for e in etat.historique %}
+        <li><span class="point{% if e.actif %} point--vert{% endif %}">{% if e.actif %}{% icone "wallet" %}{% else %}{% icone "circle-dashed" %}{% endif %}</span><div><p><strong>{% if e.actif %}{% translate "Activé" %}{% else %}{% translate "Désactivé" %}{% endif %}</strong>{% if e.par %} {% translate "par" %} {{ e.par }}{% endif %}</p><p class="meta">{{ e.date|date_heure_fr }}</p><p class="petit doux{% if e.motif %} texte-saisi{% endif %}">{% if e.motif %}{% translate "Motif" %}&nbsp;: {{ e.motif }}{% else %}{% translate "Sans motif" %}{% endif %}</p></div></li>
+        {% endfor %}
+      </ol>
+      {% else %}
+      <p class="doux u-mb-0">{% translate "Aucun changement enregistré : le paiement en ligne est resté sur le réglage d'origine." %}</p>
+      {% endif %}
+    </div>
+    <div class="panneau-pied"><a href="{% url 'journal' %}">{% translate "Voir le journal d'activités" %}</a></div>
+  </aside>
+</div>

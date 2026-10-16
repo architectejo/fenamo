@@ -58,6 +58,13 @@ def badge_etat(code, change=False):
     return {'etat': code, 'change': change}
 
 
+@register.inclusion_tag('components/_badge_etat_association.html')
+def badge_etat_association(code, change=False):
+    """Badge d'état d'une association membre : deux pastilles (coordination, national), codes de ``ETATS_ASSOCIATION_CHOICES``."""
+    from coptapp.models import ETATS_ASSOCIATION_CHOICES
+    return {'etat': code, 'libelle': dict(ETATS_ASSOCIATION_CHOICES).get(code, code), 'change': change}
+
+
 @register.filter
 def initiales(nom):
     mots = [m for m in str(nom or '').replace('-', ' ').split() if m]

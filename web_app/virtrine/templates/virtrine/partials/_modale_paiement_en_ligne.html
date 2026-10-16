@@ -1,0 +1,33 @@
+{% extends "components/modale_base.html" %}
+{% load i18n design %}{% comment %}
+Activer ou désactiver le paiement en ligne (F-65). Contexte : action, etat, cible (vrai = on active), motif_max, erreur.
+Activer = alerte rouge (conséquences, montant total) + bouton danger plein ; désactiver = alerte jaune + bouton principal. Motif facultatif, inscrit au journal.
+{% endcomment %}
+{% block titre %}{% if cible %}{% translate "Activer le paiement en ligne" %}{% else %}{% translate "Désactiver le paiement en ligne" %}{% endif %}{% endblock %}
+{% block sous_titre %}{% translate "Frais d'adhésion sur fenamordc.cd" %}{% endblock %}
+{% block corps %}
+{% if cible %}
+<div class="alerte alerte--danger">{% icone "triangle-alert" %}<div>
+  <strong class="alerte-titre">{% translate "Le public pourra payer tout de suite." %}</strong>
+  <ul class="consequences">
+    <li>{% translate "le site propose « Payer les frais » après chaque demande d'adhésion ;" %}</li>
+    <li>{% blocktranslate with montant=etat.montant_total|floatformat:"0g" %}il demande <strong>{{ montant }}&nbsp;FC</strong> (enregistrement et adhésion, tarifs en vigueur) ;{% endblocktranslate %}</li>
+    <li>{% translate "l'argent arrive sur le compte FlexPaie de la fédération ;" %}</li>
+    <li>{% translate "le changement est inscrit au journal d'activités." %}</li>
+  </ul>
+  <p class="u-mt-2 u-mb-0">{% translate "Vérifiez d'abord les montants dans les" %} <a href="{% url 'tarifs' %}">{% translate "tarifs des frais" %}</a>.</p>
+</div></div>
+{% else %}
+<div class="alerte alerte--alerte">{% icone "triangle-alert" %}<div>
+  <strong class="alerte-titre">{% translate "Le site cessera de proposer le paiement." %}</strong>
+  {% translate "Les associations paieront à leur coordination contre un reçu." %}{% if etat.en_attente %} {% blocktranslate with n=etat.en_attente %}Le paiement en attente ({{ n }}) sera quand même enregistré s'il est confirmé.{% endblocktranslate %}{% endif %}
+</div></div>
+{% endif %}
+<div class="champ">
+  <label class="champ-libelle" for="mp-motif">{% translate "Motif" %} <span class="facultatif">({% translate "facultatif" %})</span></label>
+  <p class="champ-aide u-mb-0" id="mp-motif-aide">{% translate "Inscrit au journal d'activités." %}</p>
+  <textarea class="champ-saisie" id="mp-motif" name="motif" rows="2" maxlength="{{ motif_max }}" aria-describedby="mp-motif-aide mp-motif-compte" data-compte-caracteres="#mp-motif-compte"></textarea>
+  <p class="champ-aide compte-caracteres u-mb-0" id="mp-motif-compte"><span data-compte-valeur>0 / {{ motif_max }}</span><span class="lecteur" aria-live="polite" data-compte-annonce></span></p>
+</div>
+{% endblock %}
+{% block pied %}<button type="button" class="bouton" data-ferme-modale>{% translate "Annuler" %}</button><button type="submit" class="bouton {% if cible %}bouton--danger-plein{% else %}bouton--principal{% endif %}"><span class="roue" aria-hidden="true"></span><span>{% if cible %}{% translate "Activer le paiement en ligne" %}{% else %}{% translate "Désactiver le paiement en ligne" %}{% endif %}</span></button>{% endblock %}

@@ -810,6 +810,47 @@ select.champ-saisie { appearance: none; padding-right: 2.5rem; background-image:
 }
 
 /* =========================================================
+   13 ter. Lot 3 : demandes d'adhésion (F-12b, F-13), tarifs des frais (F-66), paiement en ligne (F-65)
+   Uniquement des jetons de tokens.css (maquettes/adhesion-paiement.css reporté tel quel)
+   ========================================================= */
+/* Circuit d'une association membre : trois étapes (reçue, coordination, national) au lieu de quatre */
+.circuit--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+/* En-tête de fiche aligné en haut (avatar + titre long) */
+.page-tete--haut { align-items: flex-start; }
+
+/* Pièces de la liste : une case par pièce de l'article 9 (statuts, agrément, adresse, paiement) ; pleine = fournie */
+.pieces-mini { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--e-1) var(--e-2); font-weight: var(--graisse-forte); }
+.pieces-mini-cases { display: inline-flex; gap: 3px; }
+.pieces-mini-cases i { width: 10px; height: 14px; border-radius: 2px; border: 1.5px dashed var(--trait-fort); }
+.pieces-mini-cases i.fourni { border-style: solid; border-color: var(--texte); background: var(--texte); }
+.pieces-mini .meta { flex-basis: 100%; font-weight: var(--graisse-normale); }
+
+/* Pièces à cocher par le validateur (F-13) : case de 22 px, pièce ouvrable à droite */
+.pieces-verif { list-style: none; margin: 0; padding: 0; }
+.pieces-verif li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-1) var(--e-3); padding: var(--e-2) 0; border-top: 1px solid var(--trait); }
+.pieces-verif li:first-child { border-top: 0; }
+.pieces-verif .case { flex: 1 1 16rem; }
+.pieces-verif li:has(input:checked) strong { text-decoration: none; }
+.pieces-verif li:has(input:not(:checked)) { box-shadow: inset 3px 0 0 var(--jaune); padding-left: var(--e-3); }
+.pieces-compte { font-size: var(--t-2); font-weight: var(--graisse-forte); }
+.pieces-compte.est-complet { color: var(--succes-fg); }
+
+/* Tarifs (F-66) : montant en Barlow, prochain montant daté */
+.montant { font-family: var(--police-chiffres); font-weight: var(--graisse-chiffres); font-size: var(--t-5); line-height: 1.1; white-space: nowrap; }
+.montant--absent { font-family: var(--police-texte); font-weight: var(--graisse-forte); font-size: var(--t-2); color: var(--alerte-fg); }
+.a-venir { display: inline-flex; align-items: flex-start; gap: var(--e-1); padding: 2px var(--e-2); border-radius: var(--r-plaque); background: var(--info-bg); color: var(--info-fg); font-size: var(--t-2); }
+.a-venir .ic { margin-top: 2px; }
+.champ-suffixe { display: flex; }
+.champ-suffixe > input { flex: 1; min-width: 0; border-radius: var(--r-champ) 0 0 var(--r-champ); font-family: var(--police-chiffres); font-weight: var(--graisse-chiffres); font-size: var(--t-5); }
+.champ-suffixe > span { display: grid; place-items: center; padding: 0 var(--e-3); border: 1px solid var(--trait-fort); border-left: 0; border-radius: 0 var(--r-champ) var(--r-champ) 0; background: var(--surface-2); font-weight: var(--graisse-forte); }
+
+/* Puce-lien (filtre par adresse) : même rendu que la puce pressée */
+a.puce { text-decoration: none; }
+.puce[aria-current="page"] { background: var(--encre); color: var(--sur-encre); border-color: var(--encre); font-weight: var(--graisse-forte); }
+:root[data-theme="sombre"] .puce[aria-current="page"] { background: var(--texte); border-color: var(--texte); }
+
+/* =========================================================
    14. Historique (fiche) et journal d'activités
    ========================================================= */
 .historique { list-style: none; margin: 0; padding: 0; }

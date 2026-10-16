@@ -4,7 +4,8 @@ Paramètre : etapes = liste de 4 dictionnaires {libelle, statut, quand}, prépar
   statut = "fait" (vert) | "courant" (jaune : le dossier attend ici) | "renvoi" (rouge) | "" (à venir)
   quand  = « 10/10 · Lemba », « en attente », « national »
 Le badge d'état reste affiché à côté du nom ; ce composant détaille seulement qui a validé et quand.
+Facultatif : classe="circuit--3" pour trois étapes (demande d'adhésion : Reçue, Coordination, Comité national).
 Usage : {% include "components/_circuit.html" with etapes=circuit %}
-{% endcomment %}{% load i18n %}<ol class="circuit" aria-label="{% translate 'Circuit de validation' %}">
+{% endcomment %}{% load i18n %}<ol class="circuit{% if classe %} {{ classe }}{% endif %}" aria-label="{% translate 'Circuit de validation' %}">
   {% for e in etapes %}<li{% if e.statut %} class="{{ e.statut }}"{% endif %}{% if e.statut == "courant" %} aria-current="step"{% endif %}>{{ e.libelle }}<span class="quand">{{ e.quand }}</span></li>{% endfor %}
 </ol>

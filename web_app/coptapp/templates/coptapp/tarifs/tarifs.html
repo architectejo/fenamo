@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load i18n design %}{% comment %}
+Tarifs des frais (F-66), maquette tarifs.html. PR et SU. Contexte : lignes, historique, aujourdhui.
+La zone #tarifs-zone se rafraîchit après une fixation (événement tarifsModifies) ; la modale est chargée par HTMX.
+{% endcomment %}
+{% block titre %}{% translate "Tarifs des frais" %} - FENAMO-RDC{% endblock %}
+{% block contenu %}
+<div class="page-tete">
+  <div class="page-tete-texte">
+    <h1 class="page-titre">{% translate "Tarifs des frais" %}</h1>
+    <p class="page-contexte">{% icone "list-filter" %}<span>{% translate "Francs congolais · règlement administratif du comité national (article 9)" %}</span></p>
+  </div>
+  <div class="page-actions"><button type="button" class="bouton bouton--principal" hx-get="{% url 'tarif-fixer' %}" hx-target="#modale-contenu" hx-swap="innerHTML" hx-disabled-elt="this">{% icone "plus" %}<span>{% translate "Fixer un nouveau montant" %}</span></button></div>
+</div>
+<div id="tarifs-zone" class="zone-rafraichie" tabindex="-1" hx-get="{% url 'tarifs' %}" hx-trigger="tarifsModifies from:body">
+  {% include "coptapp/tarifs/partials/_zone.html" %}
+</div>
+{% endblock %}

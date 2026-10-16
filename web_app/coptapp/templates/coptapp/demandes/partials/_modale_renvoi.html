@@ -1,0 +1,26 @@
+{% extends "components/modale_base.html" %}
+{% load i18n design %}{% comment %}
+Renvoyer la demande (F-13, F-12b), maquette modale-renvoi-demande. Contexte : action, association, destination, motif_max,
+valeurs (motif), erreur_motif (message sous le champ), erreur (alerte en tête). Le motif est LU par l'association (e-mail et suivi en ligne) : écrire pour elle.
+Les suggestions remplissent le champ (Alpine) sans rien envoyer.
+{% endcomment %}
+{% block titre %}{% translate "Renvoyer la demande" %}{% endblock %}
+{% block sous_titre %}{{ association.sigle }}{% if association.reference_suivi %} · {{ association.reference_suivi }}{% endif %}{% endblock %}
+{% block corps %}
+<p class="doux u-mb-0">{% blocktranslate with nom=destination %}La demande revient à {{ nom }}.{% endblocktranslate %}{% if association.origine == 'site' %} <strong class="texte-plein">{% translate "L'association reçoit votre motif par e-mail" %}</strong> {% translate "et le lit dans son suivi en ligne : écrivez pour elle." %}{% endif %}</p>
+<div class="champ{% if erreur_motif %} champ--erreur{% endif %}" x-data>
+  <label class="champ-libelle" for="mr-motif">{% translate "Motif du renvoi" %}</label>
+  <div class="defile-horizontal">
+    {% translate "Agrément expiré" as s1 %}{% translate "Statuts sans le récépissé F92" as s2 %}{% translate "Pièce illisible" as s3 %}{% translate "Frais non payés" as s4 %}
+    <button type="button" class="puce" @click="$refs.motif.value = '{{ s1|escapejs }}'; $refs.motif.dispatchEvent(new Event('input')); $refs.motif.focus()">{{ s1 }}</button>
+    <button type="button" class="puce" @click="$refs.motif.value = '{{ s2|escapejs }}'; $refs.motif.dispatchEvent(new Event('input')); $refs.motif.focus()">{{ s2 }}</button>
+    <button type="button" class="puce" @click="$refs.motif.value = '{{ s3|escapejs }}'; $refs.motif.dispatchEvent(new Event('input')); $refs.motif.focus()">{{ s3 }}</button>
+    <button type="button" class="puce" @click="$refs.motif.value = '{{ s4|escapejs }}'; $refs.motif.dispatchEvent(new Event('input')); $refs.motif.focus()">{{ s4 }}</button>
+  </div>
+  <textarea class="champ-saisie" id="mr-motif" name="motif" x-ref="motif" rows="4" maxlength="{{ motif_max }}" aria-describedby="mr-aide mr-compte{% if erreur_motif %} mr-erreur{% endif %}"{% if erreur_motif %} aria-invalid="true"{% endif %} data-compte-caracteres="#mr-compte" placeholder="{% translate "Dites ce qu'il faut envoyer ou corriger" %}">{{ valeurs.motif }}</textarea>
+  <p class="champ-aide u-mb-0" id="mr-aide">{% translate "Une phrase claire suffit : quelle pièce, quel problème, quoi envoyer." %}</p>
+  <p class="champ-aide compte-caracteres u-mb-0" id="mr-compte"><span data-compte-valeur>0 / {{ motif_max }}</span><span class="lecteur" aria-live="polite" data-compte-annonce></span></p>
+  {% if erreur_motif %}<p class="champ-erreur" id="mr-erreur" role="alert">{% icone "circle-alert" %}{{ erreur_motif }}</p>{% endif %}
+</div>
+{% endblock %}
+{% block pied %}<button type="button" class="bouton" data-ferme-modale>{% translate "Annuler" %}</button><button type="submit" class="bouton bouton--danger-plein"><span class="roue" aria-hidden="true"></span><span>{% translate "Renvoyer la demande" %}</span></button>{% endblock %}

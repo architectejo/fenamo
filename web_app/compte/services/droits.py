@@ -505,7 +505,7 @@ def droits_menu(user):
     if profil.mode == 'aucun':
         return {'role': '', 'role_libelle': '', 'est_su': False, 'voit_membres': False, 'voit_associations': False,
                 'voit_geographie': False, 'peut_creer_membre': False, 'peut_ecrire_referentiel': False, 'est_editeur': False,
-                'voit_journal': False, 'peut_nommer': False}
+                'voit_journal': False, 'peut_nommer': False, 'voit_demandes': False, 'peut_fixer_tarifs': False}
     role = profil.role
     en_general = droits_membre(user)
     return {
@@ -520,4 +520,7 @@ def droits_menu(user):
         'est_editeur': est_editeur(user),
         'voit_journal': profil.mode == 'su',
         'peut_nommer': profil.mode == 'su' or bool(roles.roles_nommables_par(role)),
+        # Lot 3 : demandes d'adhésion (VA et au-dessus) ; tarifs des frais (PR et SU).
+        'voit_demandes': profil.mode == 'su' or (profil.mode == 'nomination' and role in (roles.VA, roles.VP, roles.VN, roles.PR)),
+        'peut_fixer_tarifs': profil.mode == 'su' or (profil.mode == 'nomination' and role == roles.PR),
     }

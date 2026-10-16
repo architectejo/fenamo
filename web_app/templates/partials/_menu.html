@@ -14,6 +14,7 @@
     {% if fn_droits.voit_membres %}<a class="menu-lien" href="{% url 'liste-membre' %}" data-prefixe="/membres/"{% if nom == 'liste-membre' or nom == 'membre-view' %} aria-current="page"{% endif %}>{% icone "users" %}<span>{% translate "Membres" %}</span></a>{% endif %}
     {% if fn_droits.voit_membres %}<a class="menu-lien" href="{% url 'engin-liste' %}" data-prefixe="/engins/"{% if nom == 'engin-liste' %} aria-current="page"{% endif %}>{% icone "motorbike" %}<span>{% translate "Engins" %}</span></a>{% endif %}
     <a class="menu-lien"  href="{% url 'str-list' %}" data-prefixe="/associations/">{% icone "building-2" %}<span>{% translate "Associations membres" %}</span></a>
+    {% if fn_droits.voit_demandes %}<a class="menu-lien" href="{% url 'demandes-adhesion' %}" data-prefixe="/associations/demandes/"{% if nom == 'demandes-adhesion' or nom == 'demande-adhesion' %} aria-current="page"{% endif %}>{% icone "inbox" %}<span>{% translate "Demandes d'adhésion" %}</span>{% if nb_demandes_menu %}<span class="nombre">{{ nb_demandes_menu }}</span>{% endif %}</a>{% endif %}
 
     {% if fn_droits|peut_nommer %}
     <p class="menu-groupe">{% translate "Organisation" %}</p>
@@ -30,8 +31,13 @@
     <a class="menu-lien" href="{% url 'site' %}" data-prefixe="/contenu-site/"{% if nom == 'site' %} aria-current="page"{% endif %}>{% icone "globe" %}<span>{% translate "Contenu du site" %}</span></a>
     {% if fn_droits.est_editeur %}<a class="menu-lien" href="{% url 'contact' %}" data-prefixe="/contenu-site/messages/"{% if nom == 'contact' or nom == 'contact-view' %} aria-current="page"{% endif %}>{% icone "mail" %}<span>{% translate "Messages reçus" %}</span>{% if nb_a_traiter_menu %}<span class="nombre">{{ nb_a_traiter_menu }}</span>{% endif %}</a>{% endif %}
 
-    {% if fn_droits.est_su %}
+    {% if fn_droits.est_su %}<a class="menu-lien" href="{% url 'paiement-en-ligne' %}" data-prefixe="/contenu-site/paiement-en-ligne/"{% if nom == 'paiement-en-ligne' %} aria-current="page"{% endif %}>{% icone "wallet" %}<span>{% translate "Paiement en ligne" %}</span></a>{% endif %}
+
+    {% if fn_droits.est_su or fn_droits.peut_fixer_tarifs %}
     <p class="menu-groupe">{% translate "Administration" %}</p>
+    <a class="menu-lien" href="{% url 'tarifs' %}" data-prefixe="/administration/tarifs/"{% if nom == 'tarifs' %} aria-current="page"{% endif %}>{% icone "list-filter" %}<span>{% translate "Tarifs des frais" %}</span></a>
+    {% endif %}
+    {% if fn_droits.est_su %}
     <a class="menu-lien" href="{% url 'verrou-application' %}" data-prefixe="/application/verrou/"{% if nom == 'verrou-application' %} aria-current="page"{% endif %}>{% if verrou_application %}{% icone "lock" %}{% else %}{% icone "lock-open" %}{% endif %}<span>{% translate "Verrouillage" %}</span></a>
     {% endif %}
 
