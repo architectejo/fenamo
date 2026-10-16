@@ -16,7 +16,7 @@
 
     {# F-40 : communiqués non lus (badge rafraîchi toutes les 120 s et à chaque événement communiquesMaj) #}
     <a class="bouton-icone" href="{% url 'list-message' %}" hx-boost="true" hx-target="#contenu" hx-select="#contenu" hx-swap="outerHTML show:window:top">
-      {% icone "megaphone" %}<span class="lecteur">{% translate "Communiqués" %}</span><span hx-get="{% url 'communique-compteur' %}" hx-trigger="load, every 120s, communiquesMaj from:body" hx-swap="innerHTML" hx-boost="false"></span>
+      {% icone "megaphone" %}<span class="lecteur">{% translate "Communiqués" %}</span><span hx-get="{% url 'communique-compteur' %}" hx-trigger="load, every 120s, communiquesMaj from:body" hx-target="this" hx-select="unset" hx-push-url="false" hx-swap="innerHTML" hx-boost="false"></span>
     </a>
 
     <div class="relatif" x-data="{ ouvert: false }" @keydown.escape="ouvert = false" @click.outside="ouvert = false">

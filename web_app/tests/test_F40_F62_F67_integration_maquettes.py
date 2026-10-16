@@ -65,7 +65,7 @@ def test_F40_liste_ligne_cliquable_portee_et_non_lu(client, monde, equipe):
     client.force_login(equipe['VA_P'])
     page = _html(client.get(reverse('list-message')))
     assert 'class="communique-ligne non-lu"' in page and 'communique-lien' in page and 'communique-nouveau' in page
-    assert 'portee portee--national' in page and 'portee-code' in page and f'Antenne de {monde["antenne_p"].nom}' in page
+    assert 'portee portee--national' in page and 'portee-code' in page and monde["antenne_p"].nom in page and 'Antenne de Antenne' not in page
     assert 'avatar' not in page.split('id="liste-zone"')[1].split('<nav class="pages"')[0]  # pas d'avatar dans les lignes
     assert 'Antenne Antenne' not in page
 

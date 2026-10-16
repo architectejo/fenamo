@@ -15,11 +15,11 @@ Paramètres :
 Réponse attendue de url_valider : 200 avec un fragment vide + HX-Trigger {"toast": …, "fileMaj": …} ;
 avant le retrait, fenamo.js appelle FenamoDesign.retirerDossier(ligne, 'traite') (flash vert, puis la ligne glisse et se replie).
 Usage : {% include "components/_dossier.html" with titre=m.nom_complet url=m.get_absolute_url ident=m.identifiant etat=m.etat antenne=m.antenne.nom url_valider=… url_renvoyer=… %}
-{% endcomment %}{% load i18n %}{% firstof ident plaque_numero as cle %}<li class="dossier" id="dossier-{{ cle|slugify }}">
+{% endcomment %}{% load i18n design %}{% firstof ident plaque_numero as cle %}<li class="dossier" id="dossier-{{ cle|slugify }}">
   {% if photo %}<span class="avatar"><img src="{{ photo }}" alt="" loading="lazy" width="40" height="40"></span>{% else %}<span class="avatar" aria-hidden="true">{{ titre|slice:":1"|upper }}</span>{% endif %}
   <div>
     <div class="dossier-titre"><a href="{{ url }}">{{ titre }}</a>{% if plaque_numero %}{% include "components/_plaque.html" with numero=plaque_numero code=plaque_code grande=False %}{% else %}<span class="ident doux">{{ ident }}</span>{% endif %}</div>
-    {% if antenne or parking or association %}<div class="dossier-lieu">{% if antenne %}<span>{% include "components/_icone.html" with nom="map-pin" classe="" %}{% blocktranslate %}Antenne de {{ antenne }}{% endblocktranslate %}</span>{% endif %}{% if parking %}<span>{% include "components/_icone.html" with nom="square-parking" classe="" %}{{ parking }}</span>{% endif %}{% if association %}<span>{% include "components/_icone.html" with nom="building-2" classe="" %}{{ association }}</span>{% endif %}</div>{% endif %}
+    {% if antenne or parking or association %}<div class="dossier-lieu">{% if antenne %}<span>{% include "components/_icone.html" with nom="map-pin" classe="" %}{{ antenne|nom_antenne }}</span>{% endif %}{% if parking %}<span>{% include "components/_icone.html" with nom="square-parking" classe="" %}{{ parking }}</span>{% endif %}{% if association %}<span>{% include "components/_icone.html" with nom="building-2" classe="" %}{{ association }}</span>{% endif %}</div>{% endif %}
     <div class="dossier-etat">{% include "components/_badge_etat.html" with etat=etat change=False %}{% if qualite %}<span class="petit">{{ qualite }}</span>{% endif %}{% if attente %}<span class="dossier-attente{% if attente_longue %} dossier-attente--longue{% endif %}">{% blocktranslate %}en attente depuis {{ attente }}{% endblocktranslate %}</span>{% endif %}</div>
     {% if motif %}<p class="dossier-motif"><strong>{% translate "Motif du renvoi :" %}</strong> {{ motif }}</p>{% endif %}
   </div>

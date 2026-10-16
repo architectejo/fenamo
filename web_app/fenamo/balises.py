@@ -52,6 +52,15 @@ def libelle_qualite(valeur):
     return QUALITES.get(valeur, valeur)
 
 
+@register.filter
+def nom_antenne(nom):
+    """« Antenne de Lemba » à partir de « Lemba » ; le préfixe n'est pas doublé si le nom commence déjà par « Antenne »."""
+    nom = (nom or '').strip()
+    if not nom or nom.lower().startswith('antenne'):
+        return nom
+    return _('Antenne de %(nom)s') % {'nom': nom}
+
+
 @register.inclusion_tag('components/_badge_etat.html')
 def badge_etat(code, change=False):
     """Badge d'état du circuit : rend le composant components/_badge_etat.html (libellé + pastilles, jamais la couleur seule)."""

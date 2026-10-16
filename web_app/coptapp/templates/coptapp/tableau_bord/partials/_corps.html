@@ -55,7 +55,7 @@ Variante « agent » (renvois, dossiers de la semaine) : non intégrée, ces don
           {% avatar m.nom m.photo 40 %}
           <div>
             <div class="dossier-titre"><a href="{% url 'membre-view' m.id %}">{{ m.nom|default:"—" }}</a>{% with code=m|etat_membre %}{% badge_etat code %}{% endwith %}</div>
-            {% if m.antenne.nom %}<div class="dossier-lieu"><span>{% icone "map-pin" %}{% blocktranslate with nom=m.antenne.nom %}Antenne de {{ nom }}{% endblocktranslate %}</span></div>{% endif %}
+            {% if m.antenne.nom %}<div class="dossier-lieu"><span>{% icone "map-pin" %}{{ m.antenne.nom|nom_antenne }}</span></div>{% endif %}
           </div>
         </li>
         {% endfor %}

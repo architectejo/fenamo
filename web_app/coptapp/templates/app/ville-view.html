@@ -3,11 +3,11 @@
 Membres rattachés à une antenne (écran migré ; l'objet hérité « ville » est présenté comme une antenne). La vue fournit ville, membres, association_de_la_ville.
 add-antenne et add-membre prennent l'identifiant d'une ASSOCIATION MEMBRE (jamais celui de la ville) ; ils s'ouvrent dans la modale commune.
 {% endcomment %}
-{% block titre %}{% blocktranslate with nom=ville.nom %}Antenne de {{ nom }}{% endblocktranslate %} - FENAMO-RDC{% endblock %}
+{% block titre %}{{ ville.nom|nom_antenne }} - FENAMO-RDC{% endblock %}
 {% block contenu %}
 <nav class="fil" aria-label="{% translate 'Fil d’Ariane' %}"><span>{% translate "Antenne" %}</span></nav>
 <div class="page-tete">
-  <div class="page-tete-texte"><h1 class="page-titre">{% blocktranslate with nom=ville.nom %}Antenne de {{ nom }}{% endblocktranslate %}</h1><p class="page-contexte">{% icone "radio-tower" %}{% translate "Membres rattachés à cette antenne" %}</p></div>
+  <div class="page-tete-texte"><h1 class="page-titre">{{ ville.nom|nom_antenne }}</h1><p class="page-contexte">{% icone "radio-tower" %}{% translate "Membres rattachés à cette antenne" %}</p></div>
   {% if association_de_la_ville %}<div class="page-actions">
     {% if fn_droits.peut_ecrire_referentiel %}<a class="bouton" href="{% url 'add-antenne' association_de_la_ville.id %}" hx-get="{% url 'add-antenne' association_de_la_ville.id %}" hx-target="#modale-contenu" hx-swap="innerHTML" hx-disabled-elt="this">{% icone "plus" %}<span>{% translate "Ajouter une antenne" %}</span></a>{% endif %}
     {% if fn_droits.peut_creer_membre %}<a class="bouton bouton--principal" href="{% url 'add-membre' association_de_la_ville.id %}" hx-get="{% url 'add-membre' association_de_la_ville.id %}" hx-target="#modale-contenu" hx-swap="innerHTML" hx-disabled-elt="this">{% icone "user-plus" %}<span>{% translate "Ajouter un membre" %}</span></a>{% endif %}

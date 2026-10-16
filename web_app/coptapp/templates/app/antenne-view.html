@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 {% load i18n static design fichiers %}{% comment %}Membres actifs d'une antenne (écran migré). La vue fournit antenne, membres.{% endcomment %}
-{% block titre %}{% blocktranslate with nom=antenne.nom %}Antenne de {{ nom }}{% endblocktranslate %} - FENAMO-RDC{% endblock %}
+{% block titre %}{{ antenne.nom|nom_antenne }} - FENAMO-RDC{% endblock %}
 {% block contenu %}
 <nav class="fil" aria-label="{% translate 'Fil d’Ariane' %}"><span>{% translate "Antenne" %}</span></nav>
-<div class="page-tete"><div class="page-tete-texte"><h1 class="page-titre">{% blocktranslate with nom=antenne.nom %}Antenne de {{ nom }}{% endblocktranslate %}</h1><p class="page-contexte">{% icone "radio-tower" %}{% translate "Membres actifs" %}</p></div></div>
+<div class="page-tete"><div class="page-tete-texte"><h1 class="page-titre">{{ antenne.nom|nom_antenne }}</h1><p class="page-contexte">{% icone "radio-tower" %}{% translate "Membres actifs" %}</p></div></div>
 {% if membres %}
 <div class="liste-enveloppe"><table class="liste">
   <caption class="lecteur">{% translate "Membres actifs de l'antenne" %}</caption>
