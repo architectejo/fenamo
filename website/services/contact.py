@@ -16,18 +16,16 @@ le gabarit échappe à l'affichage.
 """
 from __future__ import annotations
 
-import hashlib
 import logging
 import time
 from dataclasses import dataclass, field
 
 from django.conf import settings
 from django.core import signing
-from django.core.cache import cache
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
-from . import api_client, site_api
+from . import api_client, limites, site_api
 from .api_client import ApiErreur, ApiInactif, ApiIndisponible, ApiSuspendu
 
 logger = logging.getLogger(__name__)
@@ -87,29 +85,10 @@ def _jeton_a_conserver(jeton: str) -> str:
 
 # ---------- Limite par adresse IP ----------
 
-def _cle_ip(ip: str) -> str:
-    return "contact:ip:" + hashlib.sha256(f"{ip}|{settings.SECRET_KEY}".encode()).hexdigest()[:32]
-
-
 def attente_ip(ip: str) -> int | None:
-    """Secondes à attendre si l'adresse a atteint la limite ; sinon None. Chaque appel compte un envoi.
-
-    Compteur atomique : `cache.add` crée le compteur (et l'instant de début) avec la durée de la fenêtre, `cache.incr`
-    l'augmente sans lecture puis écriture séparées.
-    """
-    cle = _cle_ip(ip)
-    fenetre = settings.CONTACT_LIMITE_FENETRE
-    cache.add(cle + ":debut", time.time(), fenetre)
-    cache.add(cle, 0, fenetre)
-    try:
-        n = cache.incr(cle)
-    except ValueError:  # expiré entre add et incr
-        cache.set(cle, 1, fenetre)
-        n = 1
-    if n > settings.CONTACT_LIMITE_IP:
-        debut = cache.get(cle + ":debut") or time.time()
-        return max(1, int(debut + fenetre - time.time()))
-    return None
+    """Secondes à attendre si l'adresse a atteint la limite ; sinon None. Chaque appel compte un envoi (`limites.compter`)."""
+    n, reste = limites.compter(ip, "contact", settings.CONTACT_LIMITE_FENETRE)
+    return reste if n > settings.CONTACT_LIMITE_IP else None
 
 
 # ---------- Affichage et traitement ----------

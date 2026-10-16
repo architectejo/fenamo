@@ -30,6 +30,8 @@ def _rendre(request, etat):
         )
     reponse.status_code = etat.status
     reponse["Cache-Control"] = "no-store"
+    if etat.cas == "bloque" and etat.attente:
+        reponse["Retry-After"] = str(etat.attente)
     return reponse
 
 

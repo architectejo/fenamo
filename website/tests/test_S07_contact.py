@@ -234,6 +234,7 @@ def test_S07_page_contact_sans_api_ne_plante_pas(client, api):
 def test_S07_limite_ip_lit_l_en_tete_reglable(client, api, settings):
     settings.CONTACT_LIMITE_IP = 1
     settings.CONTACT_IP_HEADER = "HTTP_X_REAL_IP"
+    settings.CONTACT_PROXY_COUNT = 1
     assert envoyer(client, HTTP_X_REAL_IP="1.1.1.1").status_code == 200
     assert envoyer(client, HTTP_X_REAL_IP="1.1.1.1").status_code == 429
     assert envoyer(client, HTTP_X_REAL_IP="2.2.2.2").status_code == 200

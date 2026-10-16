@@ -1220,7 +1220,7 @@ msgstr ""
 msgid "Code"
 msgstr ""
 
-#: templates/pages/coordinations.html templates/partials/_verif_resultat.html services/suivi.py:72
+#: templates/pages/coordinations.html templates/partials/_verif_resultat.html services/suivi.py:73
 msgid "Coordination"
 msgstr ""
 
@@ -1470,7 +1470,7 @@ msgstr ""
 msgid "La plateforme de la FENAMO-RDC est fermée pour un moment. La vérification des cartes et les formulaires reprendront à sa réouverture. Le reste du site reste disponible."
 msgstr ""
 
-#: templates/pages/service_suspendu.html templates/pages/verifier.html pages/views.py:395 services/adhesion.py:290 services/adhesion.py:298 services/adhesion.py:653 services/contact.py:137 services/contact.py:215 services/paiement.py:64 services/suivi.py:225 services/suivi.py:61
+#: templates/pages/service_suspendu.html templates/pages/verifier.html pages/views.py:395 services/adhesion.py:290 services/adhesion.py:298 services/adhesion.py:653 services/contact.py:116 services/contact.py:194 services/paiement.py:64 services/suivi.py:222 services/suivi.py:62
 msgid "Service momentanément indisponible"
 msgstr ""
 
@@ -1533,7 +1533,7 @@ msgstr ""
 msgid "Apportez la pièce demandée à votre antenne, ou écrivez à la FENAMO-RDC en citant la référence. La demande reprend là où elle s'était arrêtée."
 msgstr ""
 
-#: templates/pages/suivi.html templates/partials/_contact_formulaire.html
+#: templates/pages/suivi.html templates/pages/verifier.html templates/partials/_contact_formulaire.html
 msgid "Écrire à la FENAMO-RDC"
 msgstr ""
 
@@ -1560,6 +1560,11 @@ msgstr ""
 #: templates/pages/verifier.html
 #, python-format
 msgid "%(n)s vérifications en une heure"
+msgstr ""
+
+#: templates/pages/verifier.html
+#, python-format
+msgid "Par sécurité, les vérifications sont suspendues pendant environ %(minutes)s minutes. Réessayez ensuite, ou écrivez à la FENAMO-RDC si vous avez besoin d'une réponse tout de suite."
 msgstr ""
 
 #: templates/pages/verifier.html
@@ -1592,7 +1597,15 @@ msgid "6 caractères, sans tenir compte des majuscules."
 msgstr ""
 
 #: templates/pages/verifier.html
+msgid "Image illisible ? Demandez une autre image, ou"
+msgstr ""
+
+#: templates/pages/verifier.html
 msgid "Les caractères ne correspondent pas à l'image. Une nouvelle image vous est proposée."
+msgstr ""
+
+#: templates/pages/verifier.html
+msgid "Trop d'essais depuis votre connexion"
 msgstr ""
 
 #: templates/pages/verifier.html
@@ -1643,7 +1656,7 @@ msgstr ""
 msgid "Jamais d'adresse, de téléphone ni d'autre donnée personnelle."
 msgstr ""
 
-#: templates/partials/_adhesion_antennes.html templates/partials/_verif_resultat.html services/suivi.py:72
+#: templates/partials/_adhesion_antennes.html templates/partials/_verif_resultat.html
 msgid "Antenne"
 msgstr ""
 
@@ -2267,7 +2280,7 @@ msgstr ""
 msgid "Réessayer le paiement"
 msgstr ""
 
-#: templates/partials/_paiement_etat.html services/adhesion.py:283 services/paiement.py:59 services/suivi.py:56
+#: templates/partials/_paiement_etat.html services/adhesion.py:283 services/paiement.py:59 services/suivi.py:57
 msgid "Formulaire indisponible"
 msgstr ""
 
@@ -2750,7 +2763,7 @@ msgstr ""
 msgid "Cette pièce est obligatoire."
 msgstr ""
 
-#: services/adhesion.py:526 services/contact.py:185
+#: services/adhesion.py:526 services/contact.py:164
 msgid "Le formulaire est resté ouvert trop longtemps"
 msgstr ""
 
@@ -2786,7 +2799,7 @@ msgstr ""
 msgid "Choisissez le type d'acte : récépissé F92 ou arrêté."
 msgstr ""
 
-#: services/adhesion.py:368 services/paiement.py:123 services/suivi.py:162
+#: services/adhesion.py:368 services/paiement.py:123 services/suivi.py:159
 msgid "Adresse e-mail invalide."
 msgstr ""
 
@@ -2832,7 +2845,7 @@ msgstr ""
 msgid "Réessayez dans %(minutes)s minutes. Votre saisie est conservée."
 msgstr ""
 
-#: services/adhesion.py:364 services/contact.py:156
+#: services/adhesion.py:364 services/contact.py:135
 #, python-format
 msgid "Ce champ est trop long (%(maxi)s caractères au plus)."
 msgstr ""
@@ -2841,76 +2854,81 @@ msgstr ""
 msgid "Cochez la case : la demande ne part pas sans l'accord de la charte."
 msgstr ""
 
-#: services/contact.py:138
+#: services/captcha.py:218
+#, python-format
+msgid "Image de %(n)s caractères à recopier"
+msgstr ""
+
+#: services/contact.py:117
 msgid "Le service est suspendu pour le moment. Votre message n'a pas été envoyé."
 msgstr ""
 
-#: services/contact.py:216
+#: services/contact.py:195
 msgid "Votre message n'a pas été envoyé. Vos saisies sont conservées : réessayez dans quelques minutes, ou écrivez-nous par e-mail."
 msgstr ""
 
-#: services/contact.py:43
+#: services/contact.py:41
 msgid "Question générale"
 msgstr ""
 
-#: services/contact.py:44
+#: services/contact.py:42
 msgid "Adhésion d'une association membre"
 msgstr ""
 
-#: services/contact.py:45
+#: services/contact.py:43
 msgid "Identification d'un membre ou d'un engin"
 msgstr ""
 
-#: services/contact.py:46
+#: services/contact.py:44
 msgid "Presse et partenariats"
 msgstr ""
 
-#: services/contact.py:47
+#: services/contact.py:45
 msgid "Autre"
 msgstr ""
 
-#: services/contact.py:173
+#: services/contact.py:152
 msgid "Trop d'envois depuis votre connexion"
 msgstr ""
 
-#: services/contact.py:186
+#: services/contact.py:165
 msgid "Vos saisies sont conservées. Patientez un instant puis envoyez de nouveau le message."
 msgstr ""
 
-#: services/contact.py:241
+#: services/contact.py:220
 msgid "Message trop volumineux"
 msgstr ""
 
-#: services/contact.py:242
+#: services/contact.py:221
 msgid "Raccourcissez votre message puis envoyez-le de nouveau."
 msgstr ""
 
-#: services/contact.py:247
+#: services/contact.py:226
 msgid "Trop de messages envoyés"
 msgstr ""
 
-#: services/contact.py:130
+#: services/contact.py:109
 msgid "Formulaire indisponible pour le moment"
 msgstr ""
 
-#: services/contact.py:131
+#: services/contact.py:110
 msgid "Le formulaire n'est pas encore ouvert. Joignez la FENAMO-RDC par téléphone ou par e-mail, ou rendez-vous au siège national."
 msgstr ""
 
-#: services/contact.py:174
+#: services/contact.py:153
 #, python-format
 msgid "Vous avez envoyé plusieurs messages en peu de temps. Vos saisies sont conservées : réessayez dans %(minutes)s minutes."
 msgstr ""
 
-#: services/contact.py:251
+#: services/contact.py:230
 msgid "Réessayez un peu plus tard. Vos saisies sont conservées."
 msgstr ""
 
-#: services/contact.py:237
+#: services/contact.py:216
 msgid "Le message n'a pas pu être validé. Vérifiez les champs et réessayez."
 msgstr ""
 
-#: services/contact.py:249
+#: services/contact.py:228
 #, python-format
 msgid "Réessayez dans %(minutes)s minutes. Vos saisies sont conservées."
 msgstr ""
@@ -2943,7 +2961,7 @@ msgstr ""
 msgid "Réessayez un peu plus tard. Aucun montant n'a été débité."
 msgstr ""
 
-#: services/paiement.py:191 services/suivi.py:207
+#: services/paiement.py:191 services/suivi.py:204
 msgid "Aucune demande ne correspond"
 msgstr ""
 
@@ -2951,7 +2969,7 @@ msgstr ""
 msgid "Vérifiez la référence (ADH- puis 10 caractères) et l'e-mail donné lors du dépôt. Seules les demandes déposées sur ce site se paient en ligne."
 msgstr ""
 
-#: services/paiement.py:121 services/suivi.py:159
+#: services/paiement.py:121 services/suivi.py:156
 msgid "Référence invalide : ADH- puis 10 caractères, sans 0, O, 1 ni I."
 msgstr ""
 
@@ -2988,19 +3006,19 @@ msgstr ""
 msgid "La demande de paiement n'a pas pu être validée. Vérifiez les champs."
 msgstr ""
 
-#: services/suivi.py:118
+#: services/suivi.py:115
 msgid "La coordination vérifie les pièces de l'article 9. Vous recevrez sa décision par e-mail."
 msgstr ""
 
-#: services/suivi.py:208
+#: services/suivi.py:205
 msgid "Vérifiez la référence (ADH- puis 10 caractères, sans 0, O, 1 ni I) et l'e-mail donné lors du dépôt."
 msgstr ""
 
-#: services/suivi.py:215
+#: services/suivi.py:212
 msgid "Trop de consultations"
 msgstr ""
 
-#: services/suivi.py:226
+#: services/suivi.py:223
 msgid "Le suivi ne répond pas pour le moment. Vos saisies sont conservées : réessayez dans quelques minutes."
 msgstr ""
 
@@ -3040,68 +3058,56 @@ msgstr ""
 msgid "Demande reçue"
 msgstr ""
 
-#: services/suivi.py:106
+#: services/suivi.py:105
 msgid "En vérification"
 msgstr ""
 
-#: services/suivi.py:111
+#: services/suivi.py:110
 msgid "Votre association est association membre de la FENAMO-RDC. Sa coordination vous contacte pour identifier vos membres et leurs engins."
 msgstr ""
 
-#: services/suivi.py:113
-msgid "Votre demande est bien arrivée. Elle va être transmise à l'antenne pour vérification des pièces."
+#: services/suivi.py:112
+msgid "Votre demande est bien arrivée. Elle va être transmise à la coordination pour vérification des pièces."
 msgstr ""
 
-#: services/suivi.py:115
+#: services/suivi.py:114
 msgid "La coordination a validé vos pièces. Le comité national prend la décision finale."
 msgstr ""
 
-#: services/suivi.py:117
-msgid "L'antenne vérifie les pièces de l'article 9. Vous recevrez sa décision par e-mail."
-msgstr ""
-
-#: services/suivi.py:217
+#: services/suivi.py:214
 msgid "Réessayez un peu plus tard."
 msgstr ""
 
-#: services/suivi.py:217
+#: services/suivi.py:214
 #, python-format
 msgid "Réessayez dans %(minutes)s minutes."
 msgstr ""
 
-#: services/suivi.py:57
+#: services/suivi.py:58
 msgid "Le site montre des données d'exemple : le suivi des demandes n'est pas encore ouvert. Écrivez à la FENAMO-RDC pour connaître l'état d'une demande."
 msgstr ""
 
-#: services/suivi.py:62
+#: services/suivi.py:63
 msgid "Le service est suspendu pour le moment. Le suivi des demandes reprendra à la réouverture de la plateforme."
 msgstr ""
 
 #: services/suivi.py:103
-msgid "En vérification à l'antenne"
-msgstr ""
-
-#: services/suivi.py:104
 msgid "En vérification à la coordination"
 msgstr ""
 
-#: services/suivi.py:105
+#: services/suivi.py:104
 msgid "En décision au comité national"
 msgstr ""
 
-#: services/suivi.py:139
-msgid "l'antenne"
-msgstr ""
-
-#: services/suivi.py:139
+#: services/suivi.py:136
 msgid "la coordination"
 msgstr ""
 
-#: services/suivi.py:139
+#: services/suivi.py:136
 msgid "le comité national"
 msgstr ""
 
-#: services/suivi.py:192
+#: services/suivi.py:189
 msgid "La référence ou l'e-mail n'est pas valide."
 msgstr ""
 

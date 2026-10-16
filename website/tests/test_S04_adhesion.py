@@ -405,6 +405,7 @@ def test_S04_limite_par_adresse_ip_sur_le_depot_des_pieces(client, api, settings
 
 def test_S04_l_adresse_ip_vient_du_reglage_existant_et_la_limite_est_par_adresse(client, api, settings):
     settings.CONTACT_IP_HEADER = "HTTP_X_FORWARDED_FOR"
+    settings.CONTACT_PROXY_COUNT = 1
     settings.ADHESION_LIMITE_IP = 1
     premier = Client(HTTP_X_FORWARDED_FOR="10.0.0.1")
     assert "Demande envoyée" in html(parcours_complet(premier))

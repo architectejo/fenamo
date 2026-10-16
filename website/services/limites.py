@@ -1,7 +1,10 @@
 """Limites par adresse IP du site (S-03, S-04, S-05, S-06) : l'API ne voit que l'adresse du serveur du site, donc ces
 limites sont à la charge du site.
 
-- l'adresse lue est `request.META[CONTACT_IP_HEADER]` (réglage déjà utilisé par le contact ; `REMOTE_ADDR` par défaut) ;
+- l'adresse est `REMOTE_ADDR` tant que `CONTACT_PROXY_COUNT` vaut 0 (défaut). Derrière N proxys de confiance, c'est
+  l'adresse située N rangs depuis la DROITE de l'en-tête `CONTACT_IP_HEADER` (ex. `HTTP_X_FORWARDED_FOR`) : chaque proxy
+  de confiance ajoute à droite l'adresse qui l'a contacté, donc tout ce qui est à gauche est écrit par le visiteur
+  (falsifiable) et n'est jamais lu ; une valeur qui n'est pas une adresse IP est ignorée ;
 - seule une empreinte salée de l'adresse entre dans le cache : jamais l'adresse elle-même ;
 - le compteur est atomique : `cache.add` crée la clé avec la durée de la fenêtre, `cache.incr` l'augmente sans lecture
   puis écriture séparées (deux requêtes simultanées ne se perdent pas).
@@ -9,16 +12,34 @@ limites sont à la charge du site.
 from __future__ import annotations
 
 import hashlib
+import ipaddress
 import time
 
 from django.conf import settings
 from django.core.cache import cache
 
 
+def _adresse(brut: str) -> str:
+    try:
+        return str(ipaddress.ip_address(brut.strip()))
+    except ValueError:
+        return ""
+
+
 def ip_client(meta) -> str:
-    """Adresse IP du visiteur d'après CONTACT_IP_HEADER (jamais plus d'une adresse ; vide si inconnue)."""
-    brut = meta.get(settings.CONTACT_IP_HEADER, "") or meta.get("REMOTE_ADDR", "")
-    return brut.split(",")[0].strip()[:64]
+    """Adresse IP du visiteur (une seule adresse ; vide si inconnue). Voir l'en-tête du module pour la règle."""
+    directe = _adresse(meta.get("REMOTE_ADDR", "") or "")
+    n = settings.CONTACT_PROXY_COUNT
+    if n <= 0:
+        return directe
+    elements = [e for e in (meta.get(settings.CONTACT_IP_HEADER, "") or "").split(",") if e.strip()]
+    if len(elements) < n:
+        return directe  # moins d'adresses que de proxys annoncés : l'en-tête ne vient pas de la chaîne de confiance
+    return _adresse(elements[-n]) or directe
+
+
+def maintenant() -> float:
+    return time.time()
 
 
 def empreinte(ip: str, usage: str) -> str:

@@ -51,7 +51,6 @@ def test_S05_demande_en_verification_a_la_coordination(client, api):
 
 @pytest.mark.parametrize("etat,niveau,titre,courant", [
     ("recue", "", "Demande reçue", "Reçue"),
-    ("en_verification", "antenne", "En vérification à l'antenne", "Antenne"),
     ("en_verification", "coordination", "En vérification à la coordination", "Coordination"),
     ("en_verification", "national", "En décision au comité national", "Comité national"),
 ])
@@ -195,3 +194,16 @@ def test_S05_aucune_saisie_dans_le_journal(client, api, caplog):
     client.post(URL, DONNEES)
     journal = " | ".join(r.getMessage() for r in caplog.records if r.name.startswith(("services", "pages")))
     assert "ADH-7K2M9PQ4XR" not in journal and "test@exemple.invalid" not in journal
+
+
+def test_S05_niveau_demandeur_renvoi_sans_etape_antenne(client, api):
+    api.repondre("adhesion/suivi/", 200, suivi("renvoyee", "demandeur", "Pièce manquante."))
+    html = page(client.post(URL, DONNEES))
+    assert "Demande à compléter" in html and "Pièce manquante." in html
+    assert "Antenne" not in html.split('class="circuit"')[1].split("</ol>")[0]
+
+
+def test_S05_demande_recue_est_transmise_a_la_coordination(client, api):
+    api.repondre("adhesion/suivi/", 200, suivi("recue", ""))
+    html = page(client.post(URL, DONNEES))
+    assert "transmise à la coordination" in html and "transmise à l'antenne" not in html

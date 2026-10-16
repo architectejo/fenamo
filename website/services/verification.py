@@ -44,7 +44,7 @@ TYPES_ENGIN = {
 
 @dataclass
 class Etat:
-    """Ce que le gabarit affiche. `cas` : saisie | actif | renouveler | non_valide | inconnu | captcha | indisponible | suspendu | exemple."""
+    """Ce que le gabarit affiche. `cas` : saisie | actif | renouveler | non_valide | inconnu | captcha | bloque | indisponible | suspendu | exemple."""
 
     cas: str = "saisie"
     status: int = 200
@@ -54,8 +54,13 @@ class Etat:
     consulte_le: datetime | None = None
     captcha: dict | None = None  # {"jeton", "image"}
     captcha_erreur: bool = False
+    attente: int | None = None  # cas "bloque" : secondes avant un nouvel essai
     message_verrou: str = ""
     par_jeton: bool = False
+
+    @property
+    def attente_minutes(self) -> int:
+        return max(1, -(-(self.attente or 0) // 60))
 
 
 # ---------- Valeurs saisies ----------
@@ -149,9 +154,16 @@ def analyser(brut, objet: str, numero: str, par_jeton: bool) -> Etat | None:
 
 # ---------- Limite par adresse IP puis captcha ----------
 
-def _epreuve(etat: Etat, numero: str, erreur: bool = False) -> Etat:
-    """Remplace l'état par une épreuve de captcha neuve ; le numéro saisi est gardé."""
-    nouvelle = captcha.nouveau()
+def _bloque(numero: str, attente: int, par_jeton: bool) -> Etat:
+    return Etat(cas="bloque", status=429, numero=numero, attente=attente, par_jeton=par_jeton)
+
+
+def _epreuve(etat: Etat, numero: str, ip: str, erreur: bool = False) -> Etat:
+    """Remplace l'état par une épreuve de captcha neuve ; le numéro saisi est gardé. Adresse bloquée : état « bloque »."""
+    try:
+        nouvelle = captcha.nouveau(ip)
+    except captcha.CaptchaBloque as exc:
+        return _bloque(numero, exc.attente, etat.par_jeton)
     etat.cas = "captcha"
     etat.numero = numero
     etat.captcha = {"jeton": nouvelle["jeton"], "image": nouvelle["image"]}  # jamais la réponse
@@ -208,9 +220,13 @@ def verifier(valeur, ip: str, par_jeton: bool = False, jeton_captcha: str = "", 
     if passages > settings.VERIFICATION_LIMITE_IP:
         base = Etat(par_jeton=par_jeton)
         if autre_image or not jeton_captcha:
-            return _epreuve(base, numero)
-        if not captcha.verifier(jeton_captcha, saisie_captcha):
-            return _epreuve(base, numero, erreur=True)
+            return _epreuve(base, numero, ip)
+        try:
+            juste = captcha.verifier(jeton_captcha, saisie_captcha, ip)
+        except captcha.CaptchaBloque as exc:
+            return _bloque(numero, exc.attente, par_jeton)
+        if not juste:
+            return _epreuve(base, numero, ip, erreur=True)
 
     if not SAISIE_VALIDE.match(valeur):
         # Caractères que l'API ne peut pas porter dans une adresse : aucun numéro ne ressemble à cela

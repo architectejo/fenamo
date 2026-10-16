@@ -22,7 +22,7 @@ from django.utils.translation import get_language, gettext as _
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from services import api_client, site_api
+from services import api_client, limites, site_api
 from services import contact as contact_service
 from services.api_client import ApiErreur
 from services.langues import langues_actives
@@ -360,7 +360,7 @@ def contact(request):
     """Contact (S-07) : coordonnées et formulaire. HTMX renvoie seulement le fragment du formulaire."""
     config = site_api.config()
     if request.method == "POST":
-        etat = contact_service.traiter(request.POST, (request.META.get(settings.CONTACT_IP_HEADER, "") or request.META.get("REMOTE_ADDR", "")).split(",")[0].strip())
+        etat = contact_service.traiter(request.POST, limites.ip_client(request.META))
     else:
         etat = contact_service.afficher()
     htmx = request.headers.get("HX-Request") and not request.headers.get("HX-History-Restore-Request")

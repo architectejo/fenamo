@@ -34,12 +34,15 @@
           <button class="bouton" type="submit" form="captcha-autre" formnovalidate>{% icone "refresh-cw" %}<span>{% translate "Autre image" %}</span></button>
         </div>
         <input class="champ-saisie champ-saisie--numero" id="v-captcha" name="captcha" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-labelledby="v-captcha-titre" aria-describedby="v-captcha-aide{% if etat.captcha_erreur %} v-captcha-err{% endif %}"{% if etat.captcha_erreur %} aria-invalid="true"{% endif %}>
-        <span class="champ-aide" id="v-captcha-aide">{% translate "6 caractères, sans tenir compte des majuscules." %}</span>
+        <span class="champ-aide" id="v-captcha-aide">{% translate "6 caractères, sans tenir compte des majuscules." %} {% translate "Image illisible ? Demandez une autre image, ou" %} <a href="{% url 'pages:contact' %}">{% translate "écrivez à la FENAMO-RDC" %}</a>.</span>
         {% if etat.captcha_erreur %}<span class="champ-erreur" id="v-captcha-err" role="alert">{% icone "triangle-alert" "petite" %}<span>{% translate "Les caractères ne correspondent pas à l'image. Une nouvelle image vous est proposée." %}</span></span>{% endif %}
       </div>
       <button class="bouton bouton--principal bouton--grand bouton--bloc" type="submit">{% icone "scan-qr-code" %}<span>{% translate "Vérifier" %}</span></button>
     </form>
     <form id="captcha-autre" action="{{ request.path }}" method="post">{% csrf_token %}<input type="hidden" name="numero" value="{{ etat.numero }}"><input type="hidden" name="autre_image" value="1"></form>
+    {% elif etat.cas == "bloque" %}
+    <div class="alerte alerte--alerte" role="status" tabindex="-1" data-focus-apres>{% icone "hourglass" %}<div><span class="alerte-titre">{% translate "Trop d'essais depuis votre connexion" %}</span><p>{% blocktranslate with minutes=etat.attente_minutes %}Par sécurité, les vérifications sont suspendues pendant environ {{ minutes }} minutes. Réessayez ensuite, ou écrivez à la FENAMO-RDC si vous avez besoin d'une réponse tout de suite.{% endblocktranslate %}</p></div></div>
+    <div class="boutons espace-haut-5"><a class="bouton bouton--grand bouton--bloc-mobile" href="{% url 'pages:contact' %}">{% icone "mail" %}<span>{% translate "Écrire à la FENAMO-RDC" %}</span></a></div>
     {% elif etat.cas == "indisponible" %}
     <div class="alerte alerte--alerte" role="status" id="v-indispo" tabindex="-1" data-focus-apres>{% icone "wifi-off" %}<div><span class="alerte-titre">{% translate "Service momentanément indisponible" %}</span><p>{% translate "Le service de vérification ne répond pas. Réessayez dans quelques minutes : aucun résultat ancien n'est affiché." %}</p></div></div>
     <form class="verif-suspendue espace-haut-6" aria-describedby="v-indispo">

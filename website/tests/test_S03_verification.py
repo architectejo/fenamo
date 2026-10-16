@@ -268,8 +268,8 @@ def capturer_epreuves(monkeypatch):
     epreuves = []
     vrai = captcha.nouveau
 
-    def capture():
-        e = vrai()
+    def capture(*args, **kwargs):
+        e = vrai(*args, **kwargs)
         epreuves.append(e)
         return e
 
@@ -355,7 +355,8 @@ def test_S03_la_limite_est_par_adresse_ip(api, settings):
 def test_S03_l_adresse_ip_vient_du_reglage_contact_ip_header(api, settings):
     settings.VERIFICATION_LIMITE_IP = 1
     settings.CONTACT_IP_HEADER = "HTTP_X_FORWARDED_FOR"
-    a, b = Client(HTTP_X_FORWARDED_FOR="10.2.2.1, 192.0.2.1"), Client(HTTP_X_FORWARDED_FOR="10.2.2.2")
+    settings.CONTACT_PROXY_COUNT = 1
+    a, b = Client(HTTP_X_FORWARDED_FOR="192.0.2.1, 10.2.2.1"), Client(HTTP_X_FORWARDED_FOR="10.2.2.2")
     a.get(MEMBRE)
     assert 'class="captcha"' in page(a.get(MEMBRE))
     assert "Carte valide" in page(b.get(MEMBRE))
@@ -391,8 +392,9 @@ def test_S03_le_captcha_n_expose_pas_la_reponse_en_texte(client, api, settings, 
     client.get(MEMBRE)
     rep = client.get(MEMBRE)
     html = rep.content.decode()
-    image = re.search(r'<svg class="captcha-image".*?</svg>', html, re.S).group(0)
-    assert "<text" not in image and epreuves[-1]["reponse"] not in html and "<path" in image
+    image = re.search(r'<img class="captcha-image"[^>]*>', html).group(0)
+    assert "<text" not in html.split("captcha-image")[1] and epreuves[-1]["reponse"] not in html and "<path" not in image
+    assert "<svg" not in image and epreuves[-1]["reponse"] not in image
     assert "reponse" not in jeton_de(rep)
 
 

@@ -142,9 +142,17 @@ X_FRAME_OPTIONS = "DENY"
 # --- Formulaire de contact (S-07) : limite par adresse IP, à la charge du site (l'API ne voit que le serveur du site) ---
 CONTACT_LIMITE_IP = env.int("CONTACT_LIMITE_IP", default=5)  # envois par fenêtre et par adresse IP
 CONTACT_LIMITE_FENETRE = env.int("CONTACT_LIMITE_FENETRE", default=3600)  # secondes
-# Clé de request.META portant l'IP du visiteur. REMOTE_ADDR convient sans proxy, ou si l'hébergeur y met l'IP réelle ;
-# derrière un proxy/CDN qui écrase l'en-tête, mettre par ex. HTTP_X_FORWARDED_FOR (jamais sinon : falsifiable).
-CONTACT_IP_HEADER = env("CONTACT_IP_HEADER", default="REMOTE_ADDR")
+# Adresse IP du visiteur (services/limites.py). CONTACT_PROXY_COUNT = nombre de proxys de CONFIANCE entre le visiteur et
+# le site : 0 (défaut) = REMOTE_ADDR seul, l'en-tête est ignoré. Avec N >= 1, on lit dans CONTACT_IP_HEADER (ex.
+# HTTP_X_FORWARDED_FOR) l'adresse située N rangs depuis la DROITE : ce que le visiteur écrit à gauche n'est jamais lu.
+CONTACT_PROXY_COUNT = env.int("CONTACT_PROXY_COUNT", default=0)
+CONTACT_IP_HEADER = env("CONTACT_IP_HEADER", default="HTTP_X_FORWARDED_FOR")
+
+# --- Captcha local (S-03) : blocage temporaire d'une adresse (secondes) ---
+CAPTCHA_MAX_ECHECS = env.int("CAPTCHA_MAX_ECHECS", default=5)  # réponses fausses par fenêtre avant blocage
+CAPTCHA_MAX_DEMANDES = env.int("CAPTCHA_MAX_DEMANDES", default=20)  # images demandées par fenêtre avant blocage
+CAPTCHA_FENETRE = env.int("CAPTCHA_FENETRE", default=900)
+CAPTCHA_BLOCAGE = env.int("CAPTCHA_BLOCAGE", default=900)
 
 # --- Vérification publique (S-03) : 20 vérifications par heure et par adresse IP, puis captcha local ---
 VERIFICATION_LIMITE_IP = env.int("VERIFICATION_LIMITE_IP", default=20)

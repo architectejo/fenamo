@@ -23,7 +23,8 @@ logger = logging.getLogger(__name__)
 
 REFERENCE = re.compile(r"^ADH-[A-Z0-9]{4,24}$")
 ETATS = ("recue", "en_verification", "renvoyee", "acceptee")
-NIVEAUX = ("antenne", "coordination", "national")
+# `demandeur` : la demande est renvoyée à l'association pour correction (l'ancien niveau « antenne » n'existe plus)
+NIVEAUX = ("demandeur", "coordination", "national")
 
 
 @dataclass
@@ -68,9 +69,8 @@ def _hors_service() -> Etat | None:
 # ---------- Circuit d'une demande ----------
 
 def _circuit(etat: str, niveau: str) -> list[dict]:
-    """Trois étapes : Reçue, vérification (antenne ou coordination), comité national. `classe` : fait | courant | renvoi | (vide)."""
-    verification = _("Antenne") if niveau == "antenne" else _("Coordination")
-    libelles = [_("Reçue"), verification, _("Comité national")]
+    """Trois étapes : Reçue, coordination, comité national. `classe` : fait | courant | renvoi | (vide)."""
+    libelles = [_("Reçue"), _("Coordination"), _("Comité national")]
     # position de l'étape en cours (0, 1 ou 2) ; None quand tout est fait
     if etat == "acceptee":
         courant = None
@@ -100,7 +100,6 @@ def _titre(etat: str, niveau: str) -> str:
     if etat == "recue":
         return _("Demande reçue")
     return {
-        "antenne": _("En vérification à l'antenne"),
         "coordination": _("En vérification à la coordination"),
         "national": _("En décision au comité national"),
     }.get(niveau, _("En vérification"))
@@ -110,11 +109,9 @@ def _consigne(etat: str, niveau: str) -> str:
     if etat == "acceptee":
         return _("Votre association est association membre de la FENAMO-RDC. Sa coordination vous contacte pour identifier vos membres et leurs engins.")
     if etat == "recue":
-        return _("Votre demande est bien arrivée. Elle va être transmise à l'antenne pour vérification des pièces.")
+        return _("Votre demande est bien arrivée. Elle va être transmise à la coordination pour vérification des pièces.")
     if niveau == "national":
         return _("La coordination a validé vos pièces. Le comité national prend la décision finale.")
-    if niveau == "antenne":
-        return _("L'antenne vérifie les pièces de l'article 9. Vous recevrez sa décision par e-mail.")
     return _("La coordination vérifie les pièces de l'article 9. Vous recevrez sa décision par e-mail.")
 
 
@@ -136,7 +133,7 @@ def analyser(brut) -> dict | None:
         "motif": motif,
         "mise_a_jour": site_api._instant(brut.get("mise_a_jour")),
         "paiement_recu": brut.get("paiement_recu") is True,
-        "niveau_libelle": {"antenne": _("l'antenne"), "coordination": _("la coordination"), "national": _("le comité national")}.get(niveau, ""),
+        "niveau_libelle": {"coordination": _("la coordination"), "national": _("le comité national")}.get(niveau, ""),
     }
 
 
