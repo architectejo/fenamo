@@ -661,8 +661,8 @@ select.champ-saisie { appearance: none; padding-right: 2.5rem; background-image:
   transition: background var(--d-court), border-color var(--d-court);
 }
 .puce:hover { border-color: var(--texte); }
-.puce[aria-pressed="true"] { background: var(--encre); color: var(--sur-encre); border-color: var(--encre); font-weight: var(--graisse-forte); }
-:root[data-theme="sombre"] .puce[aria-pressed="true"] { background: var(--texte); border-color: var(--texte); }
+.puce[aria-pressed="true"], .puce[aria-current="page"] { background: var(--encre); color: var(--sur-encre); border-color: var(--encre); font-weight: var(--graisse-forte); }
+:root[data-theme="sombre"] .puce[aria-pressed="true"], :root[data-theme="sombre"] .puce[aria-current="page"] { background: var(--texte); border-color: var(--texte); }
 /* Puce à choix unique (liste filtrée) : un bouton radio caché porte la valeur, le formulaire de filtres reste la seule source de vérité */
 .puce { position: relative; }
 .puce > input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
@@ -845,10 +845,8 @@ select.champ-saisie { appearance: none; padding-right: 2.5rem; background-image:
 .champ-suffixe > input { flex: 1; min-width: 0; border-radius: var(--r-champ) 0 0 var(--r-champ); font-family: var(--police-chiffres); font-weight: var(--graisse-chiffres); font-size: var(--t-5); }
 .champ-suffixe > span { display: grid; place-items: center; padding: 0 var(--e-3); border: 1px solid var(--trait-fort); border-left: 0; border-radius: 0 var(--r-champ) var(--r-champ) 0; background: var(--surface-2); font-weight: var(--graisse-forte); }
 
-/* Puce-lien (filtre par adresse) : même rendu que la puce pressée */
+/* Puce-lien (filtre par adresse) : même rendu que la puce pressée (règle commune avec .puce[aria-pressed]) */
 a.puce { text-decoration: none; }
-.puce[aria-current="page"] { background: var(--encre); color: var(--sur-encre); border-color: var(--encre); font-weight: var(--graisse-forte); }
-:root[data-theme="sombre"] .puce[aria-current="page"] { background: var(--texte); border-color: var(--texte); }
 
 /* =========================================================
    14. Historique (fiche) et journal d'activités
@@ -966,7 +964,6 @@ a.puce { text-decoration: none; }
 @media (max-width: 575.98px) { .barre-action .bouton { width: 100%; } }
 .ordre-premier-mobile { order: -1; }
 @media (min-width: 992px) { .ordre-premier-mobile { order: 0; } }
-.page-tete--haut { align-items: flex-start; }
 .texte-plein { color: var(--texte); }
 .champ--plein { grid-column: 1 / -1; }
 .u-inline { display: inline; }
