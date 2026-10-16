@@ -18,7 +18,7 @@ msgstr ""
 msgid "Erreur 404"
 msgstr ""
 
-#: templates/pages/404.html pages/views.py:452
+#: templates/pages/404.html pages/views.py:424
 msgid "Cette page n'existe pas ou a changé d'adresse."
 msgstr ""
 
@@ -62,19 +62,19 @@ msgstr ""
 msgid "L'erreur est signalée à l'équipe technique. Réessayez dans quelques minutes."
 msgstr ""
 
-#: templates/pages/500.html templates/pages/indisponible.html templates/pages/service_suspendu.html templates/partials/_resultats.html
+#: templates/pages/500.html templates/pages/indisponible.html templates/pages/service_suspendu.html templates/pages/verifier.html templates/partials/_adhesion_formulaire.html templates/partials/_annuaire_resultats.html templates/partials/_resultats.html
 msgid "Réessayer"
 msgstr ""
 
-#: templates/pages/_interieure.html templates/pages/article.html
+#: templates/pages/_interieure.html templates/pages/article.html templates/pages/association.html templates/pages/verifier.html
 msgid "Fil d'Ariane"
 msgstr ""
 
-#: templates/pages/_interieure.html templates/pages/article.html pages/views.py:91
+#: templates/pages/_interieure.html templates/pages/article.html templates/pages/association.html templates/pages/verifier.html pages/views.py:91
 msgid "Accueil"
 msgstr ""
 
-#: templates/pages/a_propos.html templates/pages/adhesion.html templates/pages/comite.html templates/pages/coordinations.html templates/pages/documents.html templates/partials/_menu.html templates/partials/_sousnav_fenamo.html templates/partials/_tete.html pages/views.py:106
+#: templates/pages/a_propos.html templates/pages/comite.html templates/pages/coordinations.html templates/pages/documents.html templates/partials/_menu.html templates/partials/_sousnav_fenamo.html templates/partials/_tete.html pages/views.py:106
 msgid "La FENAMO-RDC"
 msgstr ""
 
@@ -270,7 +270,7 @@ msgstr ""
 msgid "Créée le"
 msgstr ""
 
-#: templates/pages/a_propos.html
+#: templates/pages/a_propos.html templates/pages/association.html templates/partials/_adhesion_formulaire.html
 msgid "Siège"
 msgstr ""
 
@@ -282,11 +282,11 @@ msgstr ""
 msgid "Coordinations"
 msgstr ""
 
-#: templates/pages/a_propos.html templates/pages/coordinations.html templates/partials/_menu.html templates/partials/_tete.html
+#: templates/pages/a_propos.html templates/pages/adhesion.html templates/pages/association.html templates/pages/associations.html templates/pages/coordinations.html templates/pages/suivi.html templates/partials/_menu.html templates/partials/_sousnav_associations.html templates/partials/_tete.html pages/views_associations.py:77
 msgid "Associations membres"
 msgstr ""
 
-#: templates/pages/a_propos.html
+#: templates/pages/a_propos.html templates/partials/_adhesion_formulaire.html
 msgid "Lire la charte"
 msgstr ""
 
@@ -316,11 +316,11 @@ msgstr ""
 msgid "Chaque motard identifié, chaque engin numéroté."
 msgstr ""
 
-#: templates/pages/accueil.html pages/views.py:408
+#: templates/pages/accueil.html templates/pages/verifier.html pages/views_verification.py:17
 msgid "Vérifier une carte ou un engin"
 msgstr ""
 
-#: templates/pages/accueil.html templates/pages/service_suspendu.html templates/partials/_tete.html
+#: templates/pages/accueil.html templates/pages/service_suspendu.html templates/pages/verifier.html templates/partials/_tete.html templates/partials/_verif_resultat.html
 msgid "Vérifier"
 msgstr ""
 
@@ -364,7 +364,7 @@ msgstr ""
 msgid "La fédération réunit les associations légales de motocyclistes taximen et de propriétaires de motos-taxis. Découvrez les conditions d'adhésion et les pièces à préparer."
 msgstr ""
 
-#: templates/pages/accueil.html templates/pages/adhesion.html templates/pages/coordinations.html templates/partials/_menu.html templates/partials/_pied.html pages/views.py:395
+#: templates/pages/accueil.html templates/pages/adhesion.html templates/pages/coordinations.html templates/partials/_menu.html templates/partials/_pied.html templates/partials/_sousnav_associations.html pages/views_adhesion.py:59
 msgid "Adhérer à la fédération"
 msgstr ""
 
@@ -456,8 +456,65 @@ msgstr ""
 msgid "Communiqués"
 msgstr ""
 
+#: templates/pages/adhesion.html templates/pages/paiement.html
+#, python-format
+msgid ", en vigueur depuis le %(jour)s."
+msgstr ""
+
+#: templates/pages/adhesion.html templates/pages/paiement.html templates/pages/paiement_etat.html
+msgid "Adhérer"
+msgstr ""
+
 #: templates/pages/adhesion.html
-msgid "L'adhésion est libre et garantie par le règlement d'ordre intérieur (article 9 de la charte). La fédération réunit des associations, pas des personnes isolées."
+msgid "Une association de motocyclistes taximen ou de propriétaires d'engins dépose sa demande en ligne, avec les pièces de l'article 9 de la charte. La fédération réunit des associations, pas des personnes isolées."
+msgstr ""
+
+#: templates/pages/adhesion.html
+msgid "À préparer"
+msgstr ""
+
+#: templates/pages/adhesion.html
+msgid "Les statuts notariés avec l'accusé F92, ou l'arrêté ministériel d'autorisation."
+msgstr ""
+
+#: templates/pages/adhesion.html
+msgid "Le certificat d'enregistrement ou l'agrément du ministère des Transports."
+msgstr ""
+
+#: templates/pages/adhesion.html
+msgid "L'adresse du siège de l'association."
+msgstr ""
+
+#: templates/pages/adhesion.html
+msgid "Les frais d'enregistrement et d'adhésion."
+msgstr ""
+
+#: templates/pages/adhesion.html templates/pages/paiement.html
+msgid "Frais d'enregistrement"
+msgstr ""
+
+#: templates/pages/adhesion.html templates/pages/paiement.html templates/pages/suivi.html
+msgid "Frais d'adhésion"
+msgstr ""
+
+#: templates/pages/adhesion.html templates/pages/paiement.html
+msgid "Total"
+msgstr ""
+
+#: templates/pages/adhesion.html templates/pages/paiement.html
+msgid "Montants fixés par le comité national"
+msgstr ""
+
+#: templates/pages/adhesion.html
+msgid "Le montant des frais est fixé par le règlement administratif du comité national. Renseignez-vous auprès de la FENAMO-RDC pour connaître le montant en vigueur."
+msgstr ""
+
+#: templates/pages/adhesion.html
+msgid "Déjà déposée ?"
+msgstr ""
+
+#: templates/pages/adhesion.html templates/pages/suivi.html templates/partials/_menu.html templates/partials/_sousnav_associations.html
+msgid "Suivre une demande"
 msgstr ""
 
 #: templates/pages/adhesion.html
@@ -485,31 +542,11 @@ msgid "Payer les frais d'enregistrement et d'adhésion fixés par le règlement 
 msgstr ""
 
 #: templates/pages/adhesion.html
-msgid "Les frais"
-msgstr ""
-
-#: templates/pages/adhesion.html
-msgid "Le montant des frais d'enregistrement et d'adhésion n'est pas fixé par la charte : il l'est par le règlement administratif du comité national. Renseignez-vous auprès de la FENAMO-RDC pour connaître le montant en vigueur."
-msgstr ""
-
-#: templates/pages/adhesion.html
 msgid "Après l'adhésion"
 msgstr ""
 
 #: templates/pages/adhesion.html
 msgid "L'association membre s'engage notamment à payer ses cotisations, à participer aux travaux et réunions de la fédération et à délivrer les cartes de membre à ses membres (article 11). Ses membres jouissent des avantages décidés par le comité exécutif national (article 12)."
-msgstr ""
-
-#: templates/pages/adhesion.html
-msgid "Déposer une demande"
-msgstr ""
-
-#: templates/pages/adhesion.html
-msgid "Le dépôt de la demande en ligne n'est pas encore ouvert. Pour déposer votre demande, contactez la FENAMO-RDC."
-msgstr ""
-
-#: templates/pages/adhesion.html templates/pages/documents.html
-msgid "Contacter la FENAMO-RDC"
 msgstr ""
 
 #: templates/pages/adhesion.html
@@ -620,6 +657,100 @@ msgstr ""
 
 #: templates/pages/article.html
 msgid "À lire aussi"
+msgstr ""
+
+#: templates/pages/association.html
+#, python-format
+msgid "Association membre de la FENAMO-RDC, coordination %(nom)s."
+msgstr ""
+
+#: templates/pages/association.html
+#, python-format
+msgid ", au %(jour)s."
+msgstr ""
+
+#: templates/pages/association.html
+msgid "Association membre de la FENAMO-RDC."
+msgstr ""
+
+#: templates/pages/association.html templates/partials/_adhesion_formulaire.html
+msgid "Sigle"
+msgstr ""
+
+#: templates/pages/association.html
+msgid "Numéro de l'acte (F92 ou arrêté)"
+msgstr ""
+
+#: templates/pages/association.html
+msgid "Qualité (article 8)"
+msgstr ""
+
+#: templates/pages/association.html templates/pages/associations.html templates/partials/_adhesion_formulaire.html
+msgid "Coordination provinciale"
+msgstr ""
+
+#: templates/pages/association.html
+msgid "L'annuaire ne publie ni adresse, ni téléphone, ni nom de responsable. Pour joindre l'association, passez par sa coordination ou"
+msgstr ""
+
+#: templates/pages/association.html templates/pages/verifier.html
+msgid "écrivez à la FENAMO-RDC"
+msgstr ""
+
+#: templates/pages/association.html
+msgid "Retour à l'annuaire"
+msgstr ""
+
+#: templates/pages/association.html templates/pages/coordinations.html
+msgid "Membres actifs"
+msgstr ""
+
+#: templates/pages/association.html
+msgid "Motocyclistes et propriétaires identifiés"
+msgstr ""
+
+#: templates/pages/association.html
+msgid "Vérification"
+msgstr ""
+
+#: templates/pages/association.html
+msgid "Vérifier la carte d'un membre"
+msgstr ""
+
+#: templates/pages/associations.html
+msgid "Les associations de motocyclistes taximen et de propriétaires d'engins admises dans la fédération, dans les coordinations provinciales."
+msgstr ""
+
+#: templates/pages/associations.html
+msgid "Rechercher une association"
+msgstr ""
+
+#: templates/pages/associations.html
+msgid "Nom ou sigle"
+msgstr ""
+
+#: templates/pages/associations.html
+msgid "Toutes les coordinations"
+msgstr ""
+
+#: templates/pages/associations.html
+msgid "Rechercher"
+msgstr ""
+
+#: templates/pages/associations.html
+msgid "Votre association n'est pas dans la liste ?"
+msgstr ""
+
+#: templates/pages/associations.html
+msgid "Elle peut"
+msgstr ""
+
+#: templates/pages/associations.html
+msgid "demander son adhésion en ligne"
+msgstr ""
+
+#: templates/pages/associations.html
+msgid ", avec ses statuts et son agrément."
 msgstr ""
 
 #: templates/pages/comite.html
@@ -875,7 +1006,7 @@ msgstr ""
 msgid "Le président national est le représentant légal de la fédération (article 23). Les membres du comité sont élus par l'assemblée générale pour un mandat de cinq ans renouvelable (article 20)."
 msgstr ""
 
-#: templates/pages/confidentialite.html templates/pages/contact.html templates/partials/_contact_formulaire.html templates/partials/_pied.html pages/views.py:442
+#: templates/pages/confidentialite.html templates/pages/contact.html templates/partials/_adhesion_formulaire.html templates/partials/_contact_formulaire.html templates/partials/_pied.html pages/views.py:414
 msgid "Confidentialité"
 msgstr ""
 
@@ -920,7 +1051,7 @@ msgid "Demande d'adhésion"
 msgstr ""
 
 #: templates/pages/confidentialite.html
-msgid ": les informations de l'association et de son responsable, et les pièces jointes (statuts, agrément), pour examiner la demande. Les pièces sont transmises à l'application de gestion puis effacées du serveur du site."
+msgid ": les informations de l'association (nom, sigle, numéro de l'acte, siège, coordination et antenne) et de son responsable (nom, téléphone, adresse e-mail), les pièces jointes (statuts, agrément, preuve de paiement facultative) et l'acceptation de la charte, pour examiner la demande. Entre les trois étapes, votre saisie est gardée deux heures au plus dans une session technique du site ; les pièces attendent sur le serveur du site une heure au plus. À l'envoi, les pièces sont transmises à l'application de gestion puis effacées du serveur du site, que l'envoi réussisse ou non ; la saisie est aussi effacée après un envoi réussi."
 msgstr ""
 
 #: templates/pages/confidentialite.html
@@ -928,7 +1059,15 @@ msgid "Suivi d'une demande"
 msgstr ""
 
 #: templates/pages/confidentialite.html
-msgid ": la référence de la demande et l'adresse e-mail du demandeur, pour afficher l'état de la demande."
+msgid ": la référence de la demande et l'adresse e-mail du demandeur, pour afficher l'état de la demande. Ils ne passent jamais dans l'adresse de la page et ne sont pas conservés par le site."
+msgstr ""
+
+#: templates/pages/confidentialite.html
+msgid "Paiement des frais"
+msgstr ""
+
+#: templates/pages/confidentialite.html
+msgid ": la référence de la demande, l'adresse e-mail du demandeur et le numéro mobile money qui paie, seulement quand le paiement en ligne est ouvert. Ces informations sont transmises à l'application de gestion, qui les confie à l'opérateur de paiement pour demander la confirmation sur votre téléphone. Le site ne garde ni le numéro ni le résultat : il demande l'état du paiement à l'application de gestion. La FENAMO-RDC ne vous demande jamais votre code secret."
 msgstr ""
 
 #: templates/pages/confidentialite.html
@@ -944,6 +1083,10 @@ msgid "Elle n'affiche jamais l'adresse, le téléphone, l'adresse e-mail, la dat
 msgstr ""
 
 #: templates/pages/confidentialite.html
+msgid "Le résultat d'une vérification n'est jamais gardé en mémoire par le site : il est demandé à l'application de gestion à chaque consultation, et la page n'est pas indexée par les moteurs de recherche. L'heure de la consultation est affichée pour servir de preuve lors d'un contrôle. Pour limiter les abus, le site compte les vérifications faites depuis une même connexion (20 par heure) : il ne garde en mémoire qu'une empreinte brouillée de l'adresse de la connexion, pendant une heure, et jamais le numéro vérifié. Au-delà de la limite, une image à recopier est demandée ; elle est fabriquée par le site, sans service extérieur."
+msgstr ""
+
+#: templates/pages/confidentialite.html
 msgid "Chiffres publiés"
 msgstr ""
 
@@ -956,7 +1099,7 @@ msgid "Cookies et stockage dans votre navigateur"
 msgstr ""
 
 #: templates/pages/confidentialite.html
-msgid "Le site n'utilise aucun cookie publicitaire ni de suivi. Il garde dans votre navigateur le thème clair ou sombre que vous choisissez. Les formulaires, dont celui de la page Contact, posent un cookie technique de sécurité nommé « csrftoken » : il empêche l'envoi d'un formulaire à votre insu, ne contient aucune donnée personnelle, ne sert à aucun suivi et expire à la fermeture de votre navigateur ou au bout d'un an au plus. La carte Google Maps de la page Contact ne se charge que si vous la demandez."
+msgid "Le site n'utilise aucun cookie publicitaire ni de suivi. Il garde dans votre navigateur le thème clair ou sombre que vous choisissez. Les formulaires, dont celui de la page Contact, posent un cookie technique de sécurité nommé « csrftoken » : il empêche l'envoi d'un formulaire à votre insu, ne contient aucune donnée personnelle, ne sert à aucun suivi et expire à la fermeture de votre navigateur ou au bout d'un an au plus. Le formulaire d'adhésion pose en plus un cookie technique « sessionid » qui garde votre saisie entre les étapes : il ne contient aucune donnée personnelle (seulement un numéro de session), expire au bout de deux heures et la saisie qu'il retrouve est effacée dès l'envoi de la demande. La carte Google Maps de la page Contact ne se charge que si vous la demandez."
 msgstr ""
 
 #: templates/pages/confidentialite.html
@@ -964,7 +1107,7 @@ msgid "Durée de conservation"
 msgstr ""
 
 #: templates/pages/confidentialite.html
-msgid "La durée de conservation des messages et des demandes d'adhésion est fixée par la FENAMO-RDC. Elle sera indiquée ici avant l'ouverture des formulaires."
+msgid "Sur le site : la saisie de l'adhésion deux heures au plus, les pièces en attente une heure au plus, les compteurs de limite une heure. La durée de conservation des messages, des demandes d'adhésion et des paiements par la FENAMO-RDC est fixée par elle ; elle sera indiquée ici avant l'ouverture des formulaires."
 msgstr ""
 
 #: templates/pages/confidentialite.html
@@ -995,11 +1138,11 @@ msgstr ""
 msgid "Siège national"
 msgstr ""
 
-#: templates/pages/contact.html templates/partials/_contact_formulaire.html
+#: templates/pages/contact.html templates/partials/_adhesion_formulaire.html templates/partials/_contact_formulaire.html
 msgid "Téléphone"
 msgstr ""
 
-#: templates/pages/contact.html
+#: templates/pages/contact.html templates/partials/_adhesion_formulaire.html
 msgid "E-mail"
 msgstr ""
 
@@ -1077,12 +1220,8 @@ msgstr ""
 msgid "Code"
 msgstr ""
 
-#: templates/pages/coordinations.html
+#: templates/pages/coordinations.html templates/partials/_verif_resultat.html services/suivi.py:72
 msgid "Coordination"
-msgstr ""
-
-#: templates/pages/coordinations.html
-msgid "Membres actifs"
 msgstr ""
 
 #: templates/pages/coordinations.html
@@ -1138,6 +1277,10 @@ msgstr ""
 msgid "Aucun document n'est publié pour le moment."
 msgstr ""
 
+#: templates/pages/documents.html templates/pages/service_suspendu.html templates/partials/_contacts_config.html
+msgid "Contacter la FENAMO-RDC"
+msgstr ""
+
 #: templates/pages/documents.html
 msgid "Textes fondateurs"
 msgstr ""
@@ -1182,7 +1325,7 @@ msgstr ""
 msgid "Page indisponible"
 msgstr ""
 
-#: templates/pages/indisponible.html pages/views.py:312
+#: templates/pages/indisponible.html pages/views.py:312 pages/views_associations.py:93
 msgid "Page momentanément indisponible"
 msgstr ""
 
@@ -1190,7 +1333,7 @@ msgstr ""
 msgid "Cette page ne peut pas être affichée pour le moment. Réessayez dans quelques minutes."
 msgstr ""
 
-#: templates/pages/mentions_legales.html templates/partials/_pied.html pages/views.py:434
+#: templates/pages/mentions_legales.html templates/partials/_pied.html pages/views.py:406
 msgid "Mentions légales"
 msgstr ""
 
@@ -1242,6 +1385,83 @@ msgstr ""
 msgid "Lire la confidentialité"
 msgstr ""
 
+#: templates/pages/paiement.html
+#, python-format
+msgid "Payer %(montant)s"
+msgstr ""
+
+#: templates/pages/paiement.html templates/partials/_paiement_etat.html
+msgid "Payer les frais"
+msgstr ""
+
+#: templates/pages/paiement.html pages/views_adhesion.py:125
+msgid "Payer les frais d'adhésion"
+msgstr ""
+
+#: templates/pages/paiement.html
+msgid "Par mobile money, depuis le téléphone qui paie."
+msgstr ""
+
+#: templates/pages/paiement.html templates/pages/service_suspendu.html templates/pages/suivi.html templates/partials/_adhesion_formulaire.html
+msgid "Message de la FENAMO-RDC"
+msgstr ""
+
+#: templates/pages/paiement.html
+msgid "Trouver ma coordination"
+msgstr ""
+
+#: templates/pages/paiement.html templates/partials/_adhesion_formulaire.html templates/partials/_paiement_etat.html
+msgid "Suivre ma demande"
+msgstr ""
+
+#: templates/pages/paiement.html
+msgid "Paiement par mobile money"
+msgstr ""
+
+#: templates/pages/paiement.html
+msgid "Vous confirmez sur votre téléphone avec votre code secret. La FENAMO-RDC ne vous demande jamais ce code."
+msgstr ""
+
+#: templates/pages/paiement.html templates/pages/suivi.html
+msgid "Référence de la demande"
+msgstr ""
+
+#: templates/pages/paiement.html templates/pages/suivi.html
+msgid "E-mail du demandeur"
+msgstr ""
+
+#: templates/pages/paiement.html
+msgid "Celui donné lors du dépôt de la demande."
+msgstr ""
+
+#: templates/pages/paiement.html
+msgid "Numéro mobile money"
+msgstr ""
+
+#: templates/pages/paiement.html
+msgid "Le numéro qui paie, 9 chiffres."
+msgstr ""
+
+#: templates/pages/paiement.html
+msgid "Montant"
+msgstr ""
+
+#: templates/pages/paiement.html
+msgid "Les frais de l'opérateur s'ajoutent."
+msgstr ""
+
+#: templates/pages/paiement_etat.html
+msgid "Paiement"
+msgstr ""
+
+#: templates/pages/paiement_etat.html pages/views_adhesion.py:143
+msgid "Paiement des frais d'adhésion"
+msgstr ""
+
+#: templates/pages/paiement_etat.html
+msgid "Le résultat vient de la FENAMO-RDC, qui reçoit la confirmation de l'opérateur : jamais de votre navigateur."
+msgstr ""
+
 #: templates/pages/service_suspendu.html
 msgid "Service suspendu"
 msgstr ""
@@ -1250,11 +1470,7 @@ msgstr ""
 msgid "La plateforme de la FENAMO-RDC est fermée pour un moment. La vérification des cartes et les formulaires reprendront à sa réouverture. Le reste du site reste disponible."
 msgstr ""
 
-#: templates/pages/service_suspendu.html
-msgid "Message de la FENAMO-RDC"
-msgstr ""
-
-#: templates/pages/service_suspendu.html pages/views.py:423 services/contact.py:137 services/contact.py:215
+#: templates/pages/service_suspendu.html templates/pages/verifier.html pages/views.py:395 services/adhesion.py:290 services/adhesion.py:298 services/adhesion.py:653 services/contact.py:137 services/contact.py:215 services/paiement.py:64 services/suivi.py:225 services/suivi.py:61
 msgid "Service momentanément indisponible"
 msgstr ""
 
@@ -1262,24 +1478,541 @@ msgstr ""
 msgid "Le service ne répond pas. Réessayez dans quelques minutes."
 msgstr ""
 
-#: templates/pages/service_suspendu.html
-msgid "Vérification en ligne : bientôt disponible"
-msgstr ""
-
-#: templates/pages/service_suspendu.html
-msgid "La vérification d'une carte de membre ou d'un engin par numéro ou par QR code n'est pas encore ouverte sur ce site."
-msgstr ""
-
-#: templates/pages/service_suspendu.html
+#: templates/pages/service_suspendu.html templates/pages/verifier.html templates/partials/_verif_resultat.html
 msgid "Numéro de carte ou d'engin"
 msgstr ""
 
-#: templates/pages/service_suspendu.html
+#: templates/pages/service_suspendu.html templates/pages/verifier.html
 msgid "En attendant, au contrôle :"
 msgstr ""
 
 #: templates/pages/service_suspendu.html
 msgid "la carte de membre et le gilet numéroté permettent d'identifier un motocycliste (article 7 de la charte)."
+msgstr ""
+
+#: templates/pages/suivi.html
+#, python-format
+msgid "Motif donné par %(niveau)s"
+msgstr ""
+
+#: templates/pages/suivi.html
+#, python-format
+msgid "Dernière mise à jour : %(jour)s."
+msgstr ""
+
+#: templates/pages/suivi.html
+#, python-format
+msgid "Payer en ligne : %(montant)s"
+msgstr ""
+
+#: templates/pages/suivi.html pages/views_adhesion.py:104
+msgid "Suivre une demande d'adhésion"
+msgstr ""
+
+#: templates/pages/suivi.html
+msgid "La référence est dans l'e-mail reçu après l'envoi de la demande."
+msgstr ""
+
+#: templates/pages/suivi.html
+msgid "Demande"
+msgstr ""
+
+#: templates/pages/suivi.html
+msgid "Circuit de la demande"
+msgstr ""
+
+#: templates/pages/suivi.html
+msgid "Motif donné par la FENAMO-RDC"
+msgstr ""
+
+#: templates/pages/suivi.html
+msgid "Que faire ?"
+msgstr ""
+
+#: templates/pages/suivi.html
+msgid "Apportez la pièce demandée à votre antenne, ou écrivez à la FENAMO-RDC en citant la référence. La demande reprend là où elle s'était arrêtée."
+msgstr ""
+
+#: templates/pages/suivi.html templates/partials/_contact_formulaire.html
+msgid "Écrire à la FENAMO-RDC"
+msgstr ""
+
+#: templates/pages/suivi.html
+msgid "Payés en ligne."
+msgstr ""
+
+#: templates/pages/suivi.html
+msgid "Non payés."
+msgstr ""
+
+#: templates/pages/suivi.html
+msgid "Suivre une autre demande"
+msgstr ""
+
+#: templates/pages/suivi.html templates/partials/_adhesion_formulaire.html templates/partials/_contact_formulaire.html
+msgid "Ne pas remplir"
+msgstr ""
+
+#: templates/pages/suivi.html
+msgid "Voir l'état de la demande"
+msgstr ""
+
+#: templates/pages/verifier.html
+#, python-format
+msgid "%(n)s vérifications en une heure"
+msgstr ""
+
+#: templates/pages/verifier.html
+#, python-format
+msgid "%(n)s vérifications par heure depuis une même connexion. Au-delà, une image à recopier vous est demandée."
+msgstr ""
+
+#: templates/pages/verifier.html
+msgid "Résultat"
+msgstr ""
+
+#: templates/pages/verifier.html
+msgid "Saisissez le numéro imprimé sur la carte de membre ou sur l'autocollant de l'engin. Le QR code de la carte ouvre directement le résultat."
+msgstr ""
+
+#: templates/pages/verifier.html
+msgid "Pour continuer, recopiez les caractères de l'image. C'est une protection contre les robots."
+msgstr ""
+
+#: templates/pages/verifier.html
+msgid "Caractères de l'image"
+msgstr ""
+
+#: templates/pages/verifier.html
+msgid "Autre image"
+msgstr ""
+
+#: templates/pages/verifier.html
+msgid "6 caractères, sans tenir compte des majuscules."
+msgstr ""
+
+#: templates/pages/verifier.html
+msgid "Les caractères ne correspondent pas à l'image. Une nouvelle image vous est proposée."
+msgstr ""
+
+#: templates/pages/verifier.html
+msgid "Le service de vérification ne répond pas. Réessayez dans quelques minutes : aucun résultat ancien n'est affiché."
+msgstr ""
+
+#: templates/pages/verifier.html
+msgid "la date de validité est imprimée sur la carte, et le numéro du gilet doit être celui de la carte."
+msgstr ""
+
+#: templates/pages/verifier.html
+msgid "Vérification indisponible (site en données d'exemple)"
+msgstr ""
+
+#: templates/pages/verifier.html
+msgid "Le site montre des données d'exemple. La vérification des cartes et des engins ouvrira avec les données réelles de la fédération."
+msgstr ""
+
+#: templates/pages/verifier.html
+msgid "Pour une question sur une carte, adressez-vous à l'antenne du membre ou"
+msgstr ""
+
+#: templates/pages/verifier.html
+msgid "Carte :"
+msgstr ""
+
+#: templates/pages/verifier.html
+msgid "et 7 chiffres"
+msgstr ""
+
+#: templates/pages/verifier.html
+msgid "Engin : 5 chiffres et le code de coordination"
+msgstr ""
+
+#: templates/pages/verifier.html
+msgid "Ce que la vérification montre"
+msgstr ""
+
+#: templates/pages/verifier.html
+msgid "Pour un membre : sa photo, son nom, son association membre, sa coordination, son antenne, son parking et la validité de sa carte."
+msgstr ""
+
+#: templates/pages/verifier.html
+msgid "Pour un engin : son numéro, son type, sa marque, sa couleur, sa plaque, son propriétaire, son motard et la validité de son identification."
+msgstr ""
+
+#: templates/pages/verifier.html
+msgid "Jamais d'adresse, de téléphone ni d'autre donnée personnelle."
+msgstr ""
+
+#: templates/partials/_adhesion_antennes.html templates/partials/_verif_resultat.html services/suivi.py:72
+msgid "Antenne"
+msgstr ""
+
+#: templates/partials/_adhesion_antennes.html templates/partials/_adhesion_formulaire.html
+msgid "Choisir…"
+msgstr ""
+
+#: templates/partials/_adhesion_antennes.html
+msgid "Celle de la commune ou du territoire du siège."
+msgstr ""
+
+#: templates/partials/_adhesion_antennes.html
+msgid "Aucune antenne"
+msgstr ""
+
+#: templates/partials/_adhesion_antennes.html
+msgid "Cette coordination n'a pas encore d'antenne enregistrée : contactez la FENAMO-RDC."
+msgstr ""
+
+#: templates/partials/_adhesion_antennes.html
+msgid "Choisissez d'abord la coordination"
+msgstr ""
+
+#: templates/partials/_adhesion_antennes.html
+msgid "La liste des antennes apparaît après le choix de la coordination."
+msgstr ""
+
+#: templates/partials/_adhesion_formulaire.html
+#, python-format
+msgid "Un e-mail de confirmation part à <strong>%(mail)s</strong>."
+msgstr ""
+
+#: templates/partials/_adhesion_formulaire.html
+#, python-format
+msgid "Payer les frais : %(montant)s"
+msgstr ""
+
+#: templates/partials/_adhesion_formulaire.html
+#, python-format
+msgid "Étape %(n)s sur 3"
+msgstr ""
+
+#: templates/partials/_adhesion_formulaire.html
+#, python-format
+msgid "Coordination %(coordination)s, antenne %(antenne)s"
+msgstr ""
+
+#: templates/partials/_adhesion_formulaire.html
+msgid "Demande envoyée"
+msgstr ""
+
+#: templates/partials/_adhesion_formulaire.html
+msgid "Référence de votre demande"
+msgstr ""
+
+#: templates/partials/_adhesion_formulaire.html templates/partials/_paiement_etat.html
+msgid "Référence copiée"
+msgstr ""
+
+#: templates/partials/_adhesion_formulaire.html templates/partials/_paiement_etat.html
+msgid "Copier la référence"
+msgstr ""
+
+#: templates/partials/_adhesion_formulaire.html
+msgid "Gardez-la : avec votre e-mail, elle sert à suivre la demande."
+msgstr ""
+
+#: templates/partials/_adhesion_formulaire.html
+msgid "La suite"
+msgstr ""
+
+#: templates/partials/_adhesion_formulaire.html
+msgid "L'antenne puis la coordination vérifient les pièces."
+msgstr ""
+
+#: templates/partials/_adhesion_formulaire.html
+msgid "Elles peuvent vous demander un complément."
+msgstr ""
+
+#: templates/partials/_adhesion_formulaire.html
+msgid "Le comité national décide."
+msgstr ""
+
+#: templates/partials/_adhesion_formulaire.html
+msgid "Votre association devient alors association membre."
+msgstr ""
+
+#: templates/partials/_adhesion_formulaire.html
+msgid "Vous recevez chaque décision par e-mail."
+msgstr ""
+
+#: templates/partials/_adhesion_formulaire.html
+msgid "Le suivi en ligne la montre aussi."
+msgstr ""
+
+#: templates/partials/_adhesion_formulaire.html templates/partials/_contact_formulaire.html
+msgid "Connexion impossible. Vérifiez votre réseau : votre saisie est conservée, vous pouvez renvoyer."
+msgstr ""
+
+#: templates/partials/_adhesion_formulaire.html
+msgid "Étapes de la demande"
+msgstr ""
+
+#: templates/partials/_adhesion_formulaire.html
+msgid "L'association"
+msgstr ""
+
+#: templates/partials/_adhesion_formulaire.html
+msgid "Les pièces"
+msgstr ""
+
+#: templates/partials/_adhesion_formulaire.html
+msgid "L'envoi"
+msgstr ""
+
+#: templates/partials/_adhesion_formulaire.html
+msgid "Un ou plusieurs champs à corriger"
+msgstr ""
+
+#: templates/partials/_adhesion_formulaire.html
+msgid "La demande n'est pas encore envoyée"
+msgstr ""
+
+#: templates/partials/_adhesion_formulaire.html
+msgid "La demande n'est pas encore envoyée. Votre saisie est gardée."
+msgstr ""
+
+#: templates/partials/_adhesion_formulaire.html
+msgid "Par sécurité, vos pièces ont été effacées du serveur du site. Votre texte est gardé : renvoyez les pièces à l'étape 2."
+msgstr ""
+
+#: templates/partials/_adhesion_formulaire.html
+msgid "Tous les champs sont obligatoires."
+msgstr ""
+
+#: templates/partials/_adhesion_formulaire.html
+msgid "Identité"
+msgstr ""
+
+#: templates/partials/_adhesion_formulaire.html
+msgid "Type d'acte"
+msgstr ""
+
+#: templates/partials/_adhesion_formulaire.html services/adhesion.py:275
+msgid "Récépissé F92"
+msgstr ""
+
+#: templates/partials/_adhesion_formulaire.html services/adhesion.py:275
+msgid "Arrêté ministériel"
+msgstr ""
+
+#: templates/partials/_adhesion_formulaire.html
+msgid "Rattachement"
+msgstr ""
+
+#: templates/partials/_adhesion_formulaire.html
+msgid "Responsable"
+msgstr ""
+
+#: templates/partials/_adhesion_formulaire.html
+msgid "9 chiffres, par exemple 812 345 678."
+msgstr ""
+
+#: templates/partials/_adhesion_formulaire.html
+msgid "Continuer"
+msgstr ""
+
+#: templates/partials/_adhesion_formulaire.html
+msgid "Votre saisie est gardée si la connexion coupe, pendant deux heures."
+msgstr ""
+
+#: templates/partials/_adhesion_formulaire.html
+msgid "PDF, JPG ou PNG. 5 Mo au plus par fichier, 12 Mo pour l'ensemble. Une photo nette du document suffit."
+msgstr ""
+
+#: templates/partials/_adhesion_formulaire.html
+msgid "Retour"
+msgstr ""
+
+#: templates/partials/_adhesion_formulaire.html
+msgid "Les fichiers déjà envoyés restent gardés pendant une heure au plus, puis sont effacés."
+msgstr ""
+
+#: templates/partials/_adhesion_formulaire.html
+msgid "Relisez la demande avant de l'envoyer."
+msgstr ""
+
+#: templates/partials/_adhesion_formulaire.html
+msgid "Modifier"
+msgstr ""
+
+#: templates/partials/_adhesion_formulaire.html
+msgid "l'association"
+msgstr ""
+
+#: templates/partials/_adhesion_formulaire.html
+msgid "Nom et sigle"
+msgstr ""
+
+#: templates/partials/_adhesion_formulaire.html
+msgid "les pièces"
+msgstr ""
+
+#: templates/partials/_adhesion_formulaire.html
+msgid "Aucune"
+msgstr ""
+
+#: templates/partials/_adhesion_formulaire.html
+msgid "Au nom de l'association, j'accepte la charte de la FENAMO-RDC et son règlement d'ordre intérieur."
+msgstr ""
+
+#: templates/partials/_adhesion_formulaire.html
+msgid "Envoyer la demande"
+msgstr ""
+
+#: templates/partials/_adhesion_formulaire.html
+msgid "Vos coordonnées servent seulement à traiter la demande. Les pièces sont transmises à la FENAMO-RDC puis effacées de ce site."
+msgstr ""
+
+#: templates/partials/_adhesion_formulaire.html
+msgid "Nom de l'association"
+msgstr ""
+
+#: templates/partials/_adhesion_formulaire.html
+msgid "Numéro de l'acte"
+msgstr ""
+
+#: templates/partials/_adhesion_formulaire.html
+msgid "Numéro du récépissé F92 du ministère de la Justice, ou de l'arrêté d'autorisation."
+msgstr ""
+
+#: templates/partials/_adhesion_formulaire.html
+msgid "Ville du siège"
+msgstr ""
+
+#: templates/partials/_adhesion_formulaire.html
+msgid "Adresse du siège"
+msgstr ""
+
+#: templates/partials/_adhesion_formulaire.html
+msgid "Nom du responsable"
+msgstr ""
+
+#: templates/partials/_adhesion_formulaire.html
+msgid "La référence et les décisions arrivent ici."
+msgstr ""
+
+#: templates/partials/_adhesion_piece.html
+#, python-format
+msgid "Retirer %(nom)s"
+msgstr ""
+
+#: templates/partials/_adhesion_piece.html
+msgid "Connexion coupée : le fichier n'est pas envoyé. Choisissez-le de nouveau."
+msgstr ""
+
+#: templates/partials/_adhesion_piece.html
+msgid "(facultatif)"
+msgstr ""
+
+#: templates/partials/_adhesion_piece.html
+msgid "Si vous avez payé à la coordination. Sinon, payez en ligne après l'envoi."
+msgstr ""
+
+#: templates/partials/_adhesion_piece.html
+msgid "Fichier refusé"
+msgstr ""
+
+#: templates/partials/_adhesion_piece.html
+msgid "Envoyé"
+msgstr ""
+
+#: templates/partials/_adhesion_piece.html
+msgid "Retirer"
+msgstr ""
+
+#: templates/partials/_adhesion_piece.html
+msgid "Envoi terminé"
+msgstr ""
+
+#: templates/partials/_adhesion_piece.html
+msgid "Remplacer le fichier"
+msgstr ""
+
+#: templates/partials/_adhesion_piece.html
+msgid "Choisir un autre fichier"
+msgstr ""
+
+#: templates/partials/_adhesion_piece.html
+msgid "Choisir un fichier"
+msgstr ""
+
+#: templates/partials/_adhesion_piece.html
+msgid "PDF, JPG ou PNG, 5 Mo au plus"
+msgstr ""
+
+#: templates/partials/_adhesion_total.html
+msgid "Total envoyé"
+msgstr ""
+
+#: templates/partials/_adhesion_total.html
+msgid "sur 12 Mo"
+msgstr ""
+
+#: templates/partials/_adhesion_total.html
+msgid "Total des pièces envoyées sur 12 Mo"
+msgstr ""
+
+#: templates/partials/_annuaire_resultats.html
+#, python-format
+msgid "%(n)s association membre pour « %(mot)s »."
+msgid_plural "%(n)s associations membres pour « %(mot)s »."
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/partials/_annuaire_resultats.html
+#, python-format
+msgid "%(n)s association membre, par ordre alphabétique."
+msgid_plural "%(n)s associations membres, par ordre alphabétique."
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/partials/_annuaire_resultats.html
+#, python-format
+msgid "Coordination : %(nom)s."
+msgstr ""
+
+#: templates/partials/_annuaire_resultats.html
+msgid "Qualité (article 8 de la charte)"
+msgstr ""
+
+#: templates/partials/_annuaire_resultats.html
+msgid "L'annuaire n'est pas disponible pour le moment"
+msgstr ""
+
+#: templates/partials/_annuaire_resultats.html templates/partials/_resultats.html
+msgid "La recherche est momentanément indisponible. Réessayez dans quelques minutes."
+msgstr ""
+
+#: templates/partials/_annuaire_resultats.html templates/partials/_resultats.html
+msgid "Réessayez dans quelques minutes."
+msgstr ""
+
+#: templates/partials/_annuaire_resultats.html
+msgid "Aucune association membre trouvée"
+msgstr ""
+
+#: templates/partials/_annuaire_resultats.html
+msgid "Aucune association ne correspond à cette recherche. Vérifiez l'orthographe ou cherchez dans toutes les coordinations."
+msgstr ""
+
+#: templates/partials/_annuaire_resultats.html
+msgid "Effacer la recherche"
+msgstr ""
+
+#: templates/partials/_annuaire_resultats.html
+msgid "Aucune association membre pour le moment"
+msgstr ""
+
+#: templates/partials/_annuaire_resultats.html
+msgid "Les associations membres admises dans la fédération apparaîtront ici."
+msgstr ""
+
+#: templates/partials/_annuaire_resultats.html templates/partials/_resultats.html
+msgid "Saisissez au moins deux caractères pour lancer une recherche."
+msgstr ""
+
+#: templates/partials/_annuaire_resultats.html
+msgid "Pages de l'annuaire"
 msgstr ""
 
 #: templates/partials/_article_meta.html
@@ -1327,16 +2060,8 @@ msgstr ""
 msgid "Écrire un autre message"
 msgstr ""
 
-#: templates/partials/_contact_formulaire.html
+#: templates/partials/_contact_formulaire.html templates/partials/_contacts_config.html
 msgid "Écrire par e-mail"
-msgstr ""
-
-#: templates/partials/_contact_formulaire.html
-msgid "Connexion impossible. Vérifiez votre réseau : votre saisie est conservée, vous pouvez renvoyer."
-msgstr ""
-
-#: templates/partials/_contact_formulaire.html
-msgid "Écrire à la FENAMO-RDC"
 msgstr ""
 
 #: templates/partials/_contact_formulaire.html
@@ -1377,10 +2102,6 @@ msgstr ""
 
 #: templates/partials/_contact_formulaire.html
 msgid "Message"
-msgstr ""
-
-#: templates/partials/_contact_formulaire.html
-msgid "Ne pas remplir"
 msgstr ""
 
 #: templates/partials/_contact_formulaire.html
@@ -1442,6 +2163,10 @@ msgstr ""
 msgid "Comité exécutif"
 msgstr ""
 
+#: templates/partials/_menu.html templates/partials/_sousnav_associations.html
+msgid "Annuaire"
+msgstr ""
+
 #: templates/partials/_menu.html
 msgid "Langue du site"
 msgstr ""
@@ -1465,6 +2190,97 @@ msgstr ""
 
 #: templates/partials/_pagination.html
 msgid "Suivant"
+msgstr ""
+
+#: templates/partials/_paiement_etat.html
+#, python-format
+msgid "Vérifiez le montant : <strong>%(montant)s</strong> pour FENAMO-RDC."
+msgstr ""
+
+#: templates/partials/_paiement_etat.html
+#, python-format
+msgid "%(montant)s payés le %(jour)s à %(heure)s."
+msgstr ""
+
+#: templates/partials/_paiement_etat.html
+#, python-format
+msgid "%(montant)s payés."
+msgstr ""
+
+#: templates/partials/_paiement_etat.html
+msgid "Confirmez sur votre téléphone"
+msgstr ""
+
+#: templates/partials/_paiement_etat.html
+msgid "Un message de votre opérateur mobile money arrive sur le numéro que vous avez donné."
+msgstr ""
+
+#: templates/partials/_paiement_etat.html
+msgid "Vérifiez le montant demandé : il doit être celui annoncé sur ce site."
+msgstr ""
+
+#: templates/partials/_paiement_etat.html
+msgid "Tapez votre code secret."
+msgstr ""
+
+#: templates/partials/_paiement_etat.html
+msgid "La vérification n'a pas pu se faire cette fois. Elle sera retentée automatiquement ; vous pouvez aussi actualiser."
+msgstr ""
+
+#: templates/partials/_paiement_etat.html
+msgid "La page se met à jour toutes les 10 secondes. Le paiement expire si vous ne confirmez pas à temps."
+msgstr ""
+
+#: templates/partials/_paiement_etat.html
+msgid "Actualiser"
+msgstr ""
+
+#: templates/partials/_paiement_etat.html
+msgid "Changer de numéro"
+msgstr ""
+
+#: templates/partials/_paiement_etat.html
+msgid "Paiement reçu"
+msgstr ""
+
+#: templates/partials/_paiement_etat.html
+msgid "Les frais sont payés."
+msgstr ""
+
+#: templates/partials/_paiement_etat.html
+msgid "Référence du paiement"
+msgstr ""
+
+#: templates/partials/_paiement_etat.html
+msgid "Paiement non abouti"
+msgstr ""
+
+#: templates/partials/_paiement_etat.html
+msgid "Le paiement a échoué ou le délai de confirmation est passé. Aucun montant n'a été débité."
+msgstr ""
+
+#: templates/partials/_paiement_etat.html
+msgid "Vérifiez que le téléphone est allumé, que le solde couvre le montant et les frais de l'opérateur, puis recommencez."
+msgstr ""
+
+#: templates/partials/_paiement_etat.html
+msgid "Réessayer le paiement"
+msgstr ""
+
+#: templates/partials/_paiement_etat.html services/adhesion.py:283 services/paiement.py:59 services/suivi.py:56
+msgid "Formulaire indisponible"
+msgstr ""
+
+#: templates/partials/_paiement_etat.html services/paiement.py:60
+msgid "Le site montre des données d'exemple : aucun paiement n'est possible. Rien n'est débité."
+msgstr ""
+
+#: templates/partials/_paiement_etat.html
+msgid "Paiement introuvable"
+msgstr ""
+
+#: templates/partials/_paiement_etat.html
+msgid "Aucun paiement ne correspond à cette adresse. Lancez un paiement depuis la page de paiement des frais."
 msgstr ""
 
 #: templates/partials/_pied.html
@@ -1520,14 +2336,6 @@ msgid "Les actualités ne sont pas disponibles pour le moment"
 msgstr ""
 
 #: templates/partials/_resultats.html
-msgid "La recherche est momentanément indisponible. Réessayez dans quelques minutes."
-msgstr ""
-
-#: templates/partials/_resultats.html
-msgid "Réessayez dans quelques minutes."
-msgstr ""
-
-#: templates/partials/_resultats.html
 msgid "Vérifiez l'orthographe ou essayez un mot plus court."
 msgstr ""
 
@@ -1541,10 +2349,6 @@ msgstr ""
 
 #: templates/partials/_resultats.html
 msgid "Les actualités et communiqués de la fédération apparaîtront ici."
-msgstr ""
-
-#: templates/partials/_resultats.html
-msgid "Saisissez au moins deux caractères pour lancer une recherche."
 msgstr ""
 
 #: templates/partials/_resultats.html
@@ -1566,6 +2370,160 @@ msgstr ""
 
 #: templates/partials/_tete.html
 msgid "Fermer le menu"
+msgstr ""
+
+#: templates/partials/_verif_resultat.html
+#, python-format
+msgid "Valide jusqu'au %(jour)s."
+msgstr ""
+
+#: templates/partials/_verif_resultat.html
+#, python-format
+msgid "Consulté le %(jour)s <span class=\"insecable\">à %(heure)s</span>"
+msgstr ""
+
+#: templates/partials/_verif_resultat.html
+msgid "Engin identifié"
+msgstr ""
+
+#: templates/partials/_verif_resultat.html
+msgid "À renouveler"
+msgstr ""
+
+#: templates/partials/_verif_resultat.html
+msgid "Carte valide"
+msgstr ""
+
+#: templates/partials/_verif_resultat.html
+msgid "Engin actif."
+msgstr ""
+
+#: templates/partials/_verif_resultat.html
+msgid "Membre actif."
+msgstr ""
+
+#: templates/partials/_verif_resultat.html
+msgid "L'identification de cet engin est à renouveler."
+msgstr ""
+
+#: templates/partials/_verif_resultat.html
+msgid "La carte de ce membre est à renouveler."
+msgstr ""
+
+#: templates/partials/_verif_resultat.html
+msgid "Photo du membre"
+msgstr ""
+
+#: templates/partials/_verif_resultat.html
+msgid "Pas de photo"
+msgstr ""
+
+#: templates/partials/_verif_resultat.html
+msgid "Identifiant"
+msgstr ""
+
+#: templates/partials/_verif_resultat.html
+msgid "Qualité"
+msgstr ""
+
+#: templates/partials/_verif_resultat.html
+msgid "Association membre"
+msgstr ""
+
+#: templates/partials/_verif_resultat.html
+msgid "Parking"
+msgstr ""
+
+#: templates/partials/_verif_resultat.html
+msgid "Carte valide jusqu'au"
+msgstr ""
+
+#: templates/partials/_verif_resultat.html
+msgid "Engin numéro"
+msgstr ""
+
+#: templates/partials/_verif_resultat.html
+msgid "Type"
+msgstr ""
+
+#: templates/partials/_verif_resultat.html
+msgid "Marque"
+msgstr ""
+
+#: templates/partials/_verif_resultat.html
+msgid "Couleur"
+msgstr ""
+
+#: templates/partials/_verif_resultat.html
+msgid "Plaque"
+msgstr ""
+
+#: templates/partials/_verif_resultat.html services/verification.py:36
+msgid "Propriétaire"
+msgstr ""
+
+#: templates/partials/_verif_resultat.html
+msgid "Motard rattaché"
+msgstr ""
+
+#: templates/partials/_verif_resultat.html
+msgid "Identification valide jusqu'au"
+msgstr ""
+
+#: templates/partials/_verif_resultat.html
+msgid "Engin non valide"
+msgstr ""
+
+#: templates/partials/_verif_resultat.html
+msgid "Carte non valide"
+msgstr ""
+
+#: templates/partials/_verif_resultat.html
+msgid "N'acceptez pas cet engin."
+msgstr ""
+
+#: templates/partials/_verif_resultat.html
+msgid "N'acceptez pas cette carte."
+msgstr ""
+
+#: templates/partials/_verif_resultat.html
+msgid "Numéro vérifié"
+msgstr ""
+
+#: templates/partials/_verif_resultat.html
+msgid "Une carte ou un engin signalé perdu ou retiré s'affiche ainsi, sans autre détail. Le porteur s'adresse à son antenne."
+msgstr ""
+
+#: templates/partials/_verif_resultat.html
+msgid "Numéro inconnu"
+msgstr ""
+
+#: templates/partials/_verif_resultat.html
+msgid "Aucune carte ni aucun engin ne porte le numéro"
+msgstr ""
+
+#: templates/partials/_verif_resultat.html
+msgid "Ce QR code n'est pas reconnu."
+msgstr ""
+
+#: templates/partials/_verif_resultat.html
+msgid "Relisez le numéro sur la carte ou l'autocollant, puis corrigez-le :"
+msgstr ""
+
+#: templates/partials/_verif_resultat.html
+msgid "et 7 chiffres pour une carte, 5 chiffres et le code de coordination pour un engin."
+msgstr ""
+
+#: templates/partials/_verif_resultat.html
+msgid "Heure de Kinshasa. Ce résultat vaut pour ce moment."
+msgstr ""
+
+#: templates/partials/_verif_resultat.html
+msgid "Le renouvellement se fait à l'antenne, avec la carte et le reçu de cotisation."
+msgstr ""
+
+#: templates/partials/_verif_resultat.html
+msgid "Vérifier un autre numéro"
 msgstr ""
 
 #: templates/partials/_video.html
@@ -1594,6 +2552,26 @@ msgstr ""
 
 #: templates/partials/_visionneuse.html
 msgid "Élément suivant"
+msgstr ""
+
+#: pages/templatetags/site_tags.py:203
+msgid "Fondateur"
+msgstr ""
+
+#: pages/templatetags/site_tags.py:204
+msgid "Co-fondateur"
+msgstr ""
+
+#: pages/templatetags/site_tags.py:205
+msgid "Effectif"
+msgstr ""
+
+#: pages/templatetags/site_tags.py:206
+msgid "Sympathisant"
+msgstr ""
+
+#: pages/templatetags/site_tags.py:207 pages/views_associations.py:26
+msgid "D'honneur"
 msgstr ""
 
 #: pages/views.py:92
@@ -1625,22 +2603,14 @@ msgid "Les photos et vidéos des activités de la FENAMO-RDC, dans les coordinat
 msgstr ""
 
 #: pages/views.py:396
-msgid "Conditions d'adhésion d'une association à la FENAMO-RDC (article 9 de la charte) et pièces à préparer."
-msgstr ""
-
-#: pages/views.py:409
-msgid "Vérification d'une carte de membre ou d'un engin de la FENAMO-RDC."
-msgstr ""
-
-#: pages/views.py:424
 msgid "Le service demandé est momentanément indisponible."
 msgstr ""
 
-#: pages/views.py:435
+#: pages/views.py:407
 msgid "Éditeur, hébergement et propriété des contenus du site de la FENAMO-RDC."
 msgstr ""
 
-#: pages/views.py:443
+#: pages/views.py:415
 msgid "Ce que le site de la FENAMO-RDC collecte, à quoi cela sert, et ce que montre la vérification publique."
 msgstr ""
 
@@ -1656,11 +2626,11 @@ msgstr ""
 msgid "Coordonnées du siège national de la FENAMO-RDC à Kinshasa : adresse, téléphones, e-mail et réseaux sociaux."
 msgstr ""
 
-#: pages/views.py:452
+#: pages/views.py:424
 msgid "Page introuvable"
 msgstr ""
 
-#: pages/views.py:461
+#: pages/views.py:433
 msgid "Erreur du site"
 msgstr ""
 
@@ -1674,6 +2644,201 @@ msgstr ""
 
 #: pages/views.py:70
 msgid "coordinations provinciales"
+msgstr ""
+
+#: pages/views_adhesion.py:105
+msgid "État d'une demande d'adhésion à la FENAMO-RDC, à partir de sa référence et de l'e-mail du demandeur."
+msgstr ""
+
+#: pages/views_adhesion.py:126
+msgid "Paiement par mobile money des frais d'enregistrement et d'adhésion d'une association à la FENAMO-RDC."
+msgstr ""
+
+#: pages/views_adhesion.py:60
+msgid "Conditions d'adhésion d'une association à la FENAMO-RDC (article 9 de la charte), pièces à préparer et formulaire de demande en ligne."
+msgstr ""
+
+#: pages/views_adhesion.py:144
+msgid "Suivi d'un paiement mobile money des frais d'adhésion à la FENAMO-RDC."
+msgstr ""
+
+#: pages/views_associations.py:25
+msgid "Toutes"
+msgstr ""
+
+#: pages/views_associations.py:25
+msgid "Fondateurs"
+msgstr ""
+
+#: pages/views_associations.py:25
+msgid "Co-fondateurs"
+msgstr ""
+
+#: pages/views_associations.py:26
+msgid "Effectifs"
+msgstr ""
+
+#: pages/views_associations.py:26
+msgid "Sympathisants"
+msgstr ""
+
+#: pages/views_associations.py:78
+msgid "L'annuaire des associations de motocyclistes taximen et de propriétaires d'engins admises dans la FENAMO-RDC, par coordination provinciale."
+msgstr ""
+
+#: pages/views_associations.py:94
+msgid "Cette fiche ne peut pas être affichée pour le moment."
+msgstr ""
+
+#: pages/views_associations.py:101
+msgid "Association membre de la FENAMO-RDC : sigle, numéro d'acte, qualité, coordination provinciale et ville du siège."
+msgstr ""
+
+#: pages/views_verification.py:23 pages/views_verification.py:29
+msgid "Vérification d'une carte de membre ou d'un engin de la FENAMO-RDC."
+msgstr ""
+
+#: services/adhesion.py:358
+msgid "Ce champ est obligatoire."
+msgstr ""
+
+#: services/adhesion.py:486 services/adhesion.py:640
+msgid "Pièces trop volumineuses"
+msgstr ""
+
+#: services/adhesion.py:487
+msgid "L'ensemble des pièces dépasse 12 Mo. Envoyez des fichiers plus légers."
+msgstr ""
+
+#: services/adhesion.py:183
+msgid "Pièce inconnue."
+msgstr ""
+
+#: services/adhesion.py:186
+msgid "Ce fichier est vide."
+msgstr ""
+
+#: services/adhesion.py:188
+msgid "Ce fichier est trop lourd (5 Mo au plus). Reprenez la photo en qualité moyenne ou envoyez un PDF."
+msgstr ""
+
+#: services/adhesion.py:193
+msgid "Ce fichier n'est ni un PDF, ni un JPG, ni un PNG."
+msgstr ""
+
+#: services/adhesion.py:195
+msgid "Le total des pièces dépasse 12 Mo. Remplacez un fichier par un plus léger."
+msgstr ""
+
+#: services/adhesion.py:231
+msgid "Statuts notariés avec le F92, ou arrêté"
+msgstr ""
+
+#: services/adhesion.py:232
+msgid "Agrément ou certificat d'enregistrement du ministère des Transports"
+msgstr ""
+
+#: services/adhesion.py:233
+msgid "Preuve de paiement des frais"
+msgstr ""
+
+#: services/adhesion.py:451
+msgid "Trop de fichiers envoyés depuis votre connexion. Réessayez plus tard."
+msgstr ""
+
+#: services/adhesion.py:505 services/adhesion.py:430
+msgid "Cette pièce est obligatoire."
+msgstr ""
+
+#: services/adhesion.py:526 services/contact.py:185
+msgid "Le formulaire est resté ouvert trop longtemps"
+msgstr ""
+
+#: services/adhesion.py:527
+msgid "Votre saisie est conservée. Patientez un instant puis envoyez de nouveau la demande."
+msgstr ""
+
+#: services/adhesion.py:533
+msgid "Trop de demandes depuis votre connexion"
+msgstr ""
+
+#: services/adhesion.py:641
+msgid "L'ensemble des pièces dépasse 12 Mo. Renvoyez des fichiers plus légers."
+msgstr ""
+
+#: services/adhesion.py:213
+msgid "Ce fichier n'a pas pu être enregistré. Réessayez."
+msgstr ""
+
+#: services/adhesion.py:284
+msgid "Le site montre des données d'exemple : les demandes d'adhésion ne sont pas encore reçues en ligne. Écrivez à la FENAMO-RDC ou passez au siège avec vos pièces."
+msgstr ""
+
+#: services/adhesion.py:291
+msgid "Le service est suspendu pour le moment. Votre demande n'a pas été envoyée."
+msgstr ""
+
+#: services/adhesion.py:299
+msgid "Le formulaire ne peut pas s'afficher ou s'envoyer pour le moment. Réessayez dans quelques minutes, ou joignez la FENAMO-RDC."
+msgstr ""
+
+#: services/adhesion.py:366
+msgid "Choisissez le type d'acte : récépissé F92 ou arrêté."
+msgstr ""
+
+#: services/adhesion.py:368 services/paiement.py:123 services/suivi.py:162
+msgid "Adresse e-mail invalide."
+msgstr ""
+
+#: services/adhesion.py:370 services/paiement.py:125
+msgid "Format attendu : 9 chiffres, par exemple 812 345 678."
+msgstr ""
+
+#: services/adhesion.py:373
+msgid "Choisissez la coordination provinciale."
+msgstr ""
+
+#: services/adhesion.py:534
+#, python-format
+msgid "Plusieurs demandes ont été envoyées en peu de temps. Votre saisie est conservée : réessayez dans %(minutes)s minutes."
+msgstr ""
+
+#: services/adhesion.py:645
+msgid "Trop de demandes envoyées"
+msgstr ""
+
+#: services/adhesion.py:654
+msgid "Votre demande n'a pas été envoyée. Réessayez dans quelques minutes."
+msgstr ""
+
+#: services/adhesion.py:375
+msgid "Choisissez l'antenne de cette coordination."
+msgstr ""
+
+#: services/adhesion.py:620
+msgid "Ce numéro est déjà enregistré par une association membre. Vérifiez-le sur le récépissé ; si votre association est déjà membre, contactez votre coordination."
+msgstr ""
+
+#: services/adhesion.py:622
+msgid "La demande n'a pas pu être validée. Vérifiez les champs et réessayez."
+msgstr ""
+
+#: services/adhesion.py:648
+msgid "Réessayez un peu plus tard. Votre saisie est conservée."
+msgstr ""
+
+#: services/adhesion.py:647
+#, python-format
+msgid "Réessayez dans %(minutes)s minutes. Votre saisie est conservée."
+msgstr ""
+
+#: services/adhesion.py:364 services/contact.py:156
+#, python-format
+msgid "Ce champ est trop long (%(maxi)s caractères au plus)."
+msgstr ""
+
+#: services/adhesion.py:513
+msgid "Cochez la case : la demande ne part pas sans l'accord de la charte."
 msgstr ""
 
 #: services/contact.py:138
@@ -1706,10 +2871,6 @@ msgstr ""
 
 #: services/contact.py:173
 msgid "Trop d'envois depuis votre connexion"
-msgstr ""
-
-#: services/contact.py:185
-msgid "Le formulaire est resté ouvert trop longtemps"
 msgstr ""
 
 #: services/contact.py:186
@@ -1754,9 +2915,210 @@ msgstr ""
 msgid "Réessayez dans %(minutes)s minutes. Vos saisies sont conservées."
 msgstr ""
 
-#: services/contact.py:156
+#: services/paiement.py:79
+msgid "Paiement en ligne fermé"
+msgstr ""
+
+#: services/paiement.py:91
+msgid "Service de paiement momentanément indisponible"
+msgstr ""
+
+#: services/paiement.py:156
+msgid "Trop de tentatives de paiement"
+msgstr ""
+
+#: services/paiement.py:81
+msgid "Le paiement en ligne n'est pas encore ouvert : les frais ne sont pas encore fixés. Renseignez-vous auprès de votre coordination."
+msgstr ""
+
+#: services/paiement.py:83
+msgid "La FENAMO-RDC n'accepte pas le paiement en ligne pour le moment. Payez les frais à votre coordination contre un reçu, puis apportez ce reçu à votre antenne."
+msgstr ""
+
+#: services/paiement.py:92
+msgid "Le paiement ne peut pas être lancé pour le moment. Aucun montant n'a été débité. Réessayez dans quelques minutes."
+msgstr ""
+
+#: services/paiement.py:159
+msgid "Réessayez un peu plus tard. Aucun montant n'a été débité."
+msgstr ""
+
+#: services/paiement.py:191 services/suivi.py:207
+msgid "Aucune demande ne correspond"
+msgstr ""
+
+#: services/paiement.py:192
+msgid "Vérifiez la référence (ADH- puis 10 caractères) et l'e-mail donné lors du dépôt. Seules les demandes déposées sur ce site se paient en ligne."
+msgstr ""
+
+#: services/paiement.py:121 services/suivi.py:159
+msgid "Référence invalide : ADH- puis 10 caractères, sans 0, O, 1 ni I."
+msgstr ""
+
+#: services/paiement.py:158
 #, python-format
-msgid "Ce champ est trop long (%(maxi)s caractères au plus)."
+msgid "Réessayez dans %(minutes)s minutes. Aucun montant n'a été débité."
+msgstr ""
+
+#: services/paiement.py:173
+msgid "Frais déjà payés"
+msgstr ""
+
+#: services/paiement.py:173
+msgid "Un paiement est déjà en cours"
+msgstr ""
+
+#: services/paiement.py:175
+msgid "Les frais de cette demande sont déjà payés. Suivez votre demande pour voir où elle en est."
+msgstr ""
+
+#: services/paiement.py:177
+msgid "Un paiement est en attente de confirmation sur votre téléphone. Confirmez-le, ou réessayez dans une heure."
+msgstr ""
+
+#: services/paiement.py:197
+msgid "L'opérateur de paiement ne répond pas. Aucun montant n'a été débité. Réessayez plus tard, ou payez à votre coordination."
+msgstr ""
+
+#: services/paiement.py:65
+msgid "Le service est suspendu pour le moment. Aucun paiement n'est possible, rien n'est débité."
+msgstr ""
+
+#: services/paiement.py:188
+msgid "La demande de paiement n'a pas pu être validée. Vérifiez les champs."
+msgstr ""
+
+#: services/suivi.py:118
+msgid "La coordination vérifie les pièces de l'article 9. Vous recevrez sa décision par e-mail."
+msgstr ""
+
+#: services/suivi.py:208
+msgid "Vérifiez la référence (ADH- puis 10 caractères, sans 0, O, 1 ni I) et l'e-mail donné lors du dépôt."
+msgstr ""
+
+#: services/suivi.py:215
+msgid "Trop de consultations"
+msgstr ""
+
+#: services/suivi.py:226
+msgid "Le suivi ne répond pas pour le moment. Vos saisies sont conservées : réessayez dans quelques minutes."
+msgstr ""
+
+#: services/suivi.py:73
+msgid "Reçue"
+msgstr ""
+
+#: services/suivi.py:73
+msgid "Comité national"
+msgstr ""
+
+#: services/suivi.py:91
+msgid "terminée"
+msgstr ""
+
+#: services/suivi.py:91
+msgid "en cours"
+msgstr ""
+
+#: services/suivi.py:91
+msgid "renvoyée"
+msgstr ""
+
+#: services/suivi.py:91
+msgid "à venir"
+msgstr ""
+
+#: services/suivi.py:97
+msgid "Demande acceptée"
+msgstr ""
+
+#: services/suivi.py:99
+msgid "Demande à compléter"
+msgstr ""
+
+#: services/suivi.py:101
+msgid "Demande reçue"
+msgstr ""
+
+#: services/suivi.py:106
+msgid "En vérification"
+msgstr ""
+
+#: services/suivi.py:111
+msgid "Votre association est association membre de la FENAMO-RDC. Sa coordination vous contacte pour identifier vos membres et leurs engins."
+msgstr ""
+
+#: services/suivi.py:113
+msgid "Votre demande est bien arrivée. Elle va être transmise à l'antenne pour vérification des pièces."
+msgstr ""
+
+#: services/suivi.py:115
+msgid "La coordination a validé vos pièces. Le comité national prend la décision finale."
+msgstr ""
+
+#: services/suivi.py:117
+msgid "L'antenne vérifie les pièces de l'article 9. Vous recevrez sa décision par e-mail."
+msgstr ""
+
+#: services/suivi.py:217
+msgid "Réessayez un peu plus tard."
+msgstr ""
+
+#: services/suivi.py:217
+#, python-format
+msgid "Réessayez dans %(minutes)s minutes."
+msgstr ""
+
+#: services/suivi.py:57
+msgid "Le site montre des données d'exemple : le suivi des demandes n'est pas encore ouvert. Écrivez à la FENAMO-RDC pour connaître l'état d'une demande."
+msgstr ""
+
+#: services/suivi.py:62
+msgid "Le service est suspendu pour le moment. Le suivi des demandes reprendra à la réouverture de la plateforme."
+msgstr ""
+
+#: services/suivi.py:103
+msgid "En vérification à l'antenne"
+msgstr ""
+
+#: services/suivi.py:104
+msgid "En vérification à la coordination"
+msgstr ""
+
+#: services/suivi.py:105
+msgid "En décision au comité national"
+msgstr ""
+
+#: services/suivi.py:139
+msgid "l'antenne"
+msgstr ""
+
+#: services/suivi.py:139
+msgid "la coordination"
+msgstr ""
+
+#: services/suivi.py:139
+msgid "le comité national"
+msgstr ""
+
+#: services/suivi.py:192
+msgid "La référence ou l'e-mail n'est pas valide."
+msgstr ""
+
+#: services/verification.py:35
+msgid "Motard"
+msgstr ""
+
+#: services/verification.py:37
+msgid "Motard et propriétaire"
+msgstr ""
+
+#: services/verification.py:40
+msgid "Moto (deux roues)"
+msgstr ""
+
+#: services/verification.py:41
+msgid "Tricycle"
 msgstr ""
 
 #: site_fenamo/settings/base.py:107

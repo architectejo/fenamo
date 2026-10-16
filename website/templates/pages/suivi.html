@@ -1,0 +1,52 @@
+{% extends "pages/_interieure.html" %}
+{% load i18n static site_tags %}
+{% block fil %}<li><a href="{% url 'pages:associations' %}">{% translate "Associations membres" %}</a></li>{% endblock %}
+{% block fil_courant %}{% translate "Suivre une demande" %}{% endblock %}
+{% block h1 %}{% translate "Suivre une demande d'adhésion" %}{% endblock %}
+{% block chapo %}<p class="chapo">{% translate "La référence est dans l'e-mail reçu après l'envoi de la demande." %}</p>
+{% include "partials/_sousnav_associations.html" with actif="suivi" %}{% endblock %}
+{% block corps %}
+<div class="section">
+  <div class="enveloppe colonne">
+    {% if etat.cas == "exemple" or etat.cas == "suspendu" %}
+    <div class="alerte {% if etat.cas == 'exemple' %}alerte--info{% else %}alerte--alerte{% endif %}" role="status">{% if etat.cas == "exemple" %}{% icone "info" %}{% else %}{% icone "lock" %}{% endif %}<div><span class="alerte-titre">{{ etat.alerte }}</span><p>{{ etat.detail }}</p>{% if etat.message_verrou %}<figure class="message-su"><p>{{ etat.message_verrou }}</p><figcaption class="message-su-auteur">{% translate "Message de la FENAMO-RDC" %}</figcaption></figure>{% endif %}</div></div>
+    {% include "partials/_contacts_config.html" %}
+    {% elif etat.cas == "resultat" %}
+    {% with d=etat.demande %}
+    <section class="suivi-etat" aria-labelledby="s-titre" tabindex="-1" data-focus-apres>
+      <p class="meta sans-marge">{% translate "Demande" %} <span class="ident">{{ d.reference }}</span></p>
+      <h2 class="espace-haut-2" id="s-titre">{{ d.titre }}</h2>
+      <ol class="circuit" aria-label="{% translate 'Circuit de la demande' %}">
+        {% for e in d.circuit %}<li{% if e.classe %} class="{{ e.classe }}"{% endif %}{% if e.classe == "courant" or e.classe == "renvoi" %} aria-current="step"{% endif %}>{{ e.libelle }}<span class="quand">{{ e.quand }}</span></li>{% endfor %}
+      </ol>
+      {% if d.etat == "renvoyee" %}
+      {% if d.motif %}<blockquote class="suivi-motif"><p>{{ d.motif }}</p><footer>{% if d.niveau_libelle %}{% blocktranslate with niveau=d.niveau_libelle %}Motif donné par {{ niveau }}{% endblocktranslate %}{% else %}{% translate "Motif donné par la FENAMO-RDC" %}{% endif %}{% if d.mise_a_jour %} · {{ d.mise_a_jour|date_fr }}{% endif %}</footer></blockquote>{% endif %}
+      <p><strong>{% translate "Que faire ?" %}</strong> {% translate "Apportez la pièce demandée à votre antenne, ou écrivez à la FENAMO-RDC en citant la référence. La demande reprend là où elle s'était arrêtée." %}</p>
+      <div class="boutons"><a class="bouton bouton--principal bouton--bloc-mobile" href="{% url 'pages:contact' %}">{% icone "mail" %}<span>{% translate "Écrire à la FENAMO-RDC" %}</span></a></div>
+      {% else %}
+      <p>{{ d.consigne }}</p>
+      {% endif %}
+      {% if d.mise_a_jour and d.etat != "renvoyee" %}<p class="meta">{% blocktranslate with jour=d.mise_a_jour|date_fr %}Dernière mise à jour : {{ jour }}.{% endblocktranslate %}</p>{% endif %}
+      {% if d.paiement_recu %}
+      <dl class="recap espace-haut-4"><div><dt>{% translate "Frais d'adhésion" %}</dt><dd>{% translate "Payés en ligne." %}</dd></div></dl>
+      {% elif config.paiement_en_ligne and config.frais and d.etat != "acceptee" %}
+      <dl class="recap espace-haut-4"><div><dt>{% translate "Frais d'adhésion" %}</dt><dd>{% translate "Non payés." %}
+        <form action="{% url 'pages:paiement' %}" method="post" class="espace-haut-2">{% csrf_token %}<input type="hidden" name="action" value="preremplir"><input type="hidden" name="reference" value="{{ d.reference }}"><input type="hidden" name="mail" value="{{ etat.valeurs.mail }}"><button class="bouton" type="submit">{% icone "wallet" %}<span>{% blocktranslate with montant=config.frais.total|montant %}Payer en ligne : {{ montant }}{% endblocktranslate %}</span></button></form></dd></div></dl>
+      {% endif %}
+    </section>
+    <p class="espace-haut-5"><a class="section-lien" href="{% url 'pages:suivi' %}">{% icone "search" %}{% translate "Suivre une autre demande" %}</a></p>
+    {% endwith %}
+    {% else %}
+    <form class="formulaire" action="{% url 'pages:suivi' %}" method="post" novalidate>
+      {% csrf_token %}
+      {% if etat.cas == "indisponible" %}<div class="alerte alerte--alerte" role="alert" tabindex="-1" data-focus-apres>{% icone "wifi-off" %}<div><span class="alerte-titre">{{ etat.alerte }}</span><p>{{ etat.detail }}</p></div></div>
+      {% elif etat.alerte %}<div class="alerte alerte--danger" role="alert" tabindex="-1" data-focus-apres>{% icone "search-x" %}<div><span class="alerte-titre">{{ etat.alerte }}</span><p>{{ etat.detail }}</p></div></div>{% endif %}
+      <div class="champ espace-haut-4{% if etat.erreurs.reference %} champ--erreur{% endif %}"><label class="champ-libelle" for="s-ref">{% translate "Référence de la demande" %}</label><input class="champ-saisie champ-saisie--numero" id="s-ref" name="reference" value="{{ etat.valeurs.reference }}" maxlength="30" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ADH-7KQ2M9XHTP"{% if etat.erreurs.reference %} aria-invalid="true" aria-describedby="s-ref-err"{% endif %}>{% if etat.erreurs.reference %}<span class="champ-erreur" id="s-ref-err">{% icone "triangle-alert" "petite" %}<span>{{ etat.erreurs.reference|join:" " }}</span></span>{% endif %}</div>
+      <div class="champ{% if etat.erreurs.mail %} champ--erreur{% endif %}"><label class="champ-libelle" for="s-mail">{% translate "E-mail du demandeur" %}</label><input class="champ-saisie" id="s-mail" name="mail" type="email" value="{{ etat.valeurs.mail }}" maxlength="254" autocomplete="email"{% if etat.erreurs.mail %} aria-invalid="true" aria-describedby="s-mail-err"{% endif %}>{% if etat.erreurs.mail %}<span class="champ-erreur" id="s-mail-err">{% icone "triangle-alert" "petite" %}<span>{{ etat.erreurs.mail|join:" " }}</span></span>{% endif %}</div>
+      <div class="champ-piege" aria-hidden="true"><label for="s-site">{% translate "Ne pas remplir" %}</label><input id="s-site" name="site_web" type="text" tabindex="-1" autocomplete="off" value=""></div>
+      <div class="formulaire-pied"><button class="bouton bouton--principal bouton--grand bouton--bloc" type="submit">{% icone "search" %}<span>{% translate "Voir l'état de la demande" %}</span></button></div>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

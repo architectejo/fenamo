@@ -353,7 +353,7 @@ def galerie(request):
     )
 
 
-# ---------- Contact, adhésion, vérification (pages d'information du lot 2a) ----------
+# ---------- Contact ----------
 
 @require_http_methods(["GET", "HEAD", "POST"])
 def contact(request):
@@ -383,34 +383,6 @@ def contact(request):
         reponse["Retry-After"] = str(etat.attente)
     reponse["Cache-Control"] = "no-store"  # le formulaire porte un jeton d'ouverture et le jeton CSRF
     patch_vary_headers(reponse, ["HX-Request"])
-    return reponse
-
-
-def adhesion(request):
-    config = site_api.config()
-    return _page(
-        request,
-        "pages/adhesion.html",
-        {"paiement": config["paiement_en_ligne"]},
-        _("Adhérer à la fédération"),
-        _("Conditions d'adhésion d'une association à la FENAMO-RDC (article 9 de la charte) et pièces à préparer."),
-    )
-
-
-def verifier(request):
-    """Page provisoire du lot 2a : la vérification (S-03) arrive au lot 3. Gère déjà le verrou F-07."""
-    site_api.config()  # un appel suffit à apprendre un verrou F-07 avant le choix de l'affichage
-    suspendu = api_client.etat_service() == "suspendu"
-    reponse = _page(
-        request,
-        "pages/service_suspendu.html",
-        {"cas": "suspendu" if suspendu else "en_cours", "message": api_client.message_verrou() if suspendu else ""},
-        _("Vérifier une carte ou un engin"),
-        _("Vérification d'une carte de membre ou d'un engin de la FENAMO-RDC."),
-        noindex=True,
-    )
-    if suspendu:
-        reponse.status_code = 503
     return reponse
 
 
@@ -507,7 +479,7 @@ def purge(request):
 
 ROUTES_PUBLIQUES = [
     "pages:accueil", "pages:a-propos", "pages:comite", "pages:coordinations", "pages:documents",
-    "pages:application", "pages:actualites", "pages:galerie", "pages:contact", "pages:adhesion",
+    "pages:application", "pages:actualites", "pages:galerie", "pages:contact", "pages:associations", "pages:adhesion",
     "pages:mentions-legales", "pages:confidentialite",
 ]
 
@@ -536,6 +508,17 @@ def _urls_sitemap():
         for a in liste["resultats"]:
             entrees.append((chemins("pages:article", a["slug"]), a["date_publication"]))
         if page >= liste["pages"]:
+            break
+    for page in range(1, 5):  # fiches de l'annuaire : 200 au plus, appels en cache d'une heure
+        try:
+            annuaire = site_api.associations(page=page, taille=50)
+        except ApiErreur:
+            break
+        if not annuaire or not annuaire["resultats"]:
+            break
+        for a in annuaire["resultats"]:
+            entrees.append((chemins("pages:association", a["slug"]), None))
+        if page >= annuaire["pages"]:
             break
     return entrees
 

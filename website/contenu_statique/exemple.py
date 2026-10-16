@@ -55,3 +55,19 @@ COMITE = [  # fonctions de l'article 19 de la charte ; noms fictifs
 ]
 
 GALERIE_LEGENDES = [f"Photo d'exemple {i}" for i in range(1, 7)]
+
+# Annuaire d'exemple (S-02) : associations fictives, sigles et numéros d'acte inventés, aucune association réelle.
+QUALITES_EXEMPLE = ("fondateur", "cofondateur", "effectif", "sympathisant", "honneur")
+ASSOCIATIONS = [
+    {
+        "slug": f"association-d-exemple-{i}",
+        "nom": f"Association d'exemple {i}",
+        "sigle": f"EXEMPLE-{i}",
+        "f92": f"F92/EXEMPLE/{i:03d}",
+        "qualite": QUALITES_EXEMPLE[(i - 1) % len(QUALITES_EXEMPLE)],
+        "coordination": COORDINATIONS[(i * 4) % len(COORDINATIONS)],
+        "ville_siege": "Ville d'exemple",
+        "membres_actifs": 100 * ((i % 7) + 1),
+    }
+    for i in range(1, 26)
+]

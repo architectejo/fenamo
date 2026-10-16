@@ -1,0 +1,36 @@
+{% extends "pages/_interieure.html" %}
+{% load i18n static site_tags %}
+{% block fil_courant %}{% translate "Associations membres" %}{% endblock %}
+{% block h1 %}{% translate "Associations membres" %}{% endblock %}
+{% block chapo %}<p class="chapo">{% translate "Les associations de motocyclistes taximen et de propriétaires d'engins admises dans la fédération, dans les coordinations provinciales." %}</p>
+{% include "partials/_sousnav_associations.html" with actif="annuaire" %}{% endblock %}
+{% block corps %}
+<div class="section">
+  <div class="enveloppe">
+    <form class="filtres-annuaire" action="{% url 'pages:associations' %}" method="get" role="search"
+          hx-get="{% url 'pages:associations' %}" hx-target="#resultats" hx-push-url="true"
+          hx-trigger="input changed delay:300ms from:#a-q, search from:#a-q, change from:#a-coord">
+      <div class="champ">
+        <label class="champ-libelle" for="a-q">{% translate "Rechercher une association" %}</label>
+        <div class="recherche">{% icone "search" %}<input class="champ-saisie" id="a-q" name="q" type="search" placeholder="{% translate 'Nom ou sigle' %}" value="{{ q }}" maxlength="100" autocomplete="off"></div>
+      </div>
+      <div class="champ">
+        <label class="champ-libelle" for="a-coord">{% translate "Coordination provinciale" %}</label>
+        <select id="a-coord" name="coordination">
+          <option value="">{% translate "Toutes les coordinations" %}</option>
+          {% for c in coordinations %}<option value="{{ c.code }}"{% if c.code == coordination %} selected{% endif %}>{{ c.nom }} ({{ c.code }})</option>{% endfor %}
+        </select>
+      </div>
+      {% if qualite %}<input type="hidden" name="qualite" value="{{ qualite }}">{% endif %}
+      <noscript><button class="bouton" type="submit">{% translate "Rechercher" %}</button></noscript>
+    </form>
+    <div id="resultats" class="zone-rafraichie" aria-live="polite">
+      {% include "partials/_annuaire_resultats.html" %}
+    </div>
+    <div class="encart-note espace-haut-7">
+      <p class="sans-marge"><strong>{% translate "Votre association n'est pas dans la liste ?" %}</strong> {% translate "Elle peut" %} <a href="{% url 'pages:adhesion' %}">{% translate "demander son adhésion en ligne" %}</a>{% translate ", avec ses statuts et son agrément." %}</p>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'vendor/htmx.min.js' %}" defer></script>{% endblock %}

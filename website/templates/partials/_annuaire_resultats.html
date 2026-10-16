@@ -1,0 +1,21 @@
+{% load i18n site_tags %}
+<ul class="puces espace-bas-2" aria-label="{% translate 'Qualité (article 8 de la charte)' %}">{% for p in puces %}<li><a class="puce" href="{{ p.url }}"{% if p.actif %} aria-current="true"{% endif %}>{{ p.libelle }}{% if p.compte is not None %} <span class="nombre">{{ p.compte|nombre }}</span>{% endif %}</a></li>{% endfor %}</ul>
+{% if indisponible %}
+<div class="vide">{% icone "wifi-off" %}<h2 class="h-moyen">{% translate "L'annuaire n'est pas disponible pour le moment" %}</h2><p>{% if q %}{% translate "La recherche est momentanément indisponible. Réessayez dans quelques minutes." %}{% else %}{% translate "Réessayez dans quelques minutes." %}{% endif %}</p><a class="bouton" href="{% url 'pages:associations' %}">{% translate "Réessayer" %}</a></div>
+{% elif liste.resultats %}
+<p class="resultat-resume">{% if q %}{% blocktranslate with mot=q count n=liste.total %}{{ n }} association membre pour « {{ mot }} ».{% plural %}{{ n }} associations membres pour « {{ mot }} ».{% endblocktranslate %}{% else %}{% blocktranslate count n=liste.total %}{{ n }} association membre, par ordre alphabétique.{% plural %}{{ n }} associations membres, par ordre alphabétique.{% endblocktranslate %}{% endif %}{% if nom_coordination %} {% blocktranslate with nom=nom_coordination %}Coordination : {{ nom }}.{% endblocktranslate %}{% endif %}</p>
+<ul class="annuaire">{% for a in liste.resultats %}
+  <li class="association">
+    {% if a.logo %}<span class="logo-asso" aria-hidden="true"><img src="{{ a.logo.vignette }}" alt="" width="64" height="64" loading="lazy" decoding="async"></span>{% else %}<span class="logo-asso" aria-hidden="true"><span class="logo-asso-sigle">{{ a.sigle|default:a.nom|truncatechars:10 }}</span></span>{% endif %}
+    <div>
+      <h2 class="association-nom"><a href="{% url 'pages:association' a.slug %}">{{ a.nom|surligner:q }}</a></h2>
+      <p class="association-meta">{% if a.sigle %}<span class="ident">{{ a.sigle|surligner:q }}</span>{% endif %}{% if a.f92 %}<span class="ident">{{ a.f92 }}</span>{% endif %}{% if a.qualite %}<span class="qualite">{{ a.qualite|qualite_libelle }}</span>{% endif %}</p>
+    </div>
+    {% if a.coordination %}<p class="association-lieu">{% if a.coordination.code %}<span class="plaque-code"><span>{{ a.coordination.code }}</span></span>{% endif %}<span>{{ a.coordination.nom }}</span></p>{% endif %}
+  </li>{% endfor %}
+</ul>
+{% include "partials/_pagination.html" with page=liste.page pages=liste.pages libelle=_("Pages de l'annuaire") %}
+{% else %}
+<div class="vide">{% icone "search-x" %}{% if filtre %}<h2 class="h-moyen">{% translate "Aucune association membre trouvée" %}</h2><p>{% translate "Aucune association ne correspond à cette recherche. Vérifiez l'orthographe ou cherchez dans toutes les coordinations." %}</p><div class="boutons"><a class="bouton" href="{% url 'pages:associations' %}">{% translate "Effacer la recherche" %}</a></div>{% else %}<h2 class="h-moyen">{% translate "Aucune association membre pour le moment" %}</h2><p>{% translate "Les associations membres admises dans la fédération apparaîtront ici." %}</p>{% endif %}</div>
+{% endif %}
+{% if q_trop_court %}<p class="meta">{% translate "Saisissez au moins deux caractères pour lancer une recherche." %}</p>{% endif %}

@@ -12,7 +12,8 @@ from services import api_client, langues, site_api
 # Rubrique du menu selon le nom de la route (aria-current sur l'en-tête)
 RUBRIQUES = {
     "a-propos": "fenamo", "comite": "fenamo", "coordinations": "fenamo", "documents": "fenamo",
-    "adhesion": "associations", "verifier": "verifier",
+    "associations": "associations", "association": "associations", "adhesion": "associations", "suivi": "associations",
+    "paiement": "associations", "paiement-attente": "associations", "verifier": "verifier", "verifier-qr": "verifier",
     "actualites": "actualites", "article": "actualites", "galerie": "actualites",
     "application": "application",
     "contact": "contact",

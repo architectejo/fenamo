@@ -1,0 +1,60 @@
+{% load i18n site_tags %}
+{% if etat.cas == "actif" or etat.cas == "renouveler" %}
+<h1 class="verdict {% if etat.cas == 'actif' %}verdict--actif{% else %}verdict--renouveler{% endif %}">{% if etat.cas == "actif" %}{% icone "circle-check" %}{% else %}{% icone "clock" %}{% endif %}<span><span class="verdict-mot">{% if etat.objet == "engin" %}{% if etat.cas == "actif" %}{% translate "Engin identifié" %}{% else %}{% translate "À renouveler" %}{% endif %}{% else %}{% if etat.cas == "actif" %}{% translate "Carte valide" %}{% else %}{% translate "À renouveler" %}{% endif %}{% endif %}</span><span class="verdict-detail">{% if etat.cas == "actif" %}{% if etat.objet == "engin" %}{% translate "Engin actif." %}{% else %}{% translate "Membre actif." %}{% endif %}{% else %}{% if etat.objet == "engin" %}{% translate "L'identification de cet engin est à renouveler." %}{% else %}{% translate "La carte de ce membre est à renouveler." %}{% endif %}{% endif %}{% if etat.donnees.validite %} {% blocktranslate with jour=etat.donnees.validite|date_fr %}Valide jusqu'au {{ jour }}.{% endblocktranslate %}{% endif %}</span></span></h1>
+{% if etat.objet == "membre" %}
+<div class="verif-fiche">
+  <figure class="photo">{% if etat.donnees.photo %}<img src="{{ etat.donnees.photo }}" width="96" height="128" alt="{% translate 'Photo du membre' %}">{% else %}<span class="photo-initiales" aria-hidden="true">{{ etat.donnees.initiales }}</span><figcaption class="lecteur">{% translate "Pas de photo" %}</figcaption>{% endif %}</figure>
+  <div>
+    <p class="verif-nom">{{ etat.donnees.nom }}</p>
+    <dl class="verif-donnees">
+      <div><dt>{% translate "Identifiant" %}</dt><dd class="ident">{{ etat.donnees.identifiant }}</dd></div>
+      {% if etat.donnees.qualite %}<div><dt>{% translate "Qualité" %}</dt><dd>{{ etat.donnees.qualite }}</dd></div>{% endif %}
+      {% if etat.donnees.association %}<div><dt>{% translate "Association membre" %}</dt><dd>{{ etat.donnees.association }}</dd></div>{% endif %}
+      {% if etat.donnees.coordination %}<div><dt>{% translate "Coordination" %}</dt><dd>{{ etat.donnees.coordination }}</dd></div>{% endif %}
+      {% if etat.donnees.antenne %}<div><dt>{% translate "Antenne" %}</dt><dd>{{ etat.donnees.antenne }}</dd></div>{% endif %}
+      {% if etat.donnees.parking %}<div><dt>{% translate "Parking" %}</dt><dd>{{ etat.donnees.parking }}</dd></div>{% endif %}
+      {% if etat.donnees.validite %}<div><dt>{% translate "Carte valide jusqu'au" %}</dt><dd>{{ etat.donnees.validite|date_fr }}</dd></div>{% endif %}
+    </dl>
+  </div>
+</div>
+{% else %}
+<div class="verif-fiche verif-fiche--engin">
+  <p class="rangee sans-marge"><span>{% translate "Engin numéro" %}</span> <strong class="ident">{{ etat.donnees.numero }}</strong></p>
+  <dl class="verif-donnees">
+    {% if etat.donnees.type %}<div><dt>{% translate "Type" %}</dt><dd>{{ etat.donnees.type }}</dd></div>{% endif %}
+    {% if etat.donnees.marque %}<div><dt>{% translate "Marque" %}</dt><dd>{{ etat.donnees.marque }}</dd></div>{% endif %}
+    {% if etat.donnees.couleur %}<div><dt>{% translate "Couleur" %}</dt><dd>{{ etat.donnees.couleur }}</dd></div>{% endif %}
+    {% if etat.donnees.plaque %}<div><dt>{% translate "Plaque" %}</dt><dd class="ident">{{ etat.donnees.plaque }}</dd></div>{% endif %}
+    {% if etat.donnees.proprietaire %}<div><dt>{% translate "Propriétaire" %}</dt><dd>{{ etat.donnees.proprietaire }}</dd></div>{% endif %}
+    {% if etat.donnees.motard %}<div><dt>{% translate "Motard rattaché" %}</dt><dd>{{ etat.donnees.motard }}</dd></div>{% endif %}
+    {% if etat.donnees.validite %}<div><dt>{% translate "Identification valide jusqu'au" %}</dt><dd>{{ etat.donnees.validite|date_fr }}</dd></div>{% endif %}
+  </dl>
+</div>
+{% endif %}
+{% elif etat.cas == "non_valide" %}
+<h1 class="verdict verdict--non-valide">{% icone "circle-x" %}<span><span class="verdict-mot">{% if etat.objet == "engin" %}{% translate "Engin non valide" %}{% else %}{% translate "Carte non valide" %}{% endif %}</span><span class="verdict-detail">{% if etat.objet == "engin" %}{% translate "N'acceptez pas cet engin." %}{% else %}{% translate "N'acceptez pas cette carte." %}{% endif %}</span></span></h1>
+<div class="verif-fiche verif-fiche--engin">
+  {% if etat.numero %}<dl class="verif-donnees"><div><dt>{% translate "Numéro vérifié" %}</dt><dd class="ident">{{ etat.numero }}</dd></div></dl>{% endif %}
+  <p class="sans-marge">{% translate "Une carte ou un engin signalé perdu ou retiré s'affiche ainsi, sans autre détail. Le porteur s'adresse à son antenne." %}</p>
+</div>
+{% else %}
+<h1 class="verdict verdict--inconnu">{% icone "search-x" %}<span><span class="verdict-mot">{% translate "Numéro inconnu" %}</span><span class="verdict-detail">{% if etat.numero %}{% translate "Aucune carte ni aucun engin ne porte le numéro" %} <span class="ident">{{ etat.numero }}</span>.{% else %}{% translate "Ce QR code n'est pas reconnu." %}{% endif %}</span></span></h1>
+<div class="verif-fiche verif-fiche--engin">
+  <p class="sans-marge">{% translate "Relisez le numéro sur la carte ou l'autocollant, puis corrigez-le :" %} <span class="ident">MBR</span> {% translate "et 7 chiffres pour une carte, 5 chiffres et le code de coordination pour un engin." %}</p>
+  <form class="verif-saisie" action="{% url 'pages:verifier' %}" method="get" role="search">
+    <label class="lecteur" for="v-corrige">{% translate "Numéro de carte ou d'engin" %}</label>
+    <input class="champ-saisie champ-saisie--numero" id="v-corrige" name="numero" value="{{ etat.numero }}" maxlength="64" autocomplete="off" autocapitalize="characters" spellcheck="false">
+    <button class="bouton bouton--principal bouton--grand" type="submit">{% icone "scan-qr-code" %}<span>{% translate "Vérifier" %}</span></button>
+  </form>
+</div>
+{% endif %}
+<p class="verif-heure">{% icone "clock" "grande" %}<span><strong>{% blocktranslate with jour=etat.consulte_le|date_fr heure=etat.consulte_le|heure_fr %}Consulté le {{ jour }} <span class="insecable">à {{ heure }}</span>{% endblocktranslate %}</strong>{% translate "Heure de Kinshasa. Ce résultat vaut pour ce moment." %}</span></p>
+{% if etat.cas == "renouveler" %}<p class="espace-haut-5">{% translate "Le renouvellement se fait à l'antenne, avec la carte et le reçu de cotisation." %}</p>{% endif %}
+{% if etat.cas != "inconnu" %}<div class="verif-suite">
+  <h2 class="h-moyen">{% translate "Vérifier un autre numéro" %}</h2>
+  <form class="verif-saisie espace-haut-3" action="{% url 'pages:verifier' %}" method="get" role="search">
+    <label class="lecteur" for="v-autre-1">{% translate "Numéro de carte ou d'engin" %}</label>
+    <input class="champ-saisie champ-saisie--numero" id="v-autre-1" name="numero" maxlength="64" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="MBR0004127 ou 00147 KN-E">
+    <button class="bouton bouton--grand" type="submit">{% icone "scan-qr-code" %}<span>{% translate "Vérifier" %}</span></button>
+  </form>
+</div>{% endif %}

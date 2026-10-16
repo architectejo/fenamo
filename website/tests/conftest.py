@@ -46,6 +46,13 @@ def cache_isole(settings, tmp_path):
 
 
 @pytest.fixture(autouse=True)
+def depots_isoles(settings, tmp_path):
+    """Le dépôt temporaire des pièces de l'adhésion (S-04) est un dossier de test : jamais var/depots."""
+    settings.DEPOTS_DIR = tmp_path / "depots"
+    return settings.DEPOTS_DIR
+
+
+@pytest.fixture(autouse=True)
 def _base_de_test(db):
     """Le compteur de téléchargements (S-10) est en base : la base de test est disponible partout."""
 
@@ -81,6 +88,8 @@ class ApiSimulee:
         self._comite = charger("api_site_comite.json")["body"]
         self._coordinations = charger("api_site_coordinations.json")["body"]
         self._statistiques = charger("api_site_statistiques.json")["body"]
+        self._associations = charger("api_site_associations.json")["body"]
+        self._association = charger("api_site_association_detail.json")["body"]
         monkeypatch.setattr(requests, "request", self._request)
         monkeypatch.setattr(requests, "get", lambda url, **kw: self._request("GET", url, **kw))
 
@@ -131,7 +140,11 @@ class ApiSimulee:
         relatif = chemin.split(base, 1)[1] if base in chemin else chemin
         self.appels.append((methode, relatif, params))
         if methode == "POST":
-            self.envois.append({"data": dict(kw.get("data") or {}), "headers": dict(kw.get("headers") or {})})
+            # Les pièces jointes sont lues ici, pendant l'appel : le site les efface ensuite (bloc finally)
+            fichiers = {}
+            for champ, (nom, flux, mime) in (kw.get("files") or {}).items():
+                fichiers[champ] = {"nom": nom, "octets": flux.read(), "type": mime}
+            self.envois.append({"data": dict(kw.get("data") or {}), "headers": dict(kw.get("headers") or {}), "files": fichiers, "timeout": kw.get("timeout")})
         if self.mode == "coupee":
             raise requests.ConnectionError("API coupée")
         if self.mode == "lente":
@@ -150,6 +163,36 @@ class ApiSimulee:
         if relatif == "contact/":
             f = charger("api_site_contact_recu.json")
             return _Reponse(f["status"], f["body"], f["headers"])
+        if relatif in ("adhesion/", "adhesion/suivi/", "paiement/"):
+            nom = {"adhesion/": "api_site_adhesion_recue", "adhesion/suivi/": "api_site_adhesion_suivi", "paiement/": "api_site_paiement_en_attente"}[relatif]
+            f = charger(nom + ".json")
+            return _Reponse(f["status"], f["body"], f["headers"])
+        if relatif.startswith("paiement/") and relatif.count("/") == 2:
+            f = charger("api_site_paiement_statut.json")
+            return _Reponse(f["status"], {**f["body"], "reference": relatif.split("/")[1]}, f["headers"])
+        if relatif.startswith("verifier/") and relatif.count("/") == 3:
+            _v, objet, valeur, _vide = relatif.split("/")
+            nom = {"membre": "api_site_verifier_membre", "engin": "api_site_verifier_engin"}.get(objet)
+            connu = {"membre": ("MBR0000123", "jetonmembre0123456789"), "engin": ("001KIN", "jetonengin01234567890")}.get(objet, ())
+            if nom and valeur in connu:
+                f = charger(nom + ".json")
+                return _Reponse(f["status"], f["body"], f["headers"])
+            return _Reponse(404, {"detail": "Introuvable."})
+        if relatif == "associations/":
+            q = (params.get("q") or "").lower()
+
+            def filtre_assoc(a):
+                return (
+                    (not q or q in (a["nom"] + " " + a["sigle"]).lower())
+                    and params.get("coordination") in (None, "", (a["coordination"] or {}).get("code"))
+                    and params.get("qualite") in (None, "", a["qualite"])
+                )
+
+            return self._paginer(self._associations, params, filtre=filtre_assoc)
+        if relatif.startswith("associations/") and relatif.count("/") == 2:
+            if relatif.split("/")[1] == self._association["slug"]:
+                return _Reponse(200, self._association)
+            return _Reponse(404, {"detail": "Introuvable."})
         introuvable = _Reponse(404, {"detail": "Introuvable."})
         if relatif == "config/":
             return _Reponse(200, self.config_corps)

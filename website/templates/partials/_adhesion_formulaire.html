@@ -1,0 +1,127 @@
+{% load i18n site_tags %}
+{% if etat.cas == "envoye" %}
+<div class="formulaire accuse">
+  <div class="alerte alerte--succes" role="status" tabindex="-1" data-focus-apres>{% icone "circle-check" %}<div><span class="alerte-titre">{% translate "Demande envoyée" %}</span><p>{% blocktranslate with mail=etat.mail %}Un e-mail de confirmation part à <strong>{{ mail }}</strong>.{% endblocktranslate %}</p></div></div>
+  <p class="espace-haut-5 sans-marge">{% translate "Référence de votre demande" %}</p>
+  <div class="reference"><span class="reference-valeur">{{ etat.reference }}</span><button type="button" class="bouton" data-copier-lien="{{ etat.reference }}" data-copier-fait="{% translate 'Référence copiée' %}">{% icone "copy" %}<span data-libelle>{% translate "Copier la référence" %}</span></button></div>
+  <p>{% translate "Gardez-la : avec votre e-mail, elle sert à suivre la demande." %}</p>
+  <h2 class="h-moyen espace-haut-6">{% translate "La suite" %}</h2>
+  <ol class="etapes-liste espace-haut-4">
+    <li><span><strong>{% translate "L'antenne puis la coordination vérifient les pièces." %}</strong>{% translate "Elles peuvent vous demander un complément." %}</span></li>
+    <li><span><strong>{% translate "Le comité national décide." %}</strong>{% translate "Votre association devient alors association membre." %}</span></li>
+    <li><span><strong>{% translate "Vous recevez chaque décision par e-mail." %}</strong>{% translate "Le suivi en ligne la montre aussi." %}</span></li>
+  </ol>
+  <div class="boutons espace-haut-6">
+    {% if config.paiement_en_ligne and config.frais %}<form action="{% url 'pages:paiement' %}" method="post">{% csrf_token %}<input type="hidden" name="action" value="preremplir"><input type="hidden" name="reference" value="{{ etat.reference }}"><input type="hidden" name="mail" value="{{ etat.mail }}"><button class="bouton bouton--principal bouton--grand bouton--bloc-mobile" type="submit">{% icone "wallet" %}<span>{% blocktranslate with montant=config.frais.total|montant %}Payer les frais : {{ montant }}{% endblocktranslate %}</span></button></form>{% endif %}
+    <a class="bouton bouton--grand bouton--bloc-mobile" href="{% url 'pages:suivi' %}">{% translate "Suivre ma demande" %}</a>
+  </div>
+</div>
+{% elif etat.cas == "exemple" or etat.cas == "suspendu" or etat.cas == "indisponible" %}
+<div class="alerte {% if etat.cas == 'exemple' %}alerte--info{% else %}alerte--alerte{% endif %}" role="status" tabindex="-1" data-focus-apres>{% if etat.cas == "exemple" %}{% icone "info" %}{% elif etat.cas == "suspendu" %}{% icone "lock" %}{% else %}{% icone "wifi-off" %}{% endif %}<div><span class="alerte-titre">{{ etat.alerte }}</span><p>{{ etat.detail }}</p>{% if etat.message_verrou %}<figure class="message-su"><p>{{ etat.message_verrou }}</p><figcaption class="message-su-auteur">{% translate "Message de la FENAMO-RDC" %}</figcaption></figure>{% endif %}</div></div>
+{% include "partials/_contacts_config.html" %}
+{% if etat.cas == "indisponible" %}<p class="espace-haut-3"><a class="bouton" href="{% url 'pages:adhesion' %}">{% icone "refresh-cw" %}<span>{% translate "Réessayer" %}</span></a></p>{% endif %}
+{% else %}
+<form class="formulaire" id="adhesion-formulaire" action="{% url 'pages:adhesion' %}" method="post" novalidate{% if etat.etape == 2 %} enctype="multipart/form-data"{% endif %}
+      hx-post="{% url 'pages:adhesion' %}" hx-target="#adhesion-zone" hx-swap="innerHTML" hx-disabled-elt="find button[type=submit]" hx-push-url="false"{% if etat.etape == 2 %} hx-encoding="multipart/form-data"{% endif %}
+      data-texte-reseau="{% translate "Connexion impossible. Vérifiez votre réseau : votre saisie est conservée, vous pouvez renvoyer." %}">
+  {% csrf_token %}
+  <input type="hidden" name="etape" value="{{ etat.etape }}">
+  <input type="hidden" name="ouverture" value="{{ etat.jeton }}">
+  <span class="progression-position">{% blocktranslate with n=etat.etape %}Étape {{ n }} sur 3{% endblocktranslate %}</span>
+  <ol class="progression" aria-label="{% translate 'Étapes de la demande' %}">
+    <li{% if etat.etape > 1 %} class="fait"{% elif etat.etape == 1 %} aria-current="step"{% endif %}>{% translate "L'association" %}</li>
+    <li{% if etat.etape > 2 %} class="fait"{% elif etat.etape == 2 %} aria-current="step"{% endif %}>{% translate "Les pièces" %}</li>
+    <li{% if etat.etape == 3 %} aria-current="step"{% endif %}>{% translate "L'envoi" %}</li>
+  </ol>
+  {% if etat.alerte or etat.erreurs or etat.globales %}
+  <div class="alerte alerte--danger" role="alert" tabindex="-1" data-focus-apres>{% icone "triangle-alert" %}<div>
+    <span class="alerte-titre">{% if etat.alerte %}{{ etat.alerte }}{% elif etat.erreurs %}{% translate "Un ou plusieurs champs à corriger" %}{% else %}{% translate "La demande n'est pas encore envoyée" %}{% endif %}</span>
+    {% if etat.detail %}<p>{{ etat.detail }}</p>{% elif etat.erreurs %}<p>{% translate "La demande n'est pas encore envoyée. Votre saisie est gardée." %}</p>{% endif %}
+    {% if etat.globales %}<ul>{% for m in etat.globales %}<li>{{ m }}</li>{% endfor %}</ul>{% endif %}
+  </div></div>
+  {% endif %}
+  {% if etat.pieces_effacees %}<div class="alerte alerte--info espace-haut-4" role="status">{% icone "info" %}<div><p>{% translate "Par sécurité, vos pièces ont été effacées du serveur du site. Votre texte est gardé : renvoyez les pièces à l'étape 2." %}</p></div></div>{% endif %}
+
+  {% if etat.etape == 1 %}
+  <h2 class="etape-titre">{% translate "L'association" %}</h2>
+  <p class="doux">{% translate "Tous les champs sont obligatoires." %}</p>
+  <h3 class="groupe-champs espace-haut-6">{% translate "Identité" %}</h3>
+  {% include "partials/_champ_texte.html" with nom="nom" libelle=_("Nom de l'association") autocomplete="organization" maxlength=255 %}
+  <div class="ligne-champs">
+    {% include "partials/_champ_texte.html" with nom="sigle" libelle=_("Sigle") maxlength=50 %}
+    {% include "partials/_champ_texte.html" with nom="num_acte" libelle=_("Numéro de l'acte") aide=_("Numéro du récépissé F92 du ministère de la Justice, ou de l'arrêté d'autorisation.") maxlength=50 %}
+  </div>
+  <div class="champ{% if etat.erreurs.type_acte %} champ--erreur{% endif %}">
+    <fieldset class="choix">
+      <legend>{% translate "Type d'acte" %}</legend>
+      <label><input type="radio" name="type_acte" value="f92"{% if etat.valeurs.type_acte == "f92" %} checked{% endif %}><span>{% translate "Récépissé F92" %}</span><span class="choix-coche" aria-hidden="true"></span></label>
+      <label><input type="radio" name="type_acte" value="arrete"{% if etat.valeurs.type_acte == "arrete" %} checked{% endif %}><span>{% translate "Arrêté ministériel" %}</span><span class="choix-coche" aria-hidden="true"></span></label>
+    </fieldset>
+    {% if etat.erreurs.type_acte %}<span class="champ-erreur" role="alert">{% icone "triangle-alert" "petite" %}<span>{{ etat.erreurs.type_acte|join:" " }}</span></span>{% endif %}
+  </div>
+  <div class="ligne-champs">
+    {% include "partials/_champ_texte.html" with nom="ville_siege" libelle=_("Ville du siège") maxlength=100 %}
+    {% include "partials/_champ_texte.html" with nom="adresse_siege" libelle=_("Adresse du siège") autocomplete="street-address" maxlength=255 %}
+  </div>
+  <h3 class="groupe-champs">{% translate "Rattachement" %}</h3>
+  <div class="ligne-champs">
+    <div class="champ{% if etat.erreurs.coordination %} champ--erreur{% endif %}">
+      <label class="champ-libelle" for="d-coordination">{% translate "Coordination provinciale" %}</label>
+      <select id="d-coordination" name="coordination" required{% if etat.erreurs.coordination %} aria-invalid="true" aria-describedby="d-coordination-err"{% endif %}
+              hx-get="{% url 'pages:adhesion-antennes' %}" hx-trigger="change" hx-target="#d-antenne-zone" hx-swap="innerHTML" hx-include="this">
+        <option value="">{% translate "Choisir…" %}</option>
+        {% for c in etat.coordinations %}<option value="{{ c.code }}"{% if c.code == etat.valeurs.coordination %} selected{% endif %}>{{ c.nom }} ({{ c.code }})</option>{% endfor %}
+      </select>
+      {% if etat.erreurs.coordination %}<span class="champ-erreur" id="d-coordination-err">{% icone "triangle-alert" "petite" %}<span>{{ etat.erreurs.coordination|join:" " }}</span></span>{% endif %}
+    </div>
+    <div class="champ{% if etat.erreurs.antenne %} champ--erreur{% endif %}" id="d-antenne-zone">{% include "partials/_adhesion_antennes.html" %}</div>
+  </div>
+  <h3 class="groupe-champs">{% translate "Responsable" %}</h3>
+  {% include "partials/_champ_texte.html" with nom="nom_responsable" libelle=_("Nom du responsable") autocomplete="name" maxlength=255 %}
+  <div class="ligne-champs">
+    <div class="champ{% if etat.erreurs.telephone %} champ--erreur{% endif %}">
+      <label class="champ-libelle" for="d-telephone">{% translate "Téléphone" %}</label>
+      <div class="champ-prefixe"><span>+243</span><input class="champ-saisie" id="d-telephone" name="telephone" type="tel" inputmode="tel" autocomplete="tel-national" value="{{ etat.valeurs.telephone }}" maxlength="30" aria-describedby="d-telephone-aide{% if etat.erreurs.telephone %} d-telephone-err{% endif %}"{% if etat.erreurs.telephone %} aria-invalid="true"{% endif %}></div>
+      <span class="champ-aide" id="d-telephone-aide">{% translate "9 chiffres, par exemple 812 345 678." %}</span>
+      {% if etat.erreurs.telephone %}<span class="champ-erreur" id="d-telephone-err">{% icone "triangle-alert" "petite" %}<span>{{ etat.erreurs.telephone|join:" " }}</span></span>{% endif %}
+    </div>
+    {% include "partials/_champ_texte.html" with nom="mail" type="email" libelle=_("E-mail") autocomplete="email" inputmode="email" aide=_("La référence et les décisions arrivent ici.") maxlength=100 %}
+  </div>
+  <div class="etape-pied"><span></span><button class="bouton bouton--principal bouton--grand" type="submit" name="action" value="suivant">{% translate "Continuer" %}</button></div>
+  <p class="sauvegarde">{% icone "check" %}<span>{% translate "Votre saisie est gardée si la connexion coupe, pendant deux heures." %}</span></p>
+
+  {% elif etat.etape == 2 %}
+  <h2 class="etape-titre">{% translate "Les pièces" %}</h2>
+  <p class="doux">{% translate "PDF, JPG ou PNG. 5 Mo au plus par fichier, 12 Mo pour l'ensemble. Une photo nette du document suffit." %}</p>
+  <ul class="pieces espace-haut-5">
+    {% for p in etat.pieces %}{% include "partials/_adhesion_piece.html" %}{% endfor %}
+  </ul>
+  {% include "partials/_adhesion_total.html" %}
+  <div class="etape-pied"><button class="bouton bouton--discret" type="submit" name="action" value="retour" formnovalidate>{% icone "chevron-left" %}<span>{% translate "Retour" %}</span></button><button class="bouton bouton--principal bouton--grand" type="submit" name="action" value="suivant">{% translate "Continuer" %}</button></div>
+  <p class="sauvegarde">{% icone "check" %}<span>{% translate "Les fichiers déjà envoyés restent gardés pendant une heure au plus, puis sont effacés." %}</span></p>
+
+  {% else %}
+  <h2 class="etape-titre">{% translate "L'envoi" %}</h2>
+  <p class="doux">{% translate "Relisez la demande avant de l'envoyer." %}</p>
+  <div class="recap-groupe espace-haut-5"><h3>{% translate "L'association" %}</h3><a href="{% url 'pages:adhesion' %}?etape=1" hx-get="{% url 'pages:adhesion' %}?etape=1" hx-target="#adhesion-zone" hx-push-url="false">{% translate "Modifier" %}<span class="lecteur"> {% translate "l'association" %}</span></a></div>
+  <dl class="recap">
+    <div><dt>{% translate "Nom et sigle" %}</dt><dd>{{ etat.valeurs.nom }} ({{ etat.valeurs.sigle }})</dd></div>
+    <div><dt>{{ etat.recap.type_acte }}</dt><dd class="ident">{{ etat.valeurs.num_acte }}</dd></div>
+    <div><dt>{% translate "Siège" %}</dt><dd>{{ etat.valeurs.adresse_siege }}, {{ etat.valeurs.ville_siege }}</dd></div>
+    <div><dt>{% translate "Rattachement" %}</dt><dd>{% blocktranslate with coordination=etat.recap.coordination antenne=etat.recap.antenne %}Coordination {{ coordination }}, antenne {{ antenne }}{% endblocktranslate %}</dd></div>
+    <div><dt>{% translate "Responsable" %}</dt><dd>{{ etat.valeurs.nom_responsable }}, +243 {{ etat.valeurs.telephone }}, {{ etat.valeurs.mail }}</dd></div>
+  </dl>
+  <div class="recap-groupe"><h3>{% translate "Les pièces" %}</h3><a href="{% url 'pages:adhesion' %}?etape=2" hx-get="{% url 'pages:adhesion' %}?etape=2" hx-target="#adhesion-zone" hx-push-url="false">{% translate "Modifier" %}<span class="lecteur"> {% translate "les pièces" %}</span></a></div>
+  <dl class="recap">
+    {% for p in etat.pieces %}<div><dt>{{ p.titre }}</dt><dd>{% if p.info %}{{ p.info.nom }}, {{ p.info.taille|taille_fr }}{% else %}{% translate "Aucune" %}{% endif %}</dd></div>{% endfor %}
+  </dl>
+  <div class="champ espace-haut-6{% if etat.erreurs.charte_acceptee %} champ--erreur{% endif %}">
+    <label class="case case--cadre"><input type="checkbox" name="charte_acceptee" value="oui"{% if etat.erreurs.charte_acceptee %} aria-invalid="true" aria-describedby="d-charte-err"{% endif %}><span>{% translate "Au nom de l'association, j'accepte la charte de la FENAMO-RDC et son règlement d'ordre intérieur." %} <a href="{% url 'pages:documents' %}" target="_blank" rel="noopener">{% translate "Lire la charte" %}</a></span></label>
+    {% if etat.erreurs.charte_acceptee %}<span class="champ-erreur" id="d-charte-err">{% icone "triangle-alert" "petite" %}<span>{{ etat.erreurs.charte_acceptee|join:" " }}</span></span>{% endif %}
+  </div>
+  <div class="champ-piege" aria-hidden="true"><label for="d-site">{% translate "Ne pas remplir" %}</label><input id="d-site" name="site_web" type="text" tabindex="-1" autocomplete="off" value=""></div>
+  <div class="etape-pied"><button class="bouton bouton--discret" type="submit" name="action" value="retour" formnovalidate>{% icone "chevron-left" %}<span>{% translate "Retour" %}</span></button><button class="bouton bouton--principal bouton--grand" type="submit" name="action" value="envoyer">{% icone "send" %}<span>{% translate "Envoyer la demande" %}</span></button></div>
+  <p class="meta espace-haut-4">{% translate "Vos coordonnées servent seulement à traiter la demande. Les pièces sont transmises à la FENAMO-RDC puis effacées de ce site." %} <a href="{% url 'pages:confidentialite' %}">{% translate "Confidentialité" %}</a></p>
+  {% endif %}
+</form>
+{% endif %}

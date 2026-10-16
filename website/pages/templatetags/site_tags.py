@@ -184,3 +184,31 @@ def pages_visibles(page, pages):
         resultat.append(n)
         precedent = n
     return resultat
+
+
+@register.filter
+def montant(valeur):
+    """50000 -> « 50 000 FC » (espaces insécables : un montant ne se coupe jamais entre les milliers)."""
+    if valeur is None or valeur == "":
+        return ""
+    return f"{nombre(valeur)}{NBSP}FC"
+
+
+@register.filter
+def qualite_libelle(code):
+    """Qualité d'une association membre (article 8 de la charte) : libellé traduit du code de l'API."""
+    from django.utils.translation import gettext as _
+
+    return {
+        "fondateur": _("Fondateur"),
+        "cofondateur": _("Co-fondateur"),
+        "effectif": _("Effectif"),
+        "sympathisant": _("Sympathisant"),
+        "honneur": _("D'honneur"),
+    }.get(code, "")
+
+
+@register.filter
+def item(dictionnaire, cle):
+    """{{ dico|item:cle }} : valeur d'un dictionnaire pour une clé variable (chaîne vide si absente)."""
+    return dictionnaire.get(cle, "") if isinstance(dictionnaire, dict) else ""

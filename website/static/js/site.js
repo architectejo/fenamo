@@ -241,6 +241,9 @@
     initCompteurs();
     $$('[data-compte-caracteres]').forEach(compter);
     if (location.hash.indexOf('#coord-') === 0) { choisirCoordination(location.hash.slice(1), false); }
+    /* Page rendue après un envoi (erreur ou accusé) : le résumé reçoit le focus, lu par les lecteurs d'écran */
+    var resume = $('main [data-focus-apres]');
+    if (resume && !location.hash) { resume.focus(); }
   }
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', init); } else { init(); }
 

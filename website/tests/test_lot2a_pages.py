@@ -4,6 +4,7 @@ import pytest
 PAGES = [
     "/", "/a-propos/", "/organisation/comite/", "/organisation/coordinations/", "/documents/", "/application/",
     "/actualites/", "/actualites/assemblee-generale-annuelle/", "/galerie/", "/contact/", "/adhesion/",
+    "/associations/", "/associations/alpha-motards/", "/verifier/", "/adhesion/suivi/", "/adhesion/paiement/",
     "/mentions-legales/", "/confidentialite/",
 ]
 
@@ -22,5 +23,5 @@ def test_S12_api_coupee_sans_copie_la_page_ne_plante_pas(client, api, chemin):
     api.coupee()
     rep = client.get(chemin)
     # Un article inconnu de toute copie répond 503 sobre ; les autres pages s'affichent avec un état vide
-    assert rep.status_code == (503 if "assemblee" in chemin else 200)
+    assert rep.status_code == (503 if "assemblee" in chemin or "alpha-motards" in chemin else 200)
     assert "<h1" in rep.content.decode()

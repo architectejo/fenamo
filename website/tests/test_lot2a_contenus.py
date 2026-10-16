@@ -61,9 +61,11 @@ def test_S01_application_absente_etat_vide(client, api):
     assert "pas encore disponible" in client.get("/application/").content.decode()
 
 
-def test_S01_pas_de_montant_invente_pour_l_adhesion(client):
+def test_S01_pas_de_montant_invente_pour_l_adhesion(client, api):
+    """Un montant n'est affiché que s'il vient de config/frais (F-66) : jamais de montant écrit en dur dans le site."""
+    api.config(frais=None)
     for chemin in ("/", "/adhesion/"):
-        assert " FC" not in client.get(chemin).content.decode()
+        assert " FC" not in client.get(chemin).content.decode().replace(" ", " ")
 
 
 def test_S01_contact_n_affiche_que_ce_que_donne_la_config(client, api):

@@ -87,7 +87,8 @@ class ApiInactif(Exception):
 
 
 class ApiErreur(Exception):
-    """L'API a répondu par une erreur applicative (4xx) ; `champs` porte les erreurs de validation."""
+    """L'API a répondu par une erreur applicative (4xx, ou 502/503 portant un `statut` du contrat de paiement) ;
+    `champs` porte le corps JSON (erreurs de validation par champ, ou {"statut": …, "detail": …})."""
 
     def __init__(self, status: int, champs: dict | None = None, detail: str = "", retry_after: int | None = None):
         super().__init__(detail or f"Erreur API {status}")
@@ -108,6 +109,16 @@ class Reponse:
         self.degrade = degrade
         self.copie_le = copie_le
         self.suspendu = suspendu
+
+
+def _masquer(chemin: str) -> str:
+    """Chemin sans valeur saisie ni jeton pour le journal : verifier/membre/MBR…/ -> verifier/membre/…, paiement/PAY-…/ -> paiement/…."""
+    morceaux = chemin.strip("/").split("/")
+    if morceaux[0] == "verifier" and len(morceaux) > 2:
+        return "/".join(morceaux[:2]) + "/…"
+    if morceaux[0] == "paiement" and len(morceaux) > 1:
+        return "paiement/…"
+    return chemin
 
 
 def _url(chemin: str) -> str:
@@ -211,7 +222,7 @@ def _cle_fraiche(cle: str, version: int) -> str:
     return f"{_FRESH}v{version}:{cle}"
 
 
-def _requete(methode: str, chemin: str, lecture: bool = False, **kw) -> requests.Response:
+def _requete(methode: str, chemin: str, lecture: bool = False, delai: float | None = None, **kw) -> requests.Response:
     etat = verrou_connu()
     if etat:
         # Verrou connu : aucun appel de données, seulement la sonde de santé à intervalle limité.
@@ -224,17 +235,18 @@ def _requete(methode: str, chemin: str, lecture: bool = False, **kw) -> requests
             methode,
             _url(chemin),
             headers=_headers(),
-            timeout=settings.API_TIMEOUT,
+            timeout=delai or settings.API_TIMEOUT,
             allow_redirects=False,
             **kw,
         )
     except requests.RequestException as exc:
-        logger.warning("API injoignable (%s %s) : %s", methode, chemin, exc)
+        # Le message d'une exception réseau contient l'adresse demandée : pour une vérification, seul le type est journalisé
+        logger.warning("API injoignable (%s %s) : %s", methode, _masquer(chemin), exc if _masquer(chemin) == chemin else type(exc).__name__)
         cache.set(_PANNE, 1, _DUREE_PANNE)
         raise ApiIndisponible(str(exc)) from exc
     if 300 <= rep.status_code < 400:
         # Redirections refusées : l'adresse de l'API est mal configurée.
-        logger.warning("API : redirection %s refusée (%s %s)", rep.status_code, methode, chemin)
+        logger.warning("API : redirection %s refusée (%s %s)", rep.status_code, methode, _masquer(chemin))
         raise ApiIndisponible(f"Redirection HTTP {rep.status_code}")
     if rep.status_code == 503:
         try:
@@ -244,12 +256,22 @@ def _requete(methode: str, chemin: str, lecture: bool = False, **kw) -> requests
         if isinstance(corps, dict) and corps.get("statut") == "suspendu":
             message = corps.get("message")
             message = message if isinstance(message, str) else ""
-            logger.info("API verrouillée (F-07) : %s %s", methode, chemin)  # un verrou n'est pas une erreur
+            logger.info("API verrouillée (F-07) : %s %s", methode, _masquer(chemin))  # un verrou n'est pas une erreur
             _marquer_suspendu(message)
             noter(suspendu=True)
             raise ApiSuspendu(message)
+    if rep.status_code in (502, 503) and not lecture:
+        # Paiement (S-06) : 502 fournisseur_indisponible et 503 indisponible (frais non fixés) sont des réponses du
+        # contrat, pas une panne de l'API : le reste du site ne passe pas en mode dégradé à cause d'eux.
+        try:
+            corps_statut = rep.json()
+        except ValueError:
+            corps_statut = None
+        if isinstance(corps_statut, dict) and corps_statut.get("statut") in ("fournisseur_indisponible", "indisponible"):
+            logger.warning("API : %s %s (%s)", corps_statut["statut"], methode, _masquer(chemin))
+            raise ApiErreur(rep.status_code, corps_statut)
     if rep.status_code >= 500:
-        logger.warning("API en erreur %s (%s %s)", rep.status_code, methode, chemin)
+        logger.warning("API en erreur %s (%s %s)", rep.status_code, methode, _masquer(chemin))
         cache.set(_PANNE, 1, _DUREE_PANNE)
         raise ApiIndisponible(f"HTTP {rep.status_code}")
     if rep.status_code == 403:
@@ -258,11 +280,11 @@ def _requete(methode: str, chemin: str, lecture: bool = False, **kw) -> requests
         except ValueError:
             corps403 = None
         if isinstance(corps403, dict) and corps403.get("statut") == "inactif":
-            logger.info("API : données réelles désactivées (%s %s)", methode, chemin)
+            logger.info("API : données réelles désactivées (%s %s)", methode, _masquer(chemin))
             raise ApiInactif()
     if lecture and rep.status_code in (401, 403, 429):
         # Clé refusée ou limite de débit : pour une lecture, c'est une indisponibilité (copie de secours, pas de page cassée).
-        logger.warning("API : lecture refusée %s (%s %s)", rep.status_code, methode, chemin)
+        logger.warning("API : lecture refusée %s (%s %s)", rep.status_code, methode, _masquer(chemin))
         raise ApiIndisponible(f"HTTP {rep.status_code}")
     if rep.status_code >= 400:
         try:
@@ -320,9 +342,13 @@ def get(
     return Reponse(donnees)
 
 
-def post(chemin: str, donnees: dict | None = None, fichiers: dict | None = None) -> Any:
-    """Dépôt (contact, adhésion, paiement) : jamais de cache, jamais de repli."""
-    rep = _requete("POST", chemin, data=donnees or {}, files=fichiers)
+def post(chemin: str, donnees: dict | None = None, fichiers: dict | None = None, delai: float | None = None) -> Any:
+    """Dépôt (contact, adhésion, paiement) : jamais de cache, jamais de repli.
+
+    `fichiers` : pièces jointes {champ: (nom, flux, type)} envoyées en multipart. `delai` : délai propre à l'appel
+    (l'envoi des pièces de l'adhésion demande plus que les 5 s des lectures), sinon API_TIMEOUT.
+    """
+    rep = _requete("POST", chemin, data=donnees or {}, files=fichiers, delai=delai)
     try:
         return rep.json()
     except ValueError as exc:

@@ -41,6 +41,14 @@ def _article(a: dict, langue: str | None, detail: bool = False) -> dict:
     return d
 
 
+def _association(a: dict) -> dict:
+    code, nom = a["coordination"]
+    return {
+        "slug": a["slug"], "nom": a["nom"], "sigle": a["sigle"], "f92": a["f92"], "qualite": a["qualite"],
+        "coordination": {"code": code, "nom": nom}, "etat": "active", "logo": None,
+    }
+
+
 def repondre(chemin: str, params: dict | None = None, langue: str | None = None):
     params = dict(params or {})
     if chemin == "config/":
@@ -94,4 +102,20 @@ def repondre(chemin: str, params: dict | None = None, langue: str | None = None)
             "engins_actifs": None, "engins_par_type": None, "associations_membres": sum(p["associations_membres"] for p in par),
             "coordinations": len(par), "par_coordination": par,
         }
+    if chemin == "associations/":
+        q = (params.get("q") or "").lower()
+        liste = [
+            _association(a) for a in exemple.ASSOCIATIONS
+            if (not q or q in (a["nom"] + " " + a["sigle"]).lower())
+            and params.get("coordination") in (None, "", a["coordination"][0])
+            and params.get("qualite") in (None, "", a["qualite"])
+        ]
+        return _page(liste, params)
+    if chemin.startswith("associations/") and chemin.count("/") == 2:
+        slug = chemin.split("/")[1]
+        for a in exemple.ASSOCIATIONS:
+            if a["slug"] == slug:
+                return {**_association(a), "ville_siege": a["ville_siege"], "membres_actifs": a["membres_actifs"],
+                        "mise_a_jour": "2026-01-01T00:00:00+01:00"}
+        raise ApiErreur(404)
     raise ApiErreur(404)

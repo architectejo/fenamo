@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load i18n static site_tags %}
+{% block content %}
+<header class="page-tete">
+  <div class="enveloppe">
+    <nav aria-label="{% translate "Fil d'Ariane" %}"><ol class="fil"><li><a href="{% url 'pages:accueil' %}">{% translate "Accueil" %}</a></li><li><a href="{% url 'pages:associations' %}">{% translate "Associations membres" %}</a></li><li aria-current="page">{{ fiche.sigle|default:fiche.nom }}</li></ol></nav>
+    <div class="fiche-asso-tete">
+      {% if fiche.logo %}<span class="logo-asso logo-asso--grand" aria-hidden="true"><img src="{{ fiche.logo.vignette }}" alt="" width="96" height="96" decoding="async"></span>{% else %}<span class="logo-asso logo-asso--grand" aria-hidden="true"><span class="logo-asso-sigle">{{ fiche.sigle|default:fiche.nom|truncatechars:10 }}</span></span>{% endif %}
+      <div>
+        <h1 class="page-titre">{{ fiche.nom }}</h1>
+        <p class="chapo">{% if fiche.coordination %}{% blocktranslate with nom=fiche.coordination.nom %}Association membre de la FENAMO-RDC, coordination {{ nom }}.{% endblocktranslate %}{% else %}{% translate "Association membre de la FENAMO-RDC." %}{% endif %}</p>
+      </div>
+    </div>
+  </div>
+</header>
+<div class="section">
+  <div class="enveloppe grille-lecture">
+    <div>
+      <dl class="donnees">
+        {% if fiche.sigle %}<div><dt>{% translate "Sigle" %}</dt><dd class="ident">{{ fiche.sigle }}</dd></div>{% endif %}
+        {% if fiche.f92 %}<div><dt>{% translate "Numéro de l'acte (F92 ou arrêté)" %}</dt><dd class="ident">{{ fiche.f92 }}</dd></div>{% endif %}
+        {% if fiche.qualite %}<div><dt>{% translate "Qualité (article 8)" %}</dt><dd><span class="qualite">{{ fiche.qualite|qualite_libelle }}</span></dd></div>{% endif %}
+        {% if fiche.coordination %}<div><dt>{% translate "Coordination provinciale" %}</dt><dd><span class="rangee">{% if fiche.coordination.code %}<span class="plaque-code"><span>{{ fiche.coordination.code }}</span></span>{% endif %}{{ fiche.coordination.nom }}</span></dd></div>{% endif %}
+        {% if fiche.ville_siege %}<div><dt>{% translate "Siège" %}</dt><dd>{{ fiche.ville_siege }}</dd></div>{% endif %}
+      </dl>
+      <p class="meta espace-haut-4">{% translate "L'annuaire ne publie ni adresse, ni téléphone, ni nom de responsable. Pour joindre l'association, passez par sa coordination ou" %} <a href="{% url 'pages:contact' %}">{% translate "écrivez à la FENAMO-RDC" %}</a>.</p>
+      <p class="espace-haut-6"><a class="section-lien" href="{% url 'pages:associations' %}">{% icone "chevron-left" %}{% translate "Retour à l'annuaire" %}</a></p>
+    </div>
+    <aside class="encart" aria-labelledby="effectif-titre">
+      {% if fiche.membres_actifs is not None %}
+      <h2 class="h-moyen" id="effectif-titre">{% translate "Membres actifs" %}</h2>
+      <p class="sans-marge"><span class="chiffre-valeur">{{ fiche.membres_actifs|nombre }}</span></p>
+      <p class="meta espace-haut-2">{% translate "Motocyclistes et propriétaires identifiés" %}{% if fiche.mise_a_jour %}{% blocktranslate with jour=fiche.mise_a_jour|date_fr %}, au {{ jour }}.{% endblocktranslate %}{% else %}.{% endif %}</p>
+      {% else %}
+      <h2 class="h-moyen" id="effectif-titre">{% translate "Vérification" %}</h2>
+      {% endif %}
+      <a class="bouton bouton--principal bouton--grand bouton--bloc espace-haut-5" href="{% url 'pages:verifier' %}">{% icone "scan-qr-code" %}<span>{% translate "Vérifier la carte d'un membre" %}</span></a>
+    </aside>
+  </div>
+</div>
+{% endblock %}

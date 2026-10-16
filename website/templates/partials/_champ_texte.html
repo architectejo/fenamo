@@ -1,0 +1,6 @@
+{% load i18n site_tags %}{% with erreurs=etat.erreurs|item:nom %}<div class="champ{% if erreurs %} champ--erreur{% endif %}">
+  <label class="champ-libelle" for="d-{{ nom }}">{{ libelle }}</label>
+  <input class="champ-saisie" id="d-{{ nom }}" name="{{ nom }}" type="{{ type|default:'text' }}" value="{{ etat.valeurs|item:nom }}" maxlength="{{ maxlength }}"{% if autocomplete %} autocomplete="{{ autocomplete }}"{% endif %}{% if inputmode %} inputmode="{{ inputmode }}"{% endif %}{% if aide or erreurs %} aria-describedby="{% if aide %}d-{{ nom }}-aide{% endif %}{% if erreurs %} d-{{ nom }}-err{% endif %}"{% endif %}{% if erreurs %} aria-invalid="true"{% endif %}>
+  {% if aide %}<span class="champ-aide" id="d-{{ nom }}-aide">{{ aide }}</span>{% endif %}
+  {% if erreurs %}<span class="champ-erreur" id="d-{{ nom }}-err">{% icone "triangle-alert" "petite" %}<span>{{ erreurs|join:" " }}</span></span>{% endif %}
+</div>{% endwith %}

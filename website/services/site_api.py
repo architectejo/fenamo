@@ -47,6 +47,7 @@ CONFIG_DEFAUT = {
     "partenaires": [],
     "langues_actives": None,
     "paiement_en_ligne": False,
+    "frais": None,
     "documents": [],
     "application": None,
     "mise_a_jour": None,
@@ -176,6 +177,23 @@ def _application(d) -> dict | None:
     return {"version": version, "url": url, "taille": _entier(d.get("taille")), "date": _jour(d.get("date")), "notice": _texte(d.get("notice"), 2000)}
 
 
+def _frais(d) -> dict | None:
+    """Frais en vigueur (F-66) : montants entiers positifs en francs congolais, ou None. Le total est additionné ici
+    pour l'affichage seulement : le serveur calcule de toute façon le montant réel."""
+    if not isinstance(d, dict):
+        return None
+    enregistrement, adhesion = _entier(d.get("enregistrement")), _entier(d.get("adhesion"))
+    if enregistrement is None or adhesion is None or enregistrement < 0 or adhesion < 0 or enregistrement + adhesion <= 0:
+        return None
+    return {
+        "enregistrement": enregistrement,
+        "adhesion": adhesion,
+        "total": enregistrement + adhesion,
+        "devise": "FC",  # CDC § 9 : montants en francs congolais, écrits « FC »
+        "date_effet": _jour(d.get("date_effet")),
+    }
+
+
 def config() -> dict:
     """Configuration publique normalisée ; `disponible` est faux sans réponse ni copie ; `statique` : jeu d'exemple.
 
@@ -251,6 +269,7 @@ def _normaliser_config(brut: dict) -> dict:
         "partenaires": partenaires,
         "langues_actives": [c for c in langues if isinstance(c, str)] if isinstance(langues, list) else None,
         "paiement_en_ligne": brut.get("paiement_en_ligne") is True,
+        "frais": _frais(brut.get("frais")),
         "documents": [d for d in (_document(x) for x in _liste(brut.get("documents"))) if d],
         "application": _application(brut.get("application")),
         "mise_a_jour": _instant(brut.get("mise_a_jour")),
@@ -427,7 +446,90 @@ def statistiques() -> dict | None:
     }
 
 
+# ---------- Annuaire des associations membres (S-02) ----------
+
+QUALITES = ("fondateur", "cofondateur", "effectif", "sympathisant", "honneur")
+
+
+def _association(d, detail: bool = False) -> dict | None:
+    if not isinstance(d, dict):
+        return None
+    slug = _texte(d.get("slug"), 80)
+    nom = _texte(d.get("nom"), 255)
+    if not slug or not nom:
+        return None
+    coordination = d.get("coordination")
+    coordination = (
+        {"code": _texte(coordination.get("code"), 20), "nom": _texte(coordination.get("nom"), 120)}
+        if isinstance(coordination, dict) and _texte(coordination.get("nom"), 120)
+        else None
+    )
+    qualite = d.get("qualite") if d.get("qualite") in QUALITES else ""
+    fiche = {
+        "slug": slug,
+        "nom": nom,
+        "sigle": _texte(d.get("sigle"), 50),
+        "f92": _texte(d.get("f92"), 50),
+        "qualite": qualite,
+        "coordination": coordination,
+        "logo": _image(d.get("logo")),
+    }
+    if detail:
+        membres = _entier(d.get("membres_actifs"))
+        fiche["ville_siege"] = _texte(d.get("ville_siege"), 100)
+        fiche["membres_actifs"] = membres if membres is not None and membres >= 0 else None
+        fiche["mise_a_jour"] = _instant(d.get("mise_a_jour"))
+    return fiche
+
+
+def associations(q: str | None = None, coordination: str | None = None, qualite: str | None = None,
+                 page: int = 1, taille: int = 20) -> dict | None:
+    """Annuaire paginé {total, page, pages, resultats} ; None si l'API est absente sans copie.
+
+    Cache d'une heure (§ 6.1) pour la liste et ses filtres ; une recherche libre n'est pas mise en cache (ses mots
+    sont libres : elle rend None sans API). Lève ApiErreur(404) si la page demandée dépasse la dernière.
+    """
+    params = {"page": page, "taille": taille}
+    q = " ".join((q or "").split())[:100]
+    if len(q) >= 2:
+        params["q"] = q
+    if coordination:
+        params["coordination"] = coordination[:20]
+    if qualite in QUALITES:
+        params["qualite"] = qualite
+    brut = _lire("associations/", params=params, ttl=None if "q" in params else "associations")
+    if not isinstance(brut, dict):
+        return None
+    return {
+        "total": _entier(brut.get("total")) or 0,
+        "page": _entier(brut.get("page")) or 1,
+        "pages": _entier(brut.get("pages")) or 0,
+        "resultats": [a for a in (_association(x) for x in _liste(brut.get("resultats"))) if a],
+    }
+
+
+def association(slug: str) -> dict | None:
+    """Fiche d'une association ; None si l'API est absente sans copie. ApiErreur(404) si inconnue."""
+    brut = _lire(f"associations/{slug}/", ttl="associations")
+    return _association(brut, detail=True) if isinstance(brut, dict) else None
+
+
+def comptes_par_qualite(coordination: str | None = None) -> dict | None:
+    """Effectifs affichés sur les puces de l'annuaire : {"tout": n, "fondateur": n, …} ; None si un appel manque."""
+    comptes = {}
+    for qualite in (None, *QUALITES):
+        try:
+            reponse = associations(coordination=coordination, qualite=qualite, page=1, taille=1)
+        except ApiErreur:
+            reponse = None
+        if reponse is None:
+            return None
+        comptes[qualite or "tout"] = reponse["total"]
+    return comptes
+
+
 __all__ = [
     "ApiErreur", "config", "articles", "article", "galerie", "comite", "coordinations", "statistiques", "url_http",
+    "associations", "association", "comptes_par_qualite", "QUALITES",
     "CONFIG_DEFAUT", "NOM_COMPLET", "DEVISE", "SIEGE_STATUTAIRE",
 ]

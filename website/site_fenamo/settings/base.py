@@ -145,3 +145,23 @@ CONTACT_LIMITE_FENETRE = env.int("CONTACT_LIMITE_FENETRE", default=3600)  # seco
 # Clé de request.META portant l'IP du visiteur. REMOTE_ADDR convient sans proxy, ou si l'hébergeur y met l'IP réelle ;
 # derrière un proxy/CDN qui écrase l'en-tête, mettre par ex. HTTP_X_FORWARDED_FOR (jamais sinon : falsifiable).
 CONTACT_IP_HEADER = env("CONTACT_IP_HEADER", default="REMOTE_ADDR")
+
+# --- Vérification publique (S-03) : 20 vérifications par heure et par adresse IP, puis captcha local ---
+VERIFICATION_LIMITE_IP = env.int("VERIFICATION_LIMITE_IP", default=20)
+VERIFICATION_LIMITE_FENETRE = env.int("VERIFICATION_LIMITE_FENETRE", default=3600)  # secondes
+
+# --- Adhésion, suivi et paiement (S-04 à S-06) : limites par adresse IP, à la charge du site ---
+ADHESION_LIMITE_IP = env.int("ADHESION_LIMITE_IP", default=5)  # demandes envoyées par fenêtre
+ADHESION_LIMITE_DEPOTS_IP = env.int("ADHESION_LIMITE_DEPOTS_IP", default=40)  # pièces déposées par fenêtre
+SUIVI_LIMITE_IP = env.int("SUIVI_LIMITE_IP", default=20)  # consultations du suivi par fenêtre
+PAIEMENT_LIMITE_IP = env.int("PAIEMENT_LIMITE_IP", default=10)  # demandes de paiement par fenêtre
+FORMULAIRES_LIMITE_FENETRE = env.int("FORMULAIRES_LIMITE_FENETRE", default=3600)  # secondes
+# Pièces de l'adhésion (art. 9) : PDF, JPG ou PNG ; limites alignées sur celles de l'API (5 Mo par fichier, 12 Mo en tout)
+PIECES_TAILLE_MAX = env.int("PIECES_TAILLE_MAX_MO", default=5) * 1024 * 1024
+PIECES_TOTAL_MAX = env.int("PIECES_TOTAL_MAX_MO", default=12) * 1024 * 1024
+# Dossier de dépôt temporaire des pièces entre les étapes : vidé à l'envoi (succès ou erreur) et par la purge des dépôts abandonnés
+DEPOTS_DIR = Path(env("DEPOTS_DIR", default=str(VAR_DIR / "depots")))
+DEPOTS_DUREE_MAX = env.int("DEPOTS_DUREE_MAX", default=3600)  # secondes : au-delà, un dépôt abandonné est effacé
+# Délai de l'envoi d'une demande d'adhésion avec ses pièces (les lectures et autres dépôts gardent API_TIMEOUT)
+API_TIMEOUT_ADHESION = env.float("API_TIMEOUT_ADHESION", default=20)
+SESSION_COOKIE_AGE = 2 * 60 * 60  # la seule session du site garde la saisie de l'adhésion : 2 h au plus

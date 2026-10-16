@@ -1,0 +1,14 @@
+{% extends "pages/_interieure.html" %}
+{% load i18n static site_tags %}
+{% block fil %}<li><a href="{% url 'pages:adhesion' %}">{% translate "Adhérer" %}</a></li>{% endblock %}
+{% block fil_courant %}{% translate "Paiement" %}{% endblock %}
+{% block h1 %}{% translate "Paiement des frais d'adhésion" %}{% endblock %}
+{% block chapo %}<p class="chapo">{% translate "Le résultat vient de la FENAMO-RDC, qui reçoit la confirmation de l'opérateur : jamais de votre navigateur." %}</p>{% endblock %}
+{% block scripts %}<script src="{% static 'vendor/htmx.min.js' %}" defer></script>{% endblock %}
+{% block corps %}
+<div class="section">
+  <div class="enveloppe colonne">
+    {% include "partials/_paiement_etat.html" %}
+  </div>
+</div>
+{% endblock %}

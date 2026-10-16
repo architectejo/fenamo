@@ -1,0 +1,4 @@
+{% load i18n site_tags %}<div class="total-pieces" id="total-pieces"{% if oob %} hx-swap-oob="true"{% endif %}>
+  <p><span>{% translate "Total envoyé" %}</span><span><strong>{{ etat.total_pieces|taille_fr }}</strong> {% translate "sur 12 Mo" %}</span></p>
+  <progress class="progres" max="12582912" value="{{ etat.total_pieces }}" aria-label="{% translate 'Total des pièces envoyées sur 12 Mo' %}"></progress>
+</div>

@@ -1,0 +1,37 @@
+{% load i18n static site_tags %}{% if etat.cas == "attente" %}
+<section class="attente" id="paiement-etat" aria-labelledby="p-attente" aria-live="polite"
+         hx-get="{% url 'pages:paiement-attente' etat.reference %}" hx-trigger="every 10s" hx-swap="outerHTML">
+  <div class="attente-tete"><svg class="ic attente-roue" aria-hidden="true" focusable="false"><use href="{% static 'img/icons.svg' %}#i-loader-circle"></use></svg><h2 id="p-attente">{% translate "Confirmez sur votre téléphone" %}</h2></div>
+  <ol class="etapes-liste">
+    <li><span>{% translate "Un message de votre opérateur mobile money arrive sur le numéro que vous avez donné." %}</span></li>
+    <li><span>{% if etat.montant %}{% blocktranslate with montant=etat.montant|montant %}Vérifiez le montant : <strong>{{ montant }}</strong> pour FENAMO-RDC.{% endblocktranslate %}{% else %}{% translate "Vérifiez le montant demandé : il doit être celui annoncé sur ce site." %}{% endif %}</span></li>
+    <li><span>{% translate "Tapez votre code secret." %}</span></li>
+  </ol>
+  {% if etat.verification_impossible %}<p class="champ-erreur" role="status">{% icone "wifi-off" "petite" %}<span>{% translate "La vérification n'a pas pu se faire cette fois. Elle sera retentée automatiquement ; vous pouvez aussi actualiser." %}</span></p>{% endif %}
+  <p class="attente-delai">{% translate "La page se met à jour toutes les 10 secondes. Le paiement expire si vous ne confirmez pas à temps." %}</p>
+  <div class="boutons"><a class="bouton bouton--principal bouton--grand bouton--bloc-mobile" href="{% url 'pages:paiement-attente' etat.reference %}">{% icone "refresh-cw" %}<span>{% translate "Actualiser" %}</span></a><a class="bouton bouton--discret bouton--bloc-mobile" href="{% url 'pages:paiement' %}">{% translate "Changer de numéro" %}</a></div>
+</section>
+{% elif etat.cas == "reussi" %}
+<div class="formulaire accuse" id="paiement-etat">
+  <div class="alerte alerte--succes" role="status" tabindex="-1" data-focus-apres>{% icone "circle-check" %}<div><span class="alerte-titre">{% translate "Paiement reçu" %}</span><p>{% if etat.montant and etat.confirme_le %}{% blocktranslate with montant=etat.montant|montant jour=etat.confirme_le|date_fr heure=etat.confirme_le|heure_fr %}{{ montant }} payés le {{ jour }} à {{ heure }}.{% endblocktranslate %}{% elif etat.montant %}{% blocktranslate with montant=etat.montant|montant %}{{ montant }} payés.{% endblocktranslate %}{% else %}{% translate "Les frais sont payés." %}{% endif %}</p></div></div>
+  <p class="espace-haut-5 sans-marge">{% translate "Référence du paiement" %}</p>
+  <div class="reference"><span class="reference-valeur">{{ etat.reference }}</span><button type="button" class="bouton" data-copier-lien="{{ etat.reference }}" data-copier-fait="{% translate 'Référence copiée' %}">{% icone "copy" %}<span data-libelle>{% translate "Copier la référence" %}</span></button></div>
+  <div class="boutons espace-haut-5"><a class="bouton bouton--grand bouton--bloc-mobile" href="{% url 'pages:suivi' %}">{% translate "Suivre ma demande" %}</a></div>
+</div>
+{% elif etat.cas == "echoue" %}
+<div id="paiement-etat">
+  <div class="alerte alerte--danger" role="alert" tabindex="-1" data-focus-apres>{% icone "circle-x" %}<div><span class="alerte-titre">{% translate "Paiement non abouti" %}</span><p>{% translate "Le paiement a échoué ou le délai de confirmation est passé. Aucun montant n'a été débité." %}</p></div></div>
+  <p class="espace-haut-5">{% translate "Vérifiez que le téléphone est allumé, que le solde couvre le montant et les frais de l'opérateur, puis recommencez." %}</p>
+  <div class="boutons"><a class="bouton bouton--principal bouton--grand bouton--bloc-mobile" href="{% url 'pages:paiement' %}">{% icone "rotate-ccw" %}<span>{% translate "Réessayer le paiement" %}</span></a></div>
+</div>
+{% elif etat.cas == "exemple" %}
+<div id="paiement-etat">
+  <div class="alerte alerte--info" role="status">{% icone "info" %}<div><span class="alerte-titre">{% translate "Formulaire indisponible" %}</span><p>{% translate "Le site montre des données d'exemple : aucun paiement n'est possible. Rien n'est débité." %}</p></div></div>
+  {% include "partials/_contacts_config.html" %}
+</div>
+{% else %}
+<div id="paiement-etat">
+  <div class="alerte alerte--alerte" role="alert">{% icone "search-x" %}<div><span class="alerte-titre">{% translate "Paiement introuvable" %}</span><p>{% translate "Aucun paiement ne correspond à cette adresse. Lancez un paiement depuis la page de paiement des frais." %}</p></div></div>
+  <div class="boutons espace-haut-5"><a class="bouton bouton--principal bouton--grand bouton--bloc-mobile" href="{% url 'pages:paiement' %}">{% translate "Payer les frais" %}</a></div>
+</div>
+{% endif %}

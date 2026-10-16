@@ -44,6 +44,13 @@ Les langues proposées se règlent avec `ACTIVE_LANGUAGES` (le français est tou
 
 Panne : dernière copie servie avec le bandeau « Service ralenti ». Verrou (503 `statut: suspendu`) : même copie, sans renouvellement, bandeau « Plateforme momentanément fermée », aucun appel de données pendant le verrou (une sonde de `/api/v1/sante/` toutes les `API_SANTE_INTERVALLE` secondes). Détails : `web_app/docs/api/erreurs.md`.
 
+## Lot 3 : annuaire, vérification, adhésion, suivi, paiement (S-02 à S-06)
+
+- `/associations/` et `/associations/<slug>/` (cache 1 h), `/verifier/` et `/v/<jeton>/` (jamais de cache, `noindex`, 20 vérifications par heure et par IP puis captcha local), `/adhesion/` (3 étapes, session de 2 h), `/adhesion/suivi/` (POST seulement), `/adhesion/paiement/` et `/adhesion/paiement/<ref>/` (seulement si `paiement_en_ligne` est vrai dans `config/`).
+- Réglages `.env` : `VERIFICATION_LIMITE_IP`, `ADHESION_LIMITE_IP`, `SUIVI_LIMITE_IP`, `PAIEMENT_LIMITE_IP`, `PIECES_TAILLE_MAX_MO`, `PIECES_TOTAL_MAX_MO`, `DEPOTS_DIR`, `DEPOTS_DUREE_MAX`, `API_TIMEOUT_ADHESION` ; l'adresse IP lue est celle de `CONTACT_IP_HEADER`.
+- Pièces de l'adhésion : déposées dans `var/depots/` (nom aléatoire) entre les étapes, transmises à l'API puis effacées à l'envoi (succès ou erreur). **Cron conseillé** (toutes les heures) pour les dépôts abandonnés : `python manage.py purger_depots`.
+- La session du formulaire d'adhésion (`sessionid`, 2 h) utilise la base SQLite locale : `python manage.py migrate` est nécessaire.
+
 ## Traductions
 
 `python tools/extraire_messages.py` met à jour les cinq `django.po` depuis les gabarits (sans GNU gettext), puis `python tools/compile_mo.py`. Une langue n'est proposée que si la configuration de l'API l'active **et** si son `.po` est complet. Lingala : les lettres ɛ et ɔ demandent un sous-ensemble de police « latin étendu » le jour de l'activation.

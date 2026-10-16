@@ -1,0 +1,15 @@
+{% load i18n site_tags %}<label class="champ-libelle" for="d-antenne">{% translate "Antenne" %}</label>
+{% if etat.antennes %}
+<select id="d-antenne" name="antenne" required aria-describedby="d-antenne-aide{% if etat.erreurs.antenne %} d-antenne-err{% endif %}"{% if etat.erreurs.antenne %} aria-invalid="true"{% endif %}>
+  <option value="">{% translate "Choisir…" %}</option>
+  {% for a in etat.antennes %}<option value="{{ a.code }}"{% if a.code == etat.valeurs.antenne %} selected{% endif %}>{{ a.nom }}</option>{% endfor %}
+</select>
+<span class="champ-aide" id="d-antenne-aide">{% translate "Celle de la commune ou du territoire du siège." %}</span>
+{% elif etat.valeurs.coordination %}
+<select id="d-antenne" name="antenne" disabled aria-describedby="d-antenne-aide"><option value="">{% translate "Aucune antenne" %}</option></select>
+<span class="champ-aide" id="d-antenne-aide">{% translate "Cette coordination n'a pas encore d'antenne enregistrée : contactez la FENAMO-RDC." %}</span>
+{% else %}
+<select id="d-antenne" name="antenne" disabled aria-describedby="d-antenne-aide"><option value="">{% translate "Choisissez d'abord la coordination" %}</option></select>
+<span class="champ-aide" id="d-antenne-aide">{% translate "La liste des antennes apparaît après le choix de la coordination." %}</span>
+{% endif %}
+{% if etat.erreurs.antenne %}<span class="champ-erreur" id="d-antenne-err">{% icone "triangle-alert" "petite" %}<span>{{ etat.erreurs.antenne|join:" " }}</span></span>{% endif %}

@@ -22,6 +22,8 @@ def test_exemple_chaque_page_sans_appel_aux_points_de_donnees(client, api, chemi
     api.inactive()
     if "assemblee" in chemin:
         chemin = "/actualites/communique-d-exemple/"
+    if "alpha-motards" in chemin:
+        chemin = "/associations/association-d-exemple-1/"
     rep = client.get(chemin)
     html = rep.content.decode()
     assert rep.status_code == 200 and "Données d'exemple." in html and "noindex" in html

@@ -1,0 +1,42 @@
+{% extends "pages/_interieure.html" %}
+{% load i18n static site_tags %}
+{% block fil %}<li><a href="{% url 'pages:adhesion' %}">{% translate "Adhérer" %}</a></li>{% endblock %}
+{% block fil_courant %}{% translate "Payer les frais" %}{% endblock %}
+{% block h1 %}{% translate "Payer les frais d'adhésion" %}{% endblock %}
+{% block chapo %}<p class="chapo">{% translate "Par mobile money, depuis le téléphone qui paie." %}</p>{% endblock %}
+{% block corps %}
+<div class="section">
+  <div class="enveloppe grille-lecture">
+    <div>
+      {% if etat.cas == "exemple" or etat.cas == "suspendu" or etat.cas == "ferme" or etat.cas == "indisponible" and not etat.valeurs %}
+      <div class="alerte {% if etat.cas == 'exemple' or etat.cas == 'ferme' %}alerte--info{% else %}alerte--alerte{% endif %}" role="status" tabindex="-1" data-focus-apres>{% if etat.cas == "suspendu" %}{% icone "lock" %}{% elif etat.cas == "indisponible" %}{% icone "wifi-off" %}{% else %}{% icone "info" %}{% endif %}<div><span class="alerte-titre">{{ etat.alerte }}</span><p>{{ etat.detail }}</p>{% if etat.message_verrou %}<figure class="message-su"><p>{{ etat.message_verrou }}</p><figcaption class="message-su-auteur">{% translate "Message de la FENAMO-RDC" %}</figcaption></figure>{% endif %}</div></div>
+      {% if etat.cas == "ferme" %}
+      <div class="boutons espace-haut-5"><a class="bouton bouton--principal bouton--grand bouton--bloc-mobile" href="{% url 'pages:coordinations' %}">{% icone "map-pin" %}<span>{% translate "Trouver ma coordination" %}</span></a><a class="bouton bouton--grand bouton--bloc-mobile" href="{% url 'pages:suivi' %}">{% translate "Suivre ma demande" %}</a></div>
+      {% else %}{% include "partials/_contacts_config.html" %}{% endif %}
+      {% else %}
+      <form class="formulaire" action="{% url 'pages:paiement' %}" method="post" novalidate>
+        {% csrf_token %}
+        <h2>{% translate "Paiement par mobile money" %}</h2>
+        <p class="doux">{% translate "Vous confirmez sur votre téléphone avec votre code secret. La FENAMO-RDC ne vous demande jamais ce code." %}</p>
+        {% if etat.alerte %}<div class="alerte {% if etat.cas == 'deja_paye' %}alerte--info{% else %}alerte--danger{% endif %} espace-haut-4" role="alert" tabindex="-1" data-focus-apres>{% icone "triangle-alert" %}<div><span class="alerte-titre">{{ etat.alerte }}</span><p>{{ etat.detail }}</p></div></div>{% endif %}
+        <div class="champ espace-haut-5{% if etat.erreurs.reference %} champ--erreur{% endif %}"><label class="champ-libelle" for="p-ref">{% translate "Référence de la demande" %}</label><input class="champ-saisie champ-saisie--numero" id="p-ref" name="reference" value="{{ etat.valeurs.reference }}" maxlength="30" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ADH-7KQ2M9XHTP"{% if etat.erreurs.reference %} aria-invalid="true" aria-describedby="p-ref-err"{% endif %}>{% if etat.erreurs.reference %}<span class="champ-erreur" id="p-ref-err">{% icone "triangle-alert" "petite" %}<span>{{ etat.erreurs.reference|join:" " }}</span></span>{% endif %}</div>
+        <div class="champ{% if etat.erreurs.mail %} champ--erreur{% endif %}"><label class="champ-libelle" for="p-mail">{% translate "E-mail du demandeur" %}</label><input class="champ-saisie" id="p-mail" name="mail" type="email" value="{{ etat.valeurs.mail }}" maxlength="254" autocomplete="email" aria-describedby="p-mail-aide{% if etat.erreurs.mail %} p-mail-err{% endif %}"{% if etat.erreurs.mail %} aria-invalid="true"{% endif %}><span class="champ-aide" id="p-mail-aide">{% translate "Celui donné lors du dépôt de la demande." %}</span>{% if etat.erreurs.mail %}<span class="champ-erreur" id="p-mail-err">{% icone "triangle-alert" "petite" %}<span>{{ etat.erreurs.mail|join:" " }}</span></span>{% endif %}</div>
+        <div class="champ{% if etat.erreurs.telephone %} champ--erreur{% endif %}"><label class="champ-libelle" for="p-tel">{% translate "Numéro mobile money" %}</label><div class="champ-prefixe"><span>+243</span><input class="champ-saisie" id="p-tel" name="telephone" type="tel" inputmode="tel" autocomplete="tel-national" value="{{ etat.valeurs.telephone }}" maxlength="30" aria-describedby="p-tel-aide{% if etat.erreurs.telephone %} p-tel-err{% endif %}"{% if etat.erreurs.telephone %} aria-invalid="true"{% endif %}></div><span class="champ-aide" id="p-tel-aide">{% translate "Le numéro qui paie, 9 chiffres." %}</span>{% if etat.erreurs.telephone %}<span class="champ-erreur" id="p-tel-err">{% icone "triangle-alert" "petite" %}<span>{{ etat.erreurs.telephone|join:" " }}</span></span>{% endif %}</div>
+        <div class="formulaire-pied"><button class="bouton bouton--principal bouton--grand bouton--bloc" type="submit">{% icone "wallet" %}<span>{% blocktranslate with montant=etat.montant|montant %}Payer {{ montant }}{% endblocktranslate %}</span></button></div>
+      </form>
+      {% endif %}
+    </div>
+    {% if config.frais and etat.cas != "exemple" and etat.cas != "ferme" %}
+    <aside class="encart" aria-labelledby="p-montant">
+      <h2 class="h-moyen" id="p-montant">{% translate "Montant" %}</h2>
+      <dl class="facture espace-haut-3">
+        <div><dt>{% translate "Frais d'enregistrement" %}</dt><dd>{{ config.frais.enregistrement|montant }}</dd></div>
+        <div><dt>{% translate "Frais d'adhésion" %}</dt><dd>{{ config.frais.adhesion|montant }}</dd></div>
+        <div class="facture-total"><dt>{% translate "Total" %}</dt><dd>{{ config.frais.total|montant }}</dd></div>
+      </dl>
+      <p class="facture-source">{% translate "Montants fixés par le comité national" %}{% if config.frais.date_effet %}{% blocktranslate with jour=config.frais.date_effet|date_fr %}, en vigueur depuis le {{ jour }}.{% endblocktranslate %}{% else %}.{% endif %} {% translate "Les frais de l'opérateur s'ajoutent." %}</p>
+    </aside>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

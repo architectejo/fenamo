@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views
+from . import views, views_adhesion, views_associations, views_verification
 
 app_name = "pages"
 
@@ -15,8 +15,16 @@ urlpatterns = [
     path("actualites/<slug:slug>/", views.article, name="article"),
     path("galerie/", views.galerie, name="galerie"),
     path("contact/", views.contact, name="contact"),
-    path("adhesion/", views.adhesion, name="adhesion"),
-    path("verifier/", views.verifier, name="verifier"),
+    path("associations/", views_associations.associations, name="associations"),
+    path("associations/<slug:slug>/", views_associations.association, name="association"),
+    path("adhesion/", views_adhesion.adhesion, name="adhesion"),
+    path("adhesion/antennes/", views_adhesion.adhesion_antennes, name="adhesion-antennes"),
+    path("adhesion/piece/<slug:cle>/", views_adhesion.adhesion_piece, name="adhesion-piece"),
+    path("adhesion/suivi/", views_adhesion.suivi, name="suivi"),
+    path("adhesion/paiement/", views_adhesion.paiement, name="paiement"),
+    path("adhesion/paiement/<slug:reference>/", views_adhesion.paiement_attente, name="paiement-attente"),
+    path("verifier/", views_verification.verifier, name="verifier"),
+    path("v/<slug:jeton>/", views_verification.qr, name="verifier-qr"),
     path("mentions-legales/", views.mentions_legales, name="mentions-legales"),
     path("confidentialite/", views.confidentialite, name="confidentialite"),
     path("telecharger/<slug:type_>/<slug:slug>/", views.telecharger, name="telecharger"),

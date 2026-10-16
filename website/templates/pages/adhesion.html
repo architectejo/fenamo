@@ -1,10 +1,39 @@
 {% extends "pages/_interieure.html" %}
 {% load i18n static site_tags %}
-{% block fil %}<li><a href="{% url 'pages:a-propos' %}">{% translate "La FENAMO-RDC" %}</a></li>{% endblock %}
-{% block fil_courant %}{% translate "Adhérer à la fédération" %}{% endblock %}
+{% block fil %}<li><a href="{% url 'pages:associations' %}">{% translate "Associations membres" %}</a></li>{% endblock %}
+{% block fil_courant %}{% translate "Adhérer" %}{% endblock %}
 {% block h1 %}{% translate "Adhérer à la fédération" %}{% endblock %}
-{% block chapo %}<p class="chapo">{% translate "L'adhésion est libre et garantie par le règlement d'ordre intérieur (article 9 de la charte). La fédération réunit des associations, pas des personnes isolées." %}</p>{% endblock %}
+{% block chapo %}<p class="chapo">{% translate "Une association de motocyclistes taximen ou de propriétaires d'engins dépose sa demande en ligne, avec les pièces de l'article 9 de la charte. La fédération réunit des associations, pas des personnes isolées." %}</p>
+{% include "partials/_sousnav_associations.html" with actif="adhesion" %}{% endblock %}
+{% block scripts %}<script src="{% static 'vendor/htmx.min.js' %}" defer></script><script src="{% static 'js/adhesion.js' %}" defer></script>{% endblock %}
 {% block corps %}
+<div class="section">
+  <div class="enveloppe grille-lecture">
+    <div>
+      <div id="adhesion-zone" aria-live="polite">{% include "partials/_adhesion_formulaire.html" %}</div>
+    </div>
+    <aside class="encart" aria-labelledby="avant-titre">
+      <h2 class="h-moyen" id="avant-titre">{% translate "À préparer" %}</h2>
+      <ul class="coches espace-haut-3">
+        <li>{% icone "file-text" %}<span>{% translate "Les statuts notariés avec l'accusé F92, ou l'arrêté ministériel d'autorisation." %}</span></li>
+        <li>{% icone "file-text" %}<span>{% translate "Le certificat d'enregistrement ou l'agrément du ministère des Transports." %}</span></li>
+        <li>{% icone "map-pin" %}<span>{% translate "L'adresse du siège de l'association." %}</span></li>
+        <li>{% icone "wallet" %}<span>{% translate "Les frais d'enregistrement et d'adhésion." %}</span></li>
+      </ul>
+      {% if config.frais %}
+      <dl class="facture espace-haut-5">
+        <div><dt>{% translate "Frais d'enregistrement" %}</dt><dd>{{ config.frais.enregistrement|montant }}</dd></div>
+        <div><dt>{% translate "Frais d'adhésion" %}</dt><dd>{{ config.frais.adhesion|montant }}</dd></div>
+        <div class="facture-total"><dt>{% translate "Total" %}</dt><dd>{{ config.frais.total|montant }}</dd></div>
+      </dl>
+      <p class="facture-source">{% translate "Montants fixés par le comité national" %}{% if config.frais.date_effet %}{% blocktranslate with jour=config.frais.date_effet|date_fr %}, en vigueur depuis le {{ jour }}.{% endblocktranslate %}{% else %}.{% endif %}</p>
+      {% else %}
+      <p class="espace-haut-4">{% translate "Le montant des frais est fixé par le règlement administratif du comité national. Renseignez-vous auprès de la FENAMO-RDC pour connaître le montant en vigueur." %}</p>
+      {% endif %}
+      <p class="petit espace-haut-4">{% translate "Déjà déposée ?" %} <a href="{% url 'pages:suivi' %}">{% translate "Suivre une demande" %}</a></p>
+    </aside>
+  </div>
+</div>
 <div class="section">
   <div class="enveloppe grille-lecture">
     <div class="texte-long">
@@ -16,17 +45,10 @@
         <li>{% translate "Posséder une adresse du siège social ou administratif de l'association." %}</li>
         <li>{% translate "Payer les frais d'enregistrement et d'adhésion fixés par le règlement administratif du comité national de la fédération." %}</li>
       </ol>
-      <h2 id="frais">{% translate "Les frais" %}</h2>
-      <p>{% translate "Le montant des frais d'enregistrement et d'adhésion n'est pas fixé par la charte : il l'est par le règlement administratif du comité national. Renseignez-vous auprès de la FENAMO-RDC pour connaître le montant en vigueur." %}</p>
       <h2 id="suite">{% translate "Après l'adhésion" %}</h2>
       <p>{% translate "L'association membre s'engage notamment à payer ses cotisations, à participer aux travaux et réunions de la fédération et à délivrer les cartes de membre à ses membres (article 11). Ses membres jouissent des avantages décidés par le comité exécutif national (article 12)." %}</p>
+      <p><a class="bouton" href="{% url 'pages:documents' %}">{% icone "file-down" %}<span>{% translate "Charte et formulaires" %}</span></a></p>
     </div>
-    <aside class="encart" aria-labelledby="demande-titre">
-      <h2 class="h-moyen" id="demande-titre">{% translate "Déposer une demande" %}</h2>
-      <div class="alerte alerte--info espace-haut-3">{% icone "info" %}<div><p>{% translate "Le dépôt de la demande en ligne n'est pas encore ouvert. Pour déposer votre demande, contactez la FENAMO-RDC." %}</p></div></div>
-      <a class="bouton bouton--principal bouton--grand bouton--bloc espace-haut-4" href="{% url 'pages:contact' %}">{% translate "Contacter la FENAMO-RDC" %}</a>
-      <a class="bouton bouton--bloc espace-haut-2" href="{% url 'pages:documents' %}">{% icone "file-down" %}<span>{% translate "Charte et formulaires" %}</span></a>
-    </aside>
   </div>
 </div>
 {% endblock %}
