@@ -1,7 +1,7 @@
 {% load i18n design %}{% comment %}
 Zone des résultats de la liste des membres (maquette liste-membres.html) : tableau devenu cartes sous 576 px, pagination de 25 lignes.
 Servie seule par la vue (membreListe) pour une requête HTMX, et incluse dans la page complète : une seule source de HTML.
-Contexte : page_obj, filtres (q, etat, qualite, antenne, association), filtres_actifs, choix, peut_valider, avec_nommage (sur chaque membre : role_nomme, nommable, raison_non_nommable ; bouton « Nommer » de la ligne, F-02).
+Contexte : page_obj, filtres (q, etat, qualite, antenne, association), filtres_actifs, choix, peut_valider, avec_cartes (F-27 : première colonne de choix ; sur chaque membre carte_delivrable, carte_motif), avec_nommage (sur chaque membre : role_nomme, nommable, raison_non_nommable ; bouton « Nommer » de la ligne, F-02).
 Les puces, la recherche et les filtres sont dans le formulaire #filtres-liste (page membre-list.html), hors de cette zone ; la pagination garde les filtres ({% querystring %}).
 Cette zone n'est pas une région vivante : le résumé annoncé est #liste-resume (copie hors bande dans la réponse).
 {% endcomment %}
@@ -19,6 +19,7 @@ Cette zone n'est pas une région vivante : le résumé annoncé est #liste-resum
     <caption class="lecteur">{% translate "Liste des membres" %}</caption>
     <thead>
       <tr>
+        {% if avec_cartes %}<th scope="col" class="col-choix">{% icone "id-card" %}<span class="lecteur">{% translate "Choisir pour l'impression des cartes" %}</span></th>{% endif %}
         <th scope="col">{% translate "Membre" %}</th>
         <th scope="col">{% translate "Antenne" %}</th>
         <th scope="col">{% translate "Association membre" %}</th>
@@ -31,6 +32,7 @@ Cette zone n'est pas une région vivante : le résumé annoncé est #liste-resum
       {% for membre in page_obj %}
       {% with code=membre|etat_membre %}
       <tr>
+        {% if avec_cartes %}<td data-role="choix">{% include "components/_choix_carte.html" with membre=membre disponible=membre.carte_delivrable raison=membre.carte_motif %}</td>{% endif %}
         <td data-role="titre"><div class="cellule-personne">{% avatar membre.nom membre.photo 40 %}<div><a class="lien-ligne" href="{% url 'membre-view' membre.id %}">{{ membre.nom }}</a>{% if membre.numero_carte_de_membre %}<span class="meta ident">{{ membre.numero_carte_de_membre }}</span>{% endif %}{% if avec_nommage and membre.role_nomme %}<span class="meta">{% include "components/_badge_role.html" with code=membre.role_nomme libelle=membre.role_nomme_libelle %}</span>{% endif %}{% if code == "renvoye" and membre.motif_renvoi %}<span class="meta">{% icone "undo-2" "ic--petite" %}{{ membre.motif_renvoi|truncatechars:60 }}</span>{% endif %}</div></div></td>
         <td data-libelle="{% translate 'Antenne' %}" class="sans-coupure-large">{{ membre.antenne.nom|default:"—" }}</td>
         <td data-libelle="{% translate 'Association membre' %}">{% if membre.structure %}{{ membre.structure.sigle|default:membre.structure.nom }}{% else %}—{% endif %}</td>

@@ -251,3 +251,10 @@ def date_heure_fr(valeur):
     if timezone.is_aware(valeur):
         valeur = timezone.localtime(valeur)
     return format_html('{} {} {}&nbsp;h&nbsp;{}', valeur.strftime('%d/%m/%Y'), _('à'), valeur.strftime('%H'), valeur.strftime('%M'))
+
+
+@register.filter
+def emplacements(cartes, total=8):
+    """Planche de cartes (F-27) : complète la liste avec ``None`` jusqu'à ``total`` (emplacements libres ; le gabarit les dessine)."""
+    liste = list(cartes or [])
+    return liste + [None] * max(int(total) - len(liste), 0)

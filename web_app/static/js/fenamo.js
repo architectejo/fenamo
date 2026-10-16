@@ -68,6 +68,71 @@
       };
     });
 
+    // Sélection des cartes de membre à imprimer (F-27) : [{mbr, nom}] gardée dans sessionStorage, 8 au plus (une page A4).
+    // Les cases de la liste (input[name=m][form=form-cartes]) sont réappliquées après chaque rechargement HTMX de la liste.
+    Alpine.data('selectionCartes', function () {
+      var CLE = 'fenamo.cartes', MAX = 8, SEL = 'input[name="m"][form="form-cartes"]';
+      var lire = function () {
+        try {
+          var l = JSON.parse(sessionStorage.getItem(CLE) || '[]');
+          return Array.isArray(l) ? l.filter(function (c) { return c && typeof c.mbr === 'string' && /^MBR\d+$/.test(c.mbr) && typeof c.nom === 'string'; }).slice(0, MAX) : [];
+        } catch (e) { return []; }
+      };
+      return {
+        choisis: [], textes: {}, sprite: '',
+        get n() { return this.choisis.length; },
+        get complet() { return this.choisis.length >= MAX; },
+        get titre() { return ((this.n > 1 ? this.textes.plus : this.textes.un) || '').replace('{n}', this.n); },
+        get aide() {
+          if (this.complet) { return this.textes.complet; }
+          var libres = MAX - this.n;
+          return ((libres > 1 ? this.textes.librePlus : this.textes.libreUn) || '').replace('{n}', libres);
+        },
+        init: function () {
+          var d = this.$root.dataset, moi = this;
+          this.sprite = d.sprite || '';
+          this.textes = { un: d.tUn, plus: d.tPlus, libreUn: d.tLibreUn, librePlus: d.tLibrePlus, complet: d.tComplet, bulle: d.tBulle, detail: d.tBulleDetail, retirer: d.tRetirer };
+          this.choisis = lire();
+          document.addEventListener('change', function (e) {
+            if (e.target.matches && e.target.matches(SEL)) { moi.basculer(e.target); }
+          });
+          document.addEventListener('htmx:afterSettle', function () { moi.appliquer(); });
+          // Case désactivée parce que la page est pleine : un appui explique pourquoi (pas pour « carte indisponible »)
+          document.addEventListener('click', function (e) {
+            var l = e.target.closest && e.target.closest('.choix-carte');
+            var c = l && l.querySelector('input');
+            if (c && c.disabled && !c.hasAttribute('data-indisponible') && moi.complet && D) {
+              D.bulle({ message: moi.textes.bulle, detail: moi.textes.detail, niveau: 'alerte' });
+            }
+          });
+          this.appliquer();
+        },
+        basculer: function (c) {
+          var reste = this.choisis.filter(function (x) { return x.mbr !== c.value; });
+          if (c.checked && reste.length < MAX) { reste.push({ mbr: c.value, nom: c.getAttribute('data-nom') || c.value }); }
+          this.choisis = reste;
+          this.appliquer();
+        },
+        appliquer: function () {
+          var ids = this.choisis.map(function (x) { return x.mbr; }), complet = this.complet, bulle = this.textes.bulle || '';
+          document.querySelectorAll(SEL).forEach(function (c) {
+            c.checked = ids.indexOf(c.value) !== -1;
+            c.disabled = !c.checked && complet;
+            var l = c.closest('label');
+            if (l) { l.title = c.disabled ? bulle : ''; }
+          });
+          try { sessionStorage.setItem(CLE, JSON.stringify(this.choisis)); } catch (e) { /* stockage refusé : la sélection vit le temps de la page */ }
+        },
+        retirer: function (mbr) { this.choisis = this.choisis.filter(function (x) { return x.mbr !== mbr; }); this.appliquer(); },
+        vider: function () { this.choisis = []; this.appliquer(); },
+        ouvrir: function () {
+          if (!this.n) { return; }
+          var q = this.choisis.map(function (x) { return 'm=' + encodeURIComponent(x.mbr); }).join('&');
+          window.location.href = this.$root.getAttribute('action') + '?' + q;
+        }
+      };
+    });
+
     // Onglets accessibles (rôle tablist) ; l'onglet actif peut venir de l'ancre de l'adresse
     Alpine.data('onglets', function (defaut) {
       return {
@@ -89,6 +154,20 @@
         }
       };
     });
+  });
+
+  /* ------------------------------------------------------------------ Aperçu des cartes (F-27) : impression, verso, sélection vidée après impression */
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('[data-imprimer]')) { window.print(); }
+  });
+  document.addEventListener('change', function (e) {
+    var c = e.target.closest ? e.target.closest('[data-verso-bascule]') : null;
+    var bloc = document.querySelector('[data-verso-bloc]');
+    if (c && bloc) { bloc.hidden = !c.checked; }
+  });
+  window.addEventListener('afterprint', function () {
+    if (!document.querySelector('[data-verso-bloc]')) { return; }
+    try { sessionStorage.removeItem('fenamo.cartes'); } catch (e) { /* stockage indisponible : rien à vider */ }
   });
 
   /* ------------------------------------------------------------------ Bulles : messages Django du rendu complet */

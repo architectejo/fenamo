@@ -1,0 +1,117 @@
+"""F-27 : rendu des gabarits de cartes (liste avec cases de choix, barre de sélection, aperçu A4, carte)."""
+import re
+from pathlib import Path
+
+from django.urls import reverse
+
+from tests.conftest import forcer_etat
+from tests.test_F27_cartes import _membres, dossiers, monde  # noqa: F401  (fixtures)
+from tests.test_plan_url import hachage_rapide, jeu  # noqa: F401
+
+RACINE = Path(__file__).resolve().parent.parent
+GABARITS = [
+    RACINE / 'templates/components' / n for n in
+    ('_carte_imprimable.html', '_planche_cartes.html', '_reperes_coupe.html', '_choix_carte.html', '_selection_cartes.html')
+] + [RACINE / 'coptapp/templates/coptapp/cartes/apercu.html']
+
+
+def _liste(client, **extra):
+    return client.get(reverse('liste-membre'), **extra).content.decode()
+
+
+def _apercu(client, membres):
+    return client.get(reverse('cartes-apercu'), {'m': [m.identifiant_mbr for m in membres]})
+
+
+# ---------------------------------------------------------------- liste des membres
+
+def test_F27_rendu_case_visible_seulement_pour_vn_pr_su(client, monde):
+    for cle in ('VN', 'PR'):
+        client.force_login(monde['comptes'][cle])
+        html = _liste(client)
+        assert 'data-role="choix"' in html and 'class="col-choix"' in html and 'name="m"' in html, cle
+    client.force_login(monde['compte'])
+    assert 'data-role="choix"' in _liste(client)
+    for cle in ('VP', 'VA', 'AT', 'VI'):
+        client.force_login(monde['comptes'][cle])
+        html = _liste(client)
+        assert 'data-role="choix"' not in html and 'col-choix' not in html and 'form-cartes' not in html, cle
+
+
+def test_F27_rendu_case_desactivee_avec_motif_si_non_eligible(client, monde):
+    client.force_login(monde['comptes']['PR'])
+    membre = _membres(monde, 1)[0]
+    forcer_etat(membre, 'saisi')
+    html = _liste(client)
+    assert 'disabled data-indisponible' in html
+    assert html.count('Carte indisponible : membre non actif') >= 1 and 'Carte indisponible : Carte indisponible' not in html
+    # le membre éligible garde sa case active, avec sa valeur MBR et son nom
+    assert f'value="{monde["membre"].identifiant_mbr}"' in html and 'form="form-cartes"' in html
+
+
+def test_F27_rendu_barre_de_selection_hors_de_la_zone_rafraichie(client, monde):
+    client.force_login(monde['comptes']['PR'])
+    html = _liste(client)
+    assert html.index('id="form-cartes"') > html.index('id="liste-zone"')
+    assert 'x-data="selectionCartes"' in html and 'method="get"' in html
+    assert reverse('cartes-apercu') in html and 'Imprimer les cartes' in html
+    fragment = _liste(client, HTTP_HX_REQUEST='true')
+    assert 'id="form-cartes"' not in fragment and 'data-role="choix"' in fragment
+
+
+def test_F27_composant_alpine_et_aucune_dependance_nouvelle():
+    js = (RACINE / 'static/js/fenamo.js').read_text(encoding='utf-8')
+    assert "Alpine.data('selectionCartes'" in js and 'sessionStorage' in js and 'htmx:afterSettle' in js
+    assert not re.search(r'https?://', js)
+
+
+# ---------------------------------------------------------------- aperçu A4
+
+def test_F27_rendu_planche_de_huit_cartes_avec_qr(client, monde):
+    client.force_login(monde['comptes']['VN'])
+    membres = _membres(monde, 8)
+    reponse = _apercu(client, membres)
+    html = reponse.content.decode()
+    assert reponse.status_code == 200
+    assert len(re.findall(r'<article class="carte-imp"', html)) == 8
+    assert html.count('class="planche-libre"') == 0
+    assert html.count('<div class="carte-imp-qr"><svg') == 8
+    assert html.count('class="planche-reperes"') == 2
+    assert 'data-imprimer' in html and 'Imprimer' in html
+    for m in membres:
+        assert m.identifiant_mbr in html  # l'identifiant n'est plus perdu (clé « identifiant »)
+    assert 'class="carte-imp-verifier"' in html  # planche du verso présente, masquée par défaut
+    assert re.search(r'<section class="apercu-verso" data-verso-bloc hidden>', html)
+
+
+def test_F27_rendu_emplacements_libres_et_alerte_sans_photo(client, monde):
+    client.force_login(monde['comptes']['VN'])
+    membres = _membres(monde, 3)
+    html = _apercu(client, membres).content.decode()
+    assert len(re.findall(r'<article class="carte-imp"', html)) == 3
+    assert html.count('class="planche-libre"') == 10  # 5 par planche, recto et verso
+    assert 'alerte--alerte' in html and '3 cartes sans photo' in html
+    assert membres[0].nom in html and 'Photo' in html and 'carte-imp-photo--vide' in html
+
+
+def test_F27_rendu_sans_association_ni_logo(client, monde):
+    client.force_login(monde['comptes']['VN'])
+    membre = monde['membre']
+    type(membre).objects.filter(pk=membre.pk).update(structure=None)
+    html = _apercu(client, [membre]).content.decode()
+    assert 'carte-imp-asso' not in html and membre.identifiant_mbr in html
+
+
+def test_F27_rendu_deux_colonnes_quatre_rangees_et_impression_dans_app_css():
+    css = (RACINE / 'static/css/app.css').read_text(encoding='utf-8')
+    assert 'grid-template-columns: repeat(2, var(--carte-largeur)); grid-template-rows: repeat(4, var(--carte-hauteur))' in css
+    assert '@page planche { size: A4 portrait; margin: 0; }' in css and '@media print' in css
+    assert '.apercu-zoom' not in css
+
+
+def test_F27_rendu_aucun_safe_ni_cdn_dans_les_gabarits_de_cartes():
+    for fichier in GABARITS + [RACINE / 'coptapp/templates/coptapp/membres/partials/_liste.html']:
+        texte = fichier.read_text(encoding='utf-8')
+        assert '|safe' not in texte and 'autoescape off' not in texte, fichier.name
+        assert not re.search(r'https?://', texte), fichier.name
+        assert 'carte.ident ' not in texte and 'carte.ident}' not in texte, fichier.name
