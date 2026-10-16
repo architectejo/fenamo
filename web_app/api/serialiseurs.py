@@ -157,7 +157,16 @@ def element_galerie(request, g, slug_article):
 
 # ---------------------------------------------------------------- config, comité, géographie, statistiques
 
-def config(request, cfg, telephones, partenaires, documents, derniere_maj):
+def frais(enregistrement, adhesion):
+    """Frais d'adhésion en vigueur (F-66) : {enregistrement, adhesion, devise, date_effet} ou None tant qu'un des deux montants n'est pas fixé.
+    ``date_effet`` est la plus récente des deux dates d'effet (à partir de laquelle ces deux montants s'appliquent ensemble)."""
+    if enregistrement is None or adhesion is None:
+        return None
+    return {'enregistrement': enregistrement.montant_cdf, 'adhesion': adhesion.montant_cdf, 'devise': 'CDF',
+            'date_effet': date_seule(max(enregistrement.date_effet, adhesion.date_effet))}
+
+
+def config(request, cfg, telephones, partenaires, documents, derniere_maj, frais_en_vigueur=None):
     application = None
     if cfg.apk and cfg.apk.name and cfg.apk_version:
         application = {'version': cfg.apk_version, 'url': url_fichier(request, cfg.apk.name), 'taille': taille_fichier(cfg.apk),
@@ -177,6 +186,7 @@ def config(request, cfg, telephones, partenaires, documents, derniere_maj):
         'partenaires': [{'nom': p.nom, 'lien': lien_web(p.lien), 'logo': image(request, p.logo)} for p in partenaires],
         'langues_actives': cfg.langues(),
         'paiement_en_ligne': bool(cfg.paiement_en_ligne_actif),
+        'frais': frais_en_vigueur,
         'documents': [{'titre': d.titre, 'type': d.type, 'url': url_fichier(request, d.fichier.name), 'taille': taille_fichier(d.fichier),
                        'date': date_seule(d.date)} for d in documents],
         'application': application,

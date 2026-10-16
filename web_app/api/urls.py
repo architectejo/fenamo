@@ -1,7 +1,7 @@
 """API `/api/v1/` : santé, puis points d'accès du site public sous `site/` (clé du site obligatoire)."""
 from django.urls import path, re_path
 
-from api import views, views_depots, views_site, views_verification
+from api import views, views_depots, views_paiement, views_site, views_verification
 
 app_name = 'api'
 
@@ -21,6 +21,9 @@ urlpatterns = [
     re_path(r'^site/verifier/engin/(?P<x>[A-Za-z0-9_-]{1,64})/$', views_verification.engin, name='site-verifier-engin'),
     path('site/adhesion/', views_depots.adhesion, name='site-adhesion'),
     path('site/adhesion/suivi/', views_depots.suivi, name='site-adhesion-suivi'),
+    path('site/paiement/', views_paiement.paiement, name='site-paiement'),
+    re_path(r'^site/paiement/(?P<reference>[A-Za-z0-9-]{1,40})/$', views_paiement.paiement_statut, name='site-paiement-statut'),
+    path('paiement/flexpaie/rappel/', views_paiement.rappel_flexpaie, name='paiement-flexpaie-rappel'),  # rappel du fournisseur : hors /site/, signé
     path('site/contact/', views_site.contact, name='site-contact'),
     re_path(r'^site/(?P<reste>.*)$', views_site.inconnu, name='site-inconnu'),  # 404 JSON, après la clé
 ]

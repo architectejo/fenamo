@@ -2,7 +2,7 @@
 
 Référence : cahier des charges application web § 2.4 et F-60 à F-64 ; cahier des charges du site § 6. Erreurs communes : `erreurs.md`.
 Exemples de réponses (conformes, utilisés par les tests du site) : `website/tests/fixtures/api_site_*.json`.
-Livrés : lectures du lot 2a, dépôt de contact, annuaire des associations, vérification publique, demande d'adhésion et suivi (lot 3, A1 à A3). Les routes inconnues sous `/api/v1/site/` répondent 404 JSON.
+Livrés : lectures du lot 2a, dépôt de contact, annuaire des associations, vérification publique, demande d'adhésion, suivi et paiement des frais (lot 3, A1 à A4). Les routes inconnues sous `/api/v1/site/` répondent 404 JSON.
 
 ## Règles communes
 
@@ -36,9 +36,9 @@ Livrés : lectures du lot 2a, dépôt de contact, annuaire des associations, vé
 
 Toujours disponible, avec `donnees_reelles` (booléen). **Faux** : réponse minimale `{"nom": "FENAMO-RDC", "devise": "Unité, Discipline et Progrès", "langues_actives": ["fr"], "donnees_reelles": false}` (aucune donnée saisie dans l'application web, sauf les langues activées). **Vrai** : réponse complète ci-dessous, plus `"donnees_reelles": true`. Fixture du site : `website/tests/fixtures/api_site_inactif.json`.
 
-`{nom, nom_complet, devise, message_accueil, logo, image_fond, siege, email, telephones[{libelle, numero}], reseaux{facebook, x, youtube, instagram, linkedin}, partenaires[{nom, lien, logo}], langues_actives, paiement_en_ligne, documents[{titre, type, url, taille, date}], application{version, url, taille, date, notice} | null, mise_a_jour}`
+`{nom, nom_complet, devise, message_accueil, logo, image_fond, siege, email, telephones[{libelle, numero}], reseaux{facebook, x, youtube, instagram, linkedin}, partenaires[{nom, lien, logo}], langues_actives, paiement_en_ligne, frais{enregistrement, adhesion, devise, date_effet} | null, documents[{titre, type, url, taille, date}], application{version, url, taille, date, notice} | null, mise_a_jour}`
 
-`nom` vaut toujours « FENAMO-RDC ». `reseaux` et `lien` : seulement des adresses http(s), sinon `null`. `application` est `null` sans APK ou sans version. `taille` en octets. `mise_a_jour` : dernière modification d'un article publié (`null` s'il n'y en a pas). Le téléphone et l'e-mail ici sont ceux de l'association, saisis dans la configuration du site.
+`frais` (ajouté au lot 3, compatible v1) : montants en vigueur des frais d'enregistrement et d'adhésion (F-66, entiers en francs congolais, `devise` = `CDF`) ; `date_effet` est la plus récente des deux dates d'effet ; `null` tant qu'un des deux montants n'est pas fixé ou pas encore en vigueur. Le site additionne les deux pour afficher le total à payer ; le serveur calcule de toute façon le montant réel. `nom` vaut toujours « FENAMO-RDC ». `reseaux` et `lien` : seulement des adresses http(s), sinon `null`. `application` est `null` sans APK ou sans version. `taille` en octets. `mise_a_jour` : dernière modification d'un article publié (`null` s'il n'y en a pas). Le téléphone et l'e-mail ici sont ceux de l'association, saisis dans la configuration du site.
 
 ### `articles/`
 
@@ -126,6 +126,33 @@ Corps JSON (objet, 2 000 octets au plus) ou formulaire encodé : `{reference, ma
 - **404** `{"detail": "Introuvable."}` strictement identique pour une référence inconnue et pour un e-mail qui ne correspond pas (comparaison à temps constant, casse ignorée) ; une demande supprimée ou saisie dans l'application est introuvable aussi (`api_site_adhesion_suivi_introuvable.json`).
 - **429** : 10 essais par heure et par référence (`api_site_adhesion_suivi_limite.json`). **Écart voulu avec l'ordre général** : cette limite est comptée **avant** la recherche (donc avant le 404), sinon elle ne freinerait pas les essais d'adresses e-mail sur une référence existante ; elle ne révèle rien (elle compte la valeur reçue, qu'elle existe ou non). Un tiers peut donc bloquer la consultation d'une référence pendant une heure s'il la connaît : le demandeur est informé par e-mail à chaque décision.
 - 400 `{"champ": ["message"]}` (champ absent ou qui n'est pas un texte) ; 413 au-delà de 2 000 octets.
+
+## Paiement des frais (lot 3, S-06, F-65, F-66)
+
+### `POST paiement/`
+
+Ordre : verrou 503, clé 401, débit 429, méthode 405, données réelles 403 `inactif`, **F-65 éteint : 403 `{"statut": "paiement_inactif", "detail": "Le paiement en ligne est désactivé."}`** (avant la lecture du corps ; `config/` donne `paiement_en_ligne`), corps 413 et 400, limite par référence 429, introuvable 404, conflits. Corps JSON (objet, 2 000 octets au plus) ou formulaire encodé : `{reference_adhesion, mail, telephone}` (textes obligatoires). **Aucun montant n'est lu dans la requête** : le serveur le calcule (`enregistrement` + `adhesion` en vigueur, F-66). Champs inconnus ignorés.
+
+- **202** `{"statut": "en_attente", "reference": "PAY-…", "montant": 50000, "devise": "CDF", "detail": "…"}` : la demande est partie vers l'opérateur (mobile money) ; le client confirme sur son téléphone. `reference` (aléatoire) sert à suivre le paiement. Fixture : `api_site_paiement_en_attente.json`. Refus F-65 : `api_site_paiement_inactif.json`.
+- **400** `{"champ": ["message"]}` (`api_site_paiement_invalide.json`) ; **413** au-delà de 2 000 octets.
+- **404** `{"detail": "Introuvable."}` identique pour une référence d'adhésion inconnue et pour un e-mail qui ne correspond pas (seules les demandes venues du site se paient).
+- **409** `{"statut": "deja_paye" | "en_cours", "detail": "…"}` : frais déjà payés, ou paiement en attente depuis moins d'une heure (`api_site_paiement_conflit.json`).
+- **422** `{"telephone": ["…"]}` : format `+243` suivi de 9 chiffres (`api_site_paiement_telephone.json`).
+- **429** : 5 initiations par heure et par référence, comptées **avant** la recherche (même écart voulu que le suivi) ; `Retry-After` (`api_site_paiement_limite.json`).
+- **502** `{"statut": "fournisseur_indisponible"}` : l'opérateur n'a pas répondu, a refusé la demande, ou n'est pas configuré (`api_site_paiement_fournisseur.json`) ; le paiement passe à `echoue`, le client peut réessayer. **503** `{"statut": "indisponible"}` : aucun tarif en vigueur. Ce 503 n'est pas le verrou F-07 (celui-ci porte `statut: "suspendu"`).
+
+### `GET paiement/<reference>/`
+
+`reference` : `PAY-` + 16 caractères (autre forme : 404). 200 `{reference, montant, devise, statut, confirme_le}` ; `statut` = `initie`, `en_attente`, `reussi`, `echoue` ou `expire` ; `confirme_le` renseigné seulement si `reussi`. Un paiement en attente est **revérifié chez le fournisseur** à chaque appel ; s'il ne répond pas, l'état connu est renvoyé. Reste disponible même si F-65 est éteint ensuite (un paiement lancé doit pouvoir être suivi) ; mode exemple : 403 `inactif`. Ni téléphone, ni référence du fournisseur, ni identité. Fixture : `api_site_paiement_statut.json`. Le site interroge cette adresse (par exemple toutes les 5 s pendant 2 minutes) : **la confirmation ne vient jamais du navigateur**.
+
+### Rappel du fournisseur : `POST /api/v1/paiement/flexpaie/rappel/`
+
+**Hors `/site/` et sans clé du site** : FlexPaie n'en a pas. L'authentification est la **signature** HMAC-SHA256 (hexadécimale) du **corps brut** avec `FLEXPAIE_SECRET_RAPPEL`, dans l'en-tête `X-Flexpaie-Signature` ; sans secret configuré, tout rappel est refusé. Après signature, l'état est **revérifié chez FlexPaie** : l'état annoncé par le rappel n'est jamais cru, un montant ou une devise différents rendent le paiement `echoue`. Corps : JSON portant `orderNumber` (ou `reference`), 10 000 octets au plus. Adresse à déclarer chez FlexPaie (`FLEXPAIE_URL_RAPPEL`) : `https://app.fenamordc.cd/api/v1/paiement/flexpaie/rappel/`.
+
+- **200** `{"statut": "ok"}` : traité, **rejouable sans effet de plus** (une ligne de journal par changement d'état). Répond aussi en mode exemple et F-65 éteint : l'argent déjà pris doit être enregistré.
+- **403** `{"detail": "Signature invalide."}` : signature absente ou fausse, corps modifié ou illisible ; **aucun effet**. La simulation (signature `X-Simulation-Signature`) n'existe qu'avec `DEBUG=True`.
+- **404** paiement inconnu ; **405** (`Allow: POST`) ; **413** ; **502** FlexPaie injoignable pour la revérification (il rejouera) ; **503** FlexPaie non configuré, ou verrou F-07 (corps `statut: "suspendu"`, FlexPaie rejouera ; la commande cron `relancer_paiements_en_attente` rattrape aussi les confirmations manquées).
+- Aucun cookie, aucune session ; `Cache-Control: no-store`.
 
 ## Dépôt : `POST /api/v1/site/contact/` (S-07, F-62)
 

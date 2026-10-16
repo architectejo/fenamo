@@ -1,0 +1,15 @@
+{
+  "description": "GET /api/v1/site/paiement/<reference>/ : état d'un paiement. statut = initie | en_attente | reussi | echoue | expire ; confirme_le renseigné seulement si reussi ; 404 {detail: Introuvable.} si inconnue. Jamais de téléphone ni de référence du fournisseur",
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json",
+    "Cache-Control": "no-store"
+  },
+  "body": {
+    "reference": "PAY-7K2M9PQ4XRTN3HWE",
+    "montant": 50000,
+    "devise": "CDF",
+    "statut": "reussi",
+    "confirme_le": "2026-10-16T15:42:00+01:00"
+  }
+}

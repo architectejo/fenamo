@@ -221,7 +221,8 @@ def test_api_site_config_nominale(client, cle):
     assert d['documents'][0]['taille'] == len(b'%PDF-1.4\n%%EOF')
     assert d['application']['version'] == '1.2' and d['application']['url'].endswith('.apk')
     assert set(d) == {'nom', 'nom_complet', 'devise', 'message_accueil', 'logo', 'image_fond', 'siege', 'email', 'telephones', 'reseaux',
-                      'partenaires', 'langues_actives', 'paiement_en_ligne', 'documents', 'application', 'mise_a_jour', 'donnees_reelles'}
+                      'partenaires', 'langues_actives', 'paiement_en_ligne', 'frais', 'documents', 'application', 'mise_a_jour', 'donnees_reelles'}
+    assert d['frais'] is None  # aucun tarif fixé (F-66) : le site n'affiche aucun montant
 
 
 def test_api_site_config_vide_application_nulle_et_adresses_publiques(client, cle):

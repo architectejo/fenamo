@@ -1,0 +1,12 @@
+{
+  "description": "POST /api/v1/site/paiement/ : l'opérateur n'a pas répondu ou a refusé, 502 ; 503 statut indisponible si les frais ne sont pas encore fixés (F-66)",
+  "status": 502,
+  "headers": {
+    "Content-Type": "application/json",
+    "Cache-Control": "no-store"
+  },
+  "body": {
+    "statut": "fournisseur_indisponible",
+    "detail": "Le service de paiement ne répond pas : réessayez plus tard."
+  }
+}

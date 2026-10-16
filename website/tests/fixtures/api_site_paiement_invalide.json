@@ -1,0 +1,13 @@
+{
+  "description": "POST /api/v1/site/paiement/ : 400 par champ (reference_adhesion, mail, telephone absents ou non textuels) ; 404 {detail: Introuvable.} si référence inconnue ou e-mail non concordant (identique)",
+  "status": 400,
+  "headers": {
+    "Content-Type": "application/json",
+    "Cache-Control": "no-store"
+  },
+  "body": {
+    "telephone": [
+      "Ce champ est obligatoire."
+    ]
+  }
+}

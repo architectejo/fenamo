@@ -50,6 +50,12 @@
       "sw"
     ],
     "paiement_en_ligne": false,
+    "frais": {
+      "enregistrement": 20000,
+      "adhesion": 30000,
+      "devise": "CDF",
+      "date_effet": "2026-09-01"
+    },
     "documents": [
       {
         "titre": "Charte de la FENAMO-RDC",

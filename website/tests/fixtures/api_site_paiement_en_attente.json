@@ -1,0 +1,15 @@
+{
+  "description": "POST /api/v1/site/paiement/ {reference_adhesion, mail, telephone} : demande envoyée à l'opérateur, 202 ; le montant est calculé par le serveur (CDF) ; le site suit ensuite GET paiement/<reference>/ ; jamais de confirmation par le navigateur",
+  "status": 202,
+  "headers": {
+    "Content-Type": "application/json",
+    "Cache-Control": "no-store"
+  },
+  "body": {
+    "statut": "en_attente",
+    "reference": "PAY-7K2M9PQ4XRTN3HWE",
+    "montant": 50000,
+    "devise": "CDF",
+    "detail": "Demande de paiement envoyée : confirmez-la sur votre téléphone (mobile money). Le statut est mis à jour dès la confirmation de l'opérateur."
+  }
+}

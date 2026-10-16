@@ -1,0 +1,12 @@
+{
+  "description": "POST /api/v1/site/paiement/ : 409, statut deja_paye (frais déjà payés) ou en_cours (paiement en attente de confirmation depuis moins d'une heure)",
+  "status": 409,
+  "headers": {
+    "Content-Type": "application/json",
+    "Cache-Control": "no-store"
+  },
+  "body": {
+    "statut": "en_cours",
+    "detail": "Un paiement est déjà en cours : confirmez-le sur votre téléphone ou réessayez dans une heure."
+  }
+}

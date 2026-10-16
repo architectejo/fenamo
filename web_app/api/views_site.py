@@ -13,6 +13,7 @@ from api import reponses, serialiseurs
 from virtrine.services import contact as service_contact
 from api.decorateurs import cle_site_requise
 from coptapp.models import QUALITES_ASSOCIATION_CHOICES, Antenne, AssociationMembre, Membre, Province
+from coptapp.services import tarifs
 from coptapp.services.statistiques_publiques import statistiques_publiques
 from virtrine.models import Article, ArticleTraduction, Config, DocumentPublic, Galery, MembreComite, Partenaire, TelephoneSite
 
@@ -76,7 +77,8 @@ def config(request):
         return reponses.json_ok({'nom': 'FENAMO-RDC', 'devise': 'Unité, Discipline et Progrès', 'langues_actives': cfg.langues(),
                                  'donnees_reelles': False})
     derniere = _articles_publies().aggregate(m=Max('mise_a_jour'))['m']
-    donnees = serialiseurs.config(request, cfg, TelephoneSite.objects.all(), Partenaire.objects.all(), DocumentPublic.objects.all(), derniere)
+    frais = serialiseurs.frais(tarifs.tarif_en_vigueur('enregistrement'), tarifs.tarif_en_vigueur('adhesion'))
+    donnees = serialiseurs.config(request, cfg, TelephoneSite.objects.all(), Partenaire.objects.all(), DocumentPublic.objects.all(), derniere, frais)
     return reponses.json_ok({**donnees, 'donnees_reelles': True})
 
 

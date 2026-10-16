@@ -1,0 +1,13 @@
+{
+  "description": "POST /api/v1/site/paiement/ : numéro refusé (format +243 suivi de 9 chiffres), 422",
+  "status": 422,
+  "headers": {
+    "Content-Type": "application/json",
+    "Cache-Control": "no-store"
+  },
+  "body": {
+    "telephone": [
+      "Numéro de téléphone invalide : format +243 suivi de 9 chiffres."
+    ]
+  }
+}

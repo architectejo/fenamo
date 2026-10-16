@@ -2,7 +2,7 @@
 
 Référence : cahier des charges application web § 2.4 et F-07 ; cahier des charges du site S-12 et § 6.2.
 Toutes les erreurs sont du JSON (`Content-Type: application/json`). Aucune réponse de l'API ne pose de cookie ni de session.
-Statut : le 503 « suspendu » et la santé sont **implémentés et testés** (`tests/test_F07_api_suspendue.py`) ; les points d'accès en lecture de `/api/v1/site/` (401, 404, 405, 429, 400 de paramètres) sont **implémentés et testés** (`tests/test_api_site_lot2a.py`, détail dans `site.md`) ; le dépôt de contact (400, 413, 429, 403 `inactif`) est **implémenté et testé** (`tests/test_S07_contact_api.py`, détail dans `site.md`) ; le dépôt d'adhésion et le suivi (400, 409, 413, 429, 404) sont **implémentés et testés** (`tests/test_lot3_api_adhesion.py`) ; le paiement reste le contrat cible jusqu'à sa livraison. 413 : corps de dépôt trop volumineux, `{"detail": "Requête trop volumineuse."}`.
+Statut : le 503 « suspendu » et la santé sont **implémentés et testés** (`tests/test_F07_api_suspendue.py`) ; les points d'accès en lecture de `/api/v1/site/` (401, 404, 405, 429, 400 de paramètres) sont **implémentés et testés** (`tests/test_api_site_lot2a.py`, détail dans `site.md`) ; le dépôt de contact (400, 413, 429, 403 `inactif`) est **implémenté et testé** (`tests/test_S07_contact_api.py`, détail dans `site.md`) ; le dépôt d'adhésion et le suivi (400, 409, 413, 429, 404) sont **implémentés et testés** (`tests/test_lot3_api_adhesion.py`) ; le paiement (initiation, suivi, rappel signé, 403 `paiement_inactif`, 409, 422, 502, 503 `indisponible`) est **implémenté et testé** (`tests/test_lot3_api_paiement.py`, détail dans `site.md`). 413 : corps de dépôt trop volumineux, `{"detail": "Requête trop volumineuse."}`.
 
 ## Tableau
 
@@ -10,14 +10,18 @@ Statut : le 503 « suspendu » et la santé sont **implémentés et testés** (`
 | --- | --- | --- |
 | 400 | Validation d'un dépôt (contact, adhésion, paiement) | `{"champ": ["message", …]}` ; erreur non liée à un champ : clé `non_field_errors` |
 | 401 | Clé du site absente ou invalide, ou révoquée | `{"detail": "Clé du site absente ou invalide."}` |
-| 403 | Paiement demandé alors que F-65 est désactivé ; signature de rappel invalide | `{"detail": "…"}` |
+| 403 | **Paiement demandé alors que F-65 est désactivé** (initiation seulement ; après « données réelles », avant le corps) | `{"statut": "paiement_inactif", "detail": "Le paiement en ligne est désactivé."}` |
+| 403 | Signature de rappel du fournisseur de paiement invalide (`/api/v1/paiement/flexpaie/rappel/`) | `{"detail": "Signature invalide."}` |
 | 403 | **Données réelles désactivées** : tout point d'accès de données de `/api/v1/site/` (sauf `config/`) tant que l'interrupteur du super-utilisateur est faux | `{"statut": "inactif", "detail": "Données réelles désactivées."}` |
-| 409 | Numéro d'acte déjà enregistré (adhésion) | `{"num_acte": ["…"]}` |
+| 409 | Numéro d'acte déjà enregistré (adhésion) ; frais déjà payés ou paiement en cours | `{"num_acte": ["…"]}` ; `{"statut": "deja_paye" ou "en_cours", "detail": "…"}` |
+| 422 | Numéro de téléphone refusé (paiement) | `{"telephone": ["…"]}` |
+| 502 | Fournisseur de paiement injoignable, refus ou non configuré | `{"statut": "fournisseur_indisponible", "detail": "…"}` |
 | 413 | Corps de dépôt trop volumineux | `{"detail": "Requête trop volumineuse."}` |
 | 404 | Identifiant, numéro ou jeton QR inconnu (même réponse pour « n'existe pas » et « non public ») | `{"detail": "Introuvable."}` |
 | 405 | Méthode non permise | `{"detail": "…"}` |
 | 429 | Limite de débit dépassée | `{"detail": "Trop de requêtes."}` + en-tête `Retry-After` (secondes) |
 | 503 | **Application verrouillée (F-07)** | voir ci-dessous |
+| 503 | Aucun tarif fixé pour les frais (paiement) : **pas** le verrou, `statut` vaut `indisponible` | `{"statut": "indisponible", "detail": "…"}` |
 
 Les messages sont en français, destinés à être affichés tels quels à côté des champs.
 
