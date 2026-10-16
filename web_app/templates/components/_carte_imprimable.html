@@ -1,0 +1,27 @@
+{% comment %}
+Carte de membre imprimable (F-27), format ID-1 : 85,6 × 53,98 mm. Maquettes : docs/design/maquettes/carte-membre.html, cartes-apercu.html.
+Styles : section « Cartes de membre » de app.css (reprise de docs/design/maquettes/cartes-membre.css) ; jetons « Impression » de tokens.css.
+Paramètres (objet « carte » préparé par un service, jamais calculé dans le gabarit) :
+  carte.nom              « Héritier Mukendi Kasongo » (2 lignes au plus, le reste est coupé)
+  carte.ident            « MBR0004127 »
+  carte.qualite          « Motard », « Propriétaire », « Motard, propriétaire »
+  carte.coordination     « Kinshasa-Est »        carte.antenne « Lemba »
+  carte.association      nom ou, de préférence, sigle de l'association membre (« ALEMO asbl ») ; vide : bloc absent
+  carte.logo_association URL du logo (facultatif) ; vide : le nom seul, aligné à droite, sans case vide
+  carte.photo            URL de la photo servie par la vue privée (connexion + droit + périmètre) ; vide : cadre « Photo »
+  carte.qr_svg           SVG du QR produit côté serveur (segno) pour https://fenamordc.cd/v/<jeton_qr>/ ; marqué sûr en Python
+  carte.validite         « 31/12/2026 » ; vide tant que F-27 ne fournit pas de dates (case laissée vide, jamais à remplir à la main)
+  verso=True             verso : vérification en ligne, identifiant, carte trouvée (pas de liseré, presque pas d'encre)
+Usage : {% include "components/_carte_imprimable.html" with carte=c %} ; {% include "components/_carte_imprimable.html" with carte=c verso=True %}
+{% endcomment %}{% load static i18n %}{% if verso %}<article class="carte-imp carte-imp--verso" aria-label="{% blocktranslate with nom=carte.nom %}Verso de la carte de {{ nom }}{% endblocktranslate %}">
+  <div class="carte-imp-tete"><img src="{% static 'img/logo-160.webp' %}" alt=""><div class="carte-imp-marque"><strong>FENAMO-RDC</strong><span>{% translate "Fédération nationale des associations des motocyclistes taximen de la RDC" %}</span></div></div>
+  <div class="carte-imp-verifier"><h3>{% translate "Vérifier cette carte" %}</h3><p>{% translate "Scannez le code du recto, ou saisissez l'identifiant sur" %} <span class="carte-imp-adresse">fenamordc.cd/verifier</span></p><div class="carte-imp-ident">{{ carte.ident }}</div></div>
+  <p class="carte-imp-perdue">{% translate "Carte trouvée ? Remettez-la à l'antenne FENAMO-RDC la plus proche." %}</p>
+  <div class="carte-imp-pied"><span class="carte-imp-devise">{% translate "Unité, Discipline et Progrès" %}</span><span>fenamordc.cd</span></div>
+</article>{% else %}<article class="carte-imp" aria-label="{% blocktranslate with nom=carte.nom ident=carte.ident %}Carte de membre de {{ nom }}, {{ ident }}{% endblocktranslate %}">
+  <div class="carte-imp-tete"><img src="{% static 'img/logo-160.webp' %}" alt=""><div class="carte-imp-marque"><strong>FENAMO-RDC</strong><span>{% translate "Carte de membre" %}</span></div>{% if carte.association %}<div class="carte-imp-asso"><span><span class="carte-imp-libelle">{% translate "Association membre" %}</span><strong>{{ carte.association }}</strong></span>{% if carte.logo_association %}<img src="{{ carte.logo_association }}" alt="">{% endif %}</div>{% endif %}</div>
+  {% if carte.photo %}<div class="carte-imp-photo"><img src="{{ carte.photo }}" alt=""></div>{% else %}<div class="carte-imp-photo carte-imp-photo--vide">{% translate "Photo" %}</div>{% endif %}
+  <div class="carte-imp-infos"><div class="carte-imp-nom">{{ carte.nom }}</div><div class="carte-imp-ident">{{ carte.ident }}</div><p>{{ carte.qualite }}</p><p><span>{% translate "Coordination" %}</span> {{ carte.coordination }}</p><p><span>{% translate "Antenne" %}</span> {{ carte.antenne }}</p></div>
+  <div class="carte-imp-qr">{{ carte.qr_svg }}</div>
+  <div class="carte-imp-pied"><span class="carte-imp-devise">{% translate "Unité, Discipline et Progrès" %}</span><span class="carte-imp-validite">{% translate "Valide jusqu'au" %} <b>{{ carte.validite|default:"" }}</b></span></div>
+</article>{% endif %}

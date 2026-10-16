@@ -1,0 +1,7 @@
+{% comment %}
+Repères de coupe d'une planche A4 de 8 cartes (2 colonnes × 4 rangées), en millimètres (viewBox 210 × 297).
+Traits de 0,2 mm le long de chaque ligne de coupe : 8 mm dans les marges, 4 mm dans les gouttières, toujours à 2 mm du bord des cartes
+(le liseré du drapeau déborde de 1 mm). Géométrie liée aux jetons --a4-*, --carte-largeur, --carte-hauteur, --planche-gouttiere (8 mm) :
+si l'un d'eux change, recalculer ce tracé (cartes centrées : x 15,4 / 101 / 109 / 194,6 ; y 28,54 + n × 61,98 et + 53,98).
+Usage : {% include "components/_reperes_coupe.html" %} en premier enfant de .planche.
+{% endcomment %}<svg class="planche-reperes" viewBox="0 0 210 297" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M15.4 18.54V26.54M15.4 270.46V278.46M15.4 84.52V88.52M15.4 146.5V150.5M15.4 208.48V212.48M101 18.54V26.54M101 270.46V278.46M101 84.52V88.52M101 146.5V150.5M101 208.48V212.48M109 18.54V26.54M109 270.46V278.46M109 84.52V88.52M109 146.5V150.5M109 208.48V212.48M194.6 18.54V26.54M194.6 270.46V278.46M194.6 84.52V88.52M194.6 146.5V150.5M194.6 208.48V212.48M5.4 28.54H13.4M196.6 28.54H204.6M103 28.54H107M5.4 82.52H13.4M196.6 82.52H204.6M103 82.52H107M5.4 90.52H13.4M196.6 90.52H204.6M103 90.52H107M5.4 144.5H13.4M196.6 144.5H204.6M103 144.5H107M5.4 152.5H13.4M196.6 152.5H204.6M103 152.5H107M5.4 206.48H13.4M196.6 206.48H204.6M103 206.48H107M5.4 214.48H13.4M196.6 214.48H204.6M103 214.48H107M5.4 268.46H13.4M196.6 268.46H204.6M103 268.46H107"/></svg>

@@ -145,6 +145,27 @@
   --echelle-1: #e3eef8;
   --echelle-2: #9cc8ee;
   --echelle-3: #0a62b0;
+
+  /* ---------- Impression : carte de membre (F-27) au format ID-1 (ISO/IEC 7810), 8 par planche A4 ----------
+     Objet physique : millimètres et points. Couleurs fixes, absentes du thème sombre : le papier reste blanc à l'écran comme à l'impression. */
+  --a4-largeur: 210mm;
+  --a4-hauteur: 297mm;
+  --carte-largeur: 85.6mm;
+  --carte-hauteur: 53.98mm;
+  --carte-marge: 2.5mm;          /* zone de sécurité : aucun texte plus près du bord de coupe */
+  --carte-fond-perdu: 1mm;       /* le liseré du drapeau déborde de 1 mm : pas de filet blanc si la coupe dévie */
+  --carte-photo: 20mm;           /* largeur de la photo, hauteur en 3:4 (26,7 mm) */
+  --carte-qr: 19mm;              /* QR 4-M, 33 modules + marge de 2 = 37 : 0,51 mm par module ; jamais moins de 15 mm */
+  --carte-logo: 9mm;             /* logo FENAMO-RDC et logo de l'association membre */
+  --planche-gouttiere: 8mm;      /* entre deux cartes ; porte les repères de coupe */
+  --ti-1: 6pt;                   /* libellés, devise */
+  --ti-2: 7.5pt;                 /* valeurs */
+  --ti-3: 9pt;                   /* nom du membre */
+  --ti-4: 14pt;                  /* identifiant MBR, « FENAMO-RDC » (Barlow) */
+  --imp-papier: #ffffff;
+  --imp-encre: #121a26;          /* 17,5:1 sur blanc */
+  --imp-doux: #4f5868;           /* 7,2:1 sur blanc (AAA) */
+  --imp-trait: #8a8371;          /* repères de coupe, cadres vides (3,8:1) */
 }
 
 /* ---------- Thème sombre ---------- */

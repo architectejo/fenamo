@@ -1,0 +1,19 @@
+{% comment %}
+Barre de sélection des cartes à imprimer (F-27), sous le tableau de la liste des membres, HORS de la zone rafraîchie par HTMX
+(la sélection survit à la recherche, aux filtres et à la pagination). Colle au bas de l'écran (au-dessus de la barre basse sur téléphone).
+Masquée tant qu'aucun membre n'est choisi. Maquette : docs/design/maquettes/cartes-selection.html (?choix=3, ?choix=8).
+Contenu : planchette (la page A4 en miniature, une case pleine par carte), « n carte(s) sur 8 » + aide (aria-live),
+« Voir » (déplie la liste des membres choisis, chacun retirable, et « Vider la sélection »), bouton principal « Imprimer les cartes (n/8) ».
+À 8 : les autres cases de la liste sont désactivées, l'aide dit « Page complète : imprimez d'abord ces 8 cartes. » ; un appui sur une case
+désactivée affiche la bulle « 8 cartes au plus ». Le serveur refuse aussi au-delà de 8 (400).
+État tenu par un composant Alpine (liste d'identifiants MBR et de noms en sessionStorage), réappliqué aux cases après htmx:afterSettle.
+Le formulaire est un GET vers l'aperçu (lecture seule) : ?m=MBR0004127&m=MBR0004075…
+Paramètres : action (URL de l'aperçu)
+Usage : {% include "components/_selection_cartes.html" with action=url_apercu %}
+{% endcomment %}{% load i18n design %}<form class="selection-cartes" id="form-cartes" action="{{ action }}" method="get" aria-label="{% translate 'Cartes à imprimer' %}" hidden>
+  <span class="planchette" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+  <div class="selection-cartes-etat" aria-live="polite"><strong>{% translate "0 carte sur 8" %}</strong><span class="meta">{% translate "Une page A4 : 8 cartes." %}</span></div>
+  <button class="bouton bouton--discret selection-cartes-voir" type="button" data-deplier="#selection-liste" aria-expanded="false" aria-controls="selection-liste">{% translate "Voir" %}{% icone 'chevron-down' %}<span class="lecteur"> {% translate "les membres choisis" %}</span></button>
+  <div class="selection-cartes-actions"><button class="bouton bouton--principal" type="submit">{% icone 'printer' %}<span>{% translate "Imprimer les cartes" %} (<span data-cartes-n>0</span>/8)</span></button></div>
+  <div class="selection-cartes-liste" id="selection-liste"><ul class="selection-cartes-puces" aria-label="{% translate 'Membres choisis' %}"></ul><button class="bouton bouton--discret bouton--petit" type="button" data-cartes-vider>{% icone 'x' %}{% translate "Vider la sélection" %}</button></div>
+</form>

@@ -1,0 +1,12 @@
+{% comment %}
+Cellule de choix d'un membre pour l'impression des cartes (F-27) dans la liste des membres (F-28). Colonne visible pour VN, PR, SU seulement.
+À placer en PREMIÈRE cellule : <td data-role="choix">{% include … %}</td> ; en-tête : <th scope="col" class="col-choix"><span class="lecteur">Choisir pour l'impression</span>{% icone 'id-card' %}</th>.
+Grand écran : case seule (44 px), libellé pour le lecteur d'écran. Sous 576 px : ligne « Choisir pour l'impression » en bas de la carte.
+Ligne choisie : fond calme + repère jaune à gauche (CSS :has, aucun script).
+Paramètres :
+  membre       objet avec .nom et .identifiant_mbr
+  disponible   vrai si la carte peut être délivrée ; sinon case désactivée
+  raison       pourquoi la carte est indisponible (« membre non actif », « cotisation non payée »…) ; visible sur téléphone, title sur ordinateur
+La case porte form="form-cartes" (formulaire de _selection_cartes.html, hors de la zone rafraîchie par HTMX) et name="m".
+Usage : <td data-role="choix">{% include "components/_choix_carte.html" with membre=m disponible=m.carte_disponible raison=m.raison_carte %}</td>
+{% endcomment %}{% load i18n %}{% if disponible %}<label class="choix-carte"><input type="checkbox" name="m" value="{{ membre.identifiant_mbr }}" form="form-cartes" data-nom="{{ membre.nom }}"><span class="choix-carte-texte">{% translate "Choisir" %}<span class="lecteur"> {{ membre.nom }}</span> {% translate "pour l'impression" %}</span></label>{% else %}<label class="choix-carte" title="{{ raison }}"><input type="checkbox" disabled data-indisponible><span class="choix-carte-texte">{% translate "Carte indisponible" %}<span class="lecteur"> {% blocktranslate with nom=membre.nom %}pour {{ nom }}{% endblocktranslate %}</span>&nbsp;: {{ raison }}</span></label>{% endif %}
