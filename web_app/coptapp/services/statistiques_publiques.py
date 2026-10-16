@@ -16,7 +16,7 @@ def statistiques_publiques():
     coordinations = list(Province.objects.filter(code__isnull=False).order_by('ordre', 'nom').values('pk', 'code', 'nom'))
     membres = dict(Membre.objects.filter(etat='actif').annotate(coord=Coalesce('antenne__coordination', 'province'))
                    .exclude(coord=None).values_list('coord').annotate(n=Count('pk')).order_by())
-    associations = dict(AssociationMembre.objects.annotate(coord=Coalesce('antenne__coordination', 'province'))
+    associations = dict(AssociationMembre.objects.actives().annotate(coord=Coalesce('antenne__coordination', 'province'))
                         .exclude(coord=None).values_list('coord').annotate(n=Count('pk')).order_by())
     antennes = dict(Antenne.objects.exclude(coordination=None).values_list('coordination').annotate(n=Count('pk')).order_by())
     lignes = [{'code': c['code'], 'nom': c['nom'], 'membres_actifs': membres.get(c['pk'], 0), 'associations': associations.get(c['pk'], 0),

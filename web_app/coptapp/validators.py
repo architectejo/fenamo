@@ -177,7 +177,7 @@ def _traiter_fichiers(sender, instance, images):
                 fichier.save(f'{uuid.uuid4().hex}.{extension}', ContentFile(principale), save=False)
                 champ.storage.save(nom_vignette(fichier.name), ContentFile(vignette))
             else:
-                valider_piece(fichier)
+                valider_piece(fichier, champ.name)
                 fichier.save(f'{uuid.uuid4().hex}.{type_reel_piece(fichier)}', fichier.file, save=False)
         if anciens is None:
             anciens = _anciens_fichiers(sender, instance, champs)
@@ -214,8 +214,20 @@ def erreur_image(fichier):
 EXTENSIONS_PIECES = {'pdf': 'pdf', 'JPEG': 'jpg', 'PNG': 'png'}
 
 
-def taille_max_piece_octets():
-    return int(float(getattr(settings, 'UPLOAD_PIECE_MAX_MO', 3)) * 1024 * 1024)
+# Pièces plus lourdes que la norme (3 Mo) : statuts, agrément et preuve de paiement d'une association membre (art. 9), 5 Mo chacune
+# (réglage UPLOAD_PIECE_ASSOCIATION_MAX_MO) ; le total par association est borné à part (services.associations, 12 Mo).
+CHAMPS_PIECES_ASSOCIATION = ('piece_statuts', 'piece_agrement', 'piece_paiement')
+
+
+def plafond_mo_champ(nom_champ=None):
+    """Plafond en Mo d'une pièce : celui des pièces d'association pour leurs champs, sinon ``UPLOAD_PIECE_MAX_MO``."""
+    if nom_champ in CHAMPS_PIECES_ASSOCIATION:
+        return float(getattr(settings, 'UPLOAD_PIECE_ASSOCIATION_MAX_MO', 5))
+    return float(getattr(settings, 'UPLOAD_PIECE_MAX_MO', 3))
+
+
+def taille_max_piece_octets(nom_champ=None):
+    return int(plafond_mo_champ(nom_champ) * 1024 * 1024)
 
 
 # Éléments actifs d'un PDF refusés : noms PDF comparés EN ENTIER (``/AA`` et ``/JS`` exacts : une police ``/AAAAAA+Arial``
@@ -247,7 +259,7 @@ def controler_pdf(fichier):
     if getattr(cible, '_pdf_controle', False):
         return
     fichier.seek(0)
-    contenu = fichier.read(taille_max_piece_octets() + 1)
+    contenu = fichier.read(max(taille_max_piece_octets(), taille_max_piece_octets(CHAMPS_PIECES_ASSOCIATION[0])) + 1)
     fichier.seek(0)
     if b'%%EOF' not in contenu[-PDF_FIN_MAX:]:
         raise ValidationError(_("PDF incomplet ou endommagé."), code='pdf_tronque')
@@ -285,16 +297,22 @@ def type_reel_piece(fichier):
     raise ValidationError(_("Format refusé : utilisez un PDF, une image JPEG ou PNG."), code='piece_format')
 
 
-def valider_piece(fichier):
-    """Validateur d'une pièce jointe (fiche d'identité…) : taille <= UPLOAD_PIECE_MAX_MO, type réel PDF / JPEG / PNG."""
+def valider_piece(fichier, nom_champ=None):
+    """Validateur d'une pièce jointe (fiche d'identité…) : taille <= plafond du champ (``UPLOAD_PIECE_MAX_MO``, 3 Mo ; pièces
+    d'association : 5 Mo), type réel PDF / JPEG / PNG."""
     if not fichier or getattr(fichier, '_committed', False):
         return
-    if fichier.size > taille_max_piece_octets():
+    if fichier.size > taille_max_piece_octets(nom_champ):
         raise ValidationError(
             _("Fichier trop lourd : %(max)s Mo au maximum."), code='piece_trop_lourde',
-            params={'max': ('%g' % float(getattr(settings, 'UPLOAD_PIECE_MAX_MO', 3))).replace('.', ',')},
+            params={'max': ('%g' % plafond_mo_champ(nom_champ)).replace('.', ',')},
         )
     type_reel_piece(fichier)
+
+
+def valider_piece_association(fichier):
+    """Validateur des pièces de l'art. 9 d'une association membre (5 Mo, PDF / JPEG / PNG)."""
+    valider_piece(fichier, CHAMPS_PIECES_ASSOCIATION[0])
 
 
 def erreur_piece(fichier):

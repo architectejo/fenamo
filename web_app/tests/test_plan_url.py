@@ -22,7 +22,7 @@ def jeu(db):
     ville = Ville.objects.create(nom="Antenne fictive", province=province)
     association = AssociationMembre.objects.create(
         nom="Association fictive", sigle="AF", province=province, ville=ville,
-        num_justice="F-0001", type_de_structure="ASBL",
+        num_justice="F-0001", type_de_structure="ASBL", etat="actif",
     )
     antenne = Antenne.objects.create(nom="Antenne A", structure=association)
     membre = Membre.objects.create(

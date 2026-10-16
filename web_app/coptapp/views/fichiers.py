@@ -24,7 +24,8 @@ from coptapp.services.fichiers_prives import reponse_fichier
 
 CHAMPS = {
     'membre': {'photo': False, 'fiche_id': True},  # champ -> est une pièce (journalisée, droit renforcé)
-    'association': {'capture_justice': True, 'preuve_de_paiement': True},
+    'association': {'capture_justice': True, 'preuve_de_paiement': True,
+                    'piece_statuts': True, 'piece_agrement': True, 'piece_paiement': True},  # pièces de l'art. 9
 }
 
 

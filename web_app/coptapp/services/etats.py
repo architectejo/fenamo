@@ -27,7 +27,11 @@ LIBELLES = {
 
 def etat_de(objet, aujourdhui=None):
     """Code d'état de `objet` (Membre ou Moto), parmi ETATS."""
+    if getattr(objet, 'is_delete', False):
+        return 'supprime'  # la suppression logique prime (un engin supprimé garde un ``etat`` cohérent, mais on ne s'y fie pas)
     explicite = getattr(objet, 'etat', None)
+    if explicite == 'actif' and hasattr(objet, 'abonnement'):
+        explicite = None  # engin « actif » : l'échéance de l'abonnement décide (voir ci-dessous)
     if explicite in ETATS:
         return explicite
     if getattr(objet, 'is_delete', False):

@@ -19,7 +19,7 @@ def _session_mobile(client, membre):
 def test_F11_inscription_mobile_sur_une_coordination_neuve_peut_terminer_l_etape_donnees(client, jeu):
     neuve = Province.objects.create(nom='Tshopo', code='TSH', ordre=3)
     antenne = Antenne.objects.create(nom='Kisangani', coordination=neuve)  # aucune ville héritée
-    association = AssociationMembre.objects.create(nom='Assoc Tshopo', sigle='AT', num_justice='F-TSH', antenne=antenne)
+    association = AssociationMembre.objects.create(nom='Assoc Tshopo', sigle='AT', num_justice='F-TSH', antenne=antenne, etat='actif')
     donnees = {'province': neuve.id, 'nom': 'Nouveau', 'genre': 'HOMME', 'qualite': 'PROPRIETAIRE',
                'date_naissance': '1990-01-01', 'lieux_naissance': 'Kisangani',
                'password1': 'Mot-de-passe-9x', 'password2': 'Mot-de-passe-9x'}

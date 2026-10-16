@@ -187,6 +187,11 @@ UPLOAD_APK_MAX_MO = env.float('UPLOAD_APK_MAX_MO', default=80)
 MOB_INSCRIPTIONS_PAR_HEURE = env.int('MOB_INSCRIPTIONS_PAR_HEURE', default=5)
 # Taille maximale d'une pièce jointe (PDF, JPEG, PNG), en Mo.
 UPLOAD_PIECE_MAX_MO = env.float('UPLOAD_PIECE_MAX_MO', default=3)
+# Pièces de l'art. 9 d'une association membre : par fichier, et au total par association (en Mo).
+UPLOAD_PIECE_ASSOCIATION_MAX_MO = env.float('UPLOAD_PIECE_ASSOCIATION_MAX_MO', default=5)
+UPLOAD_PIECES_ASSOCIATION_TOTAL_MAX_MO = env.float('UPLOAD_PIECES_ASSOCIATION_TOTAL_MAX_MO', default=12)
+# Conservation des comptages de vérification publique (jours) : purge par « manage.py purger_verifications ».
+VERIFICATIONS_CONSERVATION_JOURS = env.int('VERIFICATIONS_CONSERVATION_JOURS', default=365)
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 

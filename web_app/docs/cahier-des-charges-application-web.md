@@ -261,7 +261,7 @@ La refonte reprend toutes les fonctionnalités existantes et les complète sur c
 | F-11 | Gérer les antennes | VN, PR, SU | Une antenne correspond à une commune ou à un territoire (art. 66) et appartient à une coordination ; type commune / territoire ; code unique |
 | F-12 | Enregistrer une association membre | VA (et au-dessus) | Pièces exigées par la charte (art. 9) : statuts notariés avec récépissé F92 ou arrêté ministériel d'autorisation ; certificat d'enregistrement ou agrément du ministère des Transports ; adresse du siège ; preuve de paiement des frais d'enregistrement et d'adhésion. Numéro F92 unique ; responsable, logo, contacts |
 | F-13 | Valider une association membre | VP puis VN (PR, SU à tout niveau) | Le validateur coche chaque pièce de l'art. 9 ; une pièce manquante bloque la validation ; renvoi au niveau inférieur avec motif ; correction possible par le validateur |
-| F-12b | Recevoir une demande d'adhésion venue du site | VA de l'antenne choisie | La demande arrive à l'état « saisi » chez le validateur d'antenne choisi par l'association, qui est notifié ; elle suit ensuite le circuit normal antenne → coordination → national (F-13) ; l'association est informée par e-mail de chaque décision ; paiement en ligne des frais possible si F-65 est activé |
+| F-12b | Recevoir une demande d'adhésion venue du site | VP de la coordination, puis VN | La demande arrive à l'état « saisi » ; le validateur d'antenne de l'antenne choisie par l'association est notifié mais ne valide pas (repli de la notification : validateurs provinciaux de la coordination) ; elle suit le circuit coordination → national (F-13, matrice du § 4.3) ; l'association est informée par e-mail de chaque décision ; paiement en ligne des frais possible si F-65 est activé (décisions du 2026-10-16) |
 | F-14 | Codifier les parkings | VA (et au-dessus) | Charte art. 7.4 : code unique, antenne, nom, localisation ; un membre peut être rattaché à son parking habituel (champ `code_parking` existant) |
 | F-15 | Affecter, déplacer un agent de terrain | VA (et au-dessus) | L'agent est rattaché à une antenne, éventuellement à un parking ; il peut demander un déplacement, le VA décide ; historique conservé |
 | F-16 | Tableau de bord par antenne, coordination, national | Selon périmètre | Effectifs actifs, dossiers en attente à chaque niveau, engins par type, identifications à renouveler |
@@ -334,7 +334,7 @@ La refonte reprend toutes les fonctionnalités existantes et les complète sur c
 
 ### 5.9 Paiements statutaires
 
-La charte conditionne l'adhésion des associations membres et la carte de membre à des paiements (art. 9, 11 et 79). L'application les enregistre ; elle n'encaisse rien en ligne dans ce chantier. Un paiement en ligne par mobile money (API FlexPaie ou équivalent) est prévu dans un chantier ultérieur ; le modèle de données le prépare dès maintenant (mode de paiement, référence de transaction, statut).
+La charte conditionne l'adhésion des associations membres et la carte de membre à des paiements (art. 9, 11 et 79). L'application les enregistre et, depuis la décision du 2026-10-16, les encaisse aussi en ligne par mobile money (API FlexPaie, fournisseur simulé en développement), à condition que F-65 soit activé ; le modèle de données porte le mode de paiement, la référence de transaction et le statut. Les montants viennent de F-66.
 
 | ID | Fonction | Acteur | Règles de gestion |
 | --- | --- | --- | --- |

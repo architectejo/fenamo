@@ -61,3 +61,36 @@ elles ignoraient l'interrupteur « données réelles », exposaient les brouillo
 créait une association membre sans connexion. Le site public passe uniquement par `/api/v1/site/`. Gabarits, ressources et tests morts supprimés ;
 `/contenu-site/configuration/` est conservé (gabarit simplifié). **À noter** : `POST /api/v1/site/contact/` (cahier § 2.4) n'est pas encore
 implémenté ; en attendant, plus aucun message de contact ne peut être déposé.
+
+## 2026-10-16 : lot 3 du site public, socle serveur (associations membres, vérification publique, tarifs)
+
+### Décisions de l'utilisateur
+
+1. **Paiement en ligne FlexPaie dans le lot** (fournisseur SIMULÉ en développement). Cela contredit le § 5.9 du cahier des charges
+   (« elle n'encaisse rien en ligne dans ce chantier ») : le § 5.9 est corrigé en conséquence. Le paiement lui-même (B4) n'est pas dans la
+   présente passe ; F-65 reste l'interrupteur (SU, désactivé par défaut).
+2. **Circuit d'adhésion venue du site : coordination, puis national.** Le validateur d'antenne (VA) de l'antenne choisie REÇOIT la
+   notification mais NE VALIDE PAS ; la matrice du § 4.3 est conservée (associations membres : VP = V1, VN = V2 finale, VA = créer).
+   F-12b est corrigée en conséquence. Circuit implémenté (`coptapp.services.associations`) : saisi -> valide_province (VP) -> actif (VN) ;
+   PR et SU enchaînent les deux étapes ; renvoi au niveau juste en dessous avec motif (valide_province -> saisi, saisi -> renvoye).
+3. **Vérification d'engin incluse**, avec le minimum de F-30 et F-32 sur l'engin : type `moto` ou `tricycle` (`Moto.type_engin`) et état
+   (`Moto.etat`, « actif » par défaut tant que le circuit F-32 n'est pas branché, « supprime » synchronisé avec `is_delete`).
+4. **Identifiant MBR enregistré** : champ `Membre.identifiant_mbr`, unique, `MBR` + 7 chiffres tirés de la clé primaire (séquence de la base,
+   sans « dernier + 1 »). Migration en trois étapes : 0065 `AddField` nul, 0066 `RunPython` par lots, 0067 `AlterField` unique ; `jeton_qr`
+   (membre et engin) a un `default` appelable (`secrets.token_urlsafe(16)`), jamais figé. **Photo** de la vérification publique : vignette
+   WebP encodée en base64, environ 15 Ko au plus, aucune adresse publique.
+
+### Propositions de l'architecte appliquées, À CONFIRMER par la FENAMO
+
+- Qualités de l'association (art. 8) : 5 valeurs (fondateur, co-fondateur, effectif, sympathisant, d'honneur).
+- États affichés par la vérification : membre ou engin saisi / validé antenne / validé province / renvoyé = réponse « inconnu » IDENTIQUE à un
+  identifiant inexistant ; supprimé = « non valide » sans autre détail ; actif et à renouveler affichés. La « carte perdue » n'existe pas encore.
+- Validité de la carte (et de l'identification de l'engin) = `null` tant que F-27 n'existe pas.
+- Annuaire public : associations ACTIVES seulement (état « actif » et statut de la charte « active »), n° F92 public, adresse de fiche par slug
+  (jamais l'identifiant interne). Les associations existantes deviennent « actif » à la migration.
+- Notification d'une demande sans validateur d'antenne en poste : repli sur les validateurs provinciaux (VP) de la coordination.
+- Pièces de l'art. 9 : PDF, JPG ou PNG, type réel vérifié, 5 Mo par fichier et 12 Mo au total par association (réglages
+  `UPLOAD_PIECE_ASSOCIATION_MAX_MO` et `UPLOAD_PIECES_ASSOCIATION_TOTAL_MAX_MO`), stockage privé, servies par la vue contrôlée.
+- Comptage des vérifications : date, objet, mode, résultat, sans adresse IP ni lien vers la fiche ; purge par `manage.py purger_verifications`
+  (365 jours par défaut, `VERIFICATIONS_CONSERVATION_JOURS`) ; la limite de 20 vérifications par heure et par adresse IP reste celle du site.
+- Tarifs (F-66) : un montant est une ligne datée jamais modifiée ; la date d'effet ne peut pas être dans le passé ; PR et SU seulement.

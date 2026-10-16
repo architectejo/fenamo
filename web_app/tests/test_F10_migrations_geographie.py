@@ -83,8 +83,8 @@ VERIFIER_0058 = """
         'coord_orpheline': issues.get(nom='Ville orpheline').coordination_id,
         'types_remplis': issues.exclude(type='').count(), 'codes_remplis': issues.exclude(code=None).count(),
         'membres': dict(Membre.objects.values_list('nom', 'antenne__nom')),  # colonnes nommées : le modèle courant a des champs plus récents que cette cible
-        'motos': {m.numero: nom(m) for m in Moto.objects.all()},
-        'assos': {a.nom: nom(a) for a in AssociationMembre.objects.all()},
+        'motos': dict(Moto.objects.values_list('numero', 'antenne__nom')),
+        'assos': dict(AssociationMembre.objects.values_list('nom', 'antenne__nom')),
     }))
 """
 
@@ -173,7 +173,7 @@ def test_F11_0058_conversion_non_ecrasement_aller_retour_et_rejeu(base, tmp_path
         print(json.dumps({'antennes': sorted(Antenne.objects.values_list('nom', flat=True)),
                           'membres': dict(Membre.objects.values_list('nom', 'antenne__nom')),
                           'motos': Moto.objects.exclude(antenne=None).count(),
-                          'assos': {a.nom: (a.antenne.nom if a.antenne_id else None) for a in AssociationMembre.objects.all()}}))
+                          'assos': dict(AssociationMembre.objects.values_list('nom', 'antenne__nom'))}))
     """, tmp_path)
     assert r3['antennes'] == ['Antenne existante']
     assert r3['membres']['Membre Un'] is None and r3['membres']['Membre Deux'] == 'Antenne existante'

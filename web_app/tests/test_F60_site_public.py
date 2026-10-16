@@ -346,7 +346,7 @@ def test_F60_statistiques_membres_actifs_seuls_engins_masques(monde, django_asse
     P, Q = monde['P'], monde['Q']
     Province.objects.filter(pk=P.pk).update(code='ZP1')
     P.refresh_from_db()
-    AssociationMembre.objects.create(nom='Asso P', antenne=monde['antenne_p'], province=P)
+    AssociationMembre.objects.create(nom='Asso P', antenne=monde['antenne_p'], province=P, etat='actif')
     for etat in ('actif', 'actif', 'valide_antenne', 'a_renouveler', 'saisi', 'renvoye'):
         Membre.objects.create(nom=f'M {etat}', antenne=monde['antenne_p'], province=P, etat=etat)
     Membre.objects.create(nom='Sans antenne', province=Q, etat='actif')

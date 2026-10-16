@@ -3,10 +3,13 @@ from django.db import models
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from compte.models import Compte
-from coptapp.validators import valider_image, valider_piece
+from coptapp.validators import valider_image, valider_piece, valider_piece_association
 from fenamo.storage import stockage_prive
 from datetime import date
 import logging
+import secrets
+from django.db import IntegrityError, transaction
+from django.utils.text import slugify
 
 # Create your models here.
 
@@ -72,10 +75,47 @@ class Ville(models.Model):
     def __str__(self):
         return f"{self.nom}"
     
+def generer_jeton():
+    """Jeton QR : code aléatoire (22 caractères URL-safe), distinct de tout identifiant interne. Appelable (default du champ) :
+    une valeur NOUVELLE à chaque ligne, jamais une valeur figée au moment de la migration."""
+    return secrets.token_urlsafe(16)
+
+
+# Circuit d'une association membre (§ 4.4 et matrice § 4.3) : saisi (VA ou site) -> valide_province (VP, V1) -> actif (VN, V2).
+CIRCUIT_ASSOCIATION = ('saisi', 'valide_province', 'actif')
+ETATS_ASSOCIATION_CHOICES = [
+    ('saisi', _('Saisie')), ('valide_province', _('Validée par la coordination')), ('actif', _('Active')),
+    ('renvoye', _('Renvoyée')), ('supprime', _('Supprimée')),
+]
+QUALITES_ASSOCIATION_CHOICES = [  # charte art. 8
+    ('fondateur', _('Fondateur')), ('cofondateur', _('Co-fondateur')), ('effectif', _('Effectif')),
+    ('sympathisant', _('Sympathisant')), ('honneur', _("D'honneur")),
+]
+STATUTS_CHARTE_CHOICES = [  # charte art. 10 (F-19 les fait évoluer)
+    ('active', _('Active')), ('suspendue', _('Suspendue')), ('demissionnaire', _('Démissionnaire')),
+    ('exclue', _('Exclue')), ('dissoute', _('Dissoute')),
+]
+ORIGINES_ASSOCIATION_CHOICES = [('interne', _("Saisie dans l'application")), ('site', _('Demande venue du site'))]
+ALPHABET_REFERENCE = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'  # sans 0, O, 1, I : la référence se recopie à la main
+
+
+def generer_reference_suivi():
+    """Référence de suivi d'une demande venue du site : ``ADH-`` + 10 caractères tirés avec ``secrets`` (jamais un compteur)."""
+    return 'ADH-' + ''.join(secrets.choice(ALPHABET_REFERENCE) for _i in range(10))
+
+
+class AssociationQuerySet(models.QuerySet):
+    def actives(self):
+        """Associations visibles du public et proposées par ``mobapp`` : circuit terminé ET statut de la charte « active »."""
+        return self.filter(etat='actif', statut_charte='active')
+
+
 class AssociationMembre(models.Model):
     class Meta:
         verbose_name = _('association membre')
         verbose_name_plural = _('associations membres')
+
+    objects = AssociationQuerySet.as_manager()
 
     users = models.ManyToManyField(Compte, blank=True, related_name="users_of_structure")
     ville = models.ForeignKey(Ville, on_delete=models.SET_NULL, null=True, blank=True)
@@ -96,9 +136,65 @@ class AssociationMembre(models.Model):
     facebook = models.CharField(max_length=500, null=True, blank=True)
     instagram = models.CharField(max_length=500, null=True, blank=True)
     linkedin = models.CharField(max_length=500, null=True, blank=True)
+    # Adresse de la fiche publique (jamais l'identifiant interne). Générée à l'enregistrement, unique, stable.
+    slug = models.SlugField(max_length=80, unique=True, null=True, blank=True, editable=False)
+    qualite = models.CharField(max_length=20, choices=QUALITES_ASSOCIATION_CHOICES, blank=True, default='', verbose_name=_('qualité (art. 8)'))
+    statut_charte = models.CharField(max_length=20, choices=STATUTS_CHARTE_CHOICES, default='active', verbose_name=_('statut (art. 10)'))
+    ville_siege = models.CharField(max_length=100, blank=True, default='', verbose_name=_('ville du siège'))
+    adresse_siege = models.CharField(max_length=255, blank=True, default='', verbose_name=_('adresse du siège'))
+    # État du circuit (F-13). Les associations existantes sont « actif » (migration de données).
+    etat = models.CharField(max_length=20, choices=ETATS_ASSOCIATION_CHOICES, default='saisi', db_index=True)
+    etat_precedent = models.CharField(max_length=20, blank=True, default='')
+    motif_renvoi = models.TextField(blank=True, default='')
+    # Pièces de l'art. 9 : PDF, JPEG ou PNG (type réel vérifié), 5 Mo chacune, stockage privé. Les anciens champs capture_justice et
+    # preuve_de_paiement restent lus (compatibilité) et comptent comme statuts / preuve de paiement.
+    piece_statuts = models.FileField(upload_to='./association/', null=True, blank=True, validators=[valider_piece_association], storage=stockage_prive)
+    piece_agrement = models.FileField(upload_to='./association/', null=True, blank=True, validators=[valider_piece_association], storage=stockage_prive)
+    piece_paiement = models.FileField(upload_to='./association/', null=True, blank=True, validators=[valider_piece_association], storage=stockage_prive)
+    # Pièces cochées par le validateur (F-13). Noms sans « piece » : le journal ignore les clés qui en contiennent.
+    verif_statuts = models.BooleanField(default=False)
+    verif_agrement = models.BooleanField(default=False)
+    verif_adresse = models.BooleanField(default=False)
+    verif_paiement = models.BooleanField(default=False)
+    # Demande venue du site (F-12b) : origine, référence de suivi aléatoire, acceptation de la charte, e-mail du demandeur.
+    origine = models.CharField(max_length=10, choices=ORIGINES_ASSOCIATION_CHOICES, default='interne')
+    reference_suivi = models.CharField(max_length=20, unique=True, null=True, blank=True, editable=False)
+    charte_acceptee_le = models.DateTimeField(null=True, blank=True)
+    mail_demandeur = models.EmailField(max_length=100, blank=True, default='')
 
     def __str__(self):
         return f"{self.sigle}"
+
+    def _generer_slug(self):
+        base = slugify(self.sigle or self.nom or '')[:70].strip('-') or 'association'
+        autres = AssociationMembre.objects.exclude(pk=self.pk) if self.pk else AssociationMembre.objects.all()
+        candidat, n = base, 1
+        while autres.filter(slug=candidat).exists():
+            n += 1
+            candidat = f'{base}-{n}'
+        return candidat
+
+    def save(self, *args, **kwargs):
+        """Pose le slug et, pour une demande du site, la référence de suivi. La contrainte d'unicité reste le dernier garde-fou : en cas
+        de course sur le slug ou la référence, nouvel essai (borné) avec une autre valeur."""
+        for essai in range(5):
+            if not self.slug:
+                self.slug = self._generer_slug()
+            if self.origine == 'site' and not self.reference_suivi:
+                self.reference_suivi = generer_reference_suivi()
+            try:
+                with transaction.atomic():
+                    return super().save(*args, **kwargs)
+            except IntegrityError:
+                autres = AssociationMembre.objects.exclude(pk=self.pk) if self.pk else AssociationMembre.objects.all()
+                if essai == 4:
+                    raise
+                if autres.filter(slug=self.slug).exists():
+                    self.slug = None
+                elif self.reference_suivi and autres.filter(reference_suivi=self.reference_suivi).exists():
+                    self.reference_suivi = None
+                else:
+                    raise  # autre contrainte (n° F92 déjà pris…) : remonte à l'appelant
 
 class Antenne(models.Model):
     """Antenne (commune ou territoire, charte art. 66) d'une coordination provinciale. ``ville_origine`` garde le lien avec la
@@ -213,6 +309,10 @@ class MembreQuerySet(models.QuerySet):
 #Démande du client
 class Membre(models.Model):
     idf = models.CharField(max_length=50, null=True, blank=True)
+    # Identifiant MBR (``MBR`` + 7 chiffres, F-20) ENREGISTRÉ et unique ; attribué à la création par Membre.save (séquence = clé primaire).
+    identifiant_mbr = models.CharField(max_length=20, unique=True, null=True, blank=True, editable=False)
+    # Jeton du QR de la carte (F-27) : aléatoire, distinct de l'identifiant ; seul lien public vers la fiche.
+    jeton_qr = models.CharField(max_length=32, unique=True, default=generer_jeton, editable=False)
     # Mot de passe de l'espace mobile /mob/ : TOUJOURS un hachage Django (128 caractères), jamais le texte en clair.
     password = models.CharField(max_length=128, null=True, blank=True)
     fiche_id = models.FileField(upload_to="./fiche_id/", null=True, blank=True, validators=[valider_piece], storage=stockage_prive)
@@ -313,7 +413,12 @@ class Membre(models.Model):
                 kwargs['update_fields'] = list({*update_fields, 'etat', 'etat_precedent', *CHAMPS_MIROIRS})
         elif not self._state.adding and not etat_modifie and charge is not None:  # colonnes d'état figées
             kwargs['update_fields'] = [f.name for f in self._meta.concrete_fields if not f.primary_key and f.name not in CHAMPS_ETAT]
-        super().save(*args, **kwargs)
+        creation = self._state.adding
+        with transaction.atomic():
+            super().save(*args, **kwargs)
+            if creation and not self.identifiant_mbr:
+                self.identifiant_mbr = f'MBR{self.pk:07d}'  # séquence : la clé primaire est unique et attribuée par la base, sans verrou
+                models.QuerySet(model=Membre, using=self._state.db).filter(pk=self.pk).update(identifiant_mbr=self.identifiant_mbr)
         self._etat_charge = self.etat
 
     def refresh_from_db(self, using=None, fields=None, **kwargs):
@@ -326,6 +431,11 @@ class Membre(models.Model):
 
     def __str__(self):
         return f"{self.nom}"
+
+TYPES_ENGIN_CHOICES = [('moto', _('Moto (deux roues)')), ('tricycle', _('Tricycle (trois roues)'))]
+# État minimal d'un engin (F-32 : le circuit complet viendra) : même vocabulaire que les membres.
+ETATS_ENGIN_CHOICES = ETATS_MEMBRE_CHOICES
+
 
 class Moto(models.Model):
     class Meta:
@@ -348,10 +458,68 @@ class Moto(models.Model):
     marque = models.CharField(max_length=20, null=True, blank=True)
     couleur = models.CharField(max_length=20, null=True, blank=True)
     is_delete = models.BooleanField(default=False)
+    type_engin = models.CharField(max_length=10, choices=TYPES_ENGIN_CHOICES, default='moto')
+    # Défaut « actif » : jusqu'au circuit F-32, un engin non supprimé compte comme actif (comportement d'``etats.etat_de``).
+    etat = models.CharField(max_length=20, choices=ETATS_ENGIN_CHOICES, default='actif', db_index=True)
+    jeton_qr = models.CharField(max_length=32, unique=True, default=generer_jeton, editable=False)
     mise_a_jour = models.DateField(auto_now=True, null=True, blank=True)
-    
+
+    def save(self, *args, **kwargs):
+        """``is_delete`` (lu par mobapp) et ``etat`` restent cohérents : supprimé <=> état « supprime »."""
+        if self.is_delete:
+            self.etat = 'supprime'
+        elif self.etat == 'supprime':
+            self.etat = 'actif'
+        if kwargs.get('update_fields') is not None and {'is_delete', 'etat'} & set(kwargs['update_fields']):
+            kwargs['update_fields'] = list({*kwargs['update_fields'], 'is_delete', 'etat'})
+        super().save(*args, **kwargs)
+
     def __str__(self):
         return f"{self.numero}"
+
+
+class VerificationPublique(models.Model):
+    """Comptage des vérifications publiques (S-03, § 10.2 du site) : date, objet, mode et résultat SEULEMENT. Ni adresse IP, ni
+    lien vers la fiche vérifiée, ni valeur saisie : on compte, on ne surveille pas. Purgée par ``purger_verifications``."""
+    OBJETS = [('membre', _('Membre')), ('engin', _('Engin')), ('inconnu', _('Inconnu'))]
+    MODES = [('identifiant', _('Identifiant MBR')), ('numero', _("Numéro d'engin")), ('jeton', _('Lien du QR code'))]
+    RESULTATS = [('trouve', _('Trouvé')), ('non_valide', _('Non valide')), ('inconnu', _('Inconnu'))]
+
+    horodatage = models.DateTimeField(default=timezone.now, db_index=True)
+    objet = models.CharField(max_length=10, choices=OBJETS)
+    mode = models.CharField(max_length=12, choices=MODES)
+    resultat = models.CharField(max_length=12, choices=RESULTATS)
+
+    class Meta:
+        verbose_name = _('vérification publique')
+        verbose_name_plural = _('vérifications publiques')
+        ordering = ['-horodatage', '-id']
+
+
+class TarifFrais(models.Model):
+    """Montant d'un frais statutaire en francs congolais (F-66, règlement administratif art. 9), avec sa date d'effet. L'historique
+    est conservé : un nouveau montant est une NOUVELLE ligne, jamais une modification (``coptapp.services.tarifs``)."""
+    TYPES = [
+        ('enregistrement', _("Frais d'enregistrement")), ('adhesion', _("Frais d'adhésion")), ('carte', _('Frais de carte')),
+        ('numerotation', _('Frais de numérotation')), ('cotisation', _('Cotisation annuelle')),
+    ]
+    type = models.CharField(max_length=20, choices=TYPES)
+    montant_cdf = models.PositiveIntegerField(verbose_name=_('montant (CDF)'))
+    date_effet = models.DateField()
+    # Décision du comité national qui fixe ce montant (facultatif) : référence du procès-verbal et date de la décision.
+    decision_reference = models.CharField(max_length=100, blank=True, default='', verbose_name=_('décision du comité national (référence)'))
+    decision_date = models.DateField(null=True, blank=True, verbose_name=_('décision du comité national (date)'))
+    auteur = models.ForeignKey(Compte, on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
+    cree_le = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        verbose_name = _('tarif de frais')
+        verbose_name_plural = _('tarifs de frais')
+        ordering = ['type', '-date_effet', '-id']
+        constraints = [models.UniqueConstraint(fields=['type', 'date_effet'], name='tarif_unique_par_type_et_date')]
+
+    def __str__(self):
+        return f'{self.get_type_display()} : {self.montant_cdf} CDF dès le {self.date_effet}'
 
 
 class Communique(models.Model):

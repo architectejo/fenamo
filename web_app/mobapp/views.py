@@ -162,7 +162,7 @@ def _choix_du_membre(membre):
     """
     if membre.province_id is None:  # coordination inconnue : rien à proposer (jamais « toutes les associations sans province »)
         return AssociationMembre.objects.none(), Ville.objects.none(), Antenne.objects.none()
-    associations = (AssociationMembre.objects.filter(Q(province=membre.province) | Q(antenne__coordination=membre.province))
+    associations = (AssociationMembre.objects.actives().filter(Q(province=membre.province) | Q(antenne__coordination=membre.province))
                     .exclude(ville=None, antenne=None).distinct())
     villes = Ville.objects.filter(province=membre.province).exclude(nom=None)
     antennes = Antenne.objects.filter(coordination=membre.province).exclude(nom=None)
