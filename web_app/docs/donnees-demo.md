@@ -25,6 +25,17 @@ Bash : `export DATABASE_URL=... MEDIA_ROOT=... PRIVATE_MEDIA_ROOT=...` (mêmes v
 
 **Purge du cache du site en local.** Sans `SITE_PURGE_URL` et `SITE_PURGE_SECRET` dans `.env` (ou l'environnement), aucune purge n'est envoyée : le site public garde l'ancien contenu (ou l'ancien mode « exemple / réel », F-67) jusqu'à l'expiration de son cache, soit 15 minutes au plus. Pour une démonstration immédiate, renseigner par exemple `SITE_PURGE_URL=http://localhost:8001/_purge/` (route du site) et le même secret des deux côtés : `SITE_PURGE_SECRET` dans `web_app/.env`, `PURGE_SECRET` dans `website/.env`, puis relancer les deux serveurs ; ou vider à la main le dossier `website/var/cache`. L'échec d'une purge est seulement journalisé (logger `virtrine.purge`), il ne bloque jamais l'éditeur.
 
+## Script de lancement (Windows)
+
+`scripts/lancer_demo.ps1` fait tout d'un trait : il fixe `DATABASE_URL`, `MEDIA_ROOT` et `PRIVATE_MEDIA_ROOT` sur le dossier `demo/` (frère de `web_app/`, créé s'il manque), lance `migrate`, charge le jeu (12 associations, 60 membres, 40 engins, graine 2026 ; sans effet si déjà chargé), puis démarre le serveur. Les variables ne vivent que dans la fenêtre PowerShell : `db.sqlite3` n'est jamais touché.
+
+```powershell
+cd D:\Projectsenamo\web_app
+.\scripts\lancer_demo.ps1                  # charge si besoin, serveur sur le port 8000
+.\scripts\lancer_demo.ps1 -Reinitialiser   # efface le marqué, recharge (nouveaux mots de passe affichés), serveur
+.\scripts\lancer_demo.ps1 -Port 8010       # autre port
+```
+
 ## Options
 
 | Option | Effet |
@@ -62,6 +73,8 @@ Les **mots de passe temporaires** sont tirés au hasard et **affichés une seule
 | Communiqué, notification | titre commençant par `[DEMO]` |
 | Tarif | référence de décision commençant par `[DEMO]` |
 | Antenne (cas sans antenne) | code commençant par `DEMO` |
+
+**Ordre de la purge** (`purger_demo`) : communiqués, notifications, engins, puis les traces du parcours de test qui retiennent (RESTRICT) un objet marqué : paiements et nominations rattachés à une association de démo (ou à un membre ou compte de démo), familles et réactions des membres ou comptes de démo ; ensuite lignes du journal des comptes de démo, comptes, membres, associations membres, antennes de démo, tarifs. Rien qui ne se rattache à un objet marqué n'est supprimé ; une nomination ou un paiement non marqué (compte et association réels) reste.
 
 Formes fictives : téléphones `+243 00 000 …` (préfixe sans opérateur), e-mails en `.invalid`, pièces `DEMO-…`, associations nommées « Association démo NN … ». Un tarif déjà en vigueur n'est jamais remplacé.
 

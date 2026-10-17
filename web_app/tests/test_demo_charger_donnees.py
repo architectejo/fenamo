@@ -259,3 +259,23 @@ def test_F02_demo_aucune_valeur_de_l_ancien_projet(debug):
 def test_F02_demo_les_listes_de_noms_sont_fictives_et_sans_doublon():
     for liste in (demo.PRENOMS_H, demo.PRENOMS_F, demo.NOMS):
         assert len(liste) == len(set(liste))
+
+
+@pytest.mark.django_db
+def test_F02_demo_reinitialiser_avec_nomination_et_paiement_sur_association_de_demo(debug):
+    from coptapp.models import Paiement
+    _lancer(*PETIT)
+    association = AssociationMembre.objects.filter(num_justice__startswith='DEMO', origine='interne').first()
+    compte_reel = Compte.objects.create_user('jean.reel', password='x')
+    reelle = AssociationMembre.objects.create(nom='Association non démo', sigle='AND', num_justice='F92-REEL')
+    Nomination.objects.create(compte=compte_reel, role='VI')  # nomination non marquée : doit rester
+    Nomination.objects.create(compte=Compte.objects.get(username='demo.vi'), role='VI', association=association, active=False)
+    Paiement.objects.create(type='adhesion', montant=25000, association=association)
+    paiement_reel = Paiement.objects.create(type='adhesion', montant=25000, association=reelle)
+    _lancer('--reinitialiser', *PETIT)  # ne lève plus RestrictedError
+    assert not Paiement.objects.filter(association__num_justice__startswith='DEMO').exists()
+    assert Paiement.objects.filter(pk=paiement_reel.pk).exists() and Nomination.objects.filter(compte=compte_reel).exists()
+    assert AssociationMembre.objects.filter(num_justice__startswith='DEMO', origine='interne').count() == 8
+    avant = _instantane(), Compte.objects.count()
+    _lancer('--reinitialiser', *PETIT)  # idempotence : même résultat à chaque passage
+    assert (_instantane(), Compte.objects.count()) == avant

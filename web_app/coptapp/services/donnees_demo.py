@@ -32,7 +32,7 @@ from compte import roles
 from compte.models import JournalAction, Nomination
 from compte.services.comptes import creer_compte
 from compte.services.nominations import creer_nomination
-from coptapp.models import (Antenne, AssociationMembre, Communique, Membre, Moto, Notification, Province, TarifFrais)
+from coptapp.models import (Antenne, AssociationMembre, Communique, Famille, Membre, Moto, Notification, Paiement, Province, Reaction, TarifFrais)
 from coptapp.services.engins import enregistrer_engin
 from coptapp.services.tarifs import fixer_tarif, tarif_en_vigueur
 
@@ -110,8 +110,15 @@ def purger_demo():
     supprimer('notifications', Notification.objects.filter(Q(titre__startswith=PREFIXE_TITRE) | Q(membre__idf__startswith=PREFIXE)
                                                            | Q(user__in=comptes)))
     supprimer('engins', Moto.objects.filter(num_chassie__startswith=PREFIXE))
+    # Traces du parcours de test qui RETIENNENT (RESTRICT) une association, un membre ou un compte de démo : on ne retire que celles qui
+    # se rattachent à un objet marqué.
+    associations = AssociationMembre.objects.filter(num_justice__startswith=PREFIXE)
+    membres = Membre.objects.filter(idf__startswith=PREFIXE)
+    supprimer('paiements', Paiement.objects.filter(association__in=associations))
+    supprimer('nominations', Nomination.objects.filter(Q(compte__in=comptes) | Q(association__in=associations) | Q(membre__in=membres)))
+    supprimer('familles', Famille.objects.filter(Q(membre__in=membres) | Q(user__in=comptes)))
+    supprimer('réactions', Reaction.objects.filter(Q(membre__in=membres) | Q(user__in=comptes)))
     supprimer('lignes du journal', JournalAction.objects.filter(auteur__in=comptes))
-    resultat['nominations'] = Nomination.objects.filter(compte__in=comptes).count()  # supprimées en cascade avec le compte
     supprimer('comptes', comptes)
     supprimer('membres', Membre.objects.filter(idf__startswith=PREFIXE))
     supprimer('associations membres', AssociationMembre.objects.filter(num_justice__startswith=PREFIXE))
