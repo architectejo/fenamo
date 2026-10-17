@@ -6,7 +6,7 @@ Contenu : planchette (la page A4 en miniature, une case pleine par carte), « n 
 « Voir » (déplie la liste des membres choisis, chacun retirable, et « Vider la sélection »), bouton principal « Imprimer les cartes (n/8) ».
 À 8 : les autres cases de la liste sont désactivées, l'aide dit « Page complète : imprimez d'abord ces 8 cartes. » ; un appui sur une case
 désactivée affiche la bulle « 8 cartes au plus ». Le serveur refuse aussi au-delà de 8 (400).
-État tenu par le composant Alpine « selectionCartes » (static/js/fenamo.js) : liste [{mbr, nom}] en sessionStorage, réappliquée aux cases après htmx:afterSettle.
+État tenu par le composant Alpine « selectionCartes » (static/js/fenamo.js) : numéros MBR seuls en sessionStorage (nom relu du DOM), réappliquée aux cases après htmx:afterSettle.
 Les textes traduits sont portés par des attributs data-t-* ({n} est remplacé par le nombre).
 Le formulaire est un GET vers l'aperçu (lecture seule) : ?m=MBR0004127&m=MBR0004075…
 Paramètres : action (URL de l'aperçu)
@@ -21,6 +21,6 @@ Usage : {% include "components/_selection_cartes.html" with action=url_apercu %}
   <div class="selection-cartes-etat" :class="{ 'est-complet': complet }" aria-live="polite"><strong x-text="titre">{% translate "0 carte sur 8" %}</strong><span class="meta" x-text="aide">{% translate "Une page A4 : 8 cartes." %}</span></div>
   <button class="bouton bouton--discret selection-cartes-voir" type="button" data-deplier="#selection-liste" aria-expanded="false" aria-controls="selection-liste">{% translate "Voir" %}{% icone 'chevron-down' %}<span class="lecteur"> {% translate "les membres choisis" %}</span></button>
   <div class="selection-cartes-actions"><button class="bouton bouton--principal" type="submit">{% icone 'printer' %}<span>{% translate "Imprimer les cartes" %} (<span x-text="n">0</span>/8)</span></button><button class="bouton selection-cartes-vider" type="button" id="selection-tout-vider" x-show="n > 0" @click="toutDeselectionner()">{% icone 'x' %}<span>{% translate "Tout désélectionner" %}</span></button></div>
-  <div class="selection-cartes-liste" id="selection-liste"><ul class="selection-cartes-puces" aria-label="{% translate 'Membres choisis' %}"><template x-for="c in choisis" :key="c.mbr"><li><button type="button" class="puce" :aria-label="textes.retirer + ' ' + c.nom" @click="retirer(c.mbr)"><span x-text="c.nom"></span><svg class="ic" aria-hidden="true" focusable="false"><use :href="sprite + '#i-x'"></use></svg></button></li></template></ul><button class="bouton bouton--discret bouton--petit" type="button" @click="vider()">{% icone 'x' %}{% translate "Vider la sélection" %}</button></div>
+  <div class="selection-cartes-liste" id="selection-liste"><ul class="selection-cartes-puces" aria-label="{% translate 'Membres choisis' %}"><template x-for="c in choisis" :key="c.mbr"><li><button type="button" class="puce" :aria-label="textes.retirer + ' ' + c.nom" @click="retirer(c.mbr)"><span x-text="c.nom"></span><svg class="ic" aria-hidden="true" focusable="false"><use :href="sprite + '#i-x'"></use></svg></button></li></template></ul><button class="bouton bouton--discret bouton--petit" type="button" @click="toutDeselectionner()">{% icone 'x' %}{% translate "Vider la sélection" %}</button></div>
 </form>
 <p class="lecteur" id="selection-annonce" role="status" aria-live="polite"></p>

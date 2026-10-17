@@ -73,7 +73,7 @@ def test_F27_js_tout_deselectionner_vide_stockage_et_annonce():
     js = (RACINE / 'static/js/fenamo.js').read_text(encoding='utf-8')
     corps = js[js.index('toutDeselectionner: function'):]
     corps = corps[:corps.index('ouvrir: function')]
-    assert 'this.choisis = []' in corps and 'removeItem(CLE)' in corps and 'removeItem(CLE_T)' in corps
+    assert 'this.choisis = []' in corps and 'purgerCartes()' in corps
     assert 'selection-annonce' in corps and 'tVide' in corps and '.focus()' in corps
 
 
@@ -81,6 +81,16 @@ def test_F27_composant_alpine_et_aucune_dependance_nouvelle():
     js = (RACINE / 'static/js/fenamo.js').read_text(encoding='utf-8')
     assert "Alpine.data('selectionCartes'" in js and 'sessionStorage' in js and 'htmx:afterSettle' in js
     assert not re.search(r'https?://', js)
+
+
+def test_F27_js_sessionstorage_sans_nom_et_purge_a_la_deconnexion():
+    js = (RACINE / 'static/js/fenamo.js').read_text(encoding='utf-8')
+    assert 'JSON.stringify(ids)' in js and 'JSON.stringify(this.choisis)' not in js
+    assert js.count('sessionStorage.removeItem') == 2  # une seule fonction de purge (deux clés)
+    assert "'fenamo.cartes'" in js and js.count("'fenamo.cartes.t'") == 1
+    corps = js[js.index("/\/deconnexion"):]
+    assert 'purgerCartes()' in corps[:corps.index('});')]
+    assert 'vider: function' not in js
 
 
 # ---------------------------------------------------------------- aperçu A4

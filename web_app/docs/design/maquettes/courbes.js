@@ -153,6 +153,8 @@
     }).join('');
     ul.onclick = function (e) {
       var b = e.target.closest('.courbes-cle'); if (!b) { return; }
+      var chart = zone._courbes;   /* le graphique courant : celui d'une période abandonnée est détruit */
+      if (!chart || !chart.canvas) { return; }
       var i = +b.getAttribute('data-serie'), visible = !chart.isDatasetVisible(i);
       chart.setDatasetVisibility(i, visible); chart.update();
       b.setAttribute('aria-pressed', String(visible));
@@ -232,6 +234,7 @@
 
   function dessiner(zone, brut) {
     if (zone._courbes) { zone._courbes.destroy(); zone._courbes = null; }
+    var anciennes = zone.querySelector('.courbes-legende'); if (anciennes) { anciennes.onclick = null; }
     zone.classList.remove('est-en-erreur');
     var d = normaliser(brut), vide = !d.labels || d.labels.length < 2;
     zone.classList.toggle('est-vide', vide);

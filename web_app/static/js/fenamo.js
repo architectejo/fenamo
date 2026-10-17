@@ -7,6 +7,12 @@
   'use strict';
 
   var D = window.FenamoDesign;
+
+  // Sélection des cartes (F-27) : clés de sessionStorage, durée de validité, et un SEUL endroit qui l'efface (aussi à la déconnexion)
+  var CLE_CARTES = 'fenamo.cartes', CLE_CARTES_T = 'fenamo.cartes.t', DUREE_CARTES = 30 * 60 * 1000;
+  function purgerCartes() {
+    try { sessionStorage.removeItem(CLE_CARTES); sessionStorage.removeItem(CLE_CARTES_T); } catch (e) { /* stockage refusé : rien à effacer */ }
+  }
   var textes = null;
   var T = function () {
     if (textes === null) {
@@ -68,19 +74,18 @@
       };
     });
 
-    // Sélection des cartes de membre à imprimer (F-27) : [{mbr, nom}] gardée dans sessionStorage, 8 au plus (une page A4).
+    // Sélection des cartes de membre à imprimer (F-27) : numéros MBR seuls gardés dans sessionStorage (jamais de nom), 8 au plus (une page A4).
+    // Le nom des puces est relu du DOM (data-nom des cases) ; hors de la page courante, le numéro tient lieu de nom.
     // Les cases de la liste (input[name=m][form=form-cartes]) sont réappliquées après chaque rechargement HTMX de la liste.
     Alpine.data('selectionCartes', function () {
-      var CLE = 'fenamo.cartes', CLE_T = 'fenamo.cartes.t', DUREE = 30 * 60 * 1000, MAX = 8, SEL = 'input[name="m"][form="form-cartes"]';
+      var MAX = 8, SEL = 'input[name="m"][form="form-cartes"]';
       var lire = function () {
         try {
           // Sélection périmée (plus de 30 minutes sans activité) ou page d'erreur d'aperçu : on repart de zéro
-          var t = parseInt(sessionStorage.getItem(CLE_T) || '0', 10);
-          if (document.querySelector('[data-cartes-purger]') || (t && Date.now() - t > DUREE)) {
-            sessionStorage.removeItem(CLE); sessionStorage.removeItem(CLE_T); return [];
-          }
-          var l = JSON.parse(sessionStorage.getItem(CLE) || '[]');
-          return Array.isArray(l) ? l.filter(function (c) { return c && typeof c.mbr === 'string' && /^MBR\d+$/.test(c.mbr) && typeof c.nom === 'string'; }).slice(0, MAX) : [];
+          var t = parseInt(sessionStorage.getItem(CLE_CARTES_T) || '0', 10);
+          if (document.querySelector('[data-cartes-purger]') || (t && Date.now() - t > DUREE_CARTES)) { purgerCartes(); return []; }
+          var l = JSON.parse(sessionStorage.getItem(CLE_CARTES) || '[]');
+          return Array.isArray(l) ? l.filter(function (m) { return typeof m === 'string' && /^MBR\d+$/.test(m); }).slice(0, MAX).map(function (m) { return { mbr: m, nom: m }; }) : [];
         } catch (e) { return []; }
       };
       return {
@@ -119,22 +124,23 @@
           this.appliquer();
         },
         appliquer: function () {
-          var ids = this.choisis.map(function (x) { return x.mbr; }), complet = this.complet, bulle = this.textes.bulle || '';
+          var ids = this.choisis.map(function (x) { return x.mbr; }), complet = this.complet, bulle = this.textes.bulle || '', choisis = this.choisis;
           document.querySelectorAll(SEL).forEach(function (c) {
+            var k = ids.indexOf(c.value);
+            if (k !== -1 && c.getAttribute('data-nom')) { choisis[k].nom = c.getAttribute('data-nom'); }
             c.checked = ids.indexOf(c.value) !== -1;
             c.disabled = !c.checked && complet;
             var l = c.closest('label');
             if (l) { l.title = c.disabled ? bulle : ''; }
           });
-          try { sessionStorage.setItem(CLE, JSON.stringify(this.choisis)); sessionStorage.setItem(CLE_T, String(Date.now())); } catch (e) { /* stockage refusé : la sélection vit le temps de la page */ }
+          try { sessionStorage.setItem(CLE_CARTES, JSON.stringify(ids)); sessionStorage.setItem(CLE_CARTES_T, String(Date.now())); } catch (e) { /* stockage refusé : la sélection vit le temps de la page */ }
         },
         retirer: function (mbr) { this.choisis = this.choisis.filter(function (x) { return x.mbr !== mbr; }); this.appliquer(); },
-        vider: function () { this.choisis = []; this.appliquer(); },
         // « Tout désélectionner » : vide la sélection (cases, sessionStorage et horodatage), annonce « Sélection vidée », rend le focus à la première case de la liste
         toutDeselectionner: function () {
           this.choisis = [];
           this.appliquer();
-          try { sessionStorage.removeItem(CLE); sessionStorage.removeItem(CLE_T); } catch (e) { /* stockage refusé */ }
+          purgerCartes();
           var a = document.getElementById('selection-annonce');
           if (a) { a.textContent = ''; setTimeout(function () { a.textContent = (document.getElementById('form-cartes') || {}).dataset.tVide || ''; }, 50); }
           var cible = document.querySelector(SEL + ':not([disabled])') || document.getElementById('liste-zone');
@@ -174,7 +180,7 @@
   // Page d'erreur de l'aperçu des cartes : la sélection mémorisée est effacée dès l'affichage (le composant de la liste n'y est pas chargé)
   document.addEventListener('DOMContentLoaded', function () {
     if (!document.querySelector('[data-cartes-purger]')) { return; }
-    try { sessionStorage.removeItem('fenamo.cartes'); sessionStorage.removeItem('fenamo.cartes.t'); } catch (e) { /* stockage refusé */ }
+    purgerCartes();
   });
 
   /* ------------------------------------------------------------------ Aperçu des cartes (F-27) : impression, verso, sélection vidée après impression */
@@ -188,7 +194,7 @@
   });
   window.addEventListener('afterprint', function () {
     if (!document.querySelector('[data-verso-bloc]')) { return; }
-    try { sessionStorage.removeItem('fenamo.cartes'); } catch (e) { /* stockage indisponible : rien à vider */ }
+    purgerCartes();
   });
 
   /* ------------------------------------------------------------------ Bulles : messages Django du rendu complet */
@@ -405,6 +411,7 @@
     var action = e.target && e.target.getAttribute && e.target.getAttribute('action');
     if (action && /\/deconnexion\/?$/.test(action)) {
       try { localStorage.removeItem('htmx-history-cache'); } catch (err) { /* stockage refusé : rien à effacer */ }
+      purgerCartes();
     }
   });
 
