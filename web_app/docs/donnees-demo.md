@@ -49,6 +49,7 @@ cd D:\Projects\fenamo\web_app
 | `--associations N` | Associations membres (défaut 12). |
 | `--membres N` | Membres, en plus des 5 porteurs de rôle (défaut 60). |
 | `--engins N` | Engins (défaut 40). |
+| `--sans-etalement` | Garde toutes les dates récentes. Par défaut, les membres de démo sont **étalés sur environ 6 mois** (voir plus bas). |
 | `--activer-paiement` | Active aussi F-65 dans la configuration du site (réglage non purgé). Sans cette option, le tarif est prêt et le super-utilisateur peut l'activer depuis l'écran de contenu du site ; le fournisseur « simulation » est utilisé en DEBUG. |
 
 La commande **refuse de tourner si `DEBUG` est faux**, et aucune option ne permet de passer outre.
@@ -84,3 +85,7 @@ Formes fictives : téléphones `+243 00 000 …` (préfixe sans opérateur), e-m
 ## Vérification
 
 `tests/test_demo_charger_donnees.py` couvre le refus hors DEBUG, l'idempotence, le marquage, la purge ciblée, la graine, les mots de passe hachés. Pour vérifier en plus qu'aucune valeur fictive ne coïncide avec l'ancien projet : extraire `fenamo.zip` **hors du dépôt**, puis `FENAMO_ANCIEN_DB=<chemin de la copie de db.sqlite3> pytest tests/test_demo_charger_donnees.py` (sans cette variable, ce test est ignoré). Supprimer la copie extraite ensuite.
+
+## Étalement dans le temps (graphique du circuit)
+
+Par défaut, chaque membre de démo reçoit une date de création tirée sur les 180 derniers jours, puis traverse les étapes du circuit à des dates croissantes (3 à 25 jours entre deux étapes, jamais dans le futur) : saisi, validé antenne, validé province, actif ; les renvoyés repartent à « saisi » (parfois après un passage en validé antenne), les « à renouveler » sont passés par actif, les supprimés s'arrêtent à leur état d'avant suppression puis « supprimé ». L'historique `HistoriqueEtatMembre` est écrit en cohérence (un seul intervalle ouvert par membre, état final = `Membre.etat`), `Membre.updated` (création) et `mise_a_jour` suivent. Cela donne de vraies courbes au graphique « Membres par étape du circuit ». `--reinitialiser` purge aussi ces lignes d'historique. Le hasard de l'étalement est distinct de celui des autres données (graine + 1) : à graine égale, le reste du jeu ne change pas.

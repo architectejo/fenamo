@@ -3,6 +3,7 @@
     python manage.py charger_donnees_demo                          (idempotente : sans effet si la démo est déjà chargée)
     python manage.py charger_donnees_demo --reinitialiser          (supprime UNIQUEMENT les objets marqués DEMO, puis recharge)
     python manage.py charger_donnees_demo --graine 7 --associations 20 --membres 150 --engins 100
+    python manage.py charger_donnees_demo --sans-etalement         (dates toutes récentes, sans historique étalé)
     python manage.py charger_donnees_demo --activer-paiement       (allume aussi F-65 dans la configuration du site)
 
 Écrit dans la base désignée par la configuration (``DATABASE_URL``) : pour ne pas toucher à ``db.sqlite3``, voir docs/donnees-demo.md.
@@ -25,6 +26,8 @@ class Command(BaseCommand):
         parser.add_argument('--associations', type=int, default=12, help="Nombre d'associations membres (défaut %(default)s).")
         parser.add_argument('--membres', type=int, default=60, help="Nombre de membres, hors les 5 porteurs de rôle (défaut %(default)s).")
         parser.add_argument('--engins', type=int, default=40, help="Nombre d'engins (défaut %(default)s).")
+        parser.add_argument('--sans-etalement', action='store_true',
+                            help="Garde toutes les dates récentes (par défaut, les membres sont étalés sur ~6 mois avec leur historique d'états).")
         parser.add_argument('--activer-paiement', action='store_true',
                             help="Active aussi le paiement en ligne (F-65) dans la configuration du site ; ce réglage n'est pas purgé.")
 
@@ -44,7 +47,8 @@ class Command(BaseCommand):
                 w(self.style.WARNING("La démo est déjà chargée : rien n'a été modifié. Pour repartir de zéro : --reinitialiser "
                                      "(de nouveaux mots de passe seront alors affichés)."))
                 return
-            bilan = demo.charger(options['graine'], options['associations'], options['membres'], options['engins'], options['activer_paiement'])
+            bilan = demo.charger(options['graine'], options['associations'], options['membres'], options['engins'], options['activer_paiement'],
+                                 etaler=not options['sans_etalement'])
         except demo.ErreurDemo as erreur:
             raise CommandError(str(erreur))
         w('')

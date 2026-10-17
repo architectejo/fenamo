@@ -32,7 +32,7 @@ from compte import roles
 from compte.models import JournalAction, Nomination
 from compte.services.comptes import creer_compte
 from compte.services.nominations import creer_nomination
-from coptapp.models import (Antenne, AssociationMembre, Communique, Famille, Membre, Moto, Notification, Paiement, Province, Reaction, TarifFrais)
+from coptapp.models import (Antenne, AssociationMembre, Communique, Famille, HistoriqueEtatMembre, Membre, Moto, Notification, Paiement, Province, Reaction, TarifFrais)
 from coptapp.services.engins import enregistrer_engin
 from coptapp.services.tarifs import fixer_tarif, tarif_en_vigueur
 
@@ -119,6 +119,7 @@ def purger_demo():
     supprimer('familles', Famille.objects.filter(Q(membre__in=membres) | Q(user__in=comptes)))
     supprimer('réactions', Reaction.objects.filter(Q(membre__in=membres) | Q(user__in=comptes)))
     supprimer('lignes du journal', JournalAction.objects.filter(auteur__in=comptes))
+    supprimer("historique des états", HistoriqueEtatMembre.objects.filter(membre__in=membres))  # (aussi supprimé en cascade avec les membres)
     supprimer('comptes', comptes)
     supprimer('membres', Membre.objects.filter(idf__startswith=PREFIXE))
     supprimer('associations membres', AssociationMembre.objects.filter(num_justice__startswith=PREFIXE))
@@ -221,7 +222,7 @@ def _nommer(compte_cree, role, membre=None, **perimetre):
     return creer_nomination(None, compte_cree, role, membre=membre, **perimetre)
 
 
-def charger(graine=GRAINE_DEFAUT, associations=12, membres=60, engins=40, activer_paiement=False):
+def charger(graine=GRAINE_DEFAUT, associations=12, membres=60, engins=40, activer_paiement=False, etaler=True):
     """Crée le jeu de démonstration et retourne le ``Bilan`` (dont les mots de passe, à afficher une seule fois).
 
     Tout ou rien : une erreur annule la base (les fichiers déjà écrits sont à purger par ``purger_demo``). Ne vérifie pas DEBUG (c'est
@@ -239,6 +240,8 @@ def charger(graine=GRAINE_DEFAUT, associations=12, membres=60, engins=40, active
         associations_creees = _associations(gen, antennes, associations, bilan)
         liste_membres = _membres(gen, antennes, associations_creees, membres, agent, bilan)
         _engins(gen, liste_membres, engins, agent, bilan)
+        if etaler:
+            _etaler_dans_le_temps(graine, bilan)
         _communiques(comptes['PR'], a1, bilan)
         _demande_en_cours(gen, a1, bilan)
         _tarifs(comptes['PR'], bilan)
@@ -390,3 +393,54 @@ def _tarifs(pr, bilan):
             bilan.ignores.append((f'tarif {type_frais}', f'refusé par le service : {erreur}'))
             continue
         bilan.compter('tarifs')
+
+
+# ------------------------------------------------------------------ étalement dans le temps (graphique du circuit)
+
+JOURS_ETALEMENT = 180  # ~6 mois
+PARCOURS = {  # états traversés, dans l'ordre, pour atteindre l'état final
+    'saisi': ['saisi'],
+    'valide_antenne': ['saisi', 'valide_antenne'],
+    'valide_province': ['saisi', 'valide_antenne', 'valide_province'],
+    'actif': ['saisi', 'valide_antenne', 'valide_province', 'actif'],
+    'a_renouveler': ['saisi', 'valide_antenne', 'valide_province', 'actif', 'a_renouveler'],
+}
+
+
+def _parcours(rng, etat, precedent):
+    """Suite d'états du membre jusqu'à son état final : le circuit complet, un renvoi (parfois après un retour à « saisi »), une suppression
+    (après le parcours de l'état d'avant la suppression)."""
+    if etat == 'renvoye':
+        return ['saisi', 'valide_antenne', 'saisi', 'renvoye'] if rng.random() < 0.4 else ['saisi', 'renvoye']
+    if etat == 'supprime':
+        return PARCOURS.get(precedent, PARCOURS['saisi']) + ['supprime']
+    return PARCOURS[etat]
+
+
+def _etaler_dans_le_temps(graine, bilan):
+    """Donne aux membres de démo une histoire sur ~6 mois : date de création étalée, puis chaque étape à une date croissante (3 à 25 jours
+    entre deux étapes, jamais dans le futur). Remplace l'historique d'états (un seul intervalle ouvert par membre, état final = ``Membre.etat``).
+    Hasard distinct (graine + 1) : les autres données restent identiques à graine égale."""
+    rng = random.Random(graine + 1)
+    maintenant = timezone.now()
+    membres = list(Membre.objects.filter(idf__startswith=PREFIXE).order_by('pk').values('pk', 'etat', 'etat_precedent'))
+    HistoriqueEtatMembre.objects.filter(membre_id__in=[m['pk'] for m in membres]).delete()
+    lignes = []
+    for membre in membres:
+        parcours = _parcours(rng, membre['etat'], membre['etat_precedent'])
+        age = rng.randint(10, JOURS_ETALEMENT)  # jours depuis la création
+        creation = maintenant - timedelta(days=age, hours=rng.randint(0, 20))
+        ecarts = [rng.randint(3, 25) for _ in parcours[1:]]
+        if sum(ecarts) > age - 1:  # tout doit tenir entre la création et aujourd'hui
+            facteur = max(age - 1, 0) / sum(ecarts)
+            ecarts = [e * facteur for e in ecarts]
+        dates = [creation]
+        for e in ecarts:
+            dates.append(dates[-1] + timedelta(days=e))
+        for i, etat in enumerate(parcours):
+            lignes.append(HistoriqueEtatMembre(membre_id=membre['pk'], etat=etat, depuis=dates[i],
+                                               jusqu_a=dates[i + 1] if i + 1 < len(parcours) else None))
+        # Aucun champ d'état écrit : le hook de l'historique n'est pas déclenché.
+        Membre.objects.filter(pk=membre['pk']).update(updated=creation, mise_a_jour=timezone.localtime(dates[-1]).date())
+    HistoriqueEtatMembre.objects.bulk_create(lignes)
+    bilan.compter("historiques d'états étalés sur 6 mois", len(membres))
