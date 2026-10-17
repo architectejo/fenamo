@@ -9,7 +9,7 @@ Le réglage existe déjà : `DATABASE_URL` (django-environ), plus `MEDIA_ROOT` e
 PowerShell :
 
 ```powershell
-cd D:\Projects\fenamo\web_app
+cd D:\Projectsenamo\web_app
 $env:DATABASE_URL = "sqlite:///D:/Projects/fenamo/demo/demo.sqlite3"
 $env:MEDIA_ROOT = "D:/Projects/fenamo/demo/media"
 $env:PRIVATE_MEDIA_ROOT = "D:/Projects/fenamo/demo/media_prive"
