@@ -283,7 +283,12 @@ class MembreQuerySet(models.QuerySet):
                 champs.setdefault('etat_precedent', '')
             precedent = champs.get('etat_precedent', '')
             champs = {**{k: v for k, v in miroirs_de(champs['etat'], precedent).items() if k not in champs}, **champs}
-            return super().update(**champs)
+            pks = list(self.values_list('pk', flat=True))  # historique des états (graphique du circuit) : mêmes lignes que l'update
+            total = super().update(**champs)
+            if pks:
+                from coptapp.services.historique_etat import enregistrer_etat
+                enregistrer_etat(pks, champs['etat'])
+            return total
         if not heritage:
             return super().update(**champs)
         logger.warning("Membre.objects.update(%s) : écriture héritée des booléens traduite en état (règle transitoire).", ', '.join(heritage))
@@ -307,6 +312,8 @@ class MembreQuerySet(models.QuerySet):
         for (etat, precedent), pks in groupes.items():
             total += models.QuerySet(model=self.model, using=self.db).filter(pk__in=pks).update(
                 etat=etat, etat_precedent=precedent, **miroirs_de(etat, precedent), **autres)
+            from coptapp.services.historique_etat import enregistrer_etat
+            enregistrer_etat(pks, etat)
         return total
 
 
@@ -418,8 +425,12 @@ class Membre(models.Model):
         elif not self._state.adding and not etat_modifie and charge is not None:  # colonnes d'état figées
             kwargs['update_fields'] = [f.name for f in self._meta.concrete_fields if not f.primary_key and f.name not in CHAMPS_ETAT]
         creation = self._state.adding
+        etat_ecrit = creation or (etat_modifie and (update_fields is None or bool(set(CHAMPS_ETAT) & set(update_fields))))
         with transaction.atomic():
             super().save(*args, **kwargs)
+            if etat_ecrit:  # historique des états (graphique du circuit), dans la même transaction que le changement
+                from coptapp.services.historique_etat import enregistrer_etat
+                enregistrer_etat([self.pk], self.etat)
             if creation and not self.identifiant_mbr:
                 self.identifiant_mbr = f'MBR{self.pk:07d}'  # séquence : la clé primaire est unique et attribuée par la base, sans verrou
                 models.QuerySet(model=Membre, using=self._state.db).filter(pk=self.pk).update(identifiant_mbr=self.identifiant_mbr)
@@ -435,6 +446,29 @@ class Membre(models.Model):
 
     def __str__(self):
         return f"{self.nom}"
+
+class HistoriqueEtatMembre(models.Model):
+    """Un intervalle pendant lequel un membre est resté dans un état : ``depuis`` (inclus) -> ``jusqu_a`` (exclu, NULL = état courant).
+
+    Alimenté par ``Membre.save`` et ``MembreQuerySet.update`` (donc par ``coptapp.services.transitions``) : au plus UN intervalle ouvert
+    par membre. Sert la série temporelle du graphique du circuit (``coptapp.services.serie_circuit``). Avant la date de déploiement,
+    l'historique est une APPROXIMATION amorcée par la migration 0071 (voir docs/graphique-circuit.md)."""
+    membre = models.ForeignKey(Membre, on_delete=models.CASCADE, related_name='historique_etats')
+    etat = models.CharField(max_length=20, choices=ETATS_MEMBRE_CHOICES)
+    depuis = models.DateTimeField()
+    jusqu_a = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        verbose_name = _("historique d'état de membre")
+        verbose_name_plural = _("historiques d'état de membre")
+        indexes = [
+            models.Index(fields=['membre', 'jusqu_a'], name='histetat_membre_ouvert_idx'),
+            models.Index(fields=['depuis', 'jusqu_a'], name='histetat_periode_idx'),
+        ]
+
+    def __str__(self):
+        return f"{self.membre_id} : {self.etat} depuis {self.depuis:%Y-%m-%d}"
+
 
 TYPES_ENGIN_CHOICES = [('moto', _('Moto (deux roues)')), ('tricycle', _('Tricycle (trois roues)'))]
 # État minimal d'un engin (F-32 : le circuit complet viendra) : même vocabulaire que les membres.

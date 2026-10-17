@@ -1,0 +1,12 @@
+{% extends "components/modale_base.html" %}
+{% load i18n %}{% comment %}
+GABARIT PROVISOIRE (backend) : à remplacer par la maquette du ui-designer puis l'intégration frontend-htmx (Chart.js local).
+Contexte : periodes [(code, libellé)], periode (défaut 30j), url_serie (JSON : dates, series par état). Lecture seule, aucun formulaire.
+{% endcomment %}
+{% block titre %}{% translate "Membres par étape du circuit de validation" %}{% endblock %}
+{% block corps %}
+<div data-circuit-graphique data-url="{{ url_serie }}" data-periode="{{ periode }}">
+  <ul>{% for code, libelle in periodes %}<li><a href="{{ url_serie }}?periode={{ code }}">{{ libelle }}</a></li>{% endfor %}</ul>
+</div>
+{% endblock %}
+{% block pied %}<button type="button" class="bouton" data-ferme-modale>{% translate "Fermer" %}</button>{% endblock %}

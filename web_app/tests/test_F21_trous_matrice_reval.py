@@ -43,7 +43,7 @@ TOUTES = routes_declarees()
 # Routes déclarées mais absentes de test_F21_matrice_routes.py (constat au 2026-10-13) : couvertes plus bas.
 TROUS_CONNUS = {
     # application web
-    'application', 'deconnexion', 'adminer', 'add-user', 'securite', 'tableau-bord', 'home-session', 'liste-membre',
+    'application', 'deconnexion', 'adminer', 'add-user', 'securite', 'tableau-bord', 'circuit-graphique', 'circuit-serie', 'home-session', 'liste-membre',
     'delete-membre', 'view-user', 'recherche', 'notifys', 'fichier', 'fichier-nom', 'mot-de-passe-mobile',
     # écran Utilisateurs (2e) : matrice détaillée par rôle dans test_F21_matrice_roles.py ; ici, profils hérités (sans nomination)
     'demandes-adhesion', 'demande-adhesion', 'demande-adhesion-piece', 'demande-adhesion-valider', 'demande-adhesion-renvoyer', 'tarifs', 'tarif-fixer', 'paiement-en-ligne', 'paiement-en-ligne-changer',
@@ -135,6 +135,11 @@ VISIBLES = dict(nu=404, p4=404, ed=404)
 COMPLEMENT = [
     # (route, méthode, arguments, données, attendus par profil)
     ('tableau-bord', 'get', {}, None, S(200)),
+    # graphique du circuit : droit du tableau de bord (tout rôle qui lit les membres, sauf ED nommé : 403, voir test_F21_serie_circuit.py)
+    ('circuit-graphique', 'get', {}, None, S(200)),
+    ('circuit-graphique', 'post', {}, {}, S(405)),
+    ('circuit-serie', 'get', {}, None, S(200)),
+    ('circuit-serie', 'post', {}, {}, S(405)),
     ('home-session', 'get', {}, None, S(200)),
     ('liste-membre', 'get', {}, None, S(200)),
     ('engin-liste', 'get', {}, None, S(200)),
@@ -253,7 +258,7 @@ def test_F21_matrice_complementaire_page_complete_et_fragment_htmx(client, acteu
     complete = client.get(url)
     fragment = client.get(url, HTTP_HX_REQUEST='true')
     assert complete.status_code == fragment.status_code == 200
-    if nom.startswith(('utilisateurs-', 'verrou-v', 'verrou-d', 'donnees-', 'communique-compteur', 'tarif-', 'paiement-en-ligne-')):  # modales et résultats de recherche de l'écran Utilisateurs : toujours des fragments
+    if nom.startswith(('utilisateurs-', 'verrou-v', 'verrou-d', 'donnees-', 'communique-compteur', 'tarif-', 'paiement-en-ligne-', 'circuit-')):  # modales et résultats de recherche de l'écran Utilisateurs : toujours des fragments
         assert b'<html' not in complete.content and b'<html' not in fragment.content
         return
     assert b'<html' in complete.content

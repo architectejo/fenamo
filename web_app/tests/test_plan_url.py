@@ -55,6 +55,8 @@ def table(j):
         ('add-user', {}, '/comptes/ajouter/'),
         ('securite', {}, '/mon-compte/securite/'),
         ('tableau-bord', {}, '/'),
+        ('circuit-graphique', {}, '/tableau-de-bord/circuit/graphique/'),
+        ('circuit-serie', {}, '/tableau-de-bord/circuit/serie/'),
         ('home-session', {}, '/associations/mon-association/'),
         ('structure-admin', {'id': a}, f'/associations/{a}/'),
         ('add-structure', {}, '/associations/ajouter/'),
@@ -118,7 +120,7 @@ def test_adresses_cibles(jeu):
 
 
 NOMS_ECRANS = [
-    'application', 'adminer', 'add-user', 'securite', 'tableau-bord', 'home-session', 'structure-admin',
+    'application', 'adminer', 'add-user', 'securite', 'tableau-bord', 'circuit-graphique', 'circuit-serie', 'home-session', 'structure-admin',
     'add-structure', 'edit-structure', 'str-list', 'add-province', 'province-view', 'add-ville',
     'ville-view', 'ville-select', 'add-antenne', 'edit-antenne', 'antenne-view', 'liste-membre',
     'add-fenamo-membre', 'add-membre', 'add-engin-choix', 'membre-view', 'validate', 'delete-membre', 'view-user',
