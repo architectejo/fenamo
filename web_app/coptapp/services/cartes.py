@@ -23,11 +23,9 @@ from compte.services.droits import associations_du_compte, membres_du_perimetre,
 from compte.services.journal import journaliser
 
 PLAFOND = 8
-NOM_LONG = 40            # au-delà (environ deux lignes sur la carte), l'association s'affiche par son sigle
-DEVISE = "Unité, Discipline et Progrès"
+ASBL_MAX = 22            # sans sigle, le nom de l'association est abrégé à 22 caractères au plus (« … » compris)
 COULEUR_QR = "#121a26"   # segno refuse currentColor ; la feuille d'impression impose cette couleur
 MOTIF_NON_ACTIF = "Carte indisponible : membre non actif"
-LIBELLES_QUALITE = {'MOTARD': 'Motard', 'PROPRIETAIRE': 'Propriétaire', 'MOTARD ET PROPRIETAIRE': 'Motard, propriétaire'}
 
 
 class SelectionInvalide(Exception):
@@ -113,34 +111,56 @@ def _identifiants_valides(identifiants):
     return liste
 
 
+def _abreger(nom, limite=ASBL_MAX):
+    """Nom abrégé à un MOT ENTIER : `limite` caractères au plus, « … » compris. Un nom qui tient est rendu tel quel ; un premier mot trop long est coupé."""
+    nom = ' '.join((nom or '').split())
+    if len(nom) <= limite:
+        return nom
+    mots, abrege = nom.split(' '), ''
+    for mot in mots:
+        candidat = f'{abrege} {mot}'.strip()
+        if len(candidat) + 1 > limite:
+            break
+        abrege = candidat
+    return f'{abrege}…' if abrege else f'{mots[0][:limite - 1]}…'
+
+
 def _association(membre):
+    """{'asbl': sigle (ou nom abrégé si l'association n'a pas de sigle ; '' sans association), 'nom': nom complet, 'logo_url'}."""
     association = membre.structure
     if association is None:
-        return {'nom': '', 'sigle': '', 'affiche': '', 'logo_url': None}
-    nom, sigle = association.nom or '', association.sigle or ''
-    affiche = sigle if (len(nom) > NOM_LONG and sigle) else nom
+        return {'asbl': '', 'nom': '', 'logo_url': None}
+    nom, sigle = association.nom or '', (association.sigle or '').strip()
     logo = reverse('fichier', args=['association', association.pk, 'logo']) if association.logo else None
-    return {'nom': nom, 'sigle': sigle, 'affiche': affiche, 'logo_url': logo}
+    return {'asbl': sigle or _abreger(nom), 'nom': nom, 'logo_url': logo}
+
+
+def qualite_accordee(qualite, genre):
+    """Libellé de la qualité accordé au genre (FEMME : « Conductrice »). Valeurs du formulaire : MOTARD, PROPRIETAIRE, MOTARD ET PROPRIETAIRE ;
+    toute autre valeur est reprise telle quelle (première lettre en capitale), vide : ''."""
+    qualite = (qualite or '').strip()
+    conducteur = 'Conductrice' if (genre or '').strip().upper() == 'FEMME' else 'Conducteur'
+    return {'MOTARD': conducteur, 'PROPRIETAIRE': 'Propriétaire',
+            'MOTARD ET PROPRIETAIRE': f'{conducteur} et propriétaire'}.get(qualite.upper(), capfirst(qualite.lower()))
 
 
 def _carte(membre):
+    """Dict de carte pour ``components/_carte_imprimable.html``. « Fonction » : champ ``Membre.fonction`` (Membre simple, Membre du comité,
+    Associe), tel quel ; vide : '' (le gabarit affiche « — »)."""
     association = _association(membre)
     coordination = membre.antenne.coordination if membre.antenne_id and membre.antenne.coordination_id else membre.province
-    qualite = (membre.qualite or '').strip()
     return {
+        'numero': membre.identifiant_mbr or '',
         'nom': membre.nom or '',
-        'identifiant': membre.identifiant_mbr,
-        'qualite': LIBELLES_QUALITE.get(qualite.upper(), capfirst(qualite.lower())),
-        'association': association['affiche'],        # nom, ou sigle si le nom dépasse deux lignes ; '' sans association
-        'association_nom': association['nom'],
-        'association_sigle': association['sigle'],
-        'logo_association': association['logo_url'],  # vue privée contrôlée ; None sans logo ou sans association
-        'coordination': coordination.nom if coordination else '',
+        'qualite': qualite_accordee(membre.qualite, membre.genre),
+        'fonction': (membre.fonction or '').strip(),
         'antenne': membre.antenne.nom if membre.antenne_id else '',
+        'asbl': association['asbl'],                  # sigle, ou nom abrégé sans sigle ; '' sans association
+        'asbl_nom': association['nom'],               # nom complet, non affiché
+        'province': coordination.nom if coordination else '',
+        'logo_association': association['logo_url'],  # vue privée contrôlée ; None sans logo ou sans association
         'photo': reverse('fichier', args=['membre', membre.pk, 'photo']) + '?vignette=1' if membre.photo else None,
-        'validite': None,                              # dates de validité : F-29 / F-80
         'qr_svg': qr_svg(adresse_verification(membre)),
-        'devise': DEVISE,
     }
 
 
@@ -163,6 +183,6 @@ def preparer(user, identifiants):
 
 def journaliser_impression(user, cartes):
     """Une ligne F-70 par aperçu généré : auteur, nombre de cartes, identifiants MBR. Aucune autre donnée personnelle."""
-    identifiants = [c['identifiant'] for c in cartes]
+    identifiants = [c['numero'] for c in cartes]
     return journaliser(user, JournalAction.Action.IMPRESSION_CARTES, libelle=f"{len(cartes)} carte(s) de membre",
                        apres={'nombre': len(cartes), 'identifiants': identifiants})

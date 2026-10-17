@@ -154,18 +154,38 @@ def test_F27_liste_membres_annote_eligibilite(client, monde):
 
 # ---------------------------------------------------------------- contenu de la carte, QR
 
+def _carte_de(j, **champs):
+    """Carte du membre du jeu après mise à jour de `champs` (membre) ; préparée par le PR."""
+    Membre.objects.filter(pk=j['membre'].pk).update(**champs)
+    return cartes.preparer(j['comptes']['PR'], [j['membre'].identifiant_mbr])[0]
+
+
 def test_F27_forme_du_dict(monde):
     j = monde
     membre = j['membre']
-    Membre.objects.filter(pk=membre.pk).update(qualite='MOTARD ET PROPRIETAIRE')
-    carte = cartes.preparer(j['comptes']['PR'], [membre.identifiant_mbr])[0]
-    assert set(carte) == {'nom', 'identifiant', 'qualite', 'association', 'association_nom', 'association_sigle', 'logo_association',
-                          'coordination', 'antenne', 'photo', 'validite', 'qr_svg', 'devise'}
-    assert carte['nom'] == 'Membre Fictif' and carte['identifiant'] == membre.identifiant_mbr
-    assert carte['qualite'] == 'Motard, propriétaire' and carte['association'] == 'Association fictive'
-    assert carte['antenne'] == 'Antenne A'
-    assert carte['validite'] is None and carte['photo'] is None and carte['logo_association'] is None
-    assert carte['devise'] == 'Unité, Discipline et Progrès'
+    carte = _carte_de(j, qualite='MOTARD ET PROPRIETAIRE', genre='HOMME', fonction='Membre du comité')
+    assert set(carte) == {'numero', 'nom', 'qualite', 'fonction', 'antenne', 'asbl', 'asbl_nom', 'province', 'logo_association', 'photo', 'qr_svg'}
+    assert carte['nom'] == 'Membre Fictif' and carte['numero'] == membre.identifiant_mbr
+    assert carte['qualite'] == 'Conducteur et propriétaire' and carte['fonction'] == 'Membre du comité'
+    assert carte['asbl'] == 'AF' and carte['asbl_nom'] == 'Association fictive'
+    assert carte['antenne'] == 'Antenne A' and carte['province'] == 'Province fictive'
+    assert carte['photo'] is None and carte['logo_association'] is None
+
+
+@pytest.mark.parametrize('qualite, genre, attendu', [
+    ('MOTARD', 'HOMME', 'Conducteur'), ('MOTARD', 'FEMME', 'Conductrice'),
+    ('PROPRIETAIRE', 'HOMME', 'Propriétaire'), ('PROPRIETAIRE', 'FEMME', 'Propriétaire'),
+    ('MOTARD ET PROPRIETAIRE', 'HOMME', 'Conducteur et propriétaire'), ('MOTARD ET PROPRIETAIRE', 'FEMME', 'Conductrice et propriétaire'),
+    ('MOTARD', None, 'Conducteur'), ('', 'FEMME', ''),
+])
+def test_F27_qualite_accordee_au_genre(monde, qualite, genre, attendu):
+    assert _carte_de(monde, qualite=qualite, genre=genre)['qualite'] == attendu
+
+
+def test_F27_fonction_du_membre_ou_vide(monde):
+    assert _carte_de(monde, fonction='Associe')['fonction'] == 'Associe'
+    assert _carte_de(monde, fonction=None)['fonction'] == ''
+    assert _carte_de(monde, fonction='  ')['fonction'] == ''
 
 
 def _svg(adresse):
@@ -197,14 +217,32 @@ def test_F27_qr_echec_clair_sans_segno(monkeypatch):
         cartes.qr_svg('https://fenamordc.cd/v/x/')
 
 
-def test_F27_association_sigle_si_nom_long_et_sans_association(monde):
+def test_F27_asbl_est_le_sigle_meme_si_le_nom_est_court(monde):
     j = monde
-    AssociationMembre.objects.filter(pk=j['association'].pk).update(nom='Association des motocyclistes de Kampemba et environs asbl', sigle='AMKE')
-    sans = Membre.objects.create(nom='Sans Association', province=j['province'], antenne=j['antenne'])
-    forcer_etat(sans, 'actif')
-    c1, c2 = cartes.preparer(j['comptes']['PR'], [j['membre'].identifiant_mbr, sans.identifiant_mbr])
-    assert c1['association'] == 'AMKE' and c1['association_nom'].startswith('Association des motocyclistes')
-    assert c2['association'] == '' and c2['logo_association'] is None
+    assert _carte_de(j)['asbl'] == 'AF'
+    AssociationMembre.objects.filter(pk=j['association'].pk).update(
+        nom='Association des motocyclistes de Kampemba et environs asbl', sigle='AMKE')
+    carte = _carte_de(j)
+    assert carte['asbl'] == 'AMKE' and carte['asbl_nom'].startswith('Association des motocyclistes')
+
+
+@pytest.mark.parametrize('nom, attendu', [
+    ('Motards unis', 'Motards unis'),                                         # tient : tel quel
+    ('Association des motocyclistes de Kampemba', 'Association des…'),        # mot entier, 22 caractères au plus avec « … »
+    ('Fédération des taximen motards', 'Fédération des…'),                    # « Fédération des taximen… » ferait 23
+    ('Supercalifragilisticexpialidocious club', 'Supercalifragilistice…'),    # premier mot trop long : coupé
+])
+def test_F27_asbl_sans_sigle_nom_abrege_a_un_mot_entier(monde, nom, attendu):
+    j = monde
+    for sigle in ('', None):
+        AssociationMembre.objects.filter(pk=j['association'].pk).update(nom=nom, sigle=sigle)
+        carte = _carte_de(j)
+        assert carte['asbl'] == attendu and len(carte['asbl']) <= 22 and carte['asbl_nom'] == nom
+
+
+def test_F27_sans_association_asbl_vide(monde):
+    carte = _carte_de(monde, structure=None)
+    assert carte['asbl'] == '' and carte['asbl_nom'] == '' and carte['logo_association'] is None
 
 
 # ---------------------------------------------------------------- photo et logo privés
@@ -253,7 +291,7 @@ def test_F27_apercu_en_tetes_contexte_et_journal(client, monde):
     assert 'no-store' in reponse['Cache-Control'] and 'private' in reponse['Cache-Control']
     assert reponse['X-Robots-Tag'].startswith('noindex')
     assert reponse.context['nombre'] == 3 and reponse.context['emplacements_libres'] == 5
-    assert len(reponse.context['sans_photo']) == 3 and [c['identifiant'] for c in reponse.context['cartes']] == ids
+    assert len(reponse.context['sans_photo']) == 3 and [c['numero'] for c in reponse.context['cartes']] == ids
     lignes = JournalAction.objects.filter(action='impression_cartes')
     assert JournalAction.objects.count() == avant + 1 and lignes.count() == 1
     ligne = lignes.get()
