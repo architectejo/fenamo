@@ -15,7 +15,7 @@ Ce document est la référence de `frontend-htmx` : il applique ce qui est écri
 | Captures des maquettes, 360 px et 1280 px, clair et sombre | `docs/design/captures/` |
 | Captures des écrans intégrés (application réelle), 360 px et 1280 px | `docs/design/captures-integration/` |
 
-Pour ouvrir les maquettes avec les polices : depuis `web_app/`, `python -m http.server 8078`, puis `http://localhost:8078/docs/design/maquettes/`. Paramètres utiles : `?theme=sombre`, `?modale=modale-renvoi`, `?menu=ouvert`, `?bulle=1`, `?etat=invalide` (vérification) ; écran Utilisateurs : `?onglet=mandats`, `?filtres=ouverts`, `?modale=modale-nommer&etape=2` ; verrouillage : `?etat=verrouillee`, `?modale=modale-verrouiller&remplir=1`, `&erreur=1` (message manquant) ; connexion : `?verrou=1` ; lot 3 (demandes d'adhésion, tarifs, paiement en ligne) : § 8.7 ; cartes de membre : `?choix=3`, `?cas=sans-photo`, `&verso=1` (§ 8.8).
+Pour ouvrir les maquettes avec les polices : depuis `web_app/`, `python -m http.server 8078`, puis `http://localhost:8078/docs/design/maquettes/`. Paramètres utiles : `?theme=sombre`, `?modale=modale-renvoi`, `?menu=ouvert`, `?bulle=1`, `?etat=invalide` (vérification) ; écran Utilisateurs : `?onglet=mandats`, `?filtres=ouverts`, `?modale=modale-nommer&etape=2` ; verrouillage : `?etat=verrouillee`, `?modale=modale-verrouiller&remplir=1`, `&erreur=1` (message manquant) ; connexion : `?verrou=1` ; lot 3 (demandes d'adhésion, tarifs, paiement en ligne) : § 8.7 ; cartes de membre : `?choix=3`, `?cas=sans-photo`, `&verso=1` (§ 8.8) ; graphique du circuit : `?modale=modale-graphique`, `&periode=30j|90j|12m|tout`, `&etat=vide`, `&basculer=actif`, `&tableau=ouvert` (§ 8.9).
 
 ---
 
@@ -49,6 +49,18 @@ La **bande réfléchissante du gilet** (jaune, argent `--gilet-reflet`, jaune) e
 | Supprimé | `#4f5868` / transparent, bordure tiretée | icône corbeille |
 
 L'état se lit sans la couleur : libellé + pastilles (qui comptent les validations obtenues) ou icône. Contrastes du texte de badge : 6,3:1 à 7,5:1 (clair), 6,6:1 à 9,3:1 (sombre).
+
+**Séries des courbes** (modale « Graphique » du tableau de bord, § 8.9). Mêmes couleurs que les barres `.barres .barre--*`, donc aucune nouvelle couleur ; le second signe est le trait et le marqueur, repris à l'identique dans la légende, l'infobulle et l'échantillon SVG.
+
+| Étape | Jeton (clair / sombre) | Trait | Marqueur Chart.js |
+| --- | --- | --- | --- |
+| Saisi | `--etat-saisi-fg` (`#3e4756` / `#c9d0da`) | pointillé `[2, 4]` | rond `circle` |
+| Validé antenne | `--ciel` (`#0a62b0` / `#7cbcf5`) | tirets `[9, 5]` | triangle `triangle` |
+| Validé province | `--ciel` | plein | carré `rect` |
+| Actif | `--vert` (`#0f6e3d` / `#74d6a0`) | plein, 3 px | losange `rectRot` |
+| Renvoyé | `--rouge` (`#bf1230` / `#ff8f9e`) | tiret-point `[12, 4, 2, 4]` | croix `crossRot` |
+
+Les deux bleus sont voulus (les barres et les badges confondent déjà les deux validations par la couleur et les distinguent par les pastilles) : ici, tirets et triangle contre trait plein et carré. Contraste des traits sur la surface : 4,9:1 au moins (exigé : 3:1).
 
 ### 1.3 Typographie : deux familles, trois fichiers (47 Ko)
 
@@ -181,6 +193,7 @@ Chaque gabarit de `templates/components/` documente ses paramètres en tête de 
 | `_message_su.html` | `.message-su`, `.message-su-auteur`, `.texte-saisi` | Message du super-utilisateur pendant le verrouillage (F-07) : citation à filet d'encre, « Message de la FENAMO-RDC · date ». `sans_auteur=True` sur l'écran du SU. Texte échappé ; retours à la ligne gardés par `.texte-saisi` (`white-space: pre-line`), jamais `linebreaks` ni `safe`. |
 | `_bandeau_verrou.html` | `.bandeau-verrou` | Bandeau jaune « gilet » du SU tant que l'application est verrouillée : sous la barre haute, collant, non refermable, lien « Gérer » vers l'écran du verrou (`courant=True` sur cet écran). « depuis 07 h 40 » le jour même, « depuis le 14/10 » sinon. |
 | `_choix_membre.html` | `.choix-membre`, `.choix-membre-raison`, `.membre-retenu` | Résultats de recherche en radios de 64 px ; un membre non nommable reste visible, désactivé, avec sa raison. `.membre-retenu` : rappel du membre choisi à l'étape 2, avec « Changer ». |
+| `_courbes.html` | `.courbes`, `.courbes-periode`, `.courbes-toile`, `.courbes-legende`, `.courbes-cle`, `.courbes-donnees`, `.courbes-tableau`, `.courbes-vide` | Courbes dans le temps d'une répartition par état (§ 8.9) : puces de période, graphique Chart.js (`static/js/courbes.js`), légende-boutons sous le graphique, tableau des chiffres replié, état vide, alerte si Chart.js ne se charge pas. Données en `json_script`. |
 
 Motifs ajoutés pour le verrouillage (F-07) : `.verrou-tete` + `.verrou-sceau` + `.verrou-etat` (cadenas dans un carré + état en Barlow ; `.verrou--ferme` sur le panneau : cadre d'encre de 2 px, sceau en négatif, jaune sur encre en clair, encre sur jaune en sombre), `.verrou-effets` (ce qui est ouvert ou suspendu, une ligne par accès, badge `.etat--actif` « Ouverte / En service » ou `.etat--a_renouveler` « Fermée / Suspendue » avec icône), `.verrou-intertitre`, `.consequences` (liste dans une alerte), `.compte-caracteres` (compteur `n / 500`, `.est-proche` à 90 %, `.est-plein` à la limite), `.bande-gilet`, `.porte--suspendue`, `.mob--suspendu`, `.suspendu-pied`, `.bouton--bloc-mobile` (pleine largeur sous 576 px), `.u-mb-6`. Sous 576 px, les boutons du pied de modale passent à la ligne plutôt que de sortir de l'écran. Icônes ajoutées au sprite : `lock-open`, `unplug`.
 
@@ -226,9 +239,9 @@ Durées : `--d-court` 120 ms (survol, appui), `--d-moyen` 200 ms (bulles, tiroir
 - **Ce qui s'imprime est clair** : fond blanc, aucun aplat sauf le liseré, couleurs `--imp-*`, jamais celles du thème.
 - **Panneaux sans ombre** ; une ombre signifie « au-dessus de la page ».
 - **Identifiants toujours en `.ident`** (Barlow) : `MBR0004127`, codes de parking, numéros de gilet ; numéros d'engin toujours en `_plaque.html`.
-- **Tableaux** : jamais de défilement horizontal sur téléphone ; ils deviennent des cartes.
+- **Tableaux** : jamais de défilement horizontal sur téléphone ; ils deviennent des cartes. Seule exception : le tableau de chiffres qui double un graphique (`.courbes-tableau`, une matrice dates × étapes) défile dans son cadre, première colonne et en-têtes figés ; la page, elle, ne défile jamais de côté.
 - **Pas de Bootstrap sur les nouveaux écrans.** `app.css` couvre la grille, les utilitaires et les composants. Bootstrap ne reste chargé que par `base-app.html` (écrans hérités) jusqu'à leur migration.
-- **Graphiques** : préférer `.barres` (CSS) ; Chart.js seulement pour une courbe dans le temps (F-51), chargé uniquement sur cette page, couleurs lues dans les jetons.
+- **Graphiques** : préférer `.barres` (CSS) pour une répartition du jour ; Chart.js (3.9.1, `static/vendor/chartjs/chart.min.js`, aucune autre bibliothèque) seulement pour une évolution dans le temps : courbes du circuit (§ 8.9), F-51. Chart.js est chargé à la demande (`data-chartjs`), jamais dans `base.html`. Couleurs lues dans les jetons au dessin et relues à l'événement `themechange`. Légende en HTML sous le graphique (boutons `aria-pressed`, jamais la légende du canevas), infobulle en mode `index`, axe du temps en échelle `category` (pas d'adaptateur de dates : le serveur fournit les libellés), animation coupée si `prefers-reduced-motion`. Chaque série a un second signe que la couleur (trait, marqueur). Toujours une alternative en tableau et un état vide.
 
 ### Écriture
 
@@ -405,6 +418,67 @@ Maquettes : `maquettes/cartes-selection.html` (`?choix=0..8`), `cartes-apercu.ht
 
 **Points à trancher avec l'utilisateur** : cartes réservées aux membres délivrables au sens de F-27 (actif, identification de l'année, cotisation payée) : la maquette désactive les autres cases (« Carte indisponible : membre non actif ») ; dates de validité (case vide en attendant) ; journalisation de l'impression ; numéro de gilet sur la carte (F-27 le mentionne, la consigne ne le demande pas : place possible à gauche de la validité).
 
+### 8.9 Graphique du circuit de validation (tableau de bord, instructions.md)
+
+Maquette : `maquettes/graphique-circuit.html` (panneau avec le bouton ; `?modale=modale-graphique` pour la modale ; `&periode=30j`, `&etat=vide`, `&basculer=actif`, `&tableau=ouvert`, `&theme=sombre`). Captures : `captures/graphique-*.png` (360 et 1 280 px, clair et sombre).
+
+```
+Panneau du tableau de bord                       Modale (feuille sur téléphone, 840 px dès 576 px)
+┌────────────────────────────────────────────┐   ┌──────────────────────────────────────────────┐
+│ Membres par étape du circuit [↗ Graphique] │   │ Évolution des membres par étape           [x]│
+│ Saisi                                  109 │   │ Coordination provinciale Kinshasa-Est         │
+│ ▮▯▯▯▯▯▯▯▯▯▯▯▯▯▯▯▯▯▯▯▯▯▯▯▯▯▯▯▯▯▯▯▯▯▯▯▯▯▯▯▯▯ │   │ (30 jours)(90 jours)(12 mois)(Tout)           │
+│ …                                          │   │ Un point par semaine · effectif à la fin…     │
+└────────────────────────────────────────────┘   │ ┌ 300 ┬────────────────────────────────────┐ │
+                                                 │ │     │ ··•·· saisi      ─▲─ validé antenne │ │ 232 px (téléphone)
+                                                 │ │   0 └────────────────────────────────────┘ │ 300 px (≥ 576 px)
+                                                 │ [··•·· Saisi 109] [─▲─ Validé antenne 119] … │ légende-boutons
+                                                 │ « Actif » est masqué au départ : …           │
+                                                 │ Voir les chiffres en tableau ⌄               │ <details>
+                                                 ├──────────────────────────────────────────────┤
+                                                 │                                     [Fermer] │
+                                                 └──────────────────────────────────────────────┘
+```
+
+**Contrat des données** : JSON de la vue `circuit-serie` (`GET /tableau-de-bord/circuit/serie/?periode=30j|90j|12m|tout`, service `coptapp.services.serie_circuit.serie`), lu par `courbes.js` ; la maquette intercepte `fetch` et renvoie exactement cette forme.
+
+```json
+{
+  "periode": "30j",
+  "pas": "jour",
+  "dates": ["2026-09-18", "2026-09-19", "…", "2026-10-17"],
+  "series": {
+    "saisi":           [118, 121, "…", 109],
+    "valide_antenne":  [107, 112, "…", 119],
+    "valide_province": [24, 24, "…", 18],
+    "actif":           [9010, 9023, "…", 9414],
+    "renvoye":         [19, 19, "…", 17]
+  },
+  "derniere_mise_a_jour": "2026-10-17T16:42:00+01:00"
+}
+```
+
+- `dates` : ISO, du plus ancien au plus récent ; une valeur par date et par étape = effectif dans l'état **à la fin du jour** (maintenant pour aujourd'hui), entier ; `null` accepté (la courbe enjambe le trou, le tableau affiche « — »).
+- `series` : les cinq états, clés `saisi`, `valide_antenne`, `valide_province`, `actif`, `renvoye` ; `courbes.js` les remet dans l'ordre du circuit avec les libellés de `LIBELLES` (« Saisi », « Validé antenne », « Validé province », « Actif », « Renvoyé », les mêmes que les barres).
+- Pas : `30j` → jour (30 points) ; `90j` → tous les 7 jours jusqu'à aujourd'hui (13 points) ; `12m` → fin de chaque mois, aujourd'hui pour le mois en cours (12 points) ; `tout` → idem depuis le premier relevé. Libellés écrits par `courbes.js` (`Intl`, fr-FR) : axe « 12 oct. » ou « oct. 2026 » ; infobulle et tableau « Mardi 6 octobre 2026 », « Semaine jusqu'au 6 oct. 2026 », « Octobre 2026 (en cours) ».
+- Les pas d'avant le premier relevé (toutes les étapes à zéro) sont retirés ; s'il reste moins de deux pas : « Pas encore assez d'historique », puces de période masquées.
+- Période inconnue : la vue répond 400 ; `courbes.js` affiche l'alerte « Le graphique ne s'affiche pas » (même alerte si le réseau ou Chart.js manquent).
+- Variante sans requête, gardée pour un autre usage : un `<script type="application/json">` (`json_script`) dans la zone, même forme, ou forme prête `{labels, titres, series: [{etat, libelle, valeurs}]}` (voir `normaliser()`).
+
+**À intégrer** :
+
+| Élément | Consigne |
+| --- | --- |
+| Bouton (`_corps.html`, en-tête du panneau `titre-repartition`, seulement dans la branche où il y a des chiffres) | `{% include "components/_bouton.html" with libelle=_("Graphique") icone="trending-up" hx_get=url_courbes modale=True etiquette=_("Graphique : évolution des membres par étape") %}` ; bouton secondaire de 44 px ; le titre (`flex: 1 1 14rem`) le pousse à droite et passe à la ligne avant lui sur téléphone. |
+| Fragment de la modale (`tableau_bord/partials/_circuit_graphique.html`, vue `circuit-graphique`, GET, lecture seule : il **n'étend pas** `modale_base.html`, qui est un formulaire POST avec CSRF) | `<div class="feuille feuille--large">` ; `.feuille-tete` avec `<h2 id="modale-titre">Évolution des membres par étape<span class="sous-titre">{{ périmètre }}</span></h2>` et le bouton Fermer `data-ferme-modale` ; `.feuille-corps` contenant `{% include "components/_courbes.html" with url_serie=url_serie periode=periode %}` ; `.feuille-pied` avec un seul bouton « Fermer » (`data-ferme-modale`). |
+| Changement de période | Puces radio de `_courbes.html` (pas de formulaire envoyé) : `courbes.js` redemande `url_serie?periode=…`, ignore une réponse arrivée après un nouveau choix, garde le focus sur la puce ; la phrase `.courbes-pas` (`aria-live`) annonce le nouveau pas. |
+| `static/js/courbes.js` | Copie de `maquettes/courbes.js`, chargé par `base.html` après `design.js` (18 Ko, 6 Ko compressé, sans dépendance). Il monte la zone après `htmx:afterSettle` (le fragment arrive dans `#modale-contenu`), charge Chart.js une seule fois depuis `data-chartjs`, construit légende et tableau, redessine à `themechange`. |
+| `app.css` | Reporter `maquettes/courbes.css` (section 5, après `.barres`). |
+| Accessibilité (déjà dans la maquette, à ne pas perdre) | Focus piégé et Échap par `design.js` (modale commune), focus rendu au bouton « Graphique » ; focus initial sur la puce cochée ; `canvas role="img"` avec un résumé (période, pas, dernières valeurs) ; légende en boutons `aria-pressed` de 44 px ; tableau `<details>` avec `caption`, `th scope`, zone défilante focalisable. |
+| Poids | Fragment ≈ 4 Ko ; JSON ≈ 1 Ko (30 points × 5) ; `courbes.js` 18 Ko (6 Ko compressé) ; Chart.js 199 Ko (68 Ko compressé), une fois, mis en cache : ni Chart.js ni le JSON ne sont demandés tant que le bouton « Graphique » n'est pas touché. |
+
+**Règles de ce graphique** : « Actif » est masqué au départ quand son maximum dépasse cinq fois celui des autres étapes (sinon les quatre courbes du circuit s'écrasent sur l'axe) ; la phrase d'aide le dit, sa valeur reste lisible dans la légende et le tableau. Axe vertical toujours à partir de zéro. Un marqueur tous les k points (au plus 7 par courbe, toujours sur le dernier). Règle verticale sous le pas survolé. 4 graduations de temps sous 480 px, 8 au-delà, sans rotation.
+
 ## 9. Autocritique après captures
 
 - Corrigé à la vérification visuelle : fond du menu interrompu sur les pages longues ; marque coupée en deux lignes dans la barre haute à 360 px ; icône de contexte isolée sur sa ligne ; pagination repliée à 360 px ; formulaire de modale étiré sur toute la hauteur ; focus initial de la modale sur « Fermer » au lieu du premier champ ; en-tête de tableau collant qui masquait la première ligne ; QR code qui chevauchait le texte de la carte ; cellules à deux valeurs mal alignées en mode carte.
@@ -414,4 +488,5 @@ Maquettes : `maquettes/cartes-selection.html` (`?choix=0..8`), `cartes-apercu.ht
 - Verrouillage (F-07) : corrigé à la vérification visuelle : heures coupées en fin de ligne (« 07 h » / « 40 ») : espaces insécables dans les heures, y compris dans les gabarits (`date:"H"` + `&nbsp;h&nbsp;` + `date:"i"`) ; libellé « Déverrouiller l'application » qui sortait du pied de modale à 360 px (règle générale : les boutons du pied passent à la ligne) ; alerte des conséquences trop longue qui repoussait le champ obligatoire sous le pli à 360 px (phrases raccourcies) ; champ en erreur hors de vue. Ornements retirés : icônes des boutons de pied de modale (les autres modales n'en ont pas) ; case « Je confirme… » envisagée puis écartée (la modale est déjà la confirmation, l'alerte rouge dit les conséquences). Choix : pas de rayures « chantier » pour l'état verrouillé (cliché) ; la bande du gilet reste hors de la coque.
 - Communication et site public (F-40, F-67, F-62) : corrigé à la vérification visuelle : « Rechercher » coupé dans la barre haute à 360 px une fois le mégaphone ajouté (espacement resserré sous 400 px) ; titres coupés par des traits d'union automatiques (« ou-verture ») ; deux-points seuls en début de ligne ; tuiles de ciblage sur trois colonnes qui coupaient « Une coordination » (une colonne) ; libellé « Publier le communiqué » sur deux lignes à 360 px ; classe `.a-traiter` déjà prise par le bandeau du tableau de bord (renommée `.ligne--a-traiter`) ; adresses e-mail qui débordaient des cartes. Ornements retirés : l'avatar mégaphone répété sur chaque communiqué, la ligne d'auteur de la liste, l'icône du bouton « Publier ».
 - Cartes de membre (F-27) : corrigé à la vérification visuelle : bande blanche de 5 mm entre le corps et le pied de la carte (photo portée à 20 mm, QR à 19 mm) ; libellé « Imprimer les cartes (3/8) » sur deux lignes à 360 px (« Vider » déplacé dans la liste dépliée) ; message « page complète » sur quatre lignes à 360 px (raccourci) ; liste des choisis qui couvrait la moitié de l'écran à 1 280 px (repliée derrière « Voir » partout) ; guillemet fermant seul en début de ligne (insécables). Ornements retirés : le liseré du drapeau et le filet vertical du verso (de l'encre sans utilité). Le nom long d'une association (« Association des motocyclistes de Kampemba asbl ») est coupé à deux lignes : préférer le sigle.
+- Graphique du circuit (§ 8.9) : corrigé à la vérification visuelle : les quatre courbes du circuit écrasées sur l'axe par « Actif » (9 414 contre 18 à 119) : « Actif » masqué au départ, et dit ; puce « Tout » renvoyée seule sur une deuxième ligne à 360 px (puces en grille de quatre colonnes sous 576 px) ; focus initial sur la mauvaise puce quand la période venait de l'adresse. Écartés : deux axes verticaux (lecture trompeuse des croisements), échelle logarithmique (illisible pour un validateur), légende du canevas (ni clavier ni lecteur d'écran). Ornement retiré : le reflet animé du bloc de chargement (un aplat suffit, le chargement n'a lieu qu'une fois).
 - Points ouverts : format exact du numéro d'engin (F-31) ; délai à partir duquel une attente passe en rouge (5 jours dans les maquettes). La photo sur la page de vérification est conforme au cahier des charges du site (données affichées : photo, nom, identifiant, qualité, association membre, coordination, antenne, parking, état, validité).

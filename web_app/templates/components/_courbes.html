@@ -1,0 +1,39 @@
+{% comment %}
+Courbes dans le temps d'une répartition par état (maquette docs/design/maquettes/graphique-circuit.html, guide § 8.9).
+Usage actuel : modale « Graphique » du panneau « Membres par étape du circuit de validation » du tableau de bord.
+Comportement et dessin : static/js/courbes.js (Chart.js 3.9.1 local, chargé à la première ouverture) ; styles .courbes-* (app.css).
+
+Paramètres :
+  url_serie   adresse du JSON (vue circuit-serie) : GET ?periode=30j|90j|12m|tout →
+              {"periode", "pas": "jour|semaine|mois", "dates": ["AAAA-MM-JJ", …], "series": {"saisi": […], "valide_antenne": […],
+               "valide_province": […], "actif": […], "renvoye": […]}, "derniere_mise_a_jour"} ; une valeur par date = effectif à la fin du jour.
+  periode     période cochée à l'ouverture (défaut 30j)
+Les puces de période ne sont pas un formulaire envoyé : courbes.js écoute leur changement et redemande le JSON (le focus reste sur la puce,
+la phrase .courbes-pas, aria-live, annonce le nouveau pas). Les libellés de l'axe et de l'infobulle sont écrits par courbes.js en français.
+Pas d'avant le premier relevé (tout à zéro) retirés ; moins de deux pas : état vide « Pas encore assez d'historique » (puces masquées).
+Requête en échec (réseau, 400) ou Chart.js introuvable : alerte .courbes-erreur.
+Usage : {% include "components/_courbes.html" with url_serie=url_serie periode=periode %}
+{% endcomment %}{% load i18n static %}<fieldset class="courbes-periode">
+  <legend class="lecteur">{% translate "Période" %}</legend>
+  <label class="puce"><input type="radio" name="periode" value="30j"{% if periode == "30j" or not periode %} checked{% endif %}>{% translate "30 jours" %}</label>
+  <label class="puce"><input type="radio" name="periode" value="90j"{% if periode == "90j" %} checked{% endif %}>{% translate "90 jours" %}</label>
+  <label class="puce"><input type="radio" name="periode" value="12m"{% if periode == "12m" %} checked{% endif %}>{% translate "12 mois" %}</label>
+  <label class="puce"><input type="radio" name="periode" value="tout"{% if periode == "tout" %} checked{% endif %}>{% translate "Tout" %}</label>
+</fieldset>
+<div class="courbes" id="courbes-zone" data-courbes data-chartjs="{% static 'vendor/chartjs/chart.min.js' %}" data-serie-url="{{ url_serie }}" data-periode="{{ periode|default:'30j' }}">
+  <p class="courbes-pas" aria-live="polite"></p>
+  <div class="courbes-toile"><canvas role="img" aria-label="{% translate 'Graphique en cours de chargement' %}"></canvas></div>
+  <div class="alerte alerte--alerte courbes-erreur">{% include "components/_icone.html" with nom="triangle-alert" classe="" %}<div><strong class="alerte-titre">{% translate "Le graphique ne s'affiche pas" %}</strong>{% translate "Vérifiez la connexion, puis touchez à nouveau une période." %}</div></div>
+  <ul class="courbes-legende" role="group" aria-label="{% translate 'Étapes affichées sur le graphique' %}"></ul>
+  <p class="courbes-aide">{% translate "Touchez une étape pour la masquer ou l'afficher : l'échelle s'ajuste aux courbes restantes." %}</p>
+  <p class="courbes-aide courbes-aide--masque" hidden>{% translate "« Actif » est masqué au départ : ses chiffres écraseraient les autres courbes. Touchez-le pour l'afficher." %}</p>
+  <details class="courbes-donnees">
+    <summary>{% translate "Voir les chiffres en tableau" %}{% include "components/_icone.html" with nom="chevron-down" classe="" %}</summary>
+    <div class="courbes-defile" tabindex="0" role="region" aria-label="{% translate 'Chiffres du graphique' %}"><table class="courbes-tableau"></table></div>
+  </details>
+  <div class="vide courbes-vide">
+    <div class="vide-icone">{% include "components/_icone.html" with nom="trending-up" classe="" %}</div>
+    <h3>{% translate "Pas encore assez d'historique" %}</h3>
+    <p>{% translate "Il faut au moins deux jours de chiffres pour tracer une courbe. Revenez dans quelques jours ; les barres du tableau de bord donnent déjà les chiffres du jour." %}</p>
+  </div>
+</div>

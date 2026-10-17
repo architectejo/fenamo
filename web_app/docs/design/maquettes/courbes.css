@@ -1,0 +1,65 @@
+/* =========================================================
+   Courbes « Membres par étape du circuit de validation » (modale « Graphique » du tableau de bord)
+   À reporter dans static/css/app.css (frontend-htmx), section 5 « Panneaux, sections ».
+   Couleurs des séries = celles des barres (.barres .barre--*) et des badges : aucune nouvelle couleur.
+   ========================================================= */
+
+/* En-tête du panneau : le titre long passe à la ligne avant le bouton */
+.panneau-tete h2 { flex: 1 1 14rem; }
+
+/* Période : puces à choix unique (radios), cible tactile de 44 px */
+.courbes-periode { display: flex; flex-wrap: wrap; gap: var(--e-2); margin: 0 0 var(--e-3); padding: 0; border: 0; min-width: 0; }
+.courbes-periode .puce { min-height: var(--cible); padding: 0 var(--e-4); justify-content: center; }
+@media (max-width: 575.98px) { .courbes-periode { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--e-1); } .courbes-periode .puce { padding: 0 var(--e-1); } }
+.feuille:has(.courbes.est-vide) .courbes-periode { display: none; }
+
+.courbes-pas { margin: 0 0 var(--e-3); font-size: var(--t-2); color: var(--texte-doux); }
+
+/* Zone de dessin : hauteur fixe (Chart.js en maintainAspectRatio: false) */
+.courbes-toile { position: relative; height: 232px; }
+@media (min-width: 576px) { .courbes-toile { height: 300px; } }
+@media (min-width: 576px) and (max-height: 720px) { .courbes-toile { height: 240px; } }
+.courbes-toile canvas { display: block; }
+/* Chargement de Chart.js (une seule fois) : bloc creux, sans reflet animé */
+.courbes[aria-busy="true"] .courbes-toile { border-radius: var(--r-champ); background: var(--surface-creuse); }
+
+/* Légende sous le graphique : un bouton par étape (masquer / afficher), trait + marqueur + dernière valeur */
+.courbes-legende { display: flex; flex-wrap: wrap; gap: var(--e-2); margin: var(--e-4) 0 0; padding: 0; list-style: none; }
+.courbes-cle {
+  display: inline-flex; align-items: center; gap: var(--e-2); min-height: var(--cible); padding: 0 var(--e-3) 0 var(--e-2);
+  border: 1px solid var(--trait); border-radius: var(--r-champ); background: var(--surface); color: var(--texte);
+  font: inherit; font-size: var(--t-2); line-height: 1.2; cursor: pointer; transition: border-color var(--d-court), background var(--d-court);
+}
+.courbes-cle:hover { border-color: var(--trait-fort); }
+.courbes-cle .chiffres { font-size: var(--t-4); line-height: 1; }
+.courbes-trait { width: 28px; height: 12px; flex: none; color: var(--serie); overflow: visible; }
+.courbes-cle[aria-pressed="false"] { color: var(--texte-doux); background: var(--surface-2); border-style: dashed; }
+.courbes-cle[aria-pressed="false"] .courbes-cle-nom { text-decoration: line-through; }
+.courbes-cle[aria-pressed="false"] .courbes-trait { color: var(--trait-fort); }
+.serie--saisi { --serie: var(--etat-saisi-fg); }
+.serie--valide_antenne, .serie--valide_province { --serie: var(--ciel); }
+.serie--actif { --serie: var(--vert); }
+.serie--renvoye { --serie: var(--rouge); }
+.courbes-aide { margin: var(--e-2) 0 0; font-size: var(--t-1); color: var(--texte-doux); }
+
+/* État vide, erreur de chargement : la zone de dessin cède la place */
+.courbes .courbes-vide, .courbes .courbes-erreur { display: none; }
+.courbes.est-vide > :not(.courbes-vide):not(script) { display: none; }
+.courbes.est-vide .courbes-vide { display: grid; }
+.courbes.est-en-erreur .courbes-toile, .courbes.est-en-erreur .courbes-legende, .courbes.est-en-erreur .courbes-aide { display: none; }
+.courbes.est-en-erreur .courbes-erreur { display: grid; }
+
+/* Alternative accessible : les chiffres en tableau, repliés par défaut */
+.courbes-donnees { margin-top: var(--e-4); border-top: 1px solid var(--trait); }
+.courbes-donnees > summary { display: flex; align-items: center; gap: var(--e-2); min-height: var(--cible); font-weight: var(--graisse-forte); cursor: pointer; list-style: none; }
+.courbes-donnees > summary::-webkit-details-marker { display: none; }
+.courbes-donnees > summary .ic { transition: transform var(--d-court); }
+.courbes-donnees[open] > summary .ic { transform: rotate(180deg); }
+.courbes-defile { max-height: 300px; overflow: auto; border: 1px solid var(--trait); border-radius: var(--r-champ); overscroll-behavior: contain; }
+.courbes-tableau { width: 100%; border-collapse: collapse; font-size: var(--t-2); }
+.courbes-tableau th, .courbes-tableau td { padding: var(--e-2) var(--e-3); border-bottom: 1px solid var(--trait); text-align: right; white-space: nowrap; }
+.courbes-tableau thead th { position: sticky; top: 0; z-index: 1; background: var(--surface-2); color: var(--texte-doux); white-space: normal; vertical-align: bottom; min-width: 4.5rem; }
+.courbes-tableau th:first-child { position: sticky; left: 0; z-index: 1; text-align: left; background: var(--surface); font-weight: var(--graisse-normale); }
+.courbes-tableau thead th:first-child { z-index: 2; background: var(--surface-2); }
+.courbes-tableau td { font-family: var(--police-chiffres); font-weight: var(--graisse-chiffres); font-size: var(--t-3); }
+.courbes-tableau tbody tr:last-child > * { border-bottom: 0; }
