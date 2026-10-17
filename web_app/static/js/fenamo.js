@@ -71,9 +71,14 @@
     // Sélection des cartes de membre à imprimer (F-27) : [{mbr, nom}] gardée dans sessionStorage, 8 au plus (une page A4).
     // Les cases de la liste (input[name=m][form=form-cartes]) sont réappliquées après chaque rechargement HTMX de la liste.
     Alpine.data('selectionCartes', function () {
-      var CLE = 'fenamo.cartes', MAX = 8, SEL = 'input[name="m"][form="form-cartes"]';
+      var CLE = 'fenamo.cartes', CLE_T = 'fenamo.cartes.t', DUREE = 30 * 60 * 1000, MAX = 8, SEL = 'input[name="m"][form="form-cartes"]';
       var lire = function () {
         try {
+          // Sélection périmée (plus de 30 minutes sans activité) ou page d'erreur d'aperçu : on repart de zéro
+          var t = parseInt(sessionStorage.getItem(CLE_T) || '0', 10);
+          if (document.querySelector('[data-cartes-purger]') || (t && Date.now() - t > DUREE)) {
+            sessionStorage.removeItem(CLE); sessionStorage.removeItem(CLE_T); return [];
+          }
           var l = JSON.parse(sessionStorage.getItem(CLE) || '[]');
           return Array.isArray(l) ? l.filter(function (c) { return c && typeof c.mbr === 'string' && /^MBR\d+$/.test(c.mbr) && typeof c.nom === 'string'; }).slice(0, MAX) : [];
         } catch (e) { return []; }
@@ -121,7 +126,7 @@
             var l = c.closest('label');
             if (l) { l.title = c.disabled ? bulle : ''; }
           });
-          try { sessionStorage.setItem(CLE, JSON.stringify(this.choisis)); } catch (e) { /* stockage refusé : la sélection vit le temps de la page */ }
+          try { sessionStorage.setItem(CLE, JSON.stringify(this.choisis)); sessionStorage.setItem(CLE_T, String(Date.now())); } catch (e) { /* stockage refusé : la sélection vit le temps de la page */ }
         },
         retirer: function (mbr) { this.choisis = this.choisis.filter(function (x) { return x.mbr !== mbr; }); this.appliquer(); },
         vider: function () { this.choisis = []; this.appliquer(); },
@@ -154,6 +159,12 @@
         }
       };
     });
+  });
+
+  // Page d'erreur de l'aperçu des cartes : la sélection mémorisée est effacée dès l'affichage (le composant de la liste n'y est pas chargé)
+  document.addEventListener('DOMContentLoaded', function () {
+    if (!document.querySelector('[data-cartes-purger]')) { return; }
+    try { sessionStorage.removeItem('fenamo.cartes'); sessionStorage.removeItem('fenamo.cartes.t'); } catch (e) { /* stockage refusé */ }
   });
 
   /* ------------------------------------------------------------------ Aperçu des cartes (F-27) : impression, verso, sélection vidée après impression */

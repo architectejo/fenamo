@@ -12,7 +12,7 @@ RACINE = Path(__file__).resolve().parent.parent
 GABARITS = [
     RACINE / 'templates/components' / n for n in
     ('_carte_imprimable.html', '_planche_cartes.html', '_reperes_coupe.html', '_choix_carte.html', '_selection_cartes.html')
-] + [RACINE / 'coptapp/templates/coptapp/cartes/apercu.html']
+] + [RACINE / 'coptapp/templates/coptapp/cartes/apercu.html', RACINE / 'coptapp/templates/coptapp/cartes/apercu_erreur.html']
 
 
 def _liste(client, **extra):
@@ -127,3 +127,29 @@ def test_F27_rendu_app_css_porte_toutes_les_classes_de_la_carte():
         assert f'.{classe}' in css, f'.{classe} absente de app.css'
     for obsolete in ('.carte-imp-asso', '.carte-imp-validite', '.carte-imp-infos p'):
         assert obsolete not in css, obsolete
+
+
+# ---------------------------------------------------------------- page d'erreur de l'aperçu
+
+def test_F27_rendu_page_erreur_404_et_400_utilisable_sans_fuite(client, monde):
+    client.force_login(monde['compte'])
+    ok = monde['membre'].identifiant_mbr
+    membres = _membres(monde, 9)
+    cas = {
+        404: [[ok, 'MBR9999999'], [ok, 'n-importe-quoi']],
+        400: [[], [ok, ok], [m.identifiant_mbr for m in membres]],
+    }
+    for code, essais in cas.items():
+        for ids in essais:
+            r = client.get(reverse('cartes-apercu'), {'m': ids})
+            html = r.content.decode()
+            assert r.status_code == code and 'Page not found' not in html
+            assert 'Une ou plusieurs cartes sélectionnées sont introuvables ou indisponibles.' in html
+            assert 'Revenir à la liste des membres' in html and reverse('liste-membre') in html and 'data-cartes-purger' in html
+            assert 'no-store' in r['Cache-Control']
+            assert not re.search(r'MBR\d', html) and 'n-importe-quoi' not in html
+
+
+def test_F27_rendu_selection_purgee_et_limitee_dans_le_temps():
+    js = (RACINE / 'static/js/fenamo.js').read_text(encoding='utf-8')
+    assert 'data-cartes-purger' in js and '30 * 60 * 1000' in js and "fenamo.cartes.t" in js

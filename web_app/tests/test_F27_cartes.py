@@ -131,7 +131,9 @@ def test_F27_membre_non_actif_refuse_avec_motif(client, monde):
     membre = _membres(monde, 1)[0]
     forcer_etat(membre, 'valide_antenne')
     reponse = _apercu(client, [membre.identifiant_mbr])
-    assert reponse.status_code == 400 and 'Carte indisponible : membre non actif' in reponse.content.decode()
+    html = reponse.content.decode()
+    assert reponse.status_code == 400 and 'introuvables ou indisponibles' in html
+    assert membre.identifiant_mbr not in html  # le motif détaillé et l'identifiant ne sont plus exposés
 
 
 def test_F27_conditions_a_venir_sont_des_points_d_extension():

@@ -1,10 +1,19 @@
 """Aperçu des cartes de membre imprimables (F-27) : GET, lecture seule. Règles dans ``coptapp.services.cartes``."""
-from django.http import HttpResponseBadRequest
+from django.http import Http404
 from django.shortcuts import render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
 from coptapp.services import cartes as service
+
+
+def _page_erreur(request, statut):
+    """Page d'erreur utilisable, au même code HTTP. Texte unique : rien ne dit quel identifiant pose problème.
+    Le drapeau ``data-cartes-purger`` fait effacer la sélection mémorisée par fenamo.js."""
+    reponse = render(request, 'coptapp/cartes/apercu_erreur.html', {}, status=statut)
+    reponse['Cache-Control'] = 'private, no-store'
+    reponse['X-Robots-Tag'] = 'noindex, nofollow'
+    return reponse
 
 
 @require_GET
@@ -18,8 +27,10 @@ def apercu(request):
     ``sans_photo`` (noms des membres sans photo). Chaque aperçu généré est journalisé (F-70). En-têtes : no-store, private, noindex."""
     try:
         cartes = service.preparer(request.user, request.GET.getlist('m'))
-    except service.SelectionInvalide as erreur:
-        return HttpResponseBadRequest(str(erreur), content_type='text/plain; charset=utf-8')
+    except service.SelectionInvalide:
+        return _page_erreur(request, 400)
+    except Http404:
+        return _page_erreur(request, 404)
     except service.QrIndisponible as erreur:
         from django.http import HttpResponse
         return HttpResponse(str(erreur), status=503, content_type='text/plain; charset=utf-8')

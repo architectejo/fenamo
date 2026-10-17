@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load i18n design %}{% comment %}
+Page d'erreur de l'aperçu des cartes (F-27) : rendue par coptapp.views.cartes pour le 400 et le 404, avec le même texte.
+Aucun identifiant n'y figure. Le drapeau data-cartes-purger fait effacer la sélection mémorisée (static/js/fenamo.js).
+{% endcomment %}
+{% block titre %}{% translate "Cartes introuvables" %} - FENAMO-RDC{% endblock %}
+{% block contenu %}
+<div class="page-tete" data-cartes-purger>
+  <div class="page-tete-texte"><h1 class="page-titre">{% translate "Cartes introuvables" %}</h1></div>
+</div>
+<div class="alerte alerte--alerte" role="alert">{% icone "info" %}<div>{% translate "Une ou plusieurs cartes sélectionnées sont introuvables ou indisponibles. Revenez à la liste et refaites la sélection." %}</div></div>
+<p><a class="bouton bouton--principal" href="{% url 'liste-membre' %}">{% icone "arrow-left" %}<span>{% translate "Revenir à la liste des membres" %}</span></a></p>
+{% endblock %}
