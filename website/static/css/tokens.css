@@ -157,6 +157,7 @@
   --carte-photo: 20mm;           /* largeur de la photo, hauteur en 3:4 (26,7 mm) */
   --carte-qr: 19mm;              /* QR 4-M, 33 modules + marge de 2 = 37 : 0,51 mm par module ; jamais moins de 15 mm */
   --carte-logo: 9mm;             /* logo FENAMO-RDC et logo de l'association membre */
+  --carte-logo-verso: 36mm;      /* logo FENAMO-RDC seul, centré au verso de la carte */
   --planche-gouttiere: 8mm;      /* entre deux cartes ; porte les repères de coupe */
   --ti-1: 6pt;                   /* libellés, devise */
   --ti-2: 7.5pt;                 /* valeurs */

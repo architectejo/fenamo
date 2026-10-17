@@ -1384,15 +1384,9 @@ a.puce { text-decoration: none; }
 
 /* ---------- 4. Verso (facultatif) : sans liseré ni aplat, le verso ne coûte presque pas d'encre ---------- */
 
-.carte-imp--verso { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr) auto; padding-top: var(--carte-marge); }
+.carte-imp--verso { display: grid; grid-template: none; place-items: center; padding: 0; }
 .carte-imp--verso::before { content: none; }
-.carte-imp--verso .carte-imp-pied { grid-column: 1 / -1; grid-row: auto; border-top: 0; }
-.carte-imp-verifier { grid-column: 1 / -1; align-self: start; min-width: 0; }
-.carte-imp-verifier h3 { margin: 0 0 calc(var(--carte-marge) * .4); font-size: var(--ti-3); line-height: 1.15; }
-.carte-imp-verifier p { margin: 0; max-width: 62mm; }
-.carte-imp-verifier .carte-imp-ident { margin: calc(var(--carte-marge) * .5) 0 0; }
-.carte-imp-adresse { font-weight: var(--graisse-forte); white-space: nowrap; }
-.carte-imp-perdue { grid-column: 1 / -1; margin: 0; font-weight: var(--graisse-forte); }
+.carte-imp-verso-logo { display: block; width: var(--carte-logo-verso); height: var(--carte-logo-verso); object-fit: contain; }
 
 /* ---------- 5. Impression ---------- */
 

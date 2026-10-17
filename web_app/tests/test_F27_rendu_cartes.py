@@ -98,7 +98,8 @@ def test_F27_rendu_planche_de_huit_cartes_avec_qr(client, monde):
     assert 'data-imprimer' in html and 'Imprimer' in html
     for m in membres:
         assert m.identifiant_mbr in html  # le numéro MBR est affiché (clé « numero »)
-    assert 'class="carte-imp-verifier"' in html  # planche du verso présente, masquée par défaut
+    assert re.search(r'<section class="apercu-verso" data-verso-bloc hidden>', html)  # planche du verso présente, masquée par défaut
+    assert html.count('class="carte-imp carte-imp--verso"') == 8
     assert re.search(r'<section class="apercu-verso" data-verso-bloc hidden>', html)
 
 
@@ -171,3 +172,40 @@ def test_F27_rendu_page_erreur_404_et_400_utilisable_sans_fuite(client, monde):
 def test_F27_rendu_selection_purgee_et_limitee_dans_le_temps():
     js = (RACINE / 'static/js/fenamo.js').read_text(encoding='utf-8')
     assert 'data-cartes-purger' in js and '30 * 60 * 1000' in js and "fenamo.cartes.t" in js
+
+
+def _verso(html):
+    bloc = html[html.index('data-verso-bloc'):]
+    return bloc[:bloc.index('</section>')]
+
+
+def test_F27_verso_logo_seul_sans_texte_ni_qr(client, monde):
+    client.force_login(monde['comptes']['VN'])
+    membres = _membres(monde, 8)
+    html = _apercu(client, membres).content.decode()
+    verso = _verso(html)
+    articles = re.findall(r'<article class="carte-imp carte-imp--verso".*?</article>', verso, re.S)
+    assert len(articles) == 8
+    for article in articles:
+        assert 'aria-label="Verso de la carte de ' in article
+        assert re.fullmatch(r'<article[^>]*><img class="carte-imp-verso-logo" src="[^"]*logo-impression\.webp" width="469" height="469" alt=""></article>', article)
+    for ancien in ('carte-imp-verifier', 'carte-imp-adresse', 'carte-imp-perdue', 'carte-imp-pied', 'fenamordc.cd', 'Vérifier', '<svg', 'carte-imp-qr'):
+        assert all(ancien not in article for article in articles)
+    assert 'id="verso-cartes"' in html and 'Imprimer aussi le verso' in html
+
+
+def test_F27_verso_emplacements_libres_restent_blancs(client, monde):
+    client.force_login(monde['comptes']['VN'])
+    html = _apercu(client, _membres(monde, 3)).content.decode()
+    verso = _verso(html)
+    assert verso.count('carte-imp--verso"') == 3
+    assert verso.count('class="planche-libre"') == 5
+
+
+def test_F27_css_verso_et_jeton():
+    css = (RACINE / 'static/css/app.css').read_text(encoding='utf-8')
+    for mort in ('.carte-imp-verifier', '.carte-imp-adresse', '.carte-imp-perdue', '.carte-imp--verso .carte-imp-pied'):
+        assert mort not in css
+    assert '.carte-imp-verso-logo' in css and 'var(--carte-logo-verso)' in css
+    assert '--carte-logo-verso: 36mm' in (RACINE / 'static/css/tokens.css').read_text(encoding='utf-8')
+    assert (RACINE / 'static/img/logo-impression.webp').exists()
