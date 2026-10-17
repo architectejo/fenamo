@@ -224,6 +224,7 @@ ENV_PROD = {
     'SECRET_KEY': 'cle-de-test-uniquement-' + 'x' * 60,
     'ALLOWED_HOSTS': 'app.example.invalid',
     'CSRF_TRUSTED_ORIGINS': 'https://app.example.invalid',
+    'SITE_PUBLIC_URL': 'https://fenamordc.cd',
 }
 
 
@@ -345,3 +346,27 @@ def test_lot1_migration_0047_reversible_sur_base_fictive(hachage_rapide):
         executor.migrate(dernieres)
 
     assert AssociationMembre.objects.filter(nom="Association fictive", type_de_structure="ASBL").count() == 1
+
+
+# ---------------------------------------------------------------- SITE_PUBLIC_URL en production (fenamo.E003)
+
+@pytest.mark.parametrize('valeur', ['', '   ', 'http://fenamordc.cd', 'https://localhost', 'https://127.0.0.1:8001', 'https://fenamordc.cd/',
+                                    'https://fenamordc.cd/v', 'https://fenamordc.cd ', 'fenamordc.cd'])
+def test_lot1_check_deploy_refuse_site_public_url_invalide(settings, valeur):
+    from compte.checks import site_public_url_en_production
+    settings.SITE_PUBLIC_URL = valeur
+    assert [e.id for e in site_public_url_en_production(None)] == ['fenamo.E003']
+
+
+def test_lot1_check_deploy_accepte_site_public_url_https():
+    from compte.checks import site_public_url_en_production
+    from django.test import override_settings
+    with override_settings(SITE_PUBLIC_URL='https://fenamordc.cd'):
+        assert site_public_url_en_production(None) == []
+
+
+def test_lot1_prod_check_deploy_echoue_sans_site_public_url_ou_en_http(env_prod):
+    sans = {k: v for k, v in env_prod.items() if k != 'SITE_PUBLIC_URL'}
+    for extra in (sans, {**env_prod, 'SITE_PUBLIC_URL': 'http://fenamordc.cd'}, {**env_prod, 'SITE_PUBLIC_URL': 'https://localhost'}):
+        r = manage('check', '--deploy', '--settings=fenamo.settings.prod', env_extra=extra)
+        assert r.returncode != 0 and 'fenamo.E003' in r.stdout + r.stderr, r.stdout + r.stderr

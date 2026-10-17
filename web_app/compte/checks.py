@@ -24,3 +24,39 @@ def simulation_paiement_en_production(app_configs, **kwargs):
         return [Error("Le fournisseur de paiement « simulation » est actif en production : aucun paiement réel ne serait encaissé.",
                       hint="Mettre PAIEMENT_FOURNISSEUR=flexpaie dans .env (et les variables FLEXPAIE_*).", id='fenamo.E002')]
     return []
+
+
+def problemes_site_public_url(valeur):
+    """Liste les défauts d'une SITE_PUBLIC_URL (adresse imprimée dans les QR des cartes de membre) ; vide si elle est valide."""
+    from urllib.parse import urlsplit
+    if not valeur or not str(valeur).strip():
+        return ["la variable n'est pas définie"]
+    valeur = str(valeur)
+    problemes = []
+    if valeur != valeur.strip() or any(c.isspace() for c in valeur):
+        problemes.append("elle contient un espace")
+    try:
+        morceaux = urlsplit(valeur.strip())
+        hote = (morceaux.hostname or '').lower()
+    except ValueError:
+        return problemes + ["elle n'est pas une adresse valide"]
+    if morceaux.scheme != 'https':
+        problemes.append("elle doit commencer par https://")
+    if not hote:
+        problemes.append("le nom de domaine est absent")
+    elif hote in ('localhost', '0.0.0.0', '::1') or hote.endswith('.localhost') or hote.startswith('127.'):
+        problemes.append("elle désigne la machine locale (localhost, 127.0.0.1)")
+    if morceaux.path or morceaux.query or morceaux.fragment:
+        problemes.append("elle ne doit comporter aucun chemin, aucune barre finale « / », aucun paramètre")
+    return problemes
+
+
+@register(Tags.security, deploy=True)
+def site_public_url_en_production(app_configs, **kwargs):
+    """ERREUR si SITE_PUBLIC_URL est absente ou erronée : cette adresse est imprimée dans les QR des cartes et ne se rattrape pas."""
+    problemes = problemes_site_public_url(getattr(settings, 'SITE_PUBLIC_URL', ''))
+    if not problemes:
+        return []
+    return [Error("SITE_PUBLIC_URL invalide : " + " ; ".join(problemes) + ". Cette adresse est imprimée dans les QR des cartes de membre.",
+                  hint="Définir dans .env une adresse du type SITE_PUBLIC_URL=https://fenamordc.cd (https, sans chemin ni espace).",
+                  id='fenamo.E003')]

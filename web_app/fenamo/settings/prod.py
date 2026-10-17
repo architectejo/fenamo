@@ -1,6 +1,6 @@
 """Réglages de production (cPanel mutualisé, Passenger, MySQL).
 
-Variables obligatoires dans `.env` : SECRET_KEY, ALLOWED_HOSTS, DATABASE_URL.
+Variables obligatoires dans `.env` : SECRET_KEY, ALLOWED_HOSTS, DATABASE_URL, SITE_PUBLIC_URL (https, vérifiée par `check --deploy`, fenamo.E003).
 Facultatives mais attendues : EMAIL_* (envoi des courriels), STATIC_ROOT, MEDIA_ROOT.
 """
 
@@ -18,6 +18,10 @@ if len(SECRET_KEY) < 50 or SECRET_KEY.lower().startswith(('changer', 'dev', 'dja
         "d'exemple (changer…, dev…, django-insecure…). Voir .env.example pour la générer."
     )
 ALLOWED_HOSTS = env.list('ALLOWED_HOSTS')
+
+# Adresse imprimée dans les QR des cartes : aucune valeur par défaut en production (celle de base.py est ignorée),
+# `check --deploy` (fenamo.E003) refuse une valeur absente, en http://, avec chemin, espace ou localhost.
+SITE_PUBLIC_URL = env('SITE_PUBLIC_URL', default='')
 
 # Droits hérités (privilege1 à privilege5) : COUPÉS par défaut en production (un compte sans nomination ne voit que sa propre fiche).
 # Les réactiver est une décision explicite de transition (FENAMO_DROITS_HERITES=True dans .env) ; `check --deploy` avertit alors.
