@@ -1,12 +1,13 @@
-{% extends "components/modale_base.html" %}
 {% load i18n %}{% comment %}
-GABARIT PROVISOIRE (backend) : à remplacer par la maquette du ui-designer puis l'intégration frontend-htmx (Chart.js local).
-Contexte : periodes [(code, libellé)], periode (défaut 30j), url_serie (JSON : dates, series par état). Lecture seule, aucun formulaire.
-{% endcomment %}
-{% block titre %}{% translate "Membres par étape du circuit de validation" %}{% endblock %}
-{% block corps %}
-<div data-circuit-graphique data-url="{{ url_serie }}" data-periode="{{ periode }}">
-  <ul>{% for code, libelle in periodes %}<li><a href="{{ url_serie }}?periode={{ code }}">{{ libelle }}</a></li>{% endfor %}</ul>
+Modale « Graphique » du circuit de validation (maquette graphique-circuit.html, guide § 8.9). Fragment en lecture seule, chargé par hx-get dans #modale-contenu.
+Contexte : periode (défaut 30j), url_serie (JSON de circuit-serie). Comportement : static/js/courbes.js ; aucun script en ligne.
+{% endcomment %}<div class="feuille feuille--large">
+  <div class="feuille-tete">
+    <h2 id="modale-titre">{% translate "Évolution des membres par étape" %}</h2>
+    <button type="button" class="bouton-icone" data-ferme-modale aria-label="{% translate 'Fermer' %}">{% include "components/_icone.html" with nom="x" classe="" %}</button>
+  </div>
+  <div class="feuille-corps">
+    {% include "components/_courbes.html" with url_serie=url_serie periode=periode %}
+  </div>
+  <div class="feuille-pied"><button type="button" class="bouton" data-ferme-modale>{% translate "Fermer" %}</button></div>
 </div>
-{% endblock %}
-{% block pied %}<button type="button" class="bouton" data-ferme-modale>{% translate "Fermer" %}</button>{% endblock %}

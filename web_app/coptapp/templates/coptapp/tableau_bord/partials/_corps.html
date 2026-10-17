@@ -30,7 +30,10 @@ Variante « agent » (renvois, dossiers de la semaine) : non intégrée, ces don
 
 <div class="grille grille--principale u-mt-7">
   <section class="panneau" aria-labelledby="titre-repartition">
-    <div class="panneau-tete"><h2 id="titre-repartition">{% translate "Membres par étape du circuit de validation" %}</h2></div>
+    <div class="panneau-tete">
+      <h2 id="titre-repartition">{% translate "Membres par étape du circuit de validation" %}</h2>
+      {% if fn_droits.voit_membres %}<button type="button" class="bouton pousse" hx-get="{% url 'circuit-graphique' %}" hx-target="#modale-contenu" hx-swap="innerHTML" hx-disabled-elt="this" aria-haspopup="dialog" aria-label="{% translate 'Graphique : évolution des membres par étape' %}"><span class="roue" aria-hidden="true"></span>{% icone "trending-up" %}{% translate "Graphique" %}</button>{% endif %}
+    </div>
     <div class="panneau-corps">
       {% if ind.actifs or ind.saisis or ind.valides_antenne or ind.valides_province or ind.renvoyes %}
       <ul class="barres">
