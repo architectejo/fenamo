@@ -79,7 +79,7 @@ def test_F27_rendu_planche_de_huit_cartes_avec_qr(client, monde):
     assert html.count('class="planche-reperes"') == 2
     assert 'data-imprimer' in html and 'Imprimer' in html
     for m in membres:
-        assert m.identifiant_mbr in html  # l'identifiant n'est plus perdu (clé « identifiant »)
+        assert m.identifiant_mbr in html  # le numéro MBR est affiché (clé « numero »)
     assert 'class="carte-imp-verifier"' in html  # planche du verso présente, masquée par défaut
     assert re.search(r'<section class="apercu-verso" data-verso-bloc hidden>', html)
 
@@ -99,7 +99,7 @@ def test_F27_rendu_sans_association_ni_logo(client, monde):
     membre = monde['membre']
     type(membre).objects.filter(pk=membre.pk).update(structure=None)
     html = _apercu(client, [membre]).content.decode()
-    assert 'carte-imp-asso' not in html and membre.identifiant_mbr in html
+    assert '<dt>Asbl</dt>' not in html and 'carte-imp-logo-asso' not in html and membre.identifiant_mbr in html  # ligne « Asbl » omise
 
 
 def test_F27_rendu_deux_colonnes_quatre_rangees_et_impression_dans_app_css():
@@ -115,3 +115,15 @@ def test_F27_rendu_aucun_safe_ni_cdn_dans_les_gabarits_de_cartes():
         assert '|safe' not in texte and 'autoescape off' not in texte, fichier.name
         assert not re.search(r'https?://', texte), fichier.name
         assert 'carte.ident ' not in texte and 'carte.ident}' not in texte, fichier.name
+
+
+def test_F27_rendu_app_css_porte_toutes_les_classes_de_la_carte():
+    """Verrou : chaque classe carte-imp* / planche* du gabarit a sa règle dans app.css ; les règles de l'ancienne carte sont retirées."""
+    css = (RACINE / 'static/css/app.css').read_text(encoding='utf-8')
+    gabarit = (RACINE / 'templates/components/_carte_imprimable.html').read_text(encoding='utf-8')
+    classes = set(re.findall(r'carte-imp[\w-]*', re.sub(r'\{% comment %\}.*?\{% endcomment %\}', '', gabarit, flags=re.S)))
+    assert {'carte-imp-numero', 'carte-imp-infos--personne', 'carte-imp-infos--lieu', 'carte-imp-nom', 'carte-imp-deux', 'carte-imp-vide'} <= classes
+    for classe in classes - {'carte-imp-devise'}:  # « devise » : simple repère, sans règle propre dans la maquette
+        assert f'.{classe}' in css, f'.{classe} absente de app.css'
+    for obsolete in ('.carte-imp-asso', '.carte-imp-validite', '.carte-imp-infos p'):
+        assert obsolete not in css, obsolete

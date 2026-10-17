@@ -1321,13 +1321,18 @@ a.puce { text-decoration: none; }
 
 /* ---------- 3. Carte de membre imprimable (recto) ---------- */
 
+/* Sept informations demandées par le président : N° (dans l'en-tête, comme une plaque), puis Nom, Qualité, Fonction
+   sur toute la largeur, puis Antenne, Asbl, Province à côté du QR, posé dans le coin bas droit.
+   Grille : photo | informations | QR ; rangées : en-tête | personne | lieu | pied. Le QR occupe « lieu » et « pied ». */
 .carte-imp {
   position: relative; box-sizing: border-box; width: var(--carte-largeur); height: var(--carte-hauteur); overflow: hidden;
-  display: grid; grid-template-columns: var(--carte-photo) minmax(0, 1fr) var(--carte-qr); grid-template-rows: var(--carte-logo) minmax(0, 1fr) auto;
-  gap: calc(var(--carte-marge) * .6) calc(var(--carte-marge) * .8);
+  display: grid;
+  grid-template-columns: var(--carte-photo) minmax(0, 1fr) var(--carte-qr);
+  grid-template-rows: var(--carte-logo) auto minmax(0, 1fr) auto;
+  gap: calc(var(--carte-marge) * .5) calc(var(--carte-marge) * .8);
   padding: calc(var(--carte-marge) * 1.5) var(--carte-marge) calc(var(--carte-marge) * .8);
   background: var(--imp-papier); color: var(--imp-encre);
-  font-family: var(--police-texte); font-size: var(--ti-2); line-height: 1.25; text-align: left;
+  font-family: var(--police-texte); font-size: var(--ti-2); line-height: 1.2; text-align: left;
   outline: 1px solid var(--imp-trait); outline-offset: 0; /* contour à l'écran ; à l'impression, les repères de coupe le remplacent */
   -webkit-print-color-adjust: exact; print-color-adjust: exact;
 }
@@ -1337,44 +1342,47 @@ a.puce { text-decoration: none; }
   height: calc(var(--carte-marge) / 2 + var(--carte-fond-perdu));
   background: linear-gradient(90deg, var(--drapeau-ciel) 0 60%, var(--drapeau-jaune) 60% 70%, var(--drapeau-rouge) 70%);
 }
+
+/* En-tête : logo FENAMO-RDC à gauche ; à droite le N° puis le logo de l'association membre (absent : rien, pas de case vide) */
 .carte-imp-tete { grid-column: 1 / -1; display: flex; align-items: center; gap: calc(var(--carte-marge) * .8); min-width: 0; }
 .carte-imp-tete > img { width: var(--carte-logo); height: var(--carte-logo); flex: none; object-fit: contain; }
-.carte-imp-marque { line-height: 1; white-space: nowrap; }
-.carte-imp-marque strong { display: block; font-family: var(--police-chiffres); font-weight: var(--graisse-chiffres); font-size: var(--ti-4); letter-spacing: .01em; }
+.carte-imp-marque { line-height: 1.05; white-space: nowrap; }
+.carte-imp-marque strong { display: block; font-family: var(--police-chiffres); font-weight: var(--graisse-chiffres); font-size: var(--ti-3); letter-spacing: .02em; }
 .carte-imp-marque span, .carte-imp-libelle { font-size: var(--ti-1); color: var(--imp-doux); }
-/* Association membre : à droite de l'en-tête, en face du logo FENAMO-RDC ; sans logo, le nom seul ; sans association, rien */
-.carte-imp-asso { margin-left: auto; display: flex; align-items: center; gap: calc(var(--carte-marge) * .6); min-width: 0; max-width: 55%; text-align: right; }
-.carte-imp-asso > span { min-width: 0; line-height: 1.15; }
-.carte-imp-asso strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: var(--ti-2); overflow-wrap: anywhere; }
-.carte-imp-asso img { width: var(--carte-logo); height: var(--carte-logo); flex: none; object-fit: contain; }
+.carte-imp-numero { margin-left: auto; display: flex; align-items: baseline; gap: calc(var(--carte-marge) * .4); white-space: nowrap; }
+.carte-imp-ident { font-family: var(--police-chiffres); font-weight: var(--graisse-chiffres); font-size: var(--ti-4); line-height: 1; letter-spacing: .03em; font-variant-numeric: tabular-nums; }
+.carte-imp-tete > .carte-imp-logo-asso { margin-left: calc(var(--carte-marge) * .2); }
 
-.carte-imp-photo { grid-row: 2; align-self: start; width: var(--carte-photo); aspect-ratio: 3 / 4; overflow: hidden; border-radius: var(--r-plaque); }
+.carte-imp-photo { grid-column: 1; grid-row: 2 / 4; align-self: start; width: var(--carte-photo); aspect-ratio: 3 / 4; overflow: hidden; border-radius: var(--r-plaque); }
 .carte-imp-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
 /* Sans photo : cadre vide qui dit ce qui manque (rien à l'encre en aplat) */
 .carte-imp-photo--vide { display: grid; place-items: center; border: 1px dashed var(--imp-trait); color: var(--imp-doux); font-size: var(--ti-1); }
 
-.carte-imp-infos { grid-row: 2; min-width: 0; align-self: start; }
-.carte-imp-nom { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: var(--ti-3); font-weight: var(--graisse-forte); line-height: 1.15; }
-.carte-imp-ident { margin: calc(var(--carte-marge) * .3) 0 calc(var(--carte-marge) * .4); font-family: var(--police-chiffres); font-weight: var(--graisse-chiffres); font-size: var(--ti-4); line-height: 1; letter-spacing: .03em; font-variant-numeric: tabular-nums; }
-.carte-imp-infos p { margin: 0; overflow-wrap: anywhere; }
-.carte-imp-infos p > span { color: var(--imp-doux); }
+/* Lignes « libellé valeur » : libellés gris dans une colonne fixe (4,2 em du corps des libellés, « Province » et « Fonction » compris), valeurs à l'encre */
+.carte-imp-infos { min-width: 0; margin: 0; }
+.carte-imp-infos--personne { grid-column: 2 / -1; grid-row: 2; }
+.carte-imp-infos--lieu { grid-column: 2; grid-row: 3; align-self: start; }
+.carte-imp-infos > div { display: flex; align-items: baseline; gap: calc(var(--carte-marge) * .4); }
+.carte-imp-infos > div + div { margin-top: calc(var(--carte-marge) * .12); }
+.carte-imp-infos dt { flex: none; width: 4.2em; font-size: var(--ti-1); font-weight: var(--graisse-normale); color: var(--imp-doux); }
+/* Valeur : une ligne, coupée par une ellipse ; Nom : deux lignes au plus, puis ellipse. Asbl = sigle (une ligne) */
+.carte-imp-infos dd { flex: 1 1 auto; min-width: 0; margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.carte-imp-infos dd.carte-imp-deux { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow-wrap: break-word; }
+.carte-imp-infos dd.carte-imp-nom { font-size: var(--ti-3); font-weight: var(--graisse-forte); line-height: 1.2; } /* 1,2 : les accents de la 3e ligne masquée ne débordent pas */
+/* Information absente (Qualité, Fonction, Antenne, Province ; sans association, la ligne « Asbl » est omise) : tiret cadratin gris, jamais une ligne vide à remplir à la main */
+.carte-imp-vide { color: var(--imp-doux); }
 
-.carte-imp-qr { grid-row: 2; align-self: start; width: var(--carte-qr); height: var(--carte-qr); color: var(--imp-encre); }
+.carte-imp-qr { grid-column: 3; grid-row: 3 / 5; align-self: end; width: var(--carte-qr); height: var(--carte-qr); color: var(--imp-encre); }
 .carte-imp-qr svg { display: block; width: 100%; height: 100%; shape-rendering: crispEdges; }
 .carte-imp-qr svg path { stroke: currentColor; }
 
-.carte-imp-pied { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: var(--carte-marge); padding-top: calc(var(--carte-marge) * .5); border-top: 1px solid var(--imp-trait); font-size: var(--ti-1); color: var(--imp-doux); }
-.carte-imp-devise { white-space: nowrap; }
-.carte-imp-validite { display: flex; align-items: center; gap: calc(var(--carte-marge) * .5); white-space: nowrap; }
-/* Case de validité : vide tant que F-27 ne fournit pas de dates ; jamais à remplir à la main */
-.carte-imp-validite b { min-width: calc(var(--carte-qr) * .8); padding: calc(var(--carte-marge) * .2) calc(var(--carte-marge) * .5); border: 1px solid var(--imp-trait); border-radius: var(--r-plaque); font-family: var(--police-chiffres); font-weight: var(--graisse-chiffres); font-size: var(--ti-2); color: var(--imp-encre); text-align: center; line-height: 1.1; }
-.carte-imp-validite b:empty::before { content: "\00a0"; }
+.carte-imp-pied { grid-column: 1 / 3; grid-row: 4; align-self: end; display: flex; align-items: center; justify-content: space-between; gap: var(--carte-marge); padding-top: calc(var(--carte-marge) * .4); border-top: 1px solid var(--imp-trait); font-size: var(--ti-1); line-height: 1.1; color: var(--imp-doux); white-space: nowrap; }
 
 /* ---------- 4. Verso (facultatif) : sans liseré ni aplat, le verso ne coûte presque pas d'encre ---------- */
 
 .carte-imp--verso { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr) auto; padding-top: var(--carte-marge); }
 .carte-imp--verso::before { content: none; }
-.carte-imp--verso .carte-imp-pied { border-top: 0; }
+.carte-imp--verso .carte-imp-pied { grid-column: 1 / -1; grid-row: auto; border-top: 0; }
 .carte-imp-verifier { grid-column: 1 / -1; align-self: start; min-width: 0; }
 .carte-imp-verifier h3 { margin: 0 0 calc(var(--carte-marge) * .4); font-size: var(--ti-3); line-height: 1.15; }
 .carte-imp-verifier p { margin: 0; max-width: 62mm; }
