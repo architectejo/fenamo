@@ -9,7 +9,7 @@ Le réglage existe déjà : `DATABASE_URL` (django-environ), plus `MEDIA_ROOT` e
 PowerShell :
 
 ```powershell
-cd D:\Projectsenamo\web_app
+cd D:\Projects\fenamo\web_app
 $env:DATABASE_URL = "sqlite:///D:/Projects/fenamo/demo/demo.sqlite3"
 $env:MEDIA_ROOT = "D:/Projects/fenamo/demo/media"
 $env:PRIVATE_MEDIA_ROOT = "D:/Projects/fenamo/demo/media_prive"
@@ -29,8 +29,11 @@ Bash : `export DATABASE_URL=... MEDIA_ROOT=... PRIVATE_MEDIA_ROOT=...` (mêmes v
 
 `scripts/lancer_demo.ps1` fait tout d'un trait : il fixe `DATABASE_URL`, `MEDIA_ROOT` et `PRIVATE_MEDIA_ROOT` sur le dossier `demo/` (frère de `web_app/`, créé s'il manque), lance `migrate`, charge le jeu (12 associations, 60 membres, 40 engins, graine 2026 ; sans effet si déjà chargé), puis démarre le serveur. Les variables ne vivent que dans la fenêtre PowerShell : `db.sqlite3` n'est jamais touché.
 
+Deux modes : **base séparée** (défaut) ou **base de l'utilisateur** (`-BaseUtilisateur` : `db.sqlite3`, `media/` et `media_prive/` habituels, sans définir de variable). Dans les deux cas, la commande ne crée que des objets marqués DEMO, et `--reinitialiser` ne supprime que ces objets : les autres comptes (dont l'administrateur), membres, associations et engins ne sont jamais modifiés. Avant de charger sur sa propre base, la sauvegarder (`copy db.sqlite3 db.sqlite3.avant-demo` : les `*.sqlite3.*`, `media/` et `media_prive/` sont ignorés par Git).
+
 ```powershell
-cd D:\Projectsenamo\web_app
+cd D:\Projects\fenamo\web_app
+.\scripts\lancer_demo.ps1 -BaseUtilisateur  # base habituelle : charge le marqué DEMO si absent, serveur
 .\scripts\lancer_demo.ps1                  # charge si besoin, serveur sur le port 8000
 .\scripts\lancer_demo.ps1 -Reinitialiser   # efface le marqué, recharge (nouveaux mots de passe affichés), serveur
 .\scripts\lancer_demo.ps1 -Port 8010       # autre port
