@@ -385,27 +385,48 @@ Autocritique : corrigé à la vérification visuelle, montants coupés entre les
 
 ### 8.8 Cartes de membre imprimables (F-27, sélection dans F-28)
 
-Maquettes : `maquettes/cartes-selection.html` (`?choix=0..8`), `cartes-apercu.html` (`?cas=8|3|sans-logo|sans-photo`, `&verso=1`), `carte-membre.html` (carte seule, variantes). Règles nouvelles : `maquettes/cartes-membre.css`, à reporter dans `app.css` (section « Cartes de membre », jetons seulement ; la dernière règle, `.apercu-zoom`, ne sert qu'à la maquette). Simulation : `maquettes-cartes.js` (ne pas intégrer). Images fictives : `maquettes/img/` (photos, logos d'associations). Captures : `captures/cartes-selection-*.png`, `cartes-apercu-*.png`, `carte-membre-*.png` ; rendu imprimé : `captures/cartes-impression-{8,8-verso,3,sans-logo,sans-photo}.png` (média « print », A4) et `captures/cartes-impression-{8,3}.pdf` (Chrome sans tête, recto et verso).
+Maquettes : `maquettes/cartes-selection.html` (`?choix=0..8`), `cartes-apercu.html` (`?cas=8|3|sans-logo|sans-photo`, `&verso=1` ; `sans-logo` : trois associations sans logo, dont la dernière carte sans association), `carte-membre.html` (carte seule, variantes : conducteur sans fonction, conductrice et propriétaire, nom très long en capitales avec association sans sigle, association sans logo, sans association, sans photo, verso). Règles nouvelles : `maquettes/cartes-membre.css`, à reporter dans `app.css` (section « Cartes de membre », jetons seulement ; la dernière règle, `.apercu-zoom`, ne sert qu'à la maquette). Simulation : `maquettes-cartes.js` (ne pas intégrer). Images fictives : `maquettes/img/` (photos, logos d'associations). Captures : `captures/cartes-selection-*.png`, `cartes-apercu-*.png`, `carte-membre-*.png` ; rendu imprimé : `captures/cartes-impression-{8,8-verso,3,sans-logo,sans-photo}.png` (média « print », A4) et `captures/cartes-impression-{8,3}.pdf` (Chrome sans tête, recto et verso).
 
-**Dimensions retenues** (mesurées dans le rendu imprimé) : page A4 210 × 297 mm sans marge (`@page planche`) ; carte 85,6 × 53,98 mm (ID-1, carte bancaire) ; 2 colonnes × 4 rangées, gouttières de 8 mm, bloc centré (marges de 15,4 mm à gauche et à droite, 28,54 mm en haut et en bas) ; repères de coupe de 0,2 mm, à 2 mm des cartes ; liseré du drapeau de 1,25 mm avec 1 mm de fond perdu ; zone de sécurité de 2,5 mm ; photo 20 × 26,7 mm (3:4) ; QR 19 mm ; logos 9 mm ; textes de 6 à 14 pt.
+**Dimensions retenues** (mesurées dans le rendu imprimé) : page A4 210 × 297 mm sans marge (`@page planche`) ; carte 85,6 × 53,98 mm (ID-1, carte bancaire) ; 2 colonnes × 4 rangées, gouttières de 8 mm, bloc centré (marges de 15,4 mm à gauche et à droite, 28,54 mm en haut et en bas) ; repères de coupe de 0,2 mm, à 2 mm des cartes ; liseré du drapeau de 1,25 mm avec 1 mm de fond perdu ; zone de sécurité de 2,5 mm ; photo 20 × 26,7 mm (3:4) ; QR 19 mm ; logos 9 mm ; textes de 6 à 14 pt. Vérifié dans le rendu imprimé : aucune carte ne déborde (cas le plus haut : nom sur deux lignes, bas du bloc « lieu » à 42,6 mm, pied à 48,4 mm).
+
+**Contenu (consigne du président de la FENAMO-RDC, octobre 2026)** : exactement sept informations, dans cet ordre : **N°**, **Nom**, **Qualité**, **Fonction**, **Antenne**, **Asbl**, **Province**. On garde le logo FENAMO-RDC, le logo de l'association membre, la photo et le QR. La case « Valide jusqu'au » disparaît (absente de la liste ; à rétablir seulement si le président la redemande avec F-29).
 
 **Carte (recto)** :
 
 ```
 ┌──────────────────────────────────────────────────┐ liseré du drapeau (ciel 60 %, jaune 10 %, rouge 30 %)
-│ (logo) FENAMO-RDC         Association membre (logo)│ les deux logos se font face
-│        Carte de membre           ALEMO asbl        │ sans logo : le nom seul ; sans association : rien
-│ ┌─────┐ Héritier Mukendi Kasongo      ▓▓▓▓▓▓      │
-│ │photo│ MBR0004127 (Barlow 14 pt)     ▓ QR ▓      │ QR → https://fenamordc.cd/v/<jeton_qr>/
-│ │ 3:4 │ Motard                        ▓▓▓▓▓▓      │
-│ └─────┘ Coordination Kinshasa-Est                 │ libellés en gris, valeurs à l'encre
-│         Antenne Lemba                             │
-│───────────────────────────────────────────────────│
-│ Unité, Discipline et Progrès   Valide jusqu'au [  ]│ case vide tant que F-27 n'a pas de dates
+│ (logo) FENAMO-RDC        N° MBR0004127  (logo asso)│ N° en Barlow 14 pt, comme une plaque ; sans logo d'association :
+│        Carte de membre                            │ le N° glisse au bord droit, aucune case vide
+│ ┌─────┐ Nom       Héritier Mukendi Kasongo        │ Nom : 9 pt gras, 2 lignes au plus puis « … »
+│ │photo│ Qualité   Conducteur                      │ ┐ pleine largeur (les valeurs longues)
+│ │ 3:4 │ Fonction  —                               │ ┘ absente : tiret cadratin gris
+│ │     │ Antenne   Lemba                 ▓▓▓▓▓▓    │ ┐ à côté du QR, posé dans le coin bas droit
+│ └─────┘ Asbl      ALEMO                 ▓ QR ▓    │ │ sigle seul ; sans association : ligne omise
+│         Province  Kinshasa-Est          ▓▓▓▓▓▓    │ ┘ Province = coordination provinciale
+│────────────────────────────────────────  ▓▓▓▓▓▓   │
+│ Unité, Discipline et Progrès  fenamordc.cd        │
 └──────────────────────────────────────────────────┘
 ```
 
-**Verso (facultatif, case « Imprimer aussi le verso »)** : « Vérifier cette carte », « Scannez le code du recto, ou saisissez l'identifiant sur fenamordc.cd/verifier », MBR, « Carte trouvée ? Remettez-la à l'antenne FENAMO-RDC la plus proche. », devise. Ni liseré ni aplat. La planche du verso inverse les colonnes (`.planche--verso`) pour un recto verso retourné sur le bord long.
+Grille : `photo (20 mm) | informations | QR (19 mm)` ; rangées : en-tête (9 mm) | personne (Nom, Qualité, Fonction, sur toute la largeur) | lieu (Antenne, Asbl, Province, colonne du milieu) | pied. Le QR occupe « lieu » et « pied », calé en bas : il est au même endroit sur toutes les cartes, et les trois valeurs les plus longues (nom, qualité, fonction) ont toute la largeur (48 mm de valeur). Libellés en 6 pt gris (`--imp-doux`, 7,2:1), colonne fixe de 4,2 em ; valeurs en 7,5 pt ; rien sous 6 pt.
+
+**Règles d'affichage** :
+
+| Information | Source | Règle |
+| --- | --- | --- |
+| N° | identifiant MBR | Dans l'en-tête : « N° » en libellé gris + numéro en Barlow 14 pt. C'est ce que l'agent ou la police lit en premier ; le sortir du bloc de lignes libère 5 mm pour le reste. |
+| Nom | nom complet | Deux lignes au plus, puis ellipse (`-webkit-line-clamp`, interligne 1,2 pour que les accents d'une 3e ligne masquée ne débordent pas). En casse normale, 50 caractères (longueur maximale du champ) tiennent en deux lignes ; l'ellipse sert surtout aux noms saisis en CAPITALES. Le nom complet reste dans l'`aria-label`. |
+| Qualité | `qualite` + `genre` | Libellé accordé par le service : `MOTARD` → « Conducteur » / « Conductrice » ; `PROPRIETAIRE` → « Propriétaire » (invariable) ; `MOTARD ET PROPRIETAIRE` → « Conducteur et propriétaire » / « Conductrice et propriétaire ». Genre `FEMME` → féminin, sinon masculin (forme générique si le genre manque). |
+| Fonction | `fonction` | Une ligne, ellipse ; absente : « — » gris (jamais une ligne vide qu'on pourrait remplir à la main). |
+| Antenne | antenne | Une ligne ; absente : « — ». |
+| Asbl | association membre | **Sigle seul** (« ALEMO », sans « asbl » : le libellé le dit). Sans sigle : le service abrège le nom (suffixe « asbl » retiré ; coupe au dernier mot entier dans 22 caractères ; mots vides finaux « de, des, du, la, le, et » retirés ; puis « … » : « Motocyclistes unis de Kampemba asbl » → « Motocyclistes unis… » ; un nom de 22 caractères ou moins reste entier). Sans association : **ligne omise** et pas de logo, sans trou. |
+| Province | coordination provinciale | Une ligne ; absente : « — ». |
+
+**Libellé « Asbl »** : consigne explicite du président pour la carte, et seulement pour la carte. Partout ailleurs (interface, documents, code), le vocabulaire officiel reste « association membre ».
+
+**Motard et propriétaire** : une seule ligne « Conducteur et propriétaire » plutôt que deux lignes ou une abréviation. Les deux rôles comptent (le propriétaire répond de l'engin, le conducteur est celui qu'on contrôle au bord de la route) ; « et » se lit comme une phrase, sans l'ambiguïté d'une virgule ou d'un trait d'union ; « Conducteur » vient en premier, comme dans la consigne et parce que la carte est montrée par la personne qui conduit. La forme la plus longue (« Conductrice et propriétaire », 27 caractères) tient sur une ligne en pleine largeur.
+
+**Verso (facultatif, case « Imprimer aussi le verso »)** : « Vérifier cette carte », « Scannez le code du recto, ou saisissez l'identifiant sur fenamordc.cd/verifier », MBR, « Carte trouvée ? Remettez-la à l'antenne FENAMO-RDC la plus proche. », devise. Le verso reprend le N° (`carte.numero`). Ni liseré ni aplat. La planche du verso inverse les colonnes (`.planche--verso`) pour un recto verso retourné sur le bord long.
 
 | Écran | À intégrer |
 | --- | --- |
@@ -414,9 +435,25 @@ Maquettes : `maquettes/cartes-selection.html` (`?choix=0..8`), `cartes-apercu.ht
 | **Aperçu** (`GET …/cartes/apercu/?m=MBR…&m=…`) | Page de la coque : `.fil` (Membres / Cartes à imprimer), `.page-tete` « Cartes de membre », contexte « 3 cartes · 5 emplacements libres · A4 portrait », actions « Modifier la sélection » (retour à la liste, sélection conservée) et « Imprimer » (`bouton--principal`, icône `printer`, `window.print()`). Alertes : `alerte--alerte` « 2 cartes sans photo » (noms + « Ajoutez la photo depuis leur fiche, puis revenez à cet aperçu. ») si besoin ; `alerte--info` « Dans la fenêtre d'impression » (A4, échelle 100 %, « Graphiques d'arrière-plan » si le liseré manque, couper le long des repères). Case « Imprimer aussi le verso » (affiche ou masque `.apercu-verso`). Puis `.apercu` > `_planche_cartes.html` (recto) et, masquée par défaut, la planche du verso. Tout ce qui n'est pas une planche porte `data-ecran-seulement`. À l'écran : feuille blanche (même en thème sombre) si la zone mesure au moins 210 mm, sinon cartes empilées à taille réelle (requête de conteneur). |
 | **Impression** | `@media print` (dans `cartes-membre.css`) : coque, en-tête, alertes, barre et bulles masquées ; aucune ombre ; `.planche { page: planche }` avec `@page planche { size: A4 portrait; margin: 0 }` (les autres pages gardent leurs marges) ; verso sur une deuxième page ; emplacements libres blancs, repères conservés ; `print-color-adjust: exact` sur la carte (le liseré s'imprime même sans « Graphiques d'arrière-plan » dans Chrome, vérifié : PDF identiques avec et sans). |
 
-**Ce que le serveur doit fournir** (backend) : un service `cartes.preparer(membres)` qui renvoie, pour chaque membre, l'objet « carte » de `_carte_imprimable.html` ; 8 identifiants au plus (sinon 400), sans doublon, dans le périmètre de l'utilisateur (VN, PR, SU) ; photo et logo par une **vue privée** (la photo est dans `stockage_prive`) ; l'association par son sigle si le nom dépasse deux lignes (environ 40 caractères) ; le QR **généré côté serveur** par **segno** (Python pur, licence BSD, à ajouter à `requirements.txt` ; ni CDN ni JavaScript) : `segno.make(f"{SITE_URL}/v/{membre.jeton_qr}/", error="m", boost_error=False).svg_inline(border=2, omitsize=True, dark="#121a26")` (segno refuse `currentColor` ; la feuille impose la couleur), marqué sûr en Python ; jamais `pk` ni l'identifiant MBR dans le QR. Avec un jeton de 22 caractères, l'adresse fait 46 octets : version 4-M, 33 modules, 37 avec la marge, soit 0,51 mm par module à 19 mm ; **ne jamais descendre sous 15 mm** (0,4 mm par module) ni sous le niveau de correction M (cartes rayées, pliées). Impression éventuellement journalisée (F-70) par un `hx-post` au clic sur « Imprimer » (point à trancher).
+**Ce que le serveur doit fournir** (backend) : un service `cartes.preparer(...)` qui renvoie, pour chaque membre, un dict « carte » avec ces clés (texte prêt à afficher, rien n'est calculé dans le gabarit) :
 
-**Points à trancher avec l'utilisateur** : cartes réservées aux membres délivrables au sens de F-27 (actif, identification de l'année, cotisation payée) : la maquette désactive les autres cases (« Carte indisponible : membre non actif ») ; dates de validité (case vide en attendant) ; journalisation de l'impression ; numéro de gilet sur la carte (F-27 le mentionne, la consigne ne le demande pas : place possible à gauche de la validité).
+| Clé | Contenu | Vide |
+| --- | --- | --- |
+| `numero` | identifiant MBR (« MBR0004127 ») ; remplace l'ancienne clé `identifiant` (recto et verso) | jamais vide |
+| `nom` | nom complet tel qu'enregistré | jamais vide |
+| `qualite` | libellé **accordé** (tableau ci-dessus) ; remplace « Motard », « Motard, propriétaire » | `''` → « — » |
+| `fonction` | `membre.fonction` | `''` → « — » |
+| `antenne` | nom de l'antenne | `''` → « — » |
+| `asbl` | **sigle** de l'association membre, ou nom abrégé s'il n'y a pas de sigle ; remplace `association` | `''` → ligne omise |
+| `asbl_nom` | nom complet de l'association (facultatif, **non affiché** sur la carte) | `''` |
+| `province` | nom de la coordination provinciale (antenne → coordination, sinon province du membre) ; remplace `coordination` | `''` → « — » |
+| `logo_association` | URL du logo par la vue privée | `None` → pas d'image (affiché seulement si `asbl` est rempli) |
+| `photo` | URL de la photo (vue privée, vignette) | `None` → cadre « Photo » |
+| `qr_svg` | SVG du QR, marqué sûr en Python | jamais vide (sinon aucune carte) |
+
+La clé `validite` n'est plus lue. Le reste ne change pas : 8 identifiants au plus (sinon 400), sans doublon, dans le périmètre de l'utilisateur (VN, PR, SU) ; photo et logo par une **vue privée** (la photo est dans `stockage_prive`) ; QR **généré côté serveur** par **segno** : `segno.make(f"{SITE_URL}/v/{membre.jeton_qr}/", error="m", boost_error=False).svg_inline(border=2, omitsize=True, dark="#121a26")`, marqué sûr en Python ; jamais `pk` ni l'identifiant MBR dans le QR. Avec un jeton de 22 caractères, l'adresse fait 46 octets : version 4-M, 33 modules, 37 avec la marge, soit 0,51 mm par module à 19 mm ; **ne jamais descendre sous 15 mm** (0,4 mm par module) ni sous le niveau de correction M. Impression éventuellement journalisée (F-70) par un `hx-post` au clic sur « Imprimer » (point à trancher). Tests à adapter : `test_F27_rendu_cartes.py` attend encore l'ancienne clé `identifiant` et la classe `carte-imp-asso` (retirée) : deux tests échouent tant que le service n'a pas les nouvelles clés.
+
+**Points à trancher avec l'utilisateur** : cartes réservées aux membres délivrables au sens de F-27 (actif, identification de l'année, cotisation payée) : la maquette désactive les autres cases (« Carte indisponible : membre non actif ») ; dates de validité (case retirée de la carte, consigne du président) ; journalisation de l'impression ; numéro de gilet sur la carte (F-27 le mentionne, la consigne du président ne le cite pas : non affiché).
 
 ### 8.9 Graphique du circuit de validation (tableau de bord, instructions.md)
 

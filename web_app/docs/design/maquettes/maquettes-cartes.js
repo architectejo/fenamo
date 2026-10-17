@@ -74,8 +74,9 @@
       for (var i = n; i < 8; i++) { libre(rectos[i]); libre(versos[i]); }
     }
     if (cas === 'sans-logo') {
-      [2, 6].forEach(function (k) { var img = rectos[k].querySelector('.carte-imp-asso img'); if (img) { img.remove(); } });
-      var a = rectos[7].querySelector('.carte-imp-asso'); if (a) { a.remove(); }
+      /* Sans logo : le N° glisse au bord droit, aucune case vide. Sans association : idem, et la ligne « Asbl » disparaît */
+      [2, 6, 7].forEach(function (k) { var img = rectos[k].querySelector('.carte-imp-logo-asso'); if (img) { img.remove(); } });
+      rectos[7].querySelectorAll('.carte-imp-infos--lieu > div')[1].remove();
     }
     if (cas === 'sans-photo') {
       [1, 5].forEach(function (k) { var ph = rectos[k].querySelector('.carte-imp-photo'); ph.className = 'carte-imp-photo carte-imp-photo--vide'; ph.textContent = 'Photo'; });
