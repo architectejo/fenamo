@@ -1,5 +1,5 @@
 /* =========================================================
-   Cartes de membre imprimables (F-27) : sélection dans la liste (F-28), aperçu A4, carte recto et verso, impression.
+   Cartes de membre imprimables (F-27) : sélection dans la liste (F-28), aperçu A4, carte recto et verso (logo seul), impression.
    Règles PROPOSÉES pour app.css (nouvelle section « 13 quinquies. Cartes de membre »), à reporter telles quelles par frontend-htmx.
    Uniquement des jetons de tokens.css (section « Impression ») : aucune couleur ni taille en dur.
    ========================================================= */
@@ -150,17 +150,18 @@
 
 .carte-imp-pied { grid-column: 1 / 3; grid-row: 4; align-self: end; display: flex; align-items: center; justify-content: space-between; gap: var(--carte-marge); padding-top: calc(var(--carte-marge) * .4); border-top: 1px solid var(--imp-trait); font-size: var(--ti-1); line-height: 1.1; color: var(--imp-doux); white-space: nowrap; }
 
-/* ---------- 4. Verso (facultatif) : sans liseré ni aplat, le verso ne coûte presque pas d'encre ---------- */
+/* ---------- 4. Verso (facultatif) : le logo de la FENAMO-RDC seul, centré, sur fond blanc ----------
+   Rien d'autre : ni texte, ni QR, ni N°, ni devise, ni liseré. Le seul aplat est celui du logo.
+   36 mm de diamètre : le petit texte circulaire du logo reste lisible (corps ~1,7 mm) et il reste 9 mm
+   au-dessus et au-dessous, ce qui absorbe le décalage recto verso des imprimantes de bureau (1 à 2 mm).
+   Fichier dédié à l'impression : 469 px pour 36 mm, soit ~330 ppp (logo-160.webp donnerait ~110 ppp, flou). */
 
-.carte-imp--verso { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr) auto; padding-top: var(--carte-marge); }
-.carte-imp--verso::before { content: none; }
-.carte-imp--verso .carte-imp-pied { grid-column: 1 / -1; grid-row: auto; border-top: 0; }
-.carte-imp-verifier { grid-column: 1 / -1; align-self: start; min-width: 0; }
-.carte-imp-verifier h3 { margin: 0 0 calc(var(--carte-marge) * .4); font-size: var(--ti-3); line-height: 1.15; }
-.carte-imp-verifier p { margin: 0; max-width: 62mm; }
-.carte-imp-verifier .carte-imp-ident { margin: calc(var(--carte-marge) * .5) 0 0; }
-.carte-imp-adresse { font-weight: var(--graisse-forte); white-space: nowrap; }
-.carte-imp-perdue { grid-column: 1 / -1; margin: 0; font-weight: var(--graisse-forte); }
+.carte-imp--verso {
+  --carte-logo-verso: 36mm; /* à reporter dans tokens.css, section « Impression », à côté de --carte-logo */
+  display: grid; grid-template: none; place-items: center; padding: 0;
+}
+.carte-imp--verso::before { content: none; } /* pas de liseré au verso */
+.carte-imp-verso-logo { display: block; width: var(--carte-logo-verso); height: var(--carte-logo-verso); object-fit: contain; }
 
 /* ---------- 5. Impression ---------- */
 
