@@ -130,6 +130,16 @@
         },
         retirer: function (mbr) { this.choisis = this.choisis.filter(function (x) { return x.mbr !== mbr; }); this.appliquer(); },
         vider: function () { this.choisis = []; this.appliquer(); },
+        // « Tout désélectionner » : vide la sélection (cases, sessionStorage et horodatage), annonce « Sélection vidée », rend le focus à la première case de la liste
+        toutDeselectionner: function () {
+          this.choisis = [];
+          this.appliquer();
+          try { sessionStorage.removeItem(CLE); sessionStorage.removeItem(CLE_T); } catch (e) { /* stockage refusé */ }
+          var a = document.getElementById('selection-annonce');
+          if (a) { a.textContent = ''; setTimeout(function () { a.textContent = (document.getElementById('form-cartes') || {}).dataset.tVide || ''; }, 50); }
+          var cible = document.querySelector(SEL + ':not([disabled])') || document.getElementById('liste-zone');
+          if (cible) { if (!cible.matches('input')) { cible.setAttribute('tabindex', '-1'); } cible.focus(); }
+        },
         ouvrir: function () {
           if (!this.n) { return; }
           var q = this.choisis.map(function (x) { return 'm=' + encodeURIComponent(x.mbr); }).join('&');

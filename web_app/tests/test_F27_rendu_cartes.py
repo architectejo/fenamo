@@ -59,6 +59,24 @@ def test_F27_rendu_barre_de_selection_hors_de_la_zone_rafraichie(client, monde):
     assert 'id="form-cartes"' not in fragment and 'data-role="choix"' in fragment
 
 
+def test_F27_rendu_bouton_tout_deselectionner_dans_la_barre(client, monde):
+    client.force_login(monde['comptes']['PR'])
+    html = _liste(client)
+    assert 'id="selection-tout-vider"' in html and 'Tout désélectionner' in html
+    assert 'x-show="n > 0"' in html and '@click="toutDeselectionner()"' in html
+    assert 'id="selection-annonce"' in html and 'aria-live="polite"' in html and 'data-t-vide="Sélection vidée"' in html
+    assert html.index('id="selection-tout-vider"') > html.index('id="form-cartes"')
+    assert 'onclick=' not in html[html.index('id="form-cartes"'):html.index('id="selection-annonce"')]
+
+
+def test_F27_js_tout_deselectionner_vide_stockage_et_annonce():
+    js = (RACINE / 'static/js/fenamo.js').read_text(encoding='utf-8')
+    corps = js[js.index('toutDeselectionner: function'):]
+    corps = corps[:corps.index('ouvrir: function')]
+    assert 'this.choisis = []' in corps and 'removeItem(CLE)' in corps and 'removeItem(CLE_T)' in corps
+    assert 'selection-annonce' in corps and 'tVide' in corps and '.focus()' in corps
+
+
 def test_F27_composant_alpine_et_aucune_dependance_nouvelle():
     js = (RACINE / 'static/js/fenamo.js').read_text(encoding='utf-8')
     assert "Alpine.data('selectionCartes'" in js and 'sessionStorage' in js and 'htmx:afterSettle' in js
