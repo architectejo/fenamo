@@ -35,6 +35,31 @@
     }
    ]
   },
+  "barre-basse-360-ed": {
+   "fichier": "barre-basse-360-ed.webp",
+   "largeur": 360,
+   "hauteur": 76,
+   "role": "ED",
+   "section": "se-reperer",
+   "alt": "Barre du bas de l'éditeur sur téléphone : Accueil, Notifications, Menu.",
+   "pastilles": [
+    {
+     "n": 1,
+     "x": 3.89,
+     "y": 22.37
+    },
+    {
+     "n": 2,
+     "x": 34.44,
+     "y": 22.37
+    },
+    {
+     "n": 3,
+     "x": 67.78,
+     "y": 22.37
+    }
+   ]
+  },
   "cartes-apercu": {
    "fichier": "cartes-apercu.webp",
    "largeur": 1016,
@@ -96,12 +121,12 @@
     {
      "n": 1,
      "x": 5.56,
-     "y": 29.46
+     "y": 14.99
     },
     {
      "n": 2,
      "x": 5.56,
-     "y": 47.43
+     "y": 36.21
     }
    ]
   },

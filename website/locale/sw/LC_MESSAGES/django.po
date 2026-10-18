@@ -123,7 +123,7 @@ msgid "Identifier annuellement les engins (motos) et les motocyclistes taximen p
 msgstr ""
 
 #: templates/pages/a_propos.html
-msgid "Promouvoir le civisme fiscal avec appui aux techniques de perception des taxes et redevances officielles légales incluant le permis de conduire et carte d'identification annuelle pour prestation des motocyclistes et faciliter l'octroi d'autorisation de circulation-transport en commun aux propriétaires des motos via leurs motards dépendants."
+msgid "Promouvoir le civisme fiscal avec appui aux techniques de perception des taxes et redevances officielles légales incluant le permis de conduire et carte d'identification annuelle pour prestation des motocyclistes et faciliter l'octroi d'autorisation de circulation-transport en commun aux propriétaires des motos via leurs conducteurs dépendants."
 msgstr ""
 
 #: templates/pages/a_propos.html
@@ -313,7 +313,7 @@ msgid "Fédération nationale, créée le 30 mars 2024 à Kinshasa"
 msgstr ""
 
 #: templates/pages/accueil.html
-msgid "Chaque motard identifié, chaque engin numéroté."
+msgid "Chaque conducteur identifié, chaque engin numéroté."
 msgstr ""
 
 #: templates/pages/accueil.html templates/pages/verifier.html pages/views_verification.py:17
@@ -1649,7 +1649,7 @@ msgid "Pour un membre : sa photo, son nom, son association membre, sa coordinati
 msgstr ""
 
 #: templates/pages/verifier.html
-msgid "Pour un engin : son numéro, son type, sa marque, sa couleur, sa plaque, son propriétaire, son motard et la validité de son identification."
+msgid "Pour un engin : son numéro, son type, sa marque, sa couleur, sa plaque, son propriétaire, son conducteur et la validité de son identification."
 msgstr ""
 
 #: templates/pages/verifier.html
@@ -2476,7 +2476,7 @@ msgid "Propriétaire"
 msgstr ""
 
 #: templates/partials/_verif_resultat.html
-msgid "Motard rattaché"
+msgid "Conducteur rattaché"
 msgstr ""
 
 #: templates/partials/_verif_resultat.html
@@ -3112,11 +3112,11 @@ msgid "La référence ou l'e-mail n'est pas valide."
 msgstr ""
 
 #: services/verification.py:35
-msgid "Motard"
+msgid "Conducteur"
 msgstr ""
 
 #: services/verification.py:37
-msgid "Motard et propriétaire"
+msgid "Conducteur et propriétaire"
 msgstr ""
 
 #: services/verification.py:40

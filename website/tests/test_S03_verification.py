@@ -47,7 +47,7 @@ def test_S03_membre_actif_verdict_en_h1_et_champs_autorises(client, api):
     html = page(rep)
     assert rep.status_code == 200 and html.count("<h1") == 1
     assert re.search(r'<h1 class="verdict verdict--actif">.*Carte valide', html, re.S)
-    for attendu in ("Jean Mukendi", "MBR0000123", "Motard", "ALP", "Kinshasa", "Gombe", "PK-01", "Photo du membre"):
+    for attendu in ("Jean Mukendi", "MBR0000123", "Conducteur", "ALP", "Kinshasa", "Gombe", "PK-01", "Photo du membre"):
         assert attendu in html
     assert "no-store" in rep["Cache-Control"] and 'name="robots" content="noindex' in html
     assert appels_verification(api) == [("GET", "verifier/membre/MBR0000123/", {})]
@@ -161,7 +161,7 @@ def test_S03_etat_inattendu_est_traite_comme_non_valide_sans_detail(client, api)
 def test_S03_engin_trouve_par_son_numero(client, api):
     rep = client.get("/verifier/?numero=001kin")
     html = page(rep)
-    assert "Engin identifié" in html and "Motard rattaché" in html and "Haojue" in html
+    assert "Engin identifié" in html and "Conducteur rattaché" in html and "Haojue" in html
     assert appels_verification(api)[0][1] == "verifier/engin/001KIN/"
 
 

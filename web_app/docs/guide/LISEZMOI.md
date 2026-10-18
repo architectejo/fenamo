@@ -76,7 +76,7 @@ Un lien vers une section que le rôle ne voit pas est rendu comme du texte simpl
 
 ## Captures d'écran (`img/`)
 
-- `img/<identifiant>.webp` : 47 captures réelles de l'application, en thème clair, 1 280 px (contenu sans le menu, ou fenêtre
+- `img/<identifiant>.webp` : 48 captures réelles de l'application, en thème clair, 1 280 px (contenu sans le menu, ou fenêtre
   rognée sur une modale) et 360 px (téléphone), WebP de 80 Ko au plus (1,6 Mo en tout). Chaque rôle voit les captures prises
   avec SON compte : un bloc `::: capture` se place dans un bloc `:::: pour …` quand l'écran change selon le rôle (menu, boutons).
 - `img/captures.json` : pour chaque capture, le fichier, les dimensions, le rôle du compte utilisé, la section, le **texte
@@ -85,7 +85,10 @@ Un lien vers une section que le rôle ne voit pas est rendu comme du texte simpl
   `--ids liste-membres-va fiche-valider-va` (quelques-unes). Le script travaille sur une **copie** de `db.sqlite3` hors du dépôt
   (données fictives marquées DEMO ; ce qui n'est pas marqué DEMO est retiré de la copie), se connecte avec les comptes `demo.*`
   dont il change le mot de passe sur la copie seulement (mots de passe gardés en mémoire), masque tout identifiant de connexion
-  (`demo.…`, `…@fenamordc.hub`) et pilote son propre Chrome sans tête, qu'il arrête par son PID. Il s'arrête en erreur si une
+  (`demo.…`, `…@fenamordc.hub`) et pilote son propre Chrome sans tête, qu'il arrête par son PID. **Aucune vraie photo** : les
+  dossiers `media/` et `media_prive/` ne sont jamais copiés ; chaque photo de membre devient un portrait dessiné par le script,
+  chaque photo d'engin une silhouette dessinée, logos et pièces des substituts fictifs ; les jetons QR sont renouvelés et visent
+  une adresse en `.invalid`. Il s'arrête en erreur si une
   zone numérotée a disparu de l'écran : corriger alors le sélecteur dans `CAPTURES` et la légende dans le `.md`.
 - **Servir** : les images (WebP et `captures.json`) vivent physiquement dans `static/guide/img/` ; `generer_captures.py` y écrit
   directement. Elles sont servies sous `{% static 'guide/img/<fichier>' %}` (runserver, y compris sous Windows ; WhiteNoise après

@@ -26,7 +26,7 @@
     {% if etat.donnees.couleur %}<div><dt>{% translate "Couleur" %}</dt><dd>{{ etat.donnees.couleur }}</dd></div>{% endif %}
     {% if etat.donnees.plaque %}<div><dt>{% translate "Plaque" %}</dt><dd class="ident">{{ etat.donnees.plaque }}</dd></div>{% endif %}
     {% if etat.donnees.proprietaire %}<div><dt>{% translate "Propriétaire" %}</dt><dd>{{ etat.donnees.proprietaire }}</dd></div>{% endif %}
-    {% if etat.donnees.motard %}<div><dt>{% translate "Motard rattaché" %}</dt><dd>{{ etat.donnees.motard }}</dd></div>{% endif %}
+    {% if etat.donnees.motard %}<div><dt>{% translate "Conducteur rattaché" %}</dt><dd>{{ etat.donnees.motard }}</dd></div>{% endif %}
     {% if etat.donnees.validite %}<div><dt>{% translate "Identification valide jusqu'au" %}</dt><dd>{{ etat.donnees.validite|date_fr }}</dd></div>{% endif %}
   </dl>
 </div>

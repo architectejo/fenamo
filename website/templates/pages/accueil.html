@@ -5,7 +5,7 @@
   <div class="enveloppe une-grille">
     <div>
       <p class="une-sur">{% if config.message_accueil %}{{ config.message_accueil }}{% else %}{% translate "Fédération nationale, créée le 30 mars 2024 à Kinshasa" %}{% endif %}</p>
-      <h1 class="une-titre" id="une-titre">{% translate "Chaque motard identifié, chaque engin numéroté." %}</h1>
+      <h1 class="une-titre" id="une-titre">{% translate "Chaque conducteur identifié, chaque engin numéroté." %}</h1>
       <p class="une-chapo">{% blocktranslate trimmed %}La FENAMO-RDC réunit les associations de motocyclistes taximen et de propriétaires d'engins dans les <strong>27 coordinations provinciales</strong>. Elle les enregistre, les identifie chaque année et sert d'interface avec l'État.{% endblocktranslate %}</p>
       <form class="verif-rapide" id="verifier" action="{% url 'pages:verifier' %}" method="get" role="search">
         <label for="numero">{% translate "Vérifier une carte ou un engin" %}</label>

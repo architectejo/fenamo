@@ -32,9 +32,9 @@ LONGUEUR_JETON_MIN = 16  # un jeton QR a 16 caractères au moins ; un numéro d'
 PHOTO = re.compile(r"^data:image/webp;base64,[A-Za-z0-9+/]{1,24000}={0,2}$")
 
 QUALITES = {
-    "motard": gettext_lazy("Motard"),
+    "motard": gettext_lazy("Conducteur"),
     "proprietaire": gettext_lazy("Propriétaire"),
-    "motard_proprietaire": gettext_lazy("Motard et propriétaire"),
+    "motard_proprietaire": gettext_lazy("Conducteur et propriétaire"),
 }
 TYPES_ENGIN = {
     "moto": gettext_lazy("Moto (deux roues)"),

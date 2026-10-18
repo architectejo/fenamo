@@ -124,8 +124,8 @@ Contexte : membre, request ; envoi par POST ordinaire avec CSRF (post_classique 
     <select name="qualite"{% invalide 'qualite' %} id="mm-qualite">
       <option value="..."{% selectionne 'qualite' membre.qualite '...' %}>{% translate "Non précisée" %}</option>
       <option value="PROPRIETAIRE"{% selectionne 'qualite' membre.qualite 'PROPRIETAIRE' %}>{% translate "Propriétaire" %}</option>
-      <option value="MOTARD"{% selectionne 'qualite' membre.qualite 'MOTARD' %}>{% translate "Motard" %}</option>
-      <option value="MOTARD ET PROPRIETAIRE"{% selectionne 'qualite' membre.qualite 'MOTARD ET PROPRIETAIRE' %}>{% translate "Motard et propriétaire" %}</option>
+      <option value="MOTARD"{% selectionne 'qualite' membre.qualite 'MOTARD' %}>{% translate "Conducteur" %}</option>
+      <option value="MOTARD ET PROPRIETAIRE"{% selectionne 'qualite' membre.qualite 'MOTARD ET PROPRIETAIRE' %}>{% translate "Conducteur et propriétaire" %}</option>
     </select>
     {% erreur_modifier 'qualite' %}
   </div>

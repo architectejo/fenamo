@@ -8,12 +8,26 @@ fonctions: F-16 F-50
 ---
 ### Sur un téléphone
 
-En bas de l'écran, une barre donne les destinations les plus utiles : **Accueil**, **Membres**, **Notifications** et **Menu**.
-Touchez **Menu** pour voir toutes les pages auxquelles vous avez droit.
+En bas de l'écran, une barre donne les destinations les plus utiles. Touchez **Menu** pour voir toutes les pages auxquelles vous
+avez droit.
+
+:::: pour PR VN VP VA AT VI SU
+La barre contient **Accueil**, **Membres**, **Notifications** et **Menu**.
 
 ::: figure barre-basse
 La barre du bas d'un téléphone. « Menu » ouvre la liste complète des pages.
 :::
+::::
+:::: pour ED
+La barre contient **Accueil**, **Notifications** et **Menu**. Les membres et les engins ne font pas partie de votre rôle : la barre
+n'a donc pas de bouton **Membres**.
+
+::: capture barre-basse-360-ed
+Accueil : votre tableau de bord.
+Notifications : les messages qui vous sont adressés.
+Menu : toutes vos pages, dont le contenu du site.
+:::
+::::
 
 :::: pour AT
 ::: capture menu-360-at

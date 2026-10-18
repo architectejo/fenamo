@@ -6,10 +6,13 @@ Usage (depuis web_app/) :
     python docs/guide/generer_captures.py --garder        # garde le dossier de travail (copie de la base) pour inspection
 
 Ce que fait le script, dans l'ordre :
-1. Copie web_app/db.sqlite3 (API de sauvegarde SQLite, ouverture en lecture seule) et les dossiers media/ et media_prive/ dans un
-   dossier temporaire HORS du dépôt. db.sqlite3 n'est jamais ouvert en écriture.
+1. Copie web_app/db.sqlite3 (API de sauvegarde SQLite, ouverture en lecture seule) dans un dossier temporaire HORS du dépôt.
+   db.sqlite3 n'est jamais ouvert en écriture. Les dossiers media/ et media_prive/ ne sont PAS copiés : la copie part de dossiers vides.
 2. Prépare la COPIE avec `manage.py shell` : mots de passe aléatoires pour les comptes demo.* (gardés en mémoire, jamais écrits ni
    affichés), noms fictifs, compte demo.su, retrait de tout ce qui n'est pas marqué DEMO, journal vidé, sessions et blocages effacés.
+   Tout champ fichier rempli (photos des membres et des engins, logos d'association, images du site, pièces) reçoit un fichier
+   fictif dessiné par le programme : aucune photo issue de la base de l'utilisateur ne peut apparaître dans une capture.
+   Les jetons des QR sont renouvelés et SITE_PUBLIC_URL vaut une adresse en .invalid (QR inexploitables).
 3. Lance `manage.py runserver` sur la copie (DATABASE_URL, MEDIA_ROOT, PRIVATE_MEDIA_ROOT en variables d'environnement, port 8091).
 4. Lance UN Chrome sans tête (profil temporaire) et le pilote par le protocole DevTools (client WebSocket en bibliothèque standard :
    aucune dépendance à installer). Pour chaque capture : connexion avec le compte du rôle, thème clair, mouvement réduit, taille de
@@ -45,6 +48,7 @@ SORTIE = WEB_APP / 'static' / 'guide' / 'img'  # servi tel quel sous /static/gui
 PORT_APP = 8091
 PORT_CHROME = 9333
 POIDS_MAX = 80_000
+SITE_FICTIF = 'https://site-demo.fenamordc.invalid'  # adresse des QR sur la copie : domaine .invalid, jamais résolu (RFC 2606)
 LARGEUR_MENU = 264  # --menu : sur ordinateur, les captures de contenu commencent après le menu latéral
 
 # ---------------------------------------------------------------- préparation de la copie (exécuté par manage.py shell)
@@ -92,6 +96,116 @@ try:
     AccessAttempt.objects.all().delete(); AccessFailureLog.objects.all().delete(); AccessLog.objects.all().delete()
 except Exception as erreur:
     print('AXES', erreur)
+# Neutralisation des fichiers : media/ et media_prive/ de la base de l'utilisateur ne sont PAS copiés. Chaque champ fichier rempli
+# reçoit un fichier fictif écrit par ce programme (photos de personnes : portrait DESSINÉ ; photos d'engins : silhouette dessinée ;
+# logos et autres images : initiales sur fond uni ; autres pièces : PDF vierge d'une page). Aucune photo issue d'une base réelle ne peut donc apparaître dans une capture.
+import random
+from django.apps import apps
+from django.core.files.base import ContentFile
+from django.db import models as dj_models
+from coptapp.services.donnees_demo import image_fictive
+import io as _io
+from PIL import Image, ImageDraw
+rng = random.Random(2026)
+PEAUX = [(92, 58, 38), (110, 70, 45), (128, 84, 54), (74, 46, 30), (141, 97, 64), (100, 64, 44)]
+HABITS = [(30, 74, 140), (176, 52, 44), (40, 110, 80), (70, 70, 78), (214, 160, 30), (120, 60, 110), (22, 96, 122)]
+FONDS = [(222, 232, 240), (234, 236, 238), (226, 236, 230), (240, 234, 222)]
+
+def _jpeg(image, nom):
+    tampon = _io.BytesIO()
+    image.save(tampon, 'JPEG', quality=70, optimize=True)
+    return ContentFile(tampon.getvalue(), name=nom)
+
+def portrait_dessine(rng, feminin):
+    """Photo d'identité DESSINÉE (illustration à aplats) : personne fictive, ne ressemble à aucune photo réelle."""
+    k = 3  # dessin en 3x puis réduction : bords lisses
+    L, H = 240 * k, 300 * k
+    img = Image.new('RGB', (L, H), rng.choice(FONDS))
+    d = ImageDraw.Draw(img)
+    peau, habit = rng.choice(PEAUX), rng.choice(HABITS)
+    ombre = tuple(max(0, c - 12) for c in peau)
+    cx = L // 2 + rng.randint(-6, 6) * k
+    # épaules et col
+    d.rounded_rectangle((cx - 116 * k, 214 * k, cx + 116 * k, H + 60 * k), radius=70 * k, fill=habit)
+    d.rectangle((cx - 24 * k, 150 * k, cx + 24 * k, 222 * k), fill=ombre)
+    d.polygon([(cx - 32 * k, 212 * k), (cx, 248 * k), (cx + 32 * k, 212 * k)], fill=ombre)
+    # tête
+    tl, th = rng.randint(98, 106) * k, rng.randint(122, 130) * k
+    haut = 50 * k
+    d.ellipse((cx - tl // 2 - 6 * k, haut + th // 2 - 10 * k, cx - tl // 2 + 8 * k, haut + th // 2 + 14 * k), fill=peau)  # oreilles
+    d.ellipse((cx + tl // 2 - 8 * k, haut + th // 2 - 10 * k, cx + tl // 2 + 6 * k, haut + th // 2 + 14 * k), fill=peau)
+    d.ellipse((cx - tl // 2, haut, cx + tl // 2, haut + th), fill=peau)
+    if feminin:  # foulard noué
+        foulard = rng.choice(HABITS)
+        d.pieslice((cx - tl // 2 - 10 * k, haut - 30 * k, cx + tl // 2 + 10 * k, haut + 76 * k), 180, 360, fill=foulard)
+        d.ellipse((cx + 14 * k, haut - 44 * k, cx + 54 * k, haut - 4 * k), fill=foulard)
+    else:  # cheveux courts
+        d.pieslice((cx - tl // 2 - 2 * k, haut - 6 * k, cx + tl // 2 + 2 * k, haut + 58 * k), 180, 360, fill=(26, 20, 18))
+    # traits du visage, discrets
+    oy = haut + th * 46 // 100
+    for sx in (-1, 1):
+        d.ellipse((cx + sx * 21 * k - 5 * k, oy - 4 * k, cx + sx * 21 * k + 5 * k, oy + 4 * k), fill=(30, 22, 20))
+    d.arc((cx - 15 * k, oy + 28 * k, cx + 15 * k, oy + 46 * k), 20, 160, fill=(70, 36, 30), width=3 * k)
+    return _jpeg(img.resize((240, 300), Image.LANCZOS), 'portrait.jpg')
+
+def engin_dessine(rng, tricycle):
+    """Photo d'engin DESSINÉE : silhouette de moto ou de tricycle, vue de profil."""
+    k = 3
+    L, H = 320 * k, 240 * k
+    img = Image.new('RGB', (L, H), rng.choice(FONDS))
+    d = ImageDraw.Draw(img)
+    carrosserie, noir = rng.choice(HABITS), (34, 34, 38)
+    d.rectangle((0, 196 * k, L, H), fill=(196, 190, 180))  # sol
+    roues = [(78, 170), (250, 170)] if not tricycle else [(70, 170), (226, 170), (262, 176)]
+    if tricycle:
+        d.rectangle((150 * k, 92 * k, 300 * k, 156 * k), fill=carrosserie)  # benne
+        d.rectangle((150 * k, 92 * k, 300 * k, 100 * k), fill=noir)
+    for x, y in roues:
+        d.ellipse(((x - 34) * k, (y - 34) * k, (x + 34) * k, (y + 34) * k), fill=noir)
+        d.ellipse(((x - 14) * k, (y - 14) * k, (x + 14) * k, (y + 14) * k), fill=(150, 150, 156))
+    d.line(((78 * k, 170 * k), (112 * k, 92 * k)), fill=noir, width=8 * k)  # fourche
+    d.line(((100 * k, 84 * k), (128 * k, 80 * k)), fill=noir, width=7 * k)  # guidon
+    if not tricycle:
+        d.polygon([(112 * k, 100 * k), (176 * k, 96 * k), (196 * k, 140 * k), (130 * k, 150 * k)], fill=carrosserie)  # réservoir
+        d.rounded_rectangle((170 * k, 98 * k, 262 * k, 116 * k), radius=8 * k, fill=noir)  # selle
+        d.line(((196 * k, 140 * k), (250 * k, 170 * k)), fill=noir, width=8 * k)
+    else:
+        d.polygon([(110 * k, 100 * k), (150 * k, 96 * k), (150 * k, 150 * k), (120 * k, 150 * k)], fill=carrosserie)
+        d.rounded_rectangle((116 * k, 86 * k, 150 * k, 98 * k), radius=5 * k, fill=noir)
+    d.rectangle((150 * k, 150 * k, 190 * k, 166 * k), fill=(90, 90, 96))  # moteur
+    return _jpeg(img.resize((320, 240), Image.LANCZOS), 'engin.jpg')
+
+PDF_FICTIF = (b'%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj 2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj '
+              b'3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n')
+neutralises = 0
+for modele in apps.get_models():
+    champs = [f for f in modele._meta.fields if isinstance(f, dj_models.FileField)]
+    for champ in champs:
+        for pk, valeur in modele.objects.exclude(**{champ.name: ''}).exclude(**{champ.name + '__isnull': True}).values_list('pk', champ.name):
+            objet = modele.objects.filter(pk=pk).first()
+            texte = ''.join(p[0] for p in str(getattr(objet, 'nom', '') or 'FN').split()[:2]).upper() or 'FN'
+            if champ.name == 'photo' and modele.__name__ in ('Membre', 'MembreComite'):
+                contenu = portrait_dessine(rng, str(getattr(objet, 'genre', '') or '').upper().startswith('F'))
+                nom = f'fictif/{modele.__name__.lower()}-photo-{pk}.jpg'
+            elif champ.name == 'photo' and modele.__name__ == 'Moto':
+                contenu = engin_dessine(rng, getattr(objet, 'type_engin', '') == 'tricycle')
+                nom = f'fictif/moto-photo-{pk}.jpg'
+            elif isinstance(champ, dj_models.ImageField):
+                logo = champ.name in ('logo', 'image_background') or modele.__name__ in ('Partenaire', 'Config')
+                contenu = image_fictive(rng, texte, cote=240, rond=logo)
+                nom = f'fictif/{modele.__name__.lower()}-{champ.name}-{pk}.' + ('png' if logo else 'jpg')
+            else:
+                contenu = ContentFile(PDF_FICTIF)
+                nom = f'fictif/{modele.__name__.lower()}-{champ.name}-{pk}.pdf'
+            nom = champ.storage.save(nom, contenu)
+            modele.objects.filter(pk=pk).update(**{champ.name: nom})  # update() : sans signal ni compression
+            neutralises += 1
+print('FICHIERS FICTIFS', neutralises)
+# Jetons des QR renouvelés sur la copie : ceux des captures n'existent dans aucune base (adresse SITE_PUBLIC_URL en .invalid).
+from coptapp.models import generer_jeton
+for modele in (Membre, Moto):
+    for pk in modele.objects.values_list('pk', flat=True):
+        modele.objects.filter(pk=pk).update(jeton_qr=generer_jeton())
 at = U.objects.get(username='demo.at')
 va = U.objects.get(username='demo.va')
 from compte.services.droits import membres_du_perimetre
@@ -133,6 +247,10 @@ CAPTURES = [
            pastilles=[('.menu-defile', None), ('.menu-perimetre', None), ('.menu-fermer', None)])
       for r, lib in (('AT', 'agent de terrain'), ('VA', "validateur d'antenne"), ('VP', 'validateur provincial'),
                      ('VN', 'validateur national'), ('PR', 'président'), ('VI', 'visiteur'), ('ED', 'éditeur'), ('SU', 'super-utilisateur'))],
+    # La barre du bas de l'éditeur : sans « Membres » (voit_membres faux), la figure commune barre-basse ne lui convient pas
+    dict(id='barre-basse-360-ed', role='ED', largeur=360, hauteur=740, chemin='/', zone='nav.bas', section='se-reperer',
+         alt="Barre du bas de l'éditeur sur téléphone : Accueil, Notifications, Menu.",
+         pastilles=[('nav.bas a', 'Accueil'), ('nav.bas a', 'Notifications'), ('[data-menu-ouvrir]', None)]),
     # Tableau de bord
     dict(id='tableau-bord-1280', role='VP', largeur=1280, hauteur=900, chemin='/', section='tableau-de-bord',
          alt="Tableau de bord d'un validateur provincial : chiffres clés, membres par étape du circuit, dossiers en attente.",
@@ -284,6 +402,7 @@ class WebSocket:
         self.s = socket.create_connection((nom, int(port)), timeout=60)
         cle = base64.b64encode(os.urandom(16)).decode()
         self.s.sendall((f'GET /{chemin} HTTP/1.1\r\nHost: {hote}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n'
+                        f'Origin: http://{hote}\r\n'  # seule origine admise par --remote-allow-origins (pas de joker *)
                         f'Sec-WebSocket-Key: {cle}\r\nSec-WebSocket-Version: 13\r\n\r\n').encode())
         reponse = b''
         while b'\r\n\r\n' not in reponse:
@@ -529,12 +648,11 @@ def main():
         copie = sqlite3.connect(travail / 'copie.sqlite3')
         source.backup(copie)
         source.close(); copie.close()
-        for dossier in ('media', 'media_prive'):
-            if (WEB_APP / dossier).exists():
-                shutil.copytree(WEB_APP / dossier, travail / dossier)
+        for dossier in ('media', 'media_prive'):  # vides : les fichiers de l'utilisateur ne sont jamais copiés (voir PREPARATION)
+            (travail / dossier).mkdir()
         env = dict(os.environ, DATABASE_URL=f'sqlite:///{(travail / "copie.sqlite3").as_posix()}', DEBUG='True',
                    MEDIA_ROOT=(travail / 'media').as_posix(), PRIVATE_MEDIA_ROOT=(travail / 'media_prive').as_posix(),
-                   PYTHONIOENCODING='utf-8')
+                   SITE_PUBLIC_URL=SITE_FICTIF, PYTHONIOENCODING='utf-8')
         print('Base de travail :', travail / 'copie.sqlite3')
 
         # 2. Préparation de la copie
@@ -559,11 +677,17 @@ def main():
                 urllib.request.urlopen(base + '/connexion/', timeout=2)
                 break
             except Exception:
+                if serveur.poll() is not None:  # serveur arrêté (dépendance manquante, réglage…) : inutile d'attendre
+                    break
                 time.sleep(0.5)
+        else:
+            sys.exit(f'Le serveur Django ne répond pas sur {base} (lancer manage.py check avec les mêmes variables).')
+        if serveur.poll() is not None:
+            sys.exit(f'Le serveur Django s’est arrêté au démarrage (code {serveur.returncode}) : lancer manage.py check.')
         print('Serveur Django, PID', serveur.pid)
 
         # 4. Chrome
-        chrome = subprocess.Popen([chemin_chrome(), '--headless=new', f'--remote-debugging-port={PORT_CHROME}', '--remote-allow-origins=*',
+        chrome = subprocess.Popen([chemin_chrome(), '--headless=new', f'--remote-debugging-port={PORT_CHROME}', f'--remote-allow-origins=http://127.0.0.1:{PORT_CHROME}',
                                    f'--user-data-dir={travail / "profil"}', '--no-first-run', '--no-default-browser-check',
                                    '--disable-gpu', '--hide-scrollbars', '--lang=fr-FR', 'about:blank'],
                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

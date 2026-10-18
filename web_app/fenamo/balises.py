@@ -39,14 +39,14 @@ def etat_membre(objet):
 # Qualités enregistrées en majuscules par l'écran hérité : libellés affichés en casse de phrase.
 QUALITES = {
     'PROPRIETAIRE': _('Propriétaire'),
-    'MOTARD': _('Motard'),
-    'MOTARD ET PROPRIETAIRE': _('Motard et propriétaire'),
+    'MOTARD': _('Conducteur'),
+    'MOTARD ET PROPRIETAIRE': _('Conducteur et propriétaire'),
 }
 
 
 @register.filter
 def libelle_qualite(valeur):
-    """Libellé d'une qualité (« Motard et propriétaire ») ; « — » si elle est vide ou « ... » (non précisée)."""
+    """Libellé d'une qualité (« Conducteur et propriétaire ») ; « — » si elle est vide ou « ... » (non précisée)."""
     if not valeur or valeur == '...':
         return '—'
     return QUALITES.get(valeur, valeur)

@@ -33,7 +33,7 @@
         <div><dt>{% translate "Téléphone" %}</dt><dd>{{ membre.telephone|default:"—" }}</dd></div>
         <div><dt>{% translate "Adresse" %}</dt><dd>{{ membre.adresse|default:"—" }}</dd></div>
       </dl>
-      {% if motard %}<p class="u-mb-0"><span class="doux">{% translate "Motard :" %}</span> <a href="{% url 'membre-view' motard.id %}">{{ motard.nom }}</a></p>{% endif %}
+      {% if motard %}<p class="u-mb-0"><span class="doux">{% translate "Conducteur :" %}</span> <a href="{% url 'membre-view' motard.id %}">{{ motard.nom }}</a></p>{% endif %}
     </div>
   </section>
 </div>

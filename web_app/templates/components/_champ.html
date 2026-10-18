@@ -7,7 +7,7 @@ Paramètres :
 Le texte d'aide est dans un <div> (et non un <p>) : les validateurs de mot de passe fournissent une liste <ul> déjà échappée par Django.
 Le widget est rendu tel quel ({{ champ }}) : app.css lui donne l'apparence .champ-saisie ; Django 5.2 pose aria-invalid et aria-describedby.
 Erreur : dire quoi faire (« Saisissez 9 chiffres après +243 »), sans s'excuser.
-Tuiles de choix (moto / tricycle, motard / propriétaire) : balisage .choix du catalogue, écrit dans le fragment.
+Tuiles de choix (moto / tricycle, conducteur / propriétaire) : balisage .choix du catalogue, écrit dans le fragment.
 Usage : {% include "components/_champ.html" with champ=form.telephone prefixe="+243" %}
 {% endcomment %}{% load i18n %}<div class="champ{% if champ.errors %} champ--erreur{% endif %}">
   <label class="champ-libelle" for="{{ champ.id_for_label }}">{{ champ.label }}{% if facultatif %} <span class="facultatif">({% translate "facultatif" %})</span>{% endif %}</label>
