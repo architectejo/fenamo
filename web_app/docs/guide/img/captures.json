@@ -1,0 +1,1090 @@
+{
+ "captures": {
+  "associations-pr": {
+   "fichier": "associations-pr.webp",
+   "largeur": 1016,
+   "hauteur": 820,
+   "role": "PR",
+   "section": "associations-membres",
+   "alt": "Liste des associations membres, avec le bouton Ajouter une association.",
+   "pastilles": [
+    {
+     "n": 1,
+     "x": 73.8,
+     "y": 13.95
+    },
+    {
+     "n": 2,
+     "x": 9.94,
+     "y": 28.86
+    }
+   ]
+  },
+  "associations-vp": {
+   "fichier": "associations-vp.webp",
+   "largeur": 1016,
+   "hauteur": 820,
+   "role": "VP",
+   "section": "associations-membres",
+   "alt": "Liste des associations membres de la coordination provinciale, vue par le validateur provincial.",
+   "pastilles": [
+    {
+     "n": 1,
+     "x": 9.94,
+     "y": 28.86
+    }
+   ]
+  },
+  "cartes-apercu": {
+   "fichier": "cartes-apercu.webp",
+   "largeur": 1016,
+   "hauteur": 900,
+   "role": "PR",
+   "section": "imprimer-les-cartes",
+   "alt": "Aperçu des cartes : page A4 avec trois cartes, case Imprimer aussi le verso, bouton Imprimer.",
+   "pastilles": [
+    {
+     "n": 1,
+     "x": 3.54,
+     "y": 23.6
+    },
+    {
+     "n": 2,
+     "x": 3.54,
+     "y": 35.27
+    },
+    {
+     "n": 3,
+     "x": 84.18,
+     "y": 16.04
+    }
+   ]
+  },
+  "cartes-selection": {
+   "fichier": "cartes-selection.webp",
+   "largeur": 1280,
+   "hauteur": 860,
+   "role": "PR",
+   "section": "imprimer-les-cartes",
+   "alt": "Liste des membres actifs avec trois cases cochées et la barre « 3 cartes sur 8 » en bas.",
+   "pastilles": [
+    {
+     "n": 1,
+     "x": 24.14,
+     "y": 48.3
+    },
+    {
+     "n": 2,
+     "x": 23.44,
+     "y": 89.27
+    },
+    {
+     "n": 3,
+     "x": 59.63,
+     "y": 91.38
+    }
+   ]
+  },
+  "choix-association-360": {
+   "fichier": "choix-association-360.webp",
+   "largeur": 360,
+   "hauteur": 740,
+   "role": "AT",
+   "section": "saisir-un-membre",
+   "alt": "Fenêtre Ajouter un membre : liste des associations membres à choisir.",
+   "pastilles": [
+    {
+     "n": 1,
+     "x": 5.56,
+     "y": 29.46
+    },
+    {
+     "n": 2,
+     "x": 5.56,
+     "y": 47.43
+    }
+   ]
+  },
+  "communiques-at": {
+   "fichier": "communiques-at.webp",
+   "largeur": 1016,
+   "hauteur": 820,
+   "role": "AT",
+   "section": "communiques",
+   "alt": "Liste des communiqués : les non lus portent une bande jaune ; recherche et filtres en haut.",
+   "pastilles": [
+    {
+     "n": 1,
+     "x": 3.54,
+     "y": 22.24
+    },
+    {
+     "n": 2,
+     "x": 3.54,
+     "y": 40.17
+    }
+   ]
+  },
+  "connexion-360": {
+   "fichier": "connexion-360.webp",
+   "largeur": 360,
+   "hauteur": 740,
+   "role": "",
+   "section": "se-connecter",
+   "alt": "Page de connexion sur téléphone : champs Identifiant et Mot de passe, bouton Se connecter.",
+   "pastilles": [
+    {
+     "n": 1,
+     "x": 5.56,
+     "y": 43.32
+    },
+    {
+     "n": 2,
+     "x": 5.56,
+     "y": 56.29
+    },
+    {
+     "n": 3,
+     "x": 5.56,
+     "y": 65.48
+    }
+   ]
+  },
+  "contenu-site-ed": {
+   "fichier": "contenu-site-ed.webp",
+   "largeur": 1016,
+   "hauteur": 820,
+   "role": "ED",
+   "section": "contenu-du-site",
+   "alt": "Écran Contenu du site : liste des articles, boutons Nouvel article et Messages reçus.",
+   "pastilles": [
+    {
+     "n": 1,
+     "x": 80.76,
+     "y": 13.95
+    },
+    {
+     "n": 2,
+     "x": 62.1,
+     "y": 13.95
+    },
+    {
+     "n": 3,
+     "x": 6.0,
+     "y": 24.8
+    }
+   ]
+  },
+  "demande-suppression-360": {
+   "fichier": "demande-suppression-360.webp",
+   "largeur": 360,
+   "hauteur": 740,
+   "role": "VA",
+   "section": "supprimer-un-membre",
+   "alt": "Fenêtre Demande de suppression du membre : motif à écrire, bouton Envoyer la demande.",
+   "pastilles": [
+    {
+     "n": 1,
+     "x": 5.56,
+     "y": 70.81
+    },
+    {
+     "n": 2,
+     "x": 33.36,
+     "y": 92.43
+    }
+   ]
+  },
+  "demande-vn": {
+   "fichier": "demande-vn.webp",
+   "largeur": 1016,
+   "hauteur": 900,
+   "role": "VN",
+   "section": "demandes-adhesion",
+   "alt": "Demande validée par la coordination, vue par le validateur national : bouton Accepter l'association.",
+   "pastilles": [
+    {
+     "n": 1,
+     "x": 61.41,
+     "y": 13.63
+    },
+    {
+     "n": 2,
+     "x": 84.42,
+     "y": 13.63
+    }
+   ]
+  },
+  "demande-vp": {
+   "fichier": "demande-vp.webp",
+   "largeur": 1016,
+   "hauteur": 900,
+   "role": "VP",
+   "section": "demandes-adhesion",
+   "alt": "Fiche d'une demande d'adhésion : pièces de l'article 9 à ouvrir et cocher, bouton Valider pour la coordination.",
+   "pastilles": [
+    {
+     "n": 1,
+     "x": 57.04,
+     "y": 13.63
+    },
+    {
+     "n": 2,
+     "x": 84.42,
+     "y": 13.63
+    },
+    {
+     "n": 3,
+     "x": 53.42,
+     "y": 61.49
+    },
+    {
+     "n": 4,
+     "x": 7.19,
+     "y": 60.18
+    }
+   ]
+  },
+  "demandes-va": {
+   "fichier": "demandes-va.webp",
+   "largeur": 1016,
+   "hauteur": 820,
+   "role": "VA",
+   "section": "demandes-adhesion",
+   "alt": "Liste des demandes d'adhésion suivies par le validateur d'antenne.",
+   "pastilles": [
+    {
+     "n": 1,
+     "x": 3.54,
+     "y": 22.49
+    },
+    {
+     "n": 2,
+     "x": 9.94,
+     "y": 39.19
+    }
+   ]
+  },
+  "donnees-reelles-su": {
+   "fichier": "donnees-reelles-su.webp",
+   "largeur": 1016,
+   "hauteur": 860,
+   "role": "SU",
+   "section": "contenu-du-site",
+   "alt": "Panneau Données du site public : état actuel et bouton pour basculer.",
+   "pastilles": [
+    {
+     "n": 1,
+     "x": 13.19,
+     "y": 12.37
+    },
+    {
+     "n": 2,
+     "x": 6.1,
+     "y": 63.08
+    }
+   ]
+  },
+  "engins-liste": {
+   "fichier": "engins-liste.webp",
+   "largeur": 1016,
+   "hauteur": 820,
+   "role": "VA",
+   "section": "engins-et-famille",
+   "alt": "Liste des engins : recherche par numéro, plaque, châssis ou propriétaire ; bouton Ajouter un engin.",
+   "pastilles": [
+    {
+     "n": 1,
+     "x": 3.54,
+     "y": 22.24
+    },
+    {
+     "n": 2,
+     "x": 78.98,
+     "y": 13.95
+    }
+   ]
+  },
+  "fiche-engins-at": {
+   "fichier": "fiche-engins-at.webp",
+   "largeur": 1016,
+   "hauteur": 820,
+   "role": "AT",
+   "section": "engins-et-famille",
+   "alt": "Fiche d'un membre, onglet Engins : bloc Engins du membre avec le bouton Ajouter un engin.",
+   "pastilles": [
+    {
+     "n": 1,
+     "x": 12.17,
+     "y": 49.68
+    },
+    {
+     "n": 2,
+     "x": 79.07,
+     "y": 59.68
+    }
+   ]
+  },
+  "fiche-famille-at": {
+   "fichier": "fiche-famille-at.webp",
+   "largeur": 1016,
+   "hauteur": 820,
+   "role": "AT",
+   "section": "engins-et-famille",
+   "alt": "Fiche d'un membre, onglet Famille : bouton Ajouter un membre de la famille.",
+   "pastilles": [
+    {
+     "n": 1,
+     "x": 19.87,
+     "y": 49.68
+    },
+    {
+     "n": 2,
+     "x": 68.78,
+     "y": 59.68
+    }
+   ]
+  },
+  "fiche-renvoyee-at-360": {
+   "fichier": "fiche-renvoyee-at-360.webp",
+   "largeur": 360,
+   "hauteur": 740,
+   "role": "AT",
+   "section": "saisir-un-membre",
+   "alt": "Fiche d'un membre renvoyé : le motif du renvoi s'affiche en rouge en haut, avec le bouton Modifier.",
+   "pastilles": [
+    {
+     "n": 1,
+     "x": 5.56,
+     "y": 67.62
+    },
+    {
+     "n": 2,
+     "x": 5.56,
+     "y": 42.75
+    }
+   ]
+  },
+  "fiche-valider-va": {
+   "fichier": "fiche-valider-va.webp",
+   "largeur": 1016,
+   "hauteur": 820,
+   "role": "VA",
+   "section": "valider-un-membre",
+   "alt": "Fiche d'un membre saisi vue par le validateur d'antenne : boutons Valider le membre et Renvoyer, état Saisi.",
+   "pastilles": [
+    {
+     "n": 1,
+     "x": 13.78,
+     "y": 26.88
+    },
+    {
+     "n": 2,
+     "x": 16.65,
+     "y": 35.05
+    },
+    {
+     "n": 3,
+     "x": 46.54,
+     "y": 35.05
+    },
+    {
+     "n": 4,
+     "x": 3.54,
+     "y": 35.05
+    }
+   ]
+  },
+  "fiche-vi": {
+   "fichier": "fiche-vi.webp",
+   "largeur": 1016,
+   "hauteur": 860,
+   "role": "VI",
+   "section": "consulter-les-membres",
+   "alt": "Fiche d'un membre vue par un visiteur : identité, état, engins, sans bouton de modification.",
+   "pastilles": [
+    {
+     "n": 1,
+     "x": 13.78,
+     "y": 25.63
+    },
+    {
+     "n": 2,
+     "x": 6.0,
+     "y": 76.91
+    }
+   ]
+  },
+  "formulaire-membre-360": {
+   "fichier": "formulaire-membre-360.webp",
+   "largeur": 360,
+   "hauteur": 740,
+   "role": "AT",
+   "section": "saisir-un-membre",
+   "alt": "Formulaire d'enregistrement d'un membre ouvert sur téléphone.",
+   "pastilles": [
+    {
+     "n": 1,
+     "x": 5.56,
+     "y": 20.14
+    },
+    {
+     "n": 2,
+     "x": 33.36,
+     "y": 92.43
+    }
+   ]
+  },
+  "graphique-1280": {
+   "fichier": "graphique-1280.webp",
+   "largeur": 864,
+   "hauteur": 767,
+   "role": "VP",
+   "section": "tableau-de-bord",
+   "alt": "Fenêtre Graphique : évolution des membres par étape, choix de la période, légende sous le graphique.",
+   "pastilles": [
+    {
+     "n": 1,
+     "x": 4.63,
+     "y": 15.77
+    },
+    {
+     "n": 2,
+     "x": 4.63,
+     "y": 27.36
+    },
+    {
+     "n": 3,
+     "x": 4.63,
+     "y": 68.53
+    },
+    {
+     "n": 4,
+     "x": 4.63,
+     "y": 80.07
+    }
+   ]
+  },
+  "journal-su": {
+   "fichier": "journal-su.webp",
+   "largeur": 1016,
+   "hauteur": 860,
+   "role": "SU",
+   "section": "administration",
+   "alt": "Journal d'activités : filtres, puis une ligne par action avec l'auteur et l'heure.",
+   "pastilles": [
+    {
+     "n": 1,
+     "x": 69.0,
+     "y": 23.65
+    },
+    {
+     "n": 2,
+     "x": 3.54,
+     "y": 29.31
+    }
+   ]
+  },
+  "liste-membres-at-360": {
+   "fichier": "liste-membres-at-360.webp",
+   "largeur": 360,
+   "hauteur": 740,
+   "role": "AT",
+   "section": "consulter-les-membres",
+   "alt": "Liste des membres sur téléphone : chaque membre devient une carte avec son état.",
+   "pastilles": [
+    {
+     "n": 1,
+     "x": 5.56,
+     "y": 19.62
+    },
+    {
+     "n": 2,
+     "x": 5.56,
+     "y": 29.35
+    },
+    {
+     "n": 3,
+     "x": 24.72,
+     "y": 58.67
+    },
+    {
+     "n": 4,
+     "x": 69.91,
+     "y": 58.54
+    }
+   ]
+  },
+  "liste-membres-va": {
+   "fichier": "liste-membres-va.webp",
+   "largeur": 1016,
+   "hauteur": 860,
+   "role": "VA",
+   "section": "consulter-les-membres",
+   "alt": "Liste des membres vue par un validateur d'antenne : recherche, filtres, puces d'état, tableau avec bouton Valider.",
+   "pastilles": [
+    {
+     "n": 1,
+     "x": 3.54,
+     "y": 21.21
+    },
+    {
+     "n": 2,
+     "x": 86.46,
+     "y": 21.21
+    },
+    {
+     "n": 3,
+     "x": 3.54,
+     "y": 28.42
+    },
+    {
+     "n": 4,
+     "x": 9.94,
+     "y": 58.18
+    }
+   ]
+  },
+  "liste-membres-vi": {
+   "fichier": "liste-membres-vi.webp",
+   "largeur": 1016,
+   "hauteur": 860,
+   "role": "VI",
+   "section": "consulter-les-membres",
+   "alt": "Liste des membres vue par un visiteur : lecture seule, sans bouton d'action.",
+   "pastilles": [
+    {
+     "n": 1,
+     "x": 3.54,
+     "y": 21.21
+    },
+    {
+     "n": 2,
+     "x": 3.54,
+     "y": 28.42
+    },
+    {
+     "n": 3,
+     "x": 9.94,
+     "y": 48.18
+    }
+   ]
+  },
+  "menu-360-at": {
+   "fichier": "menu-360-at.webp",
+   "largeur": 360,
+   "hauteur": 740,
+   "role": "AT",
+   "section": "se-reperer",
+   "alt": "Menu ouvert sur téléphone (agent de terrain) : pages accessibles, rôle et périmètre en bas.",
+   "pastilles": [
+    {
+     "n": 1,
+     "x": 3.89,
+     "y": 10.27
+    },
+    {
+     "n": 2,
+     "x": 4.44,
+     "y": 89.73
+    },
+    {
+     "n": 3,
+     "x": 70.16,
+     "y": 2.7
+    }
+   ]
+  },
+  "menu-360-ed": {
+   "fichier": "menu-360-ed.webp",
+   "largeur": 360,
+   "hauteur": 740,
+   "role": "ED",
+   "section": "se-reperer",
+   "alt": "Menu ouvert sur téléphone (éditeur) : pages accessibles, rôle et périmètre en bas.",
+   "pastilles": [
+    {
+     "n": 1,
+     "x": 3.89,
+     "y": 10.27
+    },
+    {
+     "n": 2,
+     "x": 4.44,
+     "y": 89.73
+    },
+    {
+     "n": 3,
+     "x": 70.16,
+     "y": 2.7
+    }
+   ]
+  },
+  "menu-360-pr": {
+   "fichier": "menu-360-pr.webp",
+   "largeur": 360,
+   "hauteur": 740,
+   "role": "PR",
+   "section": "se-reperer",
+   "alt": "Menu ouvert sur téléphone (président) : pages accessibles, rôle et périmètre en bas.",
+   "pastilles": [
+    {
+     "n": 1,
+     "x": 3.89,
+     "y": 10.27
+    },
+    {
+     "n": 2,
+     "x": 4.44,
+     "y": 89.73
+    },
+    {
+     "n": 3,
+     "x": 70.16,
+     "y": 2.7
+    }
+   ]
+  },
+  "menu-360-su": {
+   "fichier": "menu-360-su.webp",
+   "largeur": 360,
+   "hauteur": 740,
+   "role": "SU",
+   "section": "se-reperer",
+   "alt": "Menu ouvert sur téléphone (super-utilisateur) : pages accessibles, rôle et périmètre en bas.",
+   "pastilles": [
+    {
+     "n": 1,
+     "x": 3.89,
+     "y": 10.27
+    },
+    {
+     "n": 2,
+     "x": 4.44,
+     "y": 89.73
+    },
+    {
+     "n": 3,
+     "x": 70.16,
+     "y": 2.7
+    }
+   ]
+  },
+  "menu-360-va": {
+   "fichier": "menu-360-va.webp",
+   "largeur": 360,
+   "hauteur": 740,
+   "role": "VA",
+   "section": "se-reperer",
+   "alt": "Menu ouvert sur téléphone (validateur d'antenne) : pages accessibles, rôle et périmètre en bas.",
+   "pastilles": [
+    {
+     "n": 1,
+     "x": 3.89,
+     "y": 10.27
+    },
+    {
+     "n": 2,
+     "x": 4.44,
+     "y": 89.73
+    },
+    {
+     "n": 3,
+     "x": 70.16,
+     "y": 2.7
+    }
+   ]
+  },
+  "menu-360-vi": {
+   "fichier": "menu-360-vi.webp",
+   "largeur": 360,
+   "hauteur": 740,
+   "role": "VI",
+   "section": "se-reperer",
+   "alt": "Menu ouvert sur téléphone (visiteur) : pages accessibles, rôle et périmètre en bas.",
+   "pastilles": [
+    {
+     "n": 1,
+     "x": 3.89,
+     "y": 10.27
+    },
+    {
+     "n": 2,
+     "x": 4.44,
+     "y": 89.73
+    },
+    {
+     "n": 3,
+     "x": 70.16,
+     "y": 2.7
+    }
+   ]
+  },
+  "menu-360-vn": {
+   "fichier": "menu-360-vn.webp",
+   "largeur": 360,
+   "hauteur": 740,
+   "role": "VN",
+   "section": "se-reperer",
+   "alt": "Menu ouvert sur téléphone (validateur national) : pages accessibles, rôle et périmètre en bas.",
+   "pastilles": [
+    {
+     "n": 1,
+     "x": 3.89,
+     "y": 10.27
+    },
+    {
+     "n": 2,
+     "x": 4.44,
+     "y": 89.73
+    },
+    {
+     "n": 3,
+     "x": 70.16,
+     "y": 2.7
+    }
+   ]
+  },
+  "menu-360-vp": {
+   "fichier": "menu-360-vp.webp",
+   "largeur": 360,
+   "hauteur": 740,
+   "role": "VP",
+   "section": "se-reperer",
+   "alt": "Menu ouvert sur téléphone (validateur provincial) : pages accessibles, rôle et périmètre en bas.",
+   "pastilles": [
+    {
+     "n": 1,
+     "x": 3.89,
+     "y": 10.27
+    },
+    {
+     "n": 2,
+     "x": 4.44,
+     "y": 89.73
+    },
+    {
+     "n": 3,
+     "x": 70.16,
+     "y": 2.7
+    }
+   ]
+  },
+  "messages-ed": {
+   "fichier": "messages-ed.webp",
+   "largeur": 1016,
+   "hauteur": 820,
+   "role": "ED",
+   "section": "contenu-du-site",
+   "alt": "Messages reçus du site : puces À traiter, Traités, Tous.",
+   "pastilles": [
+    {
+     "n": 1,
+     "x": 3.54,
+     "y": 33.34
+    },
+    {
+     "n": 2,
+     "x": 3.54,
+     "y": 25.78
+    }
+   ]
+  },
+  "mot-de-passe-mobile-360": {
+   "fichier": "mot-de-passe-mobile-360.webp",
+   "largeur": 360,
+   "hauteur": 740,
+   "role": "AT",
+   "section": "espace-mobile",
+   "alt": "Fenêtre Définir un mot de passe mobile : explication et bouton Générer le mot de passe.",
+   "pastilles": [
+    {
+     "n": 1,
+     "x": 3.89,
+     "y": 62.57
+    },
+    {
+     "n": 2,
+     "x": 33.36,
+     "y": 92.43
+    }
+   ]
+  },
+  "nommer-va-360": {
+   "fichier": "nommer-va-360.webp",
+   "largeur": 360,
+   "hauteur": 740,
+   "role": "VA",
+   "section": "nommer-des-utilisateurs",
+   "alt": "Fenêtre Nommer un membre, étape 1 : rechercher un membre actif et le choisir.",
+   "pastilles": [
+    {
+     "n": 1,
+     "x": 3.89,
+     "y": 14.78
+    },
+    {
+     "n": 2,
+     "x": 5.56,
+     "y": 23.57
+    },
+    {
+     "n": 3,
+     "x": 33.36,
+     "y": 92.43
+    }
+   ]
+  },
+  "notifications-va-360": {
+   "fichier": "notifications-va-360.webp",
+   "largeur": 360,
+   "hauteur": 740,
+   "role": "VA",
+   "section": "notifications",
+   "alt": "Liste des notifications sur téléphone.",
+   "pastilles": [
+    {
+     "n": 1,
+     "x": 5.56,
+     "y": 10.27
+    },
+    {
+     "n": 2,
+     "x": 51.11,
+     "y": 92.03
+    }
+   ]
+  },
+  "paiement-su": {
+   "fichier": "paiement-su.webp",
+   "largeur": 1016,
+   "hauteur": 860,
+   "role": "SU",
+   "section": "tarifs-et-paiement",
+   "alt": "Écran Paiement en ligne : état, effets, bouton Activer le paiement en ligne.",
+   "pastilles": [
+    {
+     "n": 1,
+     "x": 6.0,
+     "y": 23.65
+    },
+    {
+     "n": 2,
+     "x": 6.0,
+     "y": 77.15
+    }
+   ]
+  },
+  "publier-ed-360": {
+   "fichier": "publier-ed-360.webp",
+   "largeur": 360,
+   "hauteur": 740,
+   "role": "ED",
+   "section": "communiques",
+   "alt": "Fenêtre Publier un communiqué : choix des destinataires, titre et message.",
+   "pastilles": [
+    {
+     "n": 1,
+     "x": 5.56,
+     "y": 19.8
+    },
+    {
+     "n": 2,
+     "x": 5.56,
+     "y": 87.96
+    },
+    {
+     "n": 3,
+     "x": 33.36,
+     "y": 92.43
+    }
+   ]
+  },
+  "renvoi-360": {
+   "fichier": "renvoi-360.webp",
+   "largeur": 360,
+   "hauteur": 740,
+   "role": "VA",
+   "section": "valider-un-membre",
+   "alt": "Fenêtre Renvoyer le dossier : motif obligatoire, bouton qui nomme le niveau qui reçoit le dossier.",
+   "pastilles": [
+    {
+     "n": 1,
+     "x": 5.56,
+     "y": 71.35
+    },
+    {
+     "n": 2,
+     "x": 33.36,
+     "y": 92.97
+    }
+   ]
+  },
+  "securite-360": {
+   "fichier": "securite-360.webp",
+   "largeur": 360,
+   "hauteur": 1080,
+   "role": "AT",
+   "section": "se-connecter",
+   "alt": "Page Changer mon mot de passe : ancien mot de passe, nouveau mot de passe deux fois, bouton.",
+   "pastilles": [
+    {
+     "n": 1,
+     "x": 10.28,
+     "y": 20.67
+    },
+    {
+     "n": 2,
+     "x": 10.28,
+     "y": 29.55
+    },
+    {
+     "n": 3,
+     "x": 10.28,
+     "y": 71.68
+    }
+   ]
+  },
+  "tableau-bord-1280": {
+   "fichier": "tableau-bord-1280.webp",
+   "largeur": 1016,
+   "hauteur": 900,
+   "role": "VP",
+   "section": "tableau-de-bord",
+   "alt": "Tableau de bord d'un validateur provincial : chiffres clés, membres par étape du circuit, dossiers en attente.",
+   "pastilles": [
+    {
+     "n": 1,
+     "x": 3.54,
+     "y": 23.04
+    },
+    {
+     "n": 2,
+     "x": 3.54,
+     "y": 44.56
+    },
+    {
+     "n": 3,
+     "x": 48.8,
+     "y": 65.12
+    },
+    {
+     "n": 4,
+     "x": 69.0,
+     "y": 65.12
+    }
+   ]
+  },
+  "tableau-bord-at-360": {
+   "fichier": "tableau-bord-at-360.webp",
+   "largeur": 360,
+   "hauteur": 740,
+   "role": "AT",
+   "section": "tableau-de-bord",
+   "alt": "Tableau de bord de l'agent de terrain sur téléphone, avec la barre du bas.",
+   "pastilles": [
+    {
+     "n": 1,
+     "x": 5.56,
+     "y": 10.27
+    },
+    {
+     "n": 2,
+     "x": 3.89,
+     "y": 91.89
+    }
+   ]
+  },
+  "tarifs-pr": {
+   "fichier": "tarifs-pr.webp",
+   "largeur": 1016,
+   "hauteur": 860,
+   "role": "PR",
+   "section": "tarifs-et-paiement",
+   "alt": "Tarifs des frais : montants en vigueur en francs congolais, prochain montant, bouton Fixer un nouveau montant.",
+   "pastilles": [
+    {
+     "n": 1,
+     "x": 71.99,
+     "y": 13.3
+    },
+    {
+     "n": 2,
+     "x": 6.0,
+     "y": 28.38
+    }
+   ]
+  },
+  "utilisateurs-pr": {
+   "fichier": "utilisateurs-pr.webp",
+   "largeur": 1016,
+   "hauteur": 860,
+   "role": "PR",
+   "section": "nommer-des-utilisateurs",
+   "alt": "Écran Utilisateurs du président : Nommer un membre, Ajouter un compte externe, onglets Comptes et Mandats à traiter.",
+   "pastilles": [
+    {
+     "n": 1,
+     "x": 76.05,
+     "y": 13.42
+    },
+    {
+     "n": 2,
+     "x": 49.54,
+     "y": 13.42
+    },
+    {
+     "n": 3,
+     "x": 3.54,
+     "y": 21.32
+    },
+    {
+     "n": 4,
+     "x": 82.19,
+     "y": 78.45
+    }
+   ]
+  },
+  "valider-tous": {
+   "fichier": "valider-tous.webp",
+   "largeur": 624,
+   "hauteur": 479,
+   "role": "VP",
+   "section": "valider-un-membre",
+   "alt": "Fenêtre Valider tout le monde : nombre de membres validés à votre étape et filtres appliqués.",
+   "pastilles": [
+    {
+     "n": 1,
+     "x": 2.56,
+     "y": 23.04
+    },
+    {
+     "n": 2,
+     "x": 58.95,
+     "y": 85.81
+    }
+   ]
+  },
+  "verrou-su": {
+   "fichier": "verrou-su.webp",
+   "largeur": 1016,
+   "hauteur": 860,
+   "role": "SU",
+   "section": "administration",
+   "alt": "Écran Verrouillage de l'application : état Déverrouillée et bouton Verrouiller l'application.",
+   "pastilles": [
+    {
+     "n": 1,
+     "x": 13.09,
+     "y": 23.65
+    },
+    {
+     "n": 2,
+     "x": 6.0,
+     "y": 66.91
+    }
+   ]
+  }
+ },
+ "genere_le": "2026-10-18"
+}
