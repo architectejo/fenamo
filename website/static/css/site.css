@@ -816,7 +816,8 @@ a.article:hover .article-titre, a.une-article:hover .article-titre { text-decora
 .verif-donnees dd { margin: 0; font-weight: var(--graisse-forte); overflow-wrap: anywhere; }
 .verif-donnees .ident { font-size: var(--t-5); line-height: 1.1; }
 @media (max-width: 419.98px) {
-  .verif-fiche { grid-template-columns: 4.5rem minmax(0, 1fr); padding: var(--e-4); }
+  .verif-fiche { padding: var(--e-4); }
+  .verif-fiche:not(.verif-fiche--engin) { grid-template-columns: 4.5rem minmax(0, 1fr); }
   .verif-fiche .verif-donnees { grid-column: 1 / -1; }
   .verif-donnees div { grid-template-columns: minmax(0, 1fr); gap: 0; }
 }
@@ -830,6 +831,47 @@ a.article:hover .article-titre, a.une-article:hover .article-titre { text-decora
 .verif-heure > span { font-size: var(--t-2); }
 .verif-suite { margin-top: var(--e-6); }
 .verif-limite { margin-top: var(--e-6); font-size: var(--t-2); }
+
+/* ---------- S-13 : scanner un QR code (§ 21, vérification) ---------- */
+.qr-bloc { display: grid; gap: var(--e-3); }
+.qr-actions { display: grid; gap: var(--e-2); }
+@media (min-width: 576px) { .qr-actions { display: flex; flex-wrap: wrap; } }
+.qr-actions .bouton { min-height: var(--cible-confort); }
+.qr-actions [data-qr-ouvrir] { font-size: var(--t-4); }
+.qr-confidentialite { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--e-2); align-items: start; margin: 0; font-size: var(--t-2); }
+.qr-confidentialite .ic { margin-top: 2px; }
+/* Messages : texte encre (AAA sur la page de vérification), la couleur reste au filet et à l'icône */
+.qr-message { --qr-accent: var(--alerte-fg); color: var(--texte); border-left: 4px solid var(--qr-accent); border-radius: var(--r-plaque); }
+.qr-message > .ic { color: var(--qr-accent); }
+.qr-message.alerte--danger { --qr-accent: var(--danger-fg); }
+.qr-message.alerte--info { --qr-accent: var(--info-fg); }
+.qr-message:focus { outline: none; }
+.qr-message:focus-visible { box-shadow: 0 0 0 2px var(--focus-anneau), 0 0 0 5px var(--focus-halo); }
+.qr-saisie { margin-top: var(--e-6); padding-top: var(--e-5); border-top: 1px solid var(--trait-fort); }
+
+/* Vue caméra : plein écran, aplat encre dans les deux thèmes, cadre aux coins jaune gilet */
+body.qr-ouvert { overflow: hidden; }
+.qr-camera { position: fixed; inset: 0; z-index: var(--z-modale); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: var(--encre); color: var(--sur-encre-fort); }
+.qr-camera[hidden] { display: none; }
+.qr-camera-haut { display: flex; align-items: center; gap: var(--e-3); padding: calc(var(--e-3) + env(safe-area-inset-top)) var(--e-4) var(--e-3); border-bottom: 1px solid var(--sur-encre-trait); }
+.qr-camera-titre { margin: 0; font-family: var(--police-chiffres); font-weight: var(--graisse-chiffres); font-size: var(--t-5); line-height: 1.1; color: var(--sur-encre-fort); }
+.qr-camera-vue { position: relative; display: grid; place-items: center; overflow: hidden; }
+.qr-camera-vue > video, .qr-camera-vue > .qr-simulation { grid-area: 1 / 1; width: 100%; height: 100%; object-fit: cover; }
+.qr-viseur { grid-area: 1 / 1; position: relative; width: min(68vw, 17rem, 52vh); aspect-ratio: 1; border-radius: var(--r-champ); box-shadow: 0 0 0 100vmax var(--voile); }
+.qr-viseur span { position: absolute; width: 24%; aspect-ratio: 1; border: 0 solid var(--jaune); }
+.qr-viseur span:nth-child(1) { top: -3px; left: -3px; border-width: 6px 0 0 6px; border-top-left-radius: var(--r-panneau); }
+.qr-viseur span:nth-child(2) { top: -3px; right: -3px; border-width: 6px 6px 0 0; border-top-right-radius: var(--r-panneau); }
+.qr-viseur span:nth-child(3) { bottom: -3px; left: -3px; border-width: 0 0 6px 6px; border-bottom-left-radius: var(--r-panneau); }
+.qr-viseur span:nth-child(4) { bottom: -3px; right: -3px; border-width: 0 6px 6px 0; border-bottom-right-radius: var(--r-panneau); }
+.qr-camera-bas { display: grid; gap: var(--e-3); width: 100%; max-width: 34rem; margin-inline: auto; padding: var(--e-4) var(--e-4) calc(var(--e-4) + env(safe-area-inset-bottom)); }
+.qr-camera-statut { margin: 0; font-size: var(--t-4); font-weight: var(--graisse-forte); line-height: 1.3; text-align: center; }
+.qr-camera-conseil { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--e-2); align-items: start; margin: 0; font-size: var(--t-2); }
+.qr-camera-conseil .ic { margin-top: 2px; color: var(--jaune); }
+.qr-camera-conseil--sombre { padding: var(--e-3); border-left: 4px solid var(--jaune); border-radius: var(--r-plaque); background: var(--sur-encre-trait); font-weight: var(--graisse-forte); }
+.qr-camera-boutons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-2); }
+.qr-camera-boutons .bouton { min-height: var(--cible-confort); }
+.qr-camera-boutons [data-qr-lampe][hidden] + .bouton { grid-column: 1 / -1; }
+.qr-camera-boutons .bouton[aria-pressed="true"] { --b-fond: var(--jaune); --b-texte: var(--encre); --b-bord: var(--jaune); }
 
 /* Captcha après la limite (20 par heure) : image servie par le site, sans service extérieur */
 .captcha { display: grid; gap: var(--e-3); margin-top: var(--e-5); padding: var(--e-5); border: 1px solid var(--trait-fort); border-radius: var(--r-panneau); background: var(--surface); }

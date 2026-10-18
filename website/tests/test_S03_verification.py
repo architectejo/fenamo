@@ -35,7 +35,7 @@ def test_S03_la_saisie_est_une_page_noindex_sans_cache_avec_un_formulaire_get(cl
     html = page(rep)
     assert rep.status_code == 200 and "no-store" in rep["Cache-Control"]
     assert 'name="robots" content="noindex' in html
-    assert '<form action="/verifier/" method="get" role="search">' in html and 'name="numero"' in html
+    assert '<form class="qr-saisie" action="/verifier/" method="get" role="search">' in html and 'name="numero"' in html
     assert "<h1" in html and "Vérifier une carte ou un engin" in html
     assert not appels_verification(api)
 

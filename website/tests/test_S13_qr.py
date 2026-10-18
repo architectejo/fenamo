@@ -64,7 +64,8 @@ def test_S13_jsqr_est_la_version_figee_avec_sa_licence():
 def test_S13_jsqr_n_est_pas_charge_par_defaut_et_aucun_cdn(client):
     for chemin in ("/", "/verifier/"):
         html = client.get(chemin).content.decode()
-        assert "jsqr" not in html.lower(), chemin
+        assert "<script" not in "".join(l for l in html.splitlines() if "jsqr" in l.lower()), chemin
+        assert "https://" not in "".join(l for l in html.splitlines() if "<script" in l), chemin
 
 
 def test_S13_la_confidentialite_dit_que_l_image_n_est_ni_envoyee_ni_conservee(client):
@@ -76,3 +77,102 @@ def test_S13_le_cahier_des_charges_decrit_la_fonction():
     cahier = (RACINE / "docs" / "cahier-des-charges-site-web.md").read_text(encoding="utf-8")
     for attendu in ("| S-13 |", "camera=(self)", "QR_HOTES_ACCEPTES", "hors du budget de 150 Ko", "Recette S-13", "capture d'écran WhatsApp"):
         assert attendu in cahier, attendu
+
+
+# ---------- Parties 2 à 4 : intégration, confidentialité, validation JS ----------
+import re
+import shutil
+import subprocess
+
+import pytest
+
+JS = RACINE / "static" / "js" / "verifier-qr.js"
+
+
+def test_S13_la_saisie_contient_les_elements_du_contrat(client):
+    html = client.get("/verifier/").content.decode()
+    for attendu in ("data-qr ", "data-qr-ouvrir", "data-qr-photo-ouvrir", "data-qr-photo", "data-qr-messages", 'data-qr-message="refus"',
+                    'data-qr-message="illisible"', 'data-qr-message="etranger"', 'data-qr-message="sans-camera"', "data-qr-camera",
+                    "data-qr-video", "data-qr-statut", "data-qr-lampe", "data-qr-annuler", "js/verifier-qr.js"):
+        assert attendu in html, attendu
+    assert re.search(r"<section[^>]*data-qr [^>]*hidden", html)  # masqué sans JS
+    assert "non reconnu par" in unescape(html).replace("00a0", " ")
+
+
+def test_S13_aucun_champ_fichier_nomme_ni_multipart(client):
+    html = client.get("/verifier/").content.decode()
+    champs = re.findall(r"<input[^>]*type=\"file\"[^>]*>", html)
+    assert len(champs) == 1 and " name=" not in champs[0] and "accept=\"image/*\"" in champs[0]
+    assert "multipart" not in html.lower()
+    # hors de tout <form> : le champ n'est dans aucun formulaire
+    for formulaire in re.findall(r"<form.*?</form>", html, flags=re.S):
+        assert 'type="file"' not in formulaire
+
+
+@pytest.mark.parametrize("prefixe", ["", "/ln", "/sw", "/lua", "/kg"])
+def test_S13_le_gabarit_suit_la_langue(client, api, langues_completes, prefixe):
+    api.config(langues_actives=["fr", "ln", "sw", "lua", "kg"])
+    html = client.get(f"{prefixe}/verifier/").content.decode()
+    assert f'data-gabarit="{prefixe}/v/__JETON__/"' in html
+    assert 'data-hotes="fenamordc.cd"' in html
+
+
+@pytest.mark.parametrize("chemin", ["/verifier/", "/v/abcdef1234567890xyz/"])
+def test_S13_aucune_route_n_accepte_une_image(client, api, settings, tmp_path, chemin):
+    avant = {p for p in RACINE.rglob("*") if p.is_file() and "__pycache__" not in p.parts and ".pytest_cache" not in p.parts}
+    from django.core.files.uploadedfile import SimpleUploadedFile
+    image = SimpleUploadedFile("qr.png", b"\x89PNG\r\n\x1a\n" + b"0" * 64, content_type="image/png")
+    reponse = client.post(chemin, {"numero": "MBR0000123", "photo": image})
+    assert reponse.status_code < 500
+    apres = {p for p in RACINE.rglob("*") if p.is_file() and "__pycache__" not in p.parts and ".pytest_cache" not in p.parts}
+    assert {p for p in apres - avant if p.suffix != ".sqlite3"} == set()
+    assert not list(settings.DEPOTS_DIR.rglob("*")) if settings.DEPOTS_DIR.exists() else True
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="Node absent : validation JS non testée")
+def test_S13_validation_js_du_contenu_d_un_qr():
+    script = r"""
+const { lireJeton } = require(process.argv[1]);
+const J = 'abcDEF0123456789_-xy';
+const c = { hotes: ['fenamordc.cd'], hote: 'localhost:8001', protocole: 'https:' };
+const dev = { hotes: ['fenamordc.cd'], hote: 'localhost:8001', protocole: 'http:' };
+const ok = [
+  [J, c], ['https://fenamordc.cd/v/' + J + '/', c], ['https://fenamordc.cd/ln/v/' + J, c], ['https://FENAMORDC.cd/lua/v/' + J + '/', c],
+  ['http://localhost:8001/v/' + J + '/', dev],
+];
+const non = [
+  ['https://evil.example/v/' + J + '/', c], ['https://fenamordc.cd.evil.com/v/' + J + '/', c], ['https://evil.com/fenamordc.cd/v/' + J + '/', c],
+  ['javascript:alert(1)', c], ['http://fenamordc.cd/v/' + J + '/', c], ['https://user:pass@fenamordc.cd/v/' + J + '/', c],
+  ['https://fenamordc.cd/v/' + J + '/?a=1', c], ['https://fenamordc.cd/v/' + J + '/#x', c], ['https://fenamordc.cd/xx/v/' + J + '/', c],
+  ['https://fenamordc.cd/v/court/', c], ['https://fenamordc.cd/v/' + J + '/extra', c], ['court', c], ['', c], ['https://localhost:8001@evil.com/v/' + J, c],
+  ['data:text/html,<script>', c], [J + '\n', { hotes: [], hote: '', protocole: 'https:' }].slice(0, 0).length ? null : ['https://evil.example/', c],
+];
+for (const [t, x] of ok) if (lireJeton(t, x) !== J) { console.error('refusé à tort', t); process.exit(1); }
+for (const e of non) if (e && lireJeton(e[0], e[1]) !== null) { console.error('accepté à tort', e[0]); process.exit(1); }
+if (lireJeton('abcDEF0123456789_-xy\n', c) !== J) process.exit(1); // espaces autour : jeton nu accepté après trim
+"""
+    r = subprocess.run(["node", "-e", script, str(JS)], capture_output=True, text=True, timeout=30)
+    assert r.returncode == 0, r.stderr
+
+
+def test_S13_le_script_n_a_ni_journal_ni_envoi_reseau():
+    texte = JS.read_text(encoding="utf-8")
+    for interdit in ("console.", "fetch(", "XMLHttpRequest", "sendBeacon", "localStorage", "sessionStorage", "FormData", ".submit("):
+        assert interdit not in texte, interdit
+    for requis in ("t.stop()", "pagehide", "visibilitychange", "bitmap.close()", "saisiePhoto.value = ''"):
+        assert requis in texte, requis
+
+
+def test_S13_page_de_saisie_sous_150_ko_hors_jsqr(client):
+    """Page de saisie avec le script de scan, jsQR exclu (chargé au premier appui) : moins de 150 Ko comprimés."""
+    import gzip
+    rep = client.get("/verifier/")
+    html = rep.content.decode()
+    total = len(gzip.compress(rep.content))
+    ressources = set(re.findall(r'(?:href|src)="/static/([^"#]+)', html)) | {"img/icons.svg"}
+    assert "js/verifier-qr.js" in ressources and not any("jsqr" in r for r in ressources)
+    for chemin in ressources:
+        fichier = RACINE / "static" / chemin
+        if fichier.is_file() and not chemin.endswith(".png"):
+            total += len(gzip.compress(fichier.read_bytes())) if fichier.suffix in (".css", ".js", ".svg") else fichier.stat().st_size
+    assert total < 150 * 1024, f"{total} octets"

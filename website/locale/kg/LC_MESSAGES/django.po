@@ -1087,6 +1087,10 @@ msgid "Le résultat d'une vérification n'est jamais gardé en mémoire par le s
 msgstr ""
 
 #: templates/pages/confidentialite.html
+msgid "Si vous scannez un QR code depuis la page de vérification, le décodage se fait dans votre navigateur : l'image de la caméra ou de la photo choisie n'est ni envoyée au site ni conservée, seul le lien lu sert à ouvrir la vérification."
+msgstr ""
+
+#: templates/pages/confidentialite.html
 msgid "Chiffres publiés"
 msgstr ""
 
@@ -1577,7 +1581,7 @@ msgid "Résultat"
 msgstr ""
 
 #: templates/pages/verifier.html
-msgid "Saisissez le numéro imprimé sur la carte de membre ou sur l'autocollant de l'engin. Le QR code de la carte ouvre directement le résultat."
+msgid "Scannez le QR code de la carte de membre, ou saisissez le numéro imprimé sur la carte ou sur l'autocollant de l'engin."
 msgstr ""
 
 #: templates/pages/verifier.html
@@ -1629,6 +1633,58 @@ msgid "Pour une question sur une carte, adressez-vous à l'antenne du membre ou"
 msgstr ""
 
 #: templates/pages/verifier.html
+msgid "Scanner le QR code de la carte"
+msgstr ""
+
+#: templates/pages/verifier.html
+msgid "Caméra bloquée pour ce site"
+msgstr ""
+
+#: templates/pages/verifier.html
+msgid "Autorisez la caméra dans les réglages du navigateur (souvent le cadenas à côté de l'adresse), puis scannez à nouveau. Vous pouvez aussi choisir une photo du QR code."
+msgstr ""
+
+#: templates/pages/verifier.html
+msgid "QR code illisible"
+msgstr ""
+
+#: templates/pages/verifier.html
+msgid "Reprenez la photo de plus près, bien nette, sans reflet, avec tout le QR code dans l'image. Ou saisissez le numéro imprimé sur la carte."
+msgstr ""
+
+#: templates/pages/verifier.html
+msgid "QR code non reconnu par la FENAMO-RDC"
+msgstr ""
+
+#: templates/pages/verifier.html
+msgid "Ce QR code ne mène pas à une carte de la fédération. Saisissez le numéro imprimé sur la carte pour la vérifier."
+msgstr ""
+
+#: templates/pages/verifier.html
+msgid "Caméra indisponible sur ce navigateur"
+msgstr ""
+
+#: templates/pages/verifier.html
+msgid "Photographiez le QR code avec l'appareil photo du téléphone, puis choisissez la photo ici."
+msgstr ""
+
+#: templates/pages/verifier.html
+msgid "Scanner le QR code"
+msgstr ""
+
+#: templates/pages/verifier.html
+msgid "Choisir une photo ou une capture"
+msgstr ""
+
+#: templates/pages/verifier.html
+msgid "L'image reste sur votre téléphone : elle n'est ni envoyée ni conservée."
+msgstr ""
+
+#: templates/pages/verifier.html
+msgid "Ou saisissez le numéro de carte ou d'engin"
+msgstr ""
+
+#: templates/pages/verifier.html
 msgid "Carte :"
 msgstr ""
 
@@ -1654,6 +1710,34 @@ msgstr ""
 
 #: templates/pages/verifier.html
 msgid "Jamais d'adresse, de téléphone ni d'autre donnée personnelle."
+msgstr ""
+
+#: templates/pages/verifier.html
+msgid "Toujours rien. Rapprochez la carte à une main du téléphone et tenez-la immobile."
+msgstr ""
+
+#: templates/pages/verifier.html
+msgid "QR code lu. Ouverture du résultat…"
+msgstr ""
+
+#: templates/pages/verifier.html
+msgid "Placez le QR code dans le cadre jaune."
+msgstr ""
+
+#: templates/pages/verifier.html
+msgid "En plein soleil, faites de l'ombre sur la carte avec la main : le reflet empêche la lecture."
+msgstr ""
+
+#: templates/pages/verifier.html
+msgid "Trop sombre. Allumez la lampe ou approchez-vous d'une lumière."
+msgstr ""
+
+#: templates/pages/verifier.html
+msgid "Lampe"
+msgstr ""
+
+#: templates/pages/verifier.html
+msgid "Annuler"
 msgstr ""
 
 #: templates/partials/_adhesion_antennes.html templates/partials/_verif_resultat.html
@@ -3127,26 +3211,22 @@ msgstr ""
 msgid "Tricycle"
 msgstr ""
 
-#: site_fenamo/settings/base.py:107
+#: site_fenamo/settings/base.py:110
 msgid "Français"
 msgstr ""
 
-#: site_fenamo/settings/base.py:108
+#: site_fenamo/settings/base.py:111
 msgid "Lingala"
 msgstr ""
 
-#: site_fenamo/settings/base.py:109
+#: site_fenamo/settings/base.py:112
 msgid "Kiswahili"
 msgstr ""
 
-#: site_fenamo/settings/base.py:110
+#: site_fenamo/settings/base.py:113
 msgid "Tshiluba"
 msgstr ""
 
-#: site_fenamo/settings/base.py:111
+#: site_fenamo/settings/base.py:114
 msgid "Kikongo"
-msgstr ""
-
-#: templates/pages/confidentialite.html
-msgid "Si vous scannez un QR code depuis la page de vérification, le décodage se fait dans votre navigateur : l'image de la caméra ou de la photo choisie n'est ni envoyée au site ni conservée, seul le lien lu sert à ouvrir la vérification."
 msgstr ""

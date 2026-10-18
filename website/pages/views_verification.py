@@ -25,7 +25,7 @@ def _rendre(request, etat):
     else:
         reponse = render(
             request, "pages/verifier.html",
-            {"etat": etat, "limite": settings.VERIFICATION_LIMITE_IP, "page_title": titre,
+            {"etat": etat, "limite": settings.VERIFICATION_LIMITE_IP, "qr_hotes": ",".join(settings.QR_HOTES_ACCEPTES), "page_title": titre,
              "page_description": _court(_("Vérification d'une carte de membre ou d'un engin de la FENAMO-RDC.")), "noindex": True},
         )
     reponse.status_code = etat.status

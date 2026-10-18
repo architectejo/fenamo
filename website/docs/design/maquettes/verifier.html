@@ -1,4 +1,57 @@
 <!DOCTYPE html>
+<!--
+  S-13 · Scanner un QR code depuis la page de vérification : contrat entre le gabarit et le JS (à écrire par frontend-htmx).
+
+  Décision : le QR est décodé DANS LE NAVIGATEUR (caméra, ou photo / capture choisie). L'image n'est jamais envoyée
+  ni conservée : aucune requête réseau, aucun localStorage, aucun console.log du contenu. Une fois le jeton lu,
+  le navigateur va sur /v/<jeton>/ (page de résultat S-03 existante).
+
+  États de démonstration (maquette seulement, via maquettes.js) :
+    ?cas=camera · ?cas=camera-sombre · ?cas=camera-refusee · ?cas=illisible · ?cas=etranger · ?cas=sans-camera
+    (sans paramètre : écran de saisie ; les autres états S-03 sont inchangés)
+
+  Racine
+    [data-qr]                      Bloc « scanner ». Rendu avec l'attribut hidden par Django ; le JS le retire au chargement
+                                   (sans JS, la page reste le formulaire de saisie, qui suffit).
+      data-qr-origine="https://fenamordc.cd"     origine acceptée (en dev : http://localhost:8001)
+      data-qr-decodeur="{% static 'js/vendor/jsqr.min.js' %}"  décodeur local (jsQR, Apache-2.0), chargé SEULEMENT
+                                   au premier appui (3G) ; BarcodeDetector natif utilisé d'abord s'il existe.
+
+  Écran de saisie
+    [data-qr-ouvrir]               Bouton principal « Scanner le QR code ». Masqué (hidden) si !isSecureContext ou
+                                   !navigator.mediaDevices?.getUserMedia → état « sans-camera ».
+    [data-qr-photo-ouvrir]         Bouton « Choisir une photo ou une capture » : appelle input.click().
+                                   En état « sans-camera », le JS lui ajoute .bouton--principal.
+                                   Pendant la lecture : aria-busy="true" (la roue .roue remplace l'icône).
+    [data-qr-photo]                <input type="file" accept="image/*"> SANS name, HORS de tout <form>, hidden.
+                                   Après lecture : canvas vidé, URL.revokeObjectURL, input.value = "".
+    [data-qr-messages]             Conteneur des messages (rendus par Django, donc traduits).
+    [data-qr-message="refus"]      NotAllowedError, SecurityError.
+    [data-qr-message="illisible"]  Photo sans QR décodable (la caméra, elle, ne dit jamais « illisible » : elle cherche).
+    [data-qr-message="etranger"]   QR lu mais hors FENAMO-RDC. Le contenu n'est JAMAIS affiché.
+    [data-qr-message="sans-camera"] Pas d'API caméra, NotFoundError, OverconstrainedError.
+                                   Le JS masque tous les messages, en montre un, puis lui donne le focus (tabindex="-1").
+
+  Vue caméra (dialogue plein écran)
+    [data-qr-camera]               role="dialog" aria-modal="true", hidden par défaut ; body.qr-ouvert bloque le défilement.
+    [data-qr-video]                <video playsinline muted autoplay> ; getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false }).
+    [data-qr-viseur]               Cadre de visée (décoratif, aria-hidden).
+    [data-qr-statut]               role="status". Textes de remplacement lus dans ses attributs :
+                                   data-qr-statut-long (après 20 s sans lecture), data-qr-statut-trouve (QR lu, avant navigation).
+    [data-qr-conseil="lumiere"]    Conseil permanent (reflet du soleil).
+    [data-qr-conseil="sombre"]     Montré si la luminance moyenne de l'image reste < 50/255 pendant 2 s ; masqué sinon.
+    [data-qr-lampe]                aria-pressed ; montré seulement si track.getCapabilities().torch.
+    [data-qr-annuler]              Ferme. Échap aussi. Focus à l'ouverture sur Annuler ; au retour, sur [data-qr-ouvrir].
+
+  Règles de lecture
+    - Analyse d'une image toutes les 250 ms sur un canvas réduit (640 px au plus) ; photo réduite à 1280 px au plus.
+    - Accepté seulement si new URL(texte).origin === data-qr-origine et pathname ~ ^/v/[A-Za-z0-9_-]{8,64}/?$.
+      Navigation vers location.origin + "/v/" + jeton + "/" (jamais vers l'URL brute lue : pas de redirection ouverte).
+    - Toute autre lecture → message « etranger », caméra arrêtée.
+    - Arrêt de TOUTES les pistes (track.stop()) : Annuler, Échap, lecture réussie, visibilitychange caché, pagehide.
+
+  Styles « .qr-* » : dans le <style> ci-dessous, à reporter tels quels dans site.css (§ 21, vérification) ; jetons seulement.
+-->
 <html lang="fr">
 <head>
 <meta charset="utf-8">
@@ -15,6 +68,52 @@
 <link rel="preload" href="../../../static/fonts/barlow-condensed-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../../../static/css/tokens.css">
 <link rel="stylesheet" href="../../../static/css/site.css">
+<style>
+/* ---------- S-13 : scanner un QR code (à reporter dans site.css, § 21) ---------- */
+.qr-bloc { display: grid; gap: var(--e-3); }
+.qr-actions { display: grid; gap: var(--e-2); }
+@media (min-width: 576px) { .qr-actions { display: flex; flex-wrap: wrap; } }
+.qr-actions .bouton { min-height: var(--cible-confort); }
+.qr-actions [data-qr-ouvrir] { font-size: var(--t-4); }
+.qr-confidentialite { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--e-2); align-items: start; margin: 0; font-size: var(--t-2); }
+.qr-confidentialite .ic { margin-top: 2px; }
+/* Messages : texte encre (AAA sur la page de vérification), la couleur reste au filet et à l'icône */
+.qr-message { --qr-accent: var(--alerte-fg); color: var(--texte); border-left: 4px solid var(--qr-accent); border-radius: var(--r-plaque); }
+.qr-message > .ic { color: var(--qr-accent); }
+.qr-message.alerte--danger { --qr-accent: var(--danger-fg); }
+.qr-message.alerte--info { --qr-accent: var(--info-fg); }
+.qr-message:focus { outline: none; }
+.qr-message:focus-visible { box-shadow: 0 0 0 2px var(--focus-anneau), 0 0 0 5px var(--focus-halo); }
+.qr-saisie { margin-top: var(--e-6); padding-top: var(--e-5); border-top: 1px solid var(--trait-fort); }
+
+/* Vue caméra : plein écran, aplat encre dans les deux thèmes, cadre aux coins jaune gilet */
+body.qr-ouvert { overflow: hidden; }
+.qr-camera { position: fixed; inset: 0; z-index: var(--z-modale); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: var(--encre); color: var(--sur-encre-fort); }
+.qr-camera[hidden] { display: none; }
+.qr-camera-haut { display: flex; align-items: center; gap: var(--e-3); padding: calc(var(--e-3) + env(safe-area-inset-top)) var(--e-4) var(--e-3); border-bottom: 1px solid var(--sur-encre-trait); }
+.qr-camera-titre { margin: 0; font-family: var(--police-chiffres); font-weight: var(--graisse-chiffres); font-size: var(--t-5); line-height: 1.1; color: var(--sur-encre-fort); }
+.qr-camera-vue { position: relative; display: grid; place-items: center; overflow: hidden; }
+.qr-camera-vue > video, .qr-camera-vue > .qr-simulation { grid-area: 1 / 1; width: 100%; height: 100%; object-fit: cover; }
+.qr-viseur { grid-area: 1 / 1; position: relative; width: min(68vw, 17rem, 52vh); aspect-ratio: 1; border-radius: var(--r-champ); box-shadow: 0 0 0 100vmax var(--voile); }
+.qr-viseur span { position: absolute; width: 24%; aspect-ratio: 1; border: 0 solid var(--jaune); }
+.qr-viseur span:nth-child(1) { top: -3px; left: -3px; border-width: 6px 0 0 6px; border-top-left-radius: var(--r-panneau); }
+.qr-viseur span:nth-child(2) { top: -3px; right: -3px; border-width: 6px 6px 0 0; border-top-right-radius: var(--r-panneau); }
+.qr-viseur span:nth-child(3) { bottom: -3px; left: -3px; border-width: 0 0 6px 6px; border-bottom-left-radius: var(--r-panneau); }
+.qr-viseur span:nth-child(4) { bottom: -3px; right: -3px; border-width: 0 6px 6px 0; border-bottom-right-radius: var(--r-panneau); }
+.qr-camera-bas { display: grid; gap: var(--e-3); width: 100%; max-width: 34rem; margin-inline: auto; padding: var(--e-4) var(--e-4) calc(var(--e-4) + env(safe-area-inset-bottom)); }
+.qr-camera-statut { margin: 0; font-size: var(--t-4); font-weight: var(--graisse-forte); line-height: 1.3; text-align: center; }
+.qr-camera-conseil { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--e-2); align-items: start; margin: 0; font-size: var(--t-2); }
+.qr-camera-conseil .ic { margin-top: 2px; color: var(--jaune); }
+.qr-camera-conseil--sombre { padding: var(--e-3); border-left: 4px solid var(--jaune); border-radius: var(--r-plaque); background: var(--sur-encre-trait); font-weight: var(--graisse-forte); }
+.qr-camera-boutons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-2); }
+.qr-camera-boutons .bouton { min-height: var(--cible-confort); }
+.qr-camera-boutons [data-qr-lampe][hidden] + .bouton { grid-column: 1 / -1; }
+.qr-camera-boutons .bouton[aria-pressed="true"] { --b-fond: var(--jaune); --b-texte: var(--encre); --b-bord: var(--jaune); }
+/* Maquette seulement : image de caméra simulée (une carte tenue devant le téléphone) */
+.qr-simulation { display: grid; place-items: center; background: var(--encre); }
+.qr-sim-carte { width: min(96vw, 30rem, 74vh); aspect-ratio: 85.6 / 54; display: grid; place-items: center; border-radius: var(--r-champ); background: var(--imp-papier); border-left: 10px solid var(--drapeau-ciel); transform: rotate(-4deg); opacity: .92; }
+.qr-sim-carte svg { width: 46%; height: auto; fill: var(--imp-encre); }
+</style>
 </head>
 <body>
 <a class="aller-contenu" href="#contenu">Aller au contenu</a>
@@ -47,21 +146,39 @@
 <div class="bandeau-degrade bandeau-exemple" role="status" data-demo-param="cas" data-demo-valeur="exemple" hidden><div class="enveloppe"><svg class="ic ic--petite" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-info"></use></svg><span><strong>Données d'exemple.</strong> Les contenus, noms et chiffres affichés sont fictifs : ils servent à montrer le site.</span></div></div>
 <main id="contenu" tabindex="-1">
 <!-- Saisie (aucun paramètre) : la page d'entrée depuis l'en-tête ou l'accueil -->
-<header class="page-tete" data-demo-si="cas=|captcha|indisponible|exemple">
+<header class="page-tete" data-demo-si="cas=|captcha|indisponible|exemple|camera|camera-sombre|camera-refusee|illisible|etranger|sans-camera">
   <div class="enveloppe verif-page">
     <nav aria-label="Fil d'Ariane"><ol class="fil"><li><a href="accueil.html">Accueil</a></li><li aria-current="page">Vérifier</li></ol></nav>
     <h1 class="page-titre">Vérifier une carte ou un engin</h1>
-    <p class="chapo">Saisissez le numéro imprimé sur la carte de membre ou sur l'autocollant de l'engin. Le QR code de la carte ouvre directement le résultat.</p>
+    <p class="chapo">Scannez le QR code de la carte de membre, ou saisissez le numéro imprimé sur la carte ou sur l'autocollant de l'engin.</p>
   </div>
 </header>
 
-<div class="section verif-page" data-demo-si="cas=">
+<div class="section verif-page" data-demo-si="cas=|camera|camera-sombre|camera-refusee|illisible|etranger|sans-camera">
   <div class="enveloppe colonne">
-    <form action="verifier.html" method="get" role="search">
-      <label class="champ-libelle" for="v-numero">Numéro de carte ou d'engin</label>
+    <!-- S-13 : en production, <section ... hidden> retiré par le JS ; voir le contrat en tête de fichier -->
+    <section class="qr-bloc" data-qr data-qr-origine="https://fenamordc.cd" data-qr-decodeur="../../../static/js/vendor/jsqr.min.js" aria-label="Scanner le QR code de la carte">
+      <div class="qr-messages" data-qr-messages>
+        <div class="alerte alerte--alerte qr-message" data-qr-message="refus" tabindex="-1" data-demo-param="cas" data-demo-valeur="camera-refusee" hidden><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-camera"></use></svg><div><span class="alerte-titre">Caméra bloquée pour ce site</span><p>Autorisez la caméra dans les réglages du navigateur (souvent le cadenas à côté de l'adresse), puis scannez à nouveau. Vous pouvez aussi choisir une photo du QR code.</p></div></div>
+        <div class="alerte alerte--alerte qr-message" data-qr-message="illisible" tabindex="-1" data-demo-param="cas" data-demo-valeur="illisible" hidden><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-triangle-alert"></use></svg><div><span class="alerte-titre">QR code illisible</span><p>Reprenez la photo de plus près, bien nette, sans reflet, avec tout le QR code dans l'image. Ou saisissez le numéro imprimé sur la carte.</p></div></div>
+        <div class="alerte alerte--danger qr-message" data-qr-message="etranger" tabindex="-1" data-demo-param="cas" data-demo-valeur="etranger" hidden><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-circle-x"></use></svg><div><span class="alerte-titre">QR code non reconnu par la FENAMO-RDC</span><p>Ce QR code ne mène pas à une carte de la fédération. Saisissez le numéro imprimé sur la carte pour la vérifier.</p></div></div>
+        <div class="alerte alerte--info qr-message" data-qr-message="sans-camera" tabindex="-1" data-demo-param="cas" data-demo-valeur="sans-camera" hidden><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-info"></use></svg><div><span class="alerte-titre">Caméra indisponible sur ce navigateur</span><p>Photographiez le QR code avec l'appareil photo du téléphone, puis choisissez la photo ici.</p></div></div>
+      </div>
+      <div class="qr-actions">
+        <button class="bouton bouton--principal bouton--grand" type="button" data-qr-ouvrir aria-controls="qr-camera" aria-haspopup="dialog" data-demo-si="cas=|camera|camera-sombre|camera-refusee|illisible|etranger"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-scan-qr-code"></use></svg><span>Scanner le QR code</span></button>
+        <button class="bouton bouton--grand" type="button" data-qr-photo-ouvrir aria-controls="qr-photo" data-demo-si="cas=|camera|camera-sombre|camera-refusee|illisible|etranger"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-image"></use></svg><svg class="ic roue" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-loader-circle"></use></svg><span>Choisir une photo ou une capture</span></button>
+        <!-- Maquette : en état « sans-camera », le JS ajoute .bouton--principal au même bouton (ici dupliqué pour la démonstration) -->
+        <button class="bouton bouton--principal bouton--grand" type="button" data-qr-photo-ouvrir aria-controls="qr-photo" data-demo-param="cas" data-demo-valeur="sans-camera" hidden><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-image"></use></svg><svg class="ic roue" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-loader-circle"></use></svg><span>Choisir une photo ou une capture</span></button>
+        <input type="file" id="qr-photo" accept="image/*" data-qr-photo hidden>
+      </div>
+      <p class="qr-confidentialite"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-lock"></use></svg><span>L'image reste sur votre téléphone&nbsp;: elle n'est ni envoyée ni conservée.</span></p>
+    </section>
+
+    <form class="qr-saisie" action="verifier.html" method="get" role="search">
+      <label class="champ-libelle" for="v-numero">Ou saisissez le numéro de carte ou d'engin</label>
       <div class="verif-saisie espace-haut-2">
         <input class="champ-saisie champ-saisie--numero" id="v-numero" name="numero" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="MBR0004127 ou 00147 KN-E" aria-describedby="v-numero-aide">
-        <button class="bouton bouton--principal bouton--grand" type="submit"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-scan-qr-code"></use></svg><span>Vérifier</span></button>
+        <button class="bouton bouton--grand" type="submit"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-search"></use></svg><span>Vérifier</span></button>
       </div>
       <p class="verif-exemples" id="v-numero-aide"><span>Carte&nbsp;: <span class="ident">MBR</span> et 7 chiffres</span><span>Engin&nbsp;: 5 chiffres et le code de coordination</span></p>
     </form>
@@ -232,6 +349,27 @@
   </div>
 </div>
 </main>
+
+<!-- S-13 : vue caméra (dialogue plein écran). Ouverte par [data-qr-ouvrir], fermée par [data-qr-annuler] ou Échap. -->
+<div class="qr-camera" id="qr-camera" role="dialog" aria-modal="true" aria-labelledby="qr-camera-titre" data-qr-camera data-demo-si="cas=camera|camera-sombre" hidden>
+  <div class="qr-camera-haut">
+    <h2 class="qr-camera-titre" id="qr-camera-titre">Scanner le QR code</h2>
+  </div>
+  <div class="qr-camera-vue">
+    <!-- Production : <video data-qr-video playsinline muted autoplay aria-hidden="true"></video> -->
+    <div class="qr-simulation" aria-hidden="true"><div class="qr-sim-carte"><svg viewBox="-2 -2 29 29"><path d="M0 0h7v1h-7zM8 0h1v1h-1zM12 0h4v1h-4zM18 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM10 1h3v1h-3zM15 1h2v1h-2zM18 1h1v1h-1zM24 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM8 2h1v1h-1zM16 2h1v1h-1zM18 2h1v1h-1zM20 2h3v1h-3zM24 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM9 3h1v1h-1zM12 3h5v1h-5zM18 3h1v1h-1zM20 3h3v1h-3zM24 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM14 4h1v1h-1zM16 4h1v1h-1zM18 4h1v1h-1zM20 4h3v1h-3zM24 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h2v1h-2zM11 5h2v1h-2zM14 5h3v1h-3zM18 5h1v1h-1zM24 5h1v1h-1zM0 6h7v1h-7zM8 6h5v1h-5zM15 6h1v1h-1zM18 6h7v1h-7zM9 7h2v1h-2zM14 7h2v1h-2zM2 8h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM10 8h1v1h-1zM14 8h1v1h-1zM16 8h3v1h-3zM20 8h3v1h-3zM1 9h5v1h-5zM7 9h3v1h-3zM11 9h3v1h-3zM15 9h3v1h-3zM20 9h1v1h-1zM22 9h2v1h-2zM2 10h1v1h-1zM5 10h1v1h-1zM7 10h8v1h-8zM17 10h1v1h-1zM19 10h2v1h-2zM22 10h3v1h-3zM0 11h1v1h-1zM2 11h1v1h-1zM4 11h7v1h-7zM13 11h1v1h-1zM15 11h1v1h-1zM17 11h1v1h-1zM20 11h3v1h-3zM24 11h1v1h-1zM0 12h3v1h-3zM4 12h1v1h-1zM10 12h1v1h-1zM15 12h2v1h-2zM20 12h1v1h-1zM22 12h3v1h-3zM0 13h1v1h-1zM2 13h1v1h-1zM7 13h1v1h-1zM11 13h1v1h-1zM13 13h2v1h-2zM16 13h2v1h-2zM19 13h5v1h-5zM0 14h1v1h-1zM3 14h1v1h-1zM6 14h3v1h-3zM11 14h4v1h-4zM16 14h1v1h-1zM18 14h2v1h-2zM21 14h1v1h-1zM23 14h1v1h-1zM1 15h1v1h-1zM4 15h1v1h-1zM6 15h1v1h-1zM8 15h1v1h-1zM10 15h2v1h-2zM14 15h2v1h-2zM17 15h1v1h-1zM19 15h2v1h-2zM22 15h3v1h-3zM1 16h1v1h-1zM4 16h1v1h-1zM13 16h2v1h-2zM17 16h1v1h-1zM23 16h1v1h-1zM8 17h1v1h-1zM10 17h1v1h-1zM12 17h1v1h-1zM14 17h1v1h-1zM18 17h4v1h-4zM0 18h7v1h-7zM8 18h2v1h-2zM12 18h5v1h-5zM18 18h1v1h-1zM20 18h2v1h-2zM23 18h2v1h-2zM0 19h1v1h-1zM6 19h1v1h-1zM8 19h6v1h-6zM15 19h2v1h-2zM24 19h1v1h-1zM0 20h1v1h-1zM2 20h3v1h-3zM6 20h1v1h-1zM8 20h1v1h-1zM13 20h1v1h-1zM15 20h4v1h-4zM22 20h1v1h-1zM24 20h1v1h-1zM0 21h1v1h-1zM2 21h3v1h-3zM6 21h1v1h-1zM9 21h1v1h-1zM12 21h1v1h-1zM14 21h5v1h-5zM21 21h1v1h-1zM23 21h2v1h-2zM0 22h1v1h-1zM2 22h3v1h-3zM6 22h1v1h-1zM8 22h2v1h-2zM11 22h2v1h-2zM15 22h4v1h-4zM20 22h2v1h-2zM23 22h2v1h-2zM0 23h1v1h-1zM6 23h1v1h-1zM10 23h1v1h-1zM18 23h1v1h-1zM22 23h2v1h-2zM0 24h7v1h-7zM8 24h3v1h-3zM12 24h1v1h-1zM17 24h1v1h-1z"/></svg></div></div>
+    <div class="qr-viseur" data-qr-viseur aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+  </div>
+  <div class="qr-camera-bas">
+    <p class="qr-camera-statut" data-qr-statut role="status" data-qr-statut-long="Toujours rien. Rapprochez la carte à une main du téléphone et tenez-la immobile." data-qr-statut-trouve="QR code lu. Ouverture du résultat…">Placez le QR code dans le cadre jaune.</p>
+    <p class="qr-camera-conseil" data-qr-conseil="lumiere" data-demo-si="cas=camera"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-sun"></use></svg><span>En plein soleil, faites de l'ombre sur la carte avec la main&nbsp;: le reflet empêche la lecture.</span></p>
+    <p class="qr-camera-conseil qr-camera-conseil--sombre" data-qr-conseil="sombre" data-demo-si="cas=camera-sombre" hidden><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-sun"></use></svg><span>Trop sombre. Allumez la lampe ou approchez-vous d'une lumière.</span></p>
+    <div class="qr-camera-boutons">
+      <button class="bouton bouton--sur-encre" type="button" data-qr-lampe aria-pressed="false"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-sun"></use></svg><span>Lampe</span></button>
+      <button class="bouton bouton--sur-encre" type="button" data-qr-annuler><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-x"></use></svg><span>Annuler</span></button>
+    </div>
+  </div>
+</div>
 <footer class="site-pied">
   <span class="gilet gilet--pied" aria-hidden="true"></span>
   <div class="enveloppe">
