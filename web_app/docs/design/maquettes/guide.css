@@ -129,7 +129,7 @@
 .guide-pieces .est-manquante { border-left: 4px solid var(--jaune); }
 .guide-pieces .meta { margin-left: auto; text-align: right; }
 
-/* ---------- 4 bis. Captures d'écran annotées (docs/guide/img, servies sous static/guide/img) ----------
+/* ---------- 4 bis. Captures d'écran annotées (static/guide/img) ----------
    Image WebP aux dimensions explicites, chargement différé ; pastilles numérotées dans un SVG superposé (positions en attributs,
    aucune valeur de style en ligne) ; légende numérotée dessous, dans le même ordre. */
 .guide-capture { margin: var(--e-5) 0; }

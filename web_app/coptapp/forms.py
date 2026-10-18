@@ -105,6 +105,17 @@ class MembreForm(forms.ModelForm):
             'brevet':"Numéro brevet",
             'nom_epouse':"Nom de l'épouse",
             'mail':"E-mail",
+            'fiche_id':"Numéro de fiche",
+            'lieux_naissance':"Lieu de naissance",
+            'telephone':"Téléphone",
+            'qualite':"Qualité",
+            'etat_civil':"État civil",
+            'numero_carte_d_electeur':"Numéro de la carte d'électeur",
+            'numero_carte_de_membre':"Numéro de la carte de membre",
+            'nom_pere':"Nom du père",
+            'nom_mere':"Nom de la mère",
+            'province_origine':"Province d'origine",
+            'code_parking':"Parking",
         }
 
     def __init__(self, *args, **kwargs):

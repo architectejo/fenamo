@@ -18,6 +18,7 @@ from tests.test_F21_matrice_roles import monde  # noqa: F401
 from tests.test_plan_url import hachage_rapide, jeu  # noqa: F401
 
 DOSSIER = Path(__file__).resolve().parents[1] / 'docs' / 'guide'
+IMAGES = Path(__file__).resolve().parents[1] / 'static' / 'guide' / 'img'
 PROFILS = ('su', 'pr', 'vn', 'vp', 'va', 'at', 'vi', 'ed')
 ROLE_DU_PROFIL = {p: p.upper() for p in PROFILS}
 
@@ -187,7 +188,7 @@ def test_guide_la_sortie_n_est_marquee_sure_qu_apres_conversion():
 
 @pytest.mark.parametrize('role', roles.ROLES)
 def test_guide_pastilles_et_legendes_concordent_pour_chaque_image(role):
-    manifeste = json.loads((DOSSIER / 'img' / 'captures.json').read_text(encoding='utf-8'))['captures']
+    manifeste = json.loads((IMAGES / 'captures.json').read_text(encoding='utf-8'))['captures']
     sections = guide._construire(role)['sections']
     images = [i for s in sections for i in s['images']]
     assert images
@@ -202,27 +203,17 @@ def test_guide_pastilles_et_legendes_concordent_pour_chaque_image(role):
             assert cle in i
 
 
-def _statiques_du_guide():
-    """Fichiers vus par les finders sous le préfixe guide/img (ce que collectstatic copie et que WhiteNoise sert).
-    ``finders.find`` n'est pas utilisé : sous Windows, Django compare le préfixe avec ``os.sep`` et ne trouve rien."""
-    trouves = set()
-    for finder in finders.get_finders():
-        for chemin, stockage in finder.list([]):
-            if getattr(stockage, 'prefix', None) == 'guide/img':
-                trouves.add(chemin)
-    return trouves
-
-
 def test_guide_chaque_capture_du_manifeste_est_servie_par_staticfiles(settings):
-    manifeste = json.loads((DOSSIER / 'img' / 'captures.json').read_text(encoding='utf-8'))['captures']
-    assert ('guide/img', settings.GUIDE_DIR / 'img') in settings.STATICFILES_DIRS
-    servis = _statiques_du_guide()
+    """Les images sont physiquement sous static/ (STATICFILES_DIRS racine) : runserver (Windows compris) et WhiteNoise les servent."""
+    manifeste = json.loads((IMAGES / 'captures.json').read_text(encoding='utf-8'))['captures']
+    assert not any(isinstance(d, tuple) and d[0] == 'guide/img' for d in settings.STATICFILES_DIRS)
     for cap in manifeste.values():
-        assert cap['fichier'] in servis, cap['fichier']
+        assert finders.find('guide/img/' + cap['fichier']), cap['fichier']
     for s in guide._construire('SU')['sections']:
         for i in s['images']:
-            assert i['src'].rsplit('/', 1)[1] in servis
-            assert i['src'].endswith('/static/guide/img/' + i['src'].rsplit('/', 1)[1])
+            nom = i['src'].rsplit('/', 1)[1]
+            assert i['src'].endswith('/static/guide/img/' + nom)
+            assert (IMAGES / nom).is_file()
 
 
 def test_guide_identifiants_stables_des_titres():
@@ -320,7 +311,7 @@ def test_guide_les_figures_connues_sont_acceptees(dossier_essai):
     for nom in guide.FIGURES_CONNUES:
         dossier_essai('01-un.md', f':::: figure {nom}\nLégende <i>x</i>\n::::\n')
         html = str(guide._construire('AT')['sections'][0]['html'])
-        assert f'data-figure="{nom}"' in html and '<i>' not in html
+        assert f'data-figure="{nom}"' in html and '&lt;i&gt;x&lt;/i&gt;' in html and 'Légende <i>' not in html
 
 
 # ---------------------------------------------------------------- cache et performances

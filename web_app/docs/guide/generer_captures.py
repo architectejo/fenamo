@@ -1,4 +1,4 @@
-"""Captures d'écran du guide utilisateur : régénère web_app/docs/guide/img/*.webp et img/captures.json.
+"""Captures d'écran du guide utilisateur : régénère web_app/static/guide/img/*.webp et captures.json.
 
 Usage (depuis web_app/) :
     python docs/guide/generer_captures.py                 # toutes les captures
@@ -41,7 +41,7 @@ from datetime import date
 from pathlib import Path
 
 WEB_APP = Path(__file__).resolve().parents[2]
-SORTIE = Path(__file__).resolve().parent / 'img'
+SORTIE = WEB_APP / 'static' / 'guide' / 'img'  # servi tel quel sous /static/guide/img/
 PORT_APP = 8091
 PORT_CHROME = 9333
 POIDS_MAX = 80_000

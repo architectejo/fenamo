@@ -1,6 +1,6 @@
 """Guide utilisateur selon le rôle (instructions.md ligne 24 ; docs/design/systeme-de-design.md § 8.10).
 
-Sources : ``docs/guide/NN-identifiant.md`` (``settings.GUIDE_DIR``) et ``img/captures.json``. Un fichier = une section ; l'en-tête
+Sources : ``docs/guide/NN-identifiant.md`` (``settings.GUIDE_DIR``) ; captures et ``captures.json`` dans ``static/guide/img/``. Un fichier = une section ; l'en-tête
 (front matter) dit quels rôles la voient ; ``00-votre-role.md`` (``place: en-tete``) alimente « Votre rôle ».
 
 RÔLE DU GUIDE (``role_du_guide``) : rôle de la nomination active (``droits.role_de``) ou SU. Un compte SANS nomination (droits hérités ou
@@ -59,13 +59,20 @@ def dossier_guide():
     return Path(getattr(settings, 'GUIDE_DIR', None) or Path(settings.BASE_DIR) / 'docs' / 'guide')
 
 
+def dossier_images():
+    """Captures du guide (WebP et captures.json) : static/guide/img/, ou ``GUIDE_DIR/img`` quand GUIDE_DIR est redéfini (tests)."""
+    if getattr(settings, 'GUIDE_DIR', None) and Path(settings.GUIDE_DIR) != Path(settings.BASE_DIR) / 'docs' / 'guide':
+        return Path(settings.GUIDE_DIR) / 'img'
+    return Path(settings.GUIDE_IMG_DIR)
+
+
 def _fichiers():
     return sorted(p for p in dossier_guide().glob('[0-9][0-9]-*.md'))
 
 
 def _signature():
     dossier = dossier_guide()
-    fichiers = [*_fichiers(), dossier / 'img' / 'captures.json']
+    fichiers = [*_fichiers(), dossier_images() / 'captures.json']
     return tuple((p.name, p.stat().st_mtime_ns) for p in fichiers if p.exists())
 
 
@@ -97,7 +104,7 @@ def _lire(fichier):
 
 
 def _captures(dossier):
-    chemin = dossier / 'img' / 'captures.json'
+    chemin = dossier_images() / 'captures.json'
     try:
         return json.loads(chemin.read_text(encoding='utf-8'))['captures']
     except (OSError, ValueError, KeyError) as exc:

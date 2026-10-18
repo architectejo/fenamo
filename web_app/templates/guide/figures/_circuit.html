@@ -1,0 +1,6 @@
+{% load i18n %}<ol class="circuit" aria-label="{% translate 'Circuit de validation' %}">
+<li class="fait">{% translate "Saisi" %}<span class="quand">{% translate "par l’agent" %}</span></li>
+<li class="fait">{% translate "Validé antenne" %}<span class="quand">{% translate "validateur d’antenne" %}</span></li>
+<li class="courant" aria-current="step">{% translate "Validé province" %}<span class="quand">{% translate "validateur provincial" %}</span></li>
+<li>{% translate "Actif" %}<span class="quand">{% translate "validateur national" %}</span></li>
+</ol>

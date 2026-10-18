@@ -45,6 +45,9 @@
 
     <p class="menu-groupe">{% translate "Mon compte" %}</p>
     <a class="menu-lien" href="{% url 'securite' %}"{% if nom == 'securite' %} aria-current="page"{% endif %}>{% icone "shield-check" %}<span>{% translate "Sécurité du compte" %}</span></a>
+
+    <p class="menu-groupe">{% translate "Aide" %}</p>
+    <a class="menu-lien" href="{% url 'guide-utilisateur' %}"{% if nom == 'guide-utilisateur' %} aria-current="page"{% endif %}>{% icone "circle-help" %}<span>{% translate "Guide utilisateur" %}</span></a>
   </div>
   <button type="button" class="menu-lien menu-theme menu-bouton" data-theme-basculer>{% icone "moon" %}<span>{% translate "Changer de thème" %}</span></button>
   {% if fn_role %}<div class="menu-perimetre"><span class="meta">{{ fn_role }}</span><strong>{{ fn_perimetre|default:"—" }}</strong></div>{% endif %}

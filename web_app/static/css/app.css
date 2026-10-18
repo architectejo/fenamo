@@ -194,7 +194,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* Barre basse (mobile) : quatre destinations au pouce */
 .bas {
   position: fixed; inset: auto 0 0 0; z-index: var(--z-haut);
-  display: grid; grid-template-columns: repeat(4, 1fr);
+  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; /* 3 ou 4 destinations (l'éditeur n'a pas « Membres ») */
   height: calc(var(--bas) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom);
   background: var(--surface); border-top: 1px solid var(--trait);
 }
@@ -1152,6 +1152,9 @@ a.puce { text-decoration: none; }
 .choix-membre label:has(input:focus-visible) { box-shadow: 0 0 0 3px var(--focus-halo); }
 .choix-membre label:has(input:disabled) { cursor: not-allowed; border-style: dashed; background: var(--surface-2); }
 .choix-membre label:has(input:disabled):hover { border-color: var(--trait-fort); }
+/* Choix d'une association membre (modale « Ajouter un membre ») : un nom long passe à la ligne au lieu de déborder à 360 px */
+.choix-membre .bouton--bloc { height: auto; justify-content: flex-start; padding-block: var(--e-2); text-align: left; white-space: normal; overflow-wrap: anywhere; line-height: var(--interligne-serre); }
+.choix-membre .bouton--bloc > span { min-width: 0; }
 .choix-membre-nom { display: block; font-weight: var(--graisse-forte); }
 .choix-membre-raison { display: flex; align-items: flex-start; gap: var(--e-1); margin-top: 2px; font-size: var(--t-1); }
 .choix-membre-raison .ic { width: 1em; height: 1em; margin-top: .2em; }
@@ -1449,3 +1452,186 @@ a.puce { text-decoration: none; }
 .repli .modale-contenu, .repli #modale-contenu { display: block; }
 .repli [data-ferme-modale] { display: none; } /* pas de fenêtre à fermer : le lien « Retour » tient lieu d'annulation */
 .repli .feuille-corps { overflow: visible; }
+
+/* =========================================================
+   Guide utilisateur (design § 8.10) : jetons seulement
+   ========================================================= */
+/* ---------- 1. En-tête : rôle, périmètre, « Ce que vous pouvez faire » ---------- */
+.guide-qui { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2) var(--e-3); margin-top: var(--e-2); }
+.guide-qui .page-contexte { margin: 0; }
+.guide-maj { margin: var(--e-1) 0 0; }
+
+.guide-tete { display: grid; gap: var(--e-4); margin-bottom: var(--e-7); }
+@media (min-width: 992px) { .guide-tete { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; gap: var(--e-6); } }
+.guide-tete h2 { font-size: var(--t-4); margin-bottom: var(--e-3); }
+
+/* « Ce que vous pouvez faire » : titres seuls, filets, deux colonnes dès 576 px ; pas de cartes */
+.guide-taches { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--texte); display: grid; grid-template-columns: minmax(0, 1fr); column-gap: var(--e-6); }
+@media (min-width: 576px) { .guide-taches { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.guide-taches li { border-bottom: 1px solid var(--trait); }
+.guide-taches a { display: flex; align-items: center; gap: var(--e-3); min-height: var(--cible-confort); padding: var(--e-2) var(--e-1); color: var(--texte); text-decoration: none; font-weight: var(--graisse-forte); line-height: var(--interligne-serre); }
+.guide-taches a:hover span { text-decoration: underline; text-underline-offset: 3px; }
+.guide-taches .ic { flex: none; color: var(--texte-doux); }
+
+/* « Ce que vous ne pouvez pas faire avec votre rôle » : bordure tiretée, cadenas ; neutre (ce n'est pas une erreur) */
+.guide-interdit { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--e-3); padding: var(--e-3) var(--e-4); border: 1.5px dashed var(--trait-fort); border-radius: var(--r-champ); background: var(--surface-2); }
+.guide-interdit > .ic { color: var(--texte); margin-top: 2px; }
+.guide-interdit-titre { display: block; font-weight: var(--graisse-forte); margin-bottom: var(--e-1); }
+.guide-interdit ul { margin: 0; padding-left: 1.1em; }
+.guide-interdit li + li { margin-top: var(--e-1); }
+.guide-interdit p { margin: 0; }
+.guide-tete .guide-interdit { padding: var(--e-4); }
+
+/* ---------- 2. Corps : outils (recherche + sommaire) et texte ---------- */
+.guide { display: grid; gap: var(--e-4); }
+@media (min-width: 992px) { .guide { grid-template-columns: 15rem minmax(0, 1fr); gap: var(--e-7); align-items: start; } }
+
+/* Téléphone : barre collante sous la barre haute (recherche + bouton Sommaire) ; ordinateur : colonne collante */
+.guide-outils { position: sticky; top: var(--haut); z-index: var(--z-menu); margin: 0 calc(-1 * var(--e-4)); padding: var(--e-2) var(--e-4); background: var(--fond); border-bottom: 1px solid var(--trait); }
+@media (min-width: 576px) { .guide-outils { margin-inline: calc(-1 * var(--e-6)); padding-inline: var(--e-6); } }
+@media (min-width: 992px) {
+  .guide-outils { top: calc(var(--haut) + var(--e-4)); margin: 0; padding: 0; border: 0; max-height: calc(100dvh - var(--haut) - var(--e-7)); overflow-y: auto; overscroll-behavior: contain; }
+}
+.guide-outils-ligne { display: flex; gap: var(--e-2); align-items: center; }
+.guide-recherche { flex: 1 1 auto; max-width: none; }
+.guide-recherche input { min-height: var(--cible-confort); }
+.guide-sommaire-bouton { flex: none; }
+.guide-sommaire-bouton .ic:last-child { transition: transform var(--d-court); }
+.guide-sommaire-bouton[aria-expanded="true"] .ic:last-child { transform: rotate(180deg); }
+@media (min-width: 992px) { .guide-sommaire-bouton { display: none; } }
+.guide-resultat { margin: var(--e-2) 0 0; font-size: var(--t-2); color: var(--texte-doux); }
+.guide-resultat:empty { display: none; }
+
+/* Sommaire : replié sur téléphone, toujours visible sur ordinateur */
+.guide-sommaire { display: none; margin-top: var(--e-2); max-height: calc(100dvh - var(--haut) - 8rem); overflow-y: auto; overscroll-behavior: contain; }
+.guide-sommaire.est-deplie { display: block; animation: deroule var(--d-moyen) var(--courbe-sortie); }
+@media (min-width: 992px) { .guide-sommaire, .guide-sommaire.est-deplie { display: block; max-height: none; overflow: visible; animation: none; margin-top: var(--e-4); } }
+.guide-sommaire-titre { margin: 0 0 var(--e-2); font-size: var(--t-2); font-weight: var(--graisse-forte); color: var(--texte-doux); }
+.guide-sommaire ol { list-style: none; margin: 0; padding: 0; }
+.guide-sommaire a { display: flex; align-items: center; gap: var(--e-2); min-height: var(--cible); padding: var(--e-1) var(--e-2); border-left: 4px solid transparent; border-radius: 0 var(--r-champ) var(--r-champ) 0; color: var(--texte); text-decoration: none; font-size: var(--t-2); line-height: 1.25; }
+.guide-sommaire a .ic { flex: none; width: 18px; height: 18px; color: var(--texte-doux); }
+.guide-sommaire a:hover { background: var(--surface); }
+.guide-sommaire a[aria-current="true"] { border-left-color: var(--jaune); background: var(--surface); font-weight: var(--graisse-forte); }
+.guide-sommaire li[hidden] { display: none; }
+
+/* Texte du guide : mesure de lecture, interlignage confortable */
+.guide-texte { min-width: 0; max-width: var(--mesure); line-height: var(--interligne-lecture); }
+.guide-section { scroll-margin-top: calc(var(--haut) + 5rem); padding-bottom: var(--e-7); margin-bottom: var(--e-7); border-bottom: 1px solid var(--trait); }
+@media (min-width: 992px) { .guide-section { scroll-margin-top: calc(var(--haut) + var(--e-6)); } }
+.guide-section:last-of-type { border-bottom: 0; }
+.guide-section[hidden] { display: none; }
+.guide-section > h2 { display: flex; align-items: flex-start; gap: var(--e-3); font-size: var(--t-5); margin-bottom: var(--e-2); scroll-margin-top: calc(var(--haut) + 5rem); }
+.guide-section > h2 .ic { flex: none; width: 28px; height: 28px; margin-top: 1px; }
+.guide-section > h2:focus { outline: none; }
+.guide-section > h2:focus-visible { outline: 2px solid var(--focus-anneau); outline-offset: 4px; box-shadow: 0 0 0 7px var(--focus-halo); border-radius: var(--r-plaque); }
+.guide-chapeau { margin: 0 0 var(--e-5) !important; color: var(--texte-doux); font-size: var(--t-3); }
+.guide-section h3 { font-size: var(--t-4); margin: var(--e-6) 0 var(--e-3); }
+.guide-section h4 { font-size: var(--t-3); margin: var(--e-4) 0 var(--e-2); }
+.guide-section p, .guide-section ul:not([class]) { margin: 0 0 var(--e-3); }
+.guide-section ul:not([class]) { padding-left: 1.2em; }
+.guide-section li + li { margin-top: var(--e-1); }
+.guide-section strong { font-weight: var(--graisse-forte); }
+.guide-section .alerte, .guide-section .guide-interdit, .guide-section .guide-figure { margin: var(--e-4) 0; }
+.guide-section .alerte p:last-child, .guide-section .alerte ul:last-child { margin-bottom: 0; }
+.guide-haut { margin: var(--e-5) 0 0; font-size: var(--t-2); }
+.guide-haut a { display: inline-flex; align-items: center; gap: var(--e-1); min-height: var(--cible); }
+.guide-section mark { background: var(--selection); color: inherit; padding: 0 1px; border-radius: 2px; }
+
+/* ---------- 3. Étapes numérotées : le numéro en « plaque » ---------- */
+.guide-etapes { list-style: none; margin: var(--e-3) 0 var(--e-4); padding: 0; counter-reset: guide-etape; }
+.guide-etapes > li { counter-increment: guide-etape; position: relative; min-height: 2rem; padding: var(--e-1) 0 var(--e-3) 2.75rem; }
+.guide-etapes > li + li { margin-top: 0; }
+.guide-etapes > li::before {
+  content: counter(guide-etape); position: absolute; left: 0; top: 0;
+  display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: var(--r-plaque);
+  background: var(--texte); color: var(--surface);
+  font-family: var(--police-chiffres); font-weight: var(--graisse-chiffres); font-size: var(--t-4); line-height: 1; font-variant-numeric: tabular-nums;
+}
+/* Filet qui relie les étapes : on suit le fil sans lire les numéros */
+.guide-etapes > li:not(:last-child)::after { content: ""; position: absolute; left: calc(1rem - 1px); top: 2.25rem; bottom: var(--e-1); width: 2px; background: var(--trait); }
+.guide-etapes ul { margin-top: var(--e-2); }
+
+/* ---------- 4. Figures légères (CSS ou SVG, jamais de capture lourde) ---------- */
+.guide-figure { margin: var(--e-4) 0; padding: var(--e-4); border: 1px solid var(--trait); border-radius: var(--r-panneau); background: var(--surface); }
+.guide-figure figcaption { margin-top: var(--e-3); font-size: var(--t-2); color: var(--texte-doux); line-height: var(--interligne); }
+.guide-figure .circuit li { font-size: var(--t-2); }
+.guide-figure .rangee { row-gap: var(--e-2); }
+
+/* Barre du bas d'un téléphone, en miniature (figure « barre-basse ») */
+.guide-ecran { max-width: 18rem; margin: 0 auto; border: 2px solid var(--texte); border-radius: var(--r-panneau); overflow: hidden; background: var(--fond); }
+.guide-ecran-page { display: grid; gap: var(--e-2); padding: var(--e-3); }
+.guide-ecran-page i { display: block; height: 8px; border-radius: var(--r-plaque); background: var(--surface-creuse); }
+.guide-ecran-page i:first-child { width: 55%; height: 12px; background: var(--trait-fort); }
+.guide-ecran-page i:nth-child(3) { width: 80%; }
+.guide-ecran-bas { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--trait); background: var(--surface); }
+.guide-ecran-bas span { display: grid; justify-items: center; gap: 2px; padding: var(--e-2) 0; font-size: var(--t-1); color: var(--texte-doux); }
+.guide-ecran-bas .ic { width: 20px; height: 20px; }
+.guide-ecran-bas .est-montre { color: var(--texte); font-weight: var(--graisse-forte); box-shadow: inset 0 0 0 3px var(--jaune); border-radius: var(--r-champ); }
+
+/* Page A4 de 8 cartes (figure « planche ») */
+.guide-planche { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; width: 9.5rem; aspect-ratio: 210 / 297; margin: 0 auto; padding: 16% 9%; border: 1px solid var(--trait-fort); background: var(--imp-papier); }
+.guide-planche span { border: 1px solid var(--imp-trait); border-top: 3px solid var(--imp-encre); border-radius: 2px; }
+
+/* Pièce cochée, pièce non fournie (figure « piece-cochee ») */
+.guide-pieces { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--e-2); }
+.guide-pieces li { display: flex; align-items: center; gap: var(--e-3); min-height: var(--cible); padding: var(--e-2) var(--e-3); border: 1px solid var(--trait); border-radius: var(--r-champ); background: var(--surface); }
+.guide-pieces li + li { margin-top: 0; }
+.guide-pieces .guide-case { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border: 2px solid var(--trait-fort); border-radius: var(--r-plaque); }
+.guide-pieces .est-cochee .guide-case { background: var(--texte); border-color: var(--texte); color: var(--surface); }
+.guide-pieces .est-cochee .guide-case .ic { width: 16px; height: 16px; }
+.guide-pieces .est-manquante { border-left: 4px solid var(--jaune); }
+.guide-pieces .meta { margin-left: auto; text-align: right; }
+
+/* ---------- 4 bis. Captures d'écran annotées (static/guide/img) ----------
+   Image WebP aux dimensions explicites, chargement différé ; pastilles numérotées dans un SVG superposé (positions en attributs,
+   aucune valeur de style en ligne) ; légende numérotée dessous, dans le même ordre. */
+.guide-capture { margin: var(--e-5) 0; }
+.guide-capture-cadre { position: relative; border: 1px solid var(--trait-fort); border-radius: var(--r-champ); overflow: hidden; background: var(--surface); line-height: 0; }
+.guide-capture--telephone .guide-capture-cadre { max-width: 360px; }
+.guide-capture-cadre img { display: block; width: 100%; height: auto; }
+.guide-capture-pastilles { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.guide-pastille circle { fill: var(--jaune); stroke: var(--encre); stroke-width: 2.5; }
+.guide-pastille text { fill: var(--encre); font-family: var(--police-chiffres); font-weight: var(--graisse-chiffres); text-anchor: middle; dominant-baseline: central; }
+/* Thème sombre : l'image reste claire (capture en thème clair) ; un filet plus marqué la détache du fond */
+:root[data-theme="sombre"] .guide-capture-cadre { border-color: var(--trait-fort); }
+.guide-legende { list-style: none; margin: var(--e-3) 0 0; padding: 0; counter-reset: guide-legende; font-size: var(--t-2); line-height: var(--interligne); }
+.guide-legende li { counter-increment: guide-legende; position: relative; padding-left: 2rem; min-height: 1.5rem; }
+.guide-legende li + li { margin-top: var(--e-1); }
+.guide-legende li::before {
+  content: counter(guide-legende); position: absolute; left: 0; top: 0;
+  display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: var(--r-rond);
+  background: var(--jaune); color: var(--encre); border: 2px solid var(--encre);
+  font-family: var(--police-chiffres); font-weight: var(--graisse-chiffres); font-size: var(--t-2); line-height: 1;
+}
+.guide-capture-agrandir { display: inline-flex; align-items: center; min-height: var(--cible); font-size: var(--t-2); }
+
+/* ---------- 5. Recherche sans résultat ---------- */
+.guide-aucun { border: 1px dashed var(--trait-fort); border-radius: var(--r-panneau); }
+.guide-aucun[hidden] { display: none; }
+
+/* ---------- 6. Impression : le guide complet du rôle, propre, sans la coque ---------- */
+.guide-imprime { display: none; }
+@media print {
+  .guide-outils, .guide-haut, .guide-aucun, .page-actions, .guide-sommaire-bouton { display: none !important; }
+  .guide, .guide-tete { display: block; }
+  .guide-tete > section + section { margin-top: 6mm; }
+  .guide-imprime { display: block; margin: 0 0 6mm; font-size: 9pt; color: var(--imp-doux); }
+  .guide-texte { max-width: none; line-height: 1.45; }
+  .guide-section, .guide-section[hidden] { display: block !important; break-before: auto; padding-bottom: 4mm; margin-bottom: 4mm; border-bottom: 0.3mm solid var(--imp-trait); }
+  .guide-section > h2 { break-after: avoid; font-size: 15pt; }
+  .guide-chapeau { margin: 0 0 var(--e-5) !important; color: var(--texte-doux); font-size: var(--t-3); }
+.guide-section h3 { break-after: avoid; font-size: 12pt; margin-top: 4mm; }
+  .guide-etapes > li, .alerte, .guide-interdit, .guide-figure, .guide-capture, .guide-taches li { break-inside: avoid; }
+  .guide-capture-agrandir { display: none; }
+  .guide-capture--ordinateur .guide-capture-cadre { max-width: 150mm; }
+  .guide-capture--telephone .guide-capture-cadre { max-width: 60mm; }
+  .guide-pastille circle, .guide-legende li::before { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .guide-etapes > li::before { background: var(--imp-encre); color: var(--imp-papier); print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .guide-tete .guide-interdit, .guide-section .guide-interdit { background: none; border-color: var(--imp-trait); }
+  .alerte { background: none !important; border: 0.3mm solid var(--imp-trait); border-left-width: 1.2mm; }
+  .guide-section mark { background: none; }
+  .guide-taches { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 8mm; }
+  .guide-taches a { min-height: 0; padding: 1.5mm 0; }
+  .guide-figure { border-color: var(--imp-trait); }
+  .page-titre { font-size: 22pt; }
+}

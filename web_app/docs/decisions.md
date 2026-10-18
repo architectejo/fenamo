@@ -196,5 +196,5 @@ ancres des sections visibles, images limitées à `img/*.webp` ; le HTML d'une s
 - Cache : sources lues une fois, conversion mémorisée par rôle ; en DEBUG une modification d'un fichier du guide invalide le cache.
 - Une source incorrecte (rôle, capture ou figure inconnus, légendes différentes des pastilles, titre `#`/`##`, bloc non fermé) lève `GuideErreur`.
 - Page `/aide/guide/` (nom `guide-utilisateur`) : GET, connexion seule (tous les rôles, ED compris), `Cache-Control: private, max-age=60`.
-- Réglages : `GUIDE_DIR` et `STATICFILES_DIRS += [('guide/img', GUIDE_DIR / 'img')]`. Limite connue : sous **Windows**, `runserver` ne trouve pas
-  ces images (Django compare le préfixe d'un `STATICFILES_DIRS` avec `os.sep`) ; Linux, `collectstatic` et WhiteNoise ne sont pas touchés.
+- Réglages : `GUIDE_DIR` (textes) et `GUIDE_IMG_DIR` = `static/guide/img/` (captures). Une entrée `STATICFILES_DIRS` préfixée a été abandonnée : sous
+  **Windows**, `runserver` ne la sert pas (préfixe comparé avec `os.sep`). Les images sont physiquement dans `static/`, chemin public inchangé.

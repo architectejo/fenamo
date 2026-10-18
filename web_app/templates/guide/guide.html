@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% load i18n design %}{% comment %}
+Guide utilisateur (instructions.md l. 24 ; design § 8.10 ; maquette docs/design/maquettes/guide-utilisateur.html).
+Contexte (coptapp.services.guide.guide_pour) : role_code, role_libelle, perimetre, sections, sommaire, votre_role.
+Le html des sections est déjà converti et marqué sûr côté Python (Markdown sans HTML brut) : il n'est jamais reconstruit ici.
+Aucun script ni style en ligne (CSP) : comportement dans static/js/guide.js, chargé en defer par base.html.
+Recherche locale : filtre le texte déjà affiché (rien d'un autre rôle n'est dans la page).
+{% endcomment %}
+{% block titre %}{% translate "Guide utilisateur" %} - FENAMO-RDC{% endblock %}
+{% block contenu %}
+<nav class="fil" aria-label="{% translate "Fil d’Ariane" %}"><a href="{% url 'tableau-bord' %}">{% translate "Accueil" %}</a><span aria-hidden="true">/</span><span>{% translate "Aide" %}</span><span aria-hidden="true">/</span><span aria-current="page">{% translate "Guide utilisateur" %}</span></nav>
+
+<div class="page-tete" id="guide-haut" tabindex="-1">
+  <div class="page-tete-texte">
+    <h1 class="page-titre">{% translate "Guide utilisateur" %}</h1>
+    <div class="guide-qui">
+      {% if role_code %}{% include "components/_badge_role.html" with code=role_code libelle=role_libelle %}{% elif role_libelle %}<span class="role"><span class="role-libelle">{{ role_libelle }}</span></span>{% endif %}
+      {% if perimetre %}<p class="page-contexte">{% icone "map-pin" %}<span>{{ perimetre }}</span></p>{% endif %}
+    </div>
+    <p class="meta guide-maj">{% blocktranslate count n=sommaire|length %}{{ n }} section pour votre rôle{% plural %}{{ n }} sections pour votre rôle{% endblocktranslate %}</p>
+  </div>
+  <div class="page-actions"><button type="button" class="bouton bouton--bloc-mobile" data-guide-imprimer>{% icone "printer" %}{% translate "Imprimer le guide" %}</button></div>
+</div>
+<p class="guide-imprime">{% translate "Guide utilisateur de l’application FENAMO-RDC" %} &middot; {{ role_libelle }} &middot; {{ perimetre }} &middot; app.fenamordc.cd</p>
+
+<div class="guide-tete">
+  <section aria-labelledby="t-peut">
+    <h2 id="t-peut">{% translate "Ce que vous pouvez faire" %}</h2>
+    <ul class="guide-taches">
+      {% for s in sommaire %}<li><a href="#{{ s.id }}">{% icone s.icone %}<span>{{ s.titre }}</span></a></li>{% endfor %}
+    </ul>
+  </section>
+  {% if votre_role %}
+  <section aria-labelledby="t-role" class="guide-role">
+    <h2 id="t-role">{{ votre_role.titre }}</h2>
+    <div class="pile-serree">{{ votre_role.html }}</div>
+  </section>
+  {% endif %}
+</div>
+
+<div class="guide" data-guide
+     data-txt-un="{% translate '1 section parle de « {q} ».' %}"
+     data-txt-plusieurs="{% translate '{n} sections parlent de « {q} ».' %}"
+     data-txt-aucun="{% translate 'Aucune section ne parle de « {q} ».' %}">
+  <div class="guide-outils">
+    <div class="guide-outils-ligne">
+      <form class="recherche guide-recherche" role="search" hx-boost="false">
+        {% icone "search" %}
+        <label class="lecteur" for="guide-q">{% translate "Chercher dans le guide" %}</label>
+        <input id="guide-q" type="search" name="q" placeholder="{% translate 'Chercher' %}" autocomplete="off" enterkeyhint="search" data-guide-recherche>
+      </form>
+      <button type="button" class="bouton guide-sommaire-bouton" aria-expanded="false" aria-controls="guide-sommaire" data-guide-sommaire-bouton>{% translate "Sommaire" %}{% icone "chevron-down" %}</button>
+    </div>
+    <p class="guide-resultat" aria-live="polite" data-guide-resultat></p>
+    <nav class="guide-sommaire" id="guide-sommaire" aria-label="{% translate 'Sommaire du guide' %}" data-guide-sommaire>
+      <p class="guide-sommaire-titre">{% translate "Sommaire" %}</p>
+      <ol>
+        {% for s in sommaire %}<li><a href="#{{ s.id }}">{% icone s.icone %}<span>{{ s.titre }}</span></a></li>{% endfor %}
+      </ol>
+    </nav>
+  </div>
+
+  <div class="guide-texte">
+    <div class="vide guide-aucun" hidden data-guide-aucun>
+      <div class="vide-icone">{% icone "search" %}</div>
+      <h2>{% translate "Rien sur" %}&nbsp;«&nbsp;<span data-guide-aucun-terme></span>&nbsp;»&nbsp;{% translate "dans votre guide" %}</h2>
+      <p>{% translate "Essayez un mot plus court ou un autre mot : carte, valider, mot de passe." %}</p>
+      <button type="button" class="bouton" data-guide-effacer>{% translate "Effacer la recherche" %}</button>
+    </div>
+    {% for s in sections %}
+    <section class="guide-section" id="{{ s.id }}" aria-labelledby="t-{{ s.id }}" data-mots="{{ s.mots_cles }}">
+      <h2 id="t-{{ s.id }}" tabindex="-1">{% icone s.icone %}<span>{{ s.titre }}</span></h2>
+      <p class="guide-chapeau">{{ s.resume }}</p>
+      {{ s.html }}
+      <p class="guide-haut"><a href="#guide-haut">{% translate "Retour en haut du guide" %}</a></p>
+    </section>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

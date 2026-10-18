@@ -87,9 +87,9 @@ Un lien vers une section que le rôle ne voit pas est rendu comme du texte simpl
   dont il change le mot de passe sur la copie seulement (mots de passe gardés en mémoire), masque tout identifiant de connexion
   (`demo.…`, `…@fenamordc.hub`) et pilote son propre Chrome sans tête, qu'il arrête par son PID. Il s'arrête en erreur si une
   zone numérotée a disparu de l'écran : corriger alors le sélecteur dans `CAPTURES` et la légende dans le `.md`.
-- **Servir** : les images ne sont pas recopiées. `settings` ajoute `('guide/img', BASE_DIR / 'docs' / 'guide' / 'img')` à
-  `STATICFILES_DIRS` ; l'application les sert sous `{% static 'guide/img/<fichier>' %}` (WhiteNoise en production, après
-  `collectstatic`).
+- **Servir** : les images (WebP et `captures.json`) vivent physiquement dans `static/guide/img/` ; `generer_captures.py` y écrit
+  directement. Elles sont servies sous `{% static 'guide/img/<fichier>' %}` (runserver, y compris sous Windows ; WhiteNoise après
+  `collectstatic`). Aucune entrée `STATICFILES_DIRS` supplémentaire.
 - Après une nouvelle capture, regénérer la maquette : `python docs/design/maquettes/generer_maquette_guide.py`.
 
 ## Rendu côté serveur (recommandation)

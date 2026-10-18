@@ -1,7 +1,7 @@
 """Génère docs/design/maquettes/guide-utilisateur.html à partir de web_app/docs/guide/*.md (prototype du rendu serveur).
 
 Usage, depuis web_app/ : python docs/design/maquettes/generer_maquette_guide.py
-Relancer après chaque modification d'un fichier du guide ou de docs/guide/img/captures.json. Ne pas intégrer : le rendu réel est
+Relancer après chaque modification d'un fichier du guide ou de static/guide/img/captures.json. Ne pas intégrer : le rendu réel est
 fait par le service coptapp/services/guide.py (systeme-de-design.md, § 8.10), avec un convertisseur Markdown sûr.
 
 Sous-ensemble Markdown du guide (voir docs/guide/LISEZMOI.md) : ###, ####, paragraphes, listes - et 1., **gras**, [texte](#ancre),
@@ -20,8 +20,8 @@ SORTIE = RACINE / 'docs' / 'design' / 'maquettes' / 'guide-utilisateur.html'
 SPRITE = '../../../static/img/icons.svg'
 TOUS = 'SU PR VN VP VA AT VI ED'.split()
 import json
-MANIFESTE = json.loads((SOURCES / 'img' / 'captures.json').read_text(encoding='utf-8'))['captures']
-IMG = '../../guide/img/'  # depuis docs/design/maquettes ; dans l'application : {% static 'guide/img/…' %}
+MANIFESTE = json.loads((SOURCES.parents[1] / 'static' / 'guide' / 'img' / 'captures.json').read_text(encoding='utf-8'))['captures']
+IMG = '../../../static/guide/img/'  # depuis docs/design/maquettes ; dans l'application : {% static 'guide/img/…' %}
 
 
 def ic(nom, classe='ic'):
