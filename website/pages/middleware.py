@@ -39,3 +39,19 @@ class LangueInactiveMiddleware:
                     cible += "?" + request.META["QUERY_STRING"]
                 return HttpResponseRedirect(cible)
         return self.get_response(request)
+
+
+class PermissionsPolicyMiddleware:
+    """En-tête Permissions-Policy : caméra permise à la page elle-même sur les pages de vérification (S-13), interdite ailleurs."""
+
+    PAGES_VERIFICATION = {"verifier", "verifier-qr"}
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        reponse = self.get_response(request)
+        correspondance = getattr(request, "resolver_match", None)
+        camera = "(self)" if correspondance and correspondance.url_name in self.PAGES_VERIFICATION else "()"
+        reponse["Permissions-Policy"] = f"camera={camera}, microphone=(), geolocation=()"
+        return reponse

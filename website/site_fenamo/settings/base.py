@@ -28,6 +28,7 @@ MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "pages.middleware.SuiviApiMiddleware",
+    "pages.middleware.PermissionsPolicyMiddleware",
     "pages.middleware.LangueInactiveMiddleware",
     "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -87,6 +88,8 @@ PURGE_SECRET = env("PURGE_SECRET", default="")
 PURGE_TOLERANCE = 300  # secondes d'écart admis entre l'horodatage signé et l'heure du site
 PURGE_LIMITE_PAR_MINUTE = 10
 GOOGLE_MAPS_KEY = env("GOOGLE_MAPS_KEY", default="")
+# S-13 : hôtes dont le lien d'un QR scanné est accepté (même valeur que l'hôte de SITE_PUBLIC_URL de l'application web)
+QR_HOTES_ACCEPTES = [h.strip().lower() for h in env.list("QR_HOTES_ACCEPTES", default=["fenamordc.cd"]) if h.strip()]
 
 # Durées de cache par point d'accès, en secondes (§ 6.1)
 CACHE_TTL = {

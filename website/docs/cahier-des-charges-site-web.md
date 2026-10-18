@@ -131,6 +131,7 @@ Le site n'a pas de comptes utilisateurs : toutes ses fonctions sont ouvertes au 
 | S-10 | Télécharger l'application et les documents | APK et PDF servis avec version, taille et date ; compteur de téléchargements |
 | S-11 | Changer de langue | Sélecteur visible si au moins deux langues sont actives (F-64) ; choix mémorisé |
 | S-12 | Fonctionner en mode dégradé | Si l'API ne répond pas, les pages s'affichent avec le dernier contenu en cache ; les formulaires et la vérification affichent « service momentanément indisponible » ; si l'application est verrouillée (F-07), le site reste en ligne mais ces fonctions sont suspendues |
+| S-13 | Scanner un QR code depuis la page de vérification | Bouton « Scanner un QR code » sur `/verifier/` : caméra du téléphone ou choix d'une photo (capture d'écran WhatsApp comprise) ; le QR est décodé dans le navigateur (bibliothèque jsQR, § 9) : l'image n'est ni envoyée au site ni conservée ; seul le lien lu est utilisé, et seulement s'il pointe vers un hôte accepté (`QR_HOTES_ACCEPTES`, par défaut `fenamordc.cd`) au chemin `/v/<jeton>/` ; tout autre QR (site étranger, texte) est refusé avec un message clair, sans ouvrir le lien ; sans caméra ou permission refusée, repli sur le choix d'une photo ; le résultat est celui de S-03 (§ 10.2, limite, captcha, mode dégradé) |
 
 ## 6. Utilisation de l'API
 
@@ -226,6 +227,7 @@ La plupart des visiteurs arrivent depuis un téléphone d'entrée de gamme, souv
 | Navigateurs | Chrome Android, Opera Mini en mode normal, Firefox, Edge, Safari ; deux dernières versions majeures |
 | Langues et formats | Français par défaut (§ 7) ; téléphones au format +243 ; montants en francs congolais ; dates JJ/MM/AAAA |
 | Polices et icônes | Servies en local ; aucune dépendance à un CDN |
+| Scan de QR (S-13) | Bibliothèque jsQR (≈ 130 Ko, `static/vendor/jsqr.min.js`) chargée seulement quand le visiteur touche « Scanner » : hors du budget de 150 Ko de la page de vérification, qui reste mesuré sans elle ; servie en local, jamais depuis un CDN ; version, licence et empreinte dans `docs/vendor-jsqr.md` |
 
 ## 10. Sécurité et données personnelles
 
@@ -234,6 +236,7 @@ Le site ne détient aucune donnée personnelle et n'affiche que ce qui sert à i
 ### 10.1 Protection du site
 
 - HTTPS obligatoire, en-têtes de sécurité (HSTS, `X-Frame-Options`, `Referrer-Policy`, politique de contenu compatible avec HTMX et Alpine.js).
+- `Permissions-Policy` : `camera=(self)` sur les pages de vérification (`/verifier/`, `/v/<jeton>/`, S-13), `camera=()` sur toutes les autres pages ; microphone et géolocalisation toujours interdits.
 - `DEBUG=False` en production ; clé secrète, clé du site et clé Google Maps uniquement dans le `.env`.
 - Formulaires : protection CSRF, champ piège invisible contre les robots, limite d'envois par adresse IP, captcha après abus.
 - Pièces jointes de l'adhésion : PDF, JPG ou PNG, taille maximale à fixer, type réel vérifié ; transmises à l'API puis effacées du serveur du site.
@@ -253,7 +256,7 @@ Le site ne détient aucune donnée personnelle et n'affiche que ce qui sert à i
 
 ### 10.3 Confidentialité
 
-La page `/confidentialite/` explique quelles données les formulaires collectent, à quoi elles servent, qui les traite (la FENAMO-RDC via l'application web), combien de temps elles sont conservées et comment demander leur suppression. Elle précise aussi ce que montre la vérification publique. Le texte est validé par la FENAMO avant la mise en ligne.
+La page `/confidentialite/` explique quelles données les formulaires collectent, à quoi elles servent, qui les traite (la FENAMO-RDC via l'application web), combien de temps elles sont conservées et comment demander leur suppression. Elle précise aussi ce que montre la vérification publique, et que le scan d'un QR code (S-13) utilise la caméra ou une photo choisie sur l'appareil, sans que l'image soit envoyée ni conservée. Le texte est validé par la FENAMO avant la mise en ligne.
 
 ## 11. Qualité, livraison et recette
 
@@ -273,6 +276,7 @@ Le site se livre en quatre lots ; il dépend de l'API de l'application web, et s
 - **Automatisés** : chaque page répond avec une API simulée ; respect du § 10.2 (aucun champ interdit dans le résultat d'une vérification) ; formulaires (validation, anti-spam) ; repli sur le français.
 - **Performance** : poids des pages (§ 9) mesuré avec les outils du navigateur en mode « 3G lente ».
 - **Manuels** : téléphone Android d'entrée de gamme ; scan de QR codes réels imprimés.
+- **Recette S-13** : (1) scan à la caméra de cartes de membre et d'engins réellement imprimés, en plein soleil et en intérieur ; (2) scan d'une capture d'écran WhatsApp contenant un QR (choix d'une photo) ; (3) QR étranger (autre site, texte, lien `fenamordc.cd` hors `/v/`) refusé avec un message clair, sans ouvrir le lien ; (4) permission caméra refusée et appareil sans caméra : repli sur la photo ; (5) vérification dans l'onglet Réseau que l'image n'est jamais envoyée et que jsQR ne se charge qu'au clic.
 
 ### 11.3 Recette et documentation
 

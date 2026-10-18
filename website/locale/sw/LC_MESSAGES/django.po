@@ -3146,3 +3146,7 @@ msgstr ""
 #: site_fenamo/settings/base.py:111
 msgid "Kikongo"
 msgstr ""
+
+#: templates/pages/confidentialite.html
+msgid "Si vous scannez un QR code depuis la page de vérification, le décodage se fait dans votre navigateur : l'image de la caméra ou de la photo choisie n'est ni envoyée au site ni conservée, seul le lien lu sert à ouvrir la vérification."
+msgstr ""
