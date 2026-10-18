@@ -60,3 +60,15 @@ def site_public_url_en_production(app_configs, **kwargs):
     return [Error("SITE_PUBLIC_URL invalide : " + " ; ".join(problemes) + ". Cette adresse est imprimée dans les QR des cartes de membre.",
                   hint="Définir dans .env une adresse du type SITE_PUBLIC_URL=https://fenamordc.cd (https, sans chemin ni espace).",
                   id='fenamo.E003')]
+
+
+@register(Tags.compatibility)
+def dependances_du_guide(app_configs, **kwargs):
+    """ERREUR au démarrage si le convertisseur du guide utilisateur (markdown-it-py, mdit-py-plugins) n'est pas installé."""
+    try:
+        import markdown_it  # noqa: F401
+        from mdit_py_plugins.container import container_plugin  # noqa: F401
+    except ImportError as exc:
+        return [Error(f"Le convertisseur du guide utilisateur est introuvable : {exc}.",
+                      hint="pip install -r requirements.txt (markdown-it-py, mdit-py-plugins).", id='fenamo.E004')]
+    return []

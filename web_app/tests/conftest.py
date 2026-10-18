@@ -19,3 +19,20 @@ def forcer_etat(membre, etat, precedent=''):
 def forcer():
     """Fixture : ``forcer(membre, 'valide_antenne')``."""
     return forcer_etat
+
+
+GABARIT_GUIDE_SECOURS = ('{% for s in sections %}<section id="{{ s.id }}"><h2>{{ s.titre }}</h2>{{ s.html }}</section>{% endfor %}'
+                         '<p data-role="{{ role_code }}">{{ role_libelle }} {{ perimetre }}</p>')
+
+
+@pytest.fixture(autouse=True)
+def gabarit_guide_de_secours(settings):
+    """Tant que templates/guide/guide.html n'est pas livré (frontend-htmx), un gabarit minimal en mémoire sert la vue du guide.
+    Le vrai gabarit, quand il existe, passe toujours en premier (chargeurs fichiers avant le chargeur mémoire)."""
+    import copy
+    moteurs = copy.deepcopy(settings.TEMPLATES)
+    moteurs[0]['APP_DIRS'] = False
+    moteurs[0]['OPTIONS']['loaders'] = [
+        'django.template.loaders.filesystem.Loader', 'django.template.loaders.app_directories.Loader',
+        ('django.template.loaders.locmem.Loader', {'guide/guide.html': GABARIT_GUIDE_SECOURS})]
+    settings.TEMPLATES = moteurs

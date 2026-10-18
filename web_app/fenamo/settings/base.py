@@ -168,6 +168,9 @@ STATIC_URL = 'static/'
 # hors du dossier de l'application pour qu'un déploiement ne les écrase pas.
 STATIC_ROOT = Path(env('STATIC_ROOT', default='') or BASE_DIR / 'staticfiles')
 STATICFILES_DIRS = [d for d in (BASE_DIR / 'static',) if d.is_dir()]
+# Guide utilisateur : sources Markdown et captures dans docs/guide/ ; les images sont servies sous /static/guide/img/ (WhiteNoise).
+GUIDE_DIR = BASE_DIR / 'docs' / 'guide'
+STATICFILES_DIRS.append(('guide/img', GUIDE_DIR / 'img'))
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = Path(env('MEDIA_ROOT', default='') or BASE_DIR / 'media')

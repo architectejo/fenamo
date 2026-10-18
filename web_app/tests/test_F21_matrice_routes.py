@@ -54,6 +54,9 @@ ENGIN = {k: 'x' for k in ('plaque', 'chassie', 'moteur', 'marque', 'couleur')}
 VISIBLES = dict(nu=404, p4=404, ed=404)
 ROUTES = [
     # (route, méthode, arguments, données, attendus)
+    # guide utilisateur (GET seulement) : tout compte connecté, y compris sans privilège et éditeur
+    ('guide-utilisateur', 'get', {}, None, S(200)),
+    ('guide-utilisateur', 'post', {}, {}, S(405)),
     ('membre-view', 'get', M, None, S(200, **VISIBLES)),
     ('validate', 'post', M, None, S(302, nu=404, p4=404, ed=404, p1=403)),
     ('structure-attribution', 'post', lambda a: {'idM': a['membre'].id, 'id': a['association'].id}, None,

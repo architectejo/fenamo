@@ -7,6 +7,9 @@ django-crispy-forms==2.7
 django-environ==0.14.0
 django-htmx==1.29.0
 mysqlclient==2.2.4
+markdown-it-py==4.2.0
+mdit-py-plugins==0.6.1
+mdurl==0.1.2
 pillow==12.3.0
 pypdf==6.19.0
 segno==1.6.6

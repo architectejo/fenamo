@@ -180,3 +180,21 @@ stockées brutes avec leur EXIF et leurs coordonnées GPS. Toutes les métadonn�
 - **Fichiers existants** : commande `compresser_fichiers_existants` (simulation par défaut, `--appliquer --sauvegarde-faite`, `--limite`, `--modele`,
   `--champ`, rejouable, limitée à `MEDIA_ROOT` et `PRIVATE_MEDIA_ROOT`). Procédure : `docs/exploitation-pieces-privees-et-mobile.md` § 4.
 - **Limite connue** : le profil de couleur ICC est retiré avec les autres métadonnées (couleurs légèrement différentes pour une photo en gamut étendu).
+
+## 2026-10-18 : convertisseur Markdown du guide utilisateur (instructions.md l. 24, design § 8.10)
+
+**Décision de l'utilisateur** : le guide (`docs/guide/`) est converti côté serveur par **markdown-it-py** avec `html=False` et **mdit-py-plugins**
+(plugin `container` pour les blocs `:::`). Dépendances Python pures épinglées dans `requirements.txt` : `markdown-it-py==4.2.0`,
+`mdit-py-plugins==0.6.1` et `mdurl==0.1.2` (dépendance de markdown-it-py). Import vérifié au démarrage par le contrôle `fenamo.E004`
+(`compte/checks.py`, `manage.py check`) et par un test. **Aucun HTML brut du Markdown n'est rendu** (il est échappé) ; liens limités aux
+ancres des sections visibles, images limitées à `img/*.webp` ; le HTML d'une section n'est marqué sûr qu'après la conversion.
+
+**Règles posées pour le service `coptapp/services/guide.py`** (à relire)
+- Rôle du guide = rôle de la nomination active, ou SU. Un **compte sans nomination** (droits hérités ou propre fiche) a le rôle vide : il reçoit
+  seulement les sections `roles: tous` et aucun bloc `:::: pour X` (le rôle hérité n'est pas deviné). Pas de 403 : la page reste utile.
+- Les blocs `:::: pour X` des autres rôles sont retirés du **texte avant la conversion** ; les sections non permises sont absentes.
+- Cache : sources lues une fois, conversion mémorisée par rôle ; en DEBUG une modification d'un fichier du guide invalide le cache.
+- Une source incorrecte (rôle, capture ou figure inconnus, légendes différentes des pastilles, titre `#`/`##`, bloc non fermé) lève `GuideErreur`.
+- Page `/aide/guide/` (nom `guide-utilisateur`) : GET, connexion seule (tous les rôles, ED compris), `Cache-Control: private, max-age=60`.
+- Réglages : `GUIDE_DIR` et `STATICFILES_DIRS += [('guide/img', GUIDE_DIR / 'img')]`. Limite connue : sous **Windows**, `runserver` ne trouve pas
+  ces images (Django compare le préfixe d'un `STATICFILES_DIRS` avec `os.sep`) ; Linux, `collectstatic` et WhiteNoise ne sont pas touchés.

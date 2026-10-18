@@ -12,6 +12,7 @@ from coptapp.views import *
 from coptapp.views.mobile import definir_mot_de_passe_mobile
 from coptapp.views.fichiers import fichier_par_nom, fichier_prive
 from coptapp.views import cartes, communiques, demandes_adhesion, tarifs as vues_tarifs
+from coptapp.views.guide import guide as vue_guide
 from coptapp.views.tableau_bord import circuit_graphique, circuit_serie, tableau_bord
 from virtrine.views_donnees_reelles import donnees_reelles, donnees_reelles_etat
 from virtrine.views_paiement_en_ligne import paiement_en_ligne, paiement_en_ligne_changer
@@ -21,6 +22,9 @@ urlpatterns = [
     path('', tableau_bord, name="tableau-bord"),  # § 7.3 : « / » est le tableau de bord
     path('tableau-de-bord/circuit/graphique/', circuit_graphique, name="circuit-graphique"),  # GET : fragment (modale) du graphique du circuit
     path('tableau-de-bord/circuit/serie/', circuit_serie, name="circuit-serie"),  # GET : JSON ?periode=30j|90j|12m|tout
+
+    # Aide : guide utilisateur filtré par rôle (GET seulement, tout compte connecté)
+    path('aide/guide/', vue_guide, name="guide-utilisateur"),
 
     # Associations membres
     path('associations/', structures_liste, name="str-list"),
