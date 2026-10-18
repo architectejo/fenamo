@@ -1,4 +1,4 @@
-# Graphique du circuit de validation (série temporelle)
+# Graphique du circuit de validation (série temporelle), fonction F-53
 
 Service : `coptapp/services/serie_circuit.py` (`serie(user, periode)`). Routes : `circuit-graphique` (fragment) et `circuit-serie` (JSON).
 
@@ -10,7 +10,9 @@ booléens et la reprise de données : il n'est pas fiable pour rejouer l'histoir
 posée à la création) et une date de dernière modification (`mise_a_jour`, un jour près), rien de plus.
 
 `HistoriqueEtatMembre` (membre, etat, depuis, jusqu_a) est donc alimenté par `Membre.save` et `MembreQuerySet.update`
-(`coptapp/services/historique_etat.py`), qui couvrent `transitions.py`. Au plus un intervalle ouvert par membre.
+(`coptapp/services/historique_etat.py`), qui couvrent `transitions.py`. Au plus un intervalle ouvert par membre : contrainte d'unicité conditionnelle `histetat_un_seul_ouvert_par_membre`
+(migration 0072, réversible ; MySQL ne gère pas les contraintes conditionnelles, il s'appuie sur le verrou) et `select_for_update` sur les
+intervalles ouverts. Le changement d'état et son historique sont dans une même `transaction.atomic()` : si l'historique échoue, l'état est annulé.
 
 ## Approximation avant le déploiement (migration 0071)
 

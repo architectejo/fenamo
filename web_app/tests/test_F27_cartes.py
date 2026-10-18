@@ -74,6 +74,18 @@ def test_F27_droits_par_role(client, monde, role, attendu):
     assert _apercu(client, [monde['membre'].identifiant_mbr]).status_code == attendu
 
 
+@pytest.mark.parametrize('role', ['VP', 'VA', 'AT', 'VI', 'ED'])
+def test_F27_refus_de_role_page_d_erreur_avec_entetes_prives(client, monde, role):
+    """Le 403 est rendu par la vue (page de cartes), avec no-store, private et noindex, et ne dit rien des identifiants."""
+    client.force_login(monde['comptes'][role])
+    reponse = _apercu(client, [monde['membre'].identifiant_mbr])
+    assert reponse.status_code == 403
+    assert 'no-store' in reponse['Cache-Control'] and 'private' in reponse['Cache-Control']
+    assert reponse['X-Robots-Tag'] == 'noindex, nofollow'
+    contenu = reponse.content.decode()
+    assert 'Accès refusé' in contenu and monde['membre'].identifiant_mbr not in contenu
+
+
 def test_F27_su_autorise_anonyme_redirige_herites_refuses(client, monde):
     cible = [monde['membre'].identifiant_mbr]
     client.force_login(monde['compte'])
@@ -166,10 +178,10 @@ def test_F27_forme_du_dict(monde):
     j = monde
     membre = j['membre']
     carte = _carte_de(j, qualite='MOTARD ET PROPRIETAIRE', genre='HOMME', fonction='Membre du comité')
-    assert set(carte) == {'numero', 'nom', 'qualite', 'fonction', 'antenne', 'asbl', 'asbl_nom', 'province', 'logo_association', 'photo', 'qr_svg'}
+    assert set(carte) == {'numero', 'nom', 'qualite', 'fonction', 'antenne', 'asbl', 'province', 'logo_association', 'photo', 'qr_svg'}
     assert carte['nom'] == 'Membre Fictif' and carte['numero'] == membre.identifiant_mbr
     assert carte['qualite'] == 'Conducteur et propriétaire' and carte['fonction'] == 'Membre du comité'
-    assert carte['asbl'] == 'AF' and carte['asbl_nom'] == 'Association fictive'
+    assert carte['asbl'] == 'AF'
     assert carte['antenne'] == 'Antenne A' and carte['province'] == 'Province fictive'
     assert carte['photo'] is None and carte['logo_association'] is None
 
@@ -225,7 +237,7 @@ def test_F27_asbl_est_le_sigle_meme_si_le_nom_est_court(monde):
     AssociationMembre.objects.filter(pk=j['association'].pk).update(
         nom='Association des motocyclistes de Kampemba et environs asbl', sigle='AMKE')
     carte = _carte_de(j)
-    assert carte['asbl'] == 'AMKE' and carte['asbl_nom'].startswith('Association des motocyclistes')
+    assert carte['asbl'] == 'AMKE'
 
 
 @pytest.mark.parametrize('nom, attendu', [
@@ -239,12 +251,12 @@ def test_F27_asbl_sans_sigle_nom_abrege_a_un_mot_entier(monde, nom, attendu):
     for sigle in ('', None):
         AssociationMembre.objects.filter(pk=j['association'].pk).update(nom=nom, sigle=sigle)
         carte = _carte_de(j)
-        assert carte['asbl'] == attendu and len(carte['asbl']) <= 22 and carte['asbl_nom'] == nom
+        assert carte['asbl'] == attendu and len(carte['asbl']) <= 22
 
 
 def test_F27_sans_association_asbl_vide(monde):
     carte = _carte_de(monde, structure=None)
-    assert carte['asbl'] == '' and carte['asbl_nom'] == '' and carte['logo_association'] is None
+    assert carte['asbl'] == '' and carte['logo_association'] is None
 
 
 # ---------------------------------------------------------------- photo et logo privés

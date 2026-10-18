@@ -279,7 +279,7 @@ La refonte reprend toutes les fonctionnalités existantes et les complète sur c
 | F-24 | Changer un membre d'association membre, d'antenne ou de parking | Validateurs dans leur périmètre | Historique conservé |
 | F-25 | Supprimer un membre | Demande : AT ou validateur ; exécution : VN, PR, SU | Suppression logique (le membre est masqué, pas effacé) ; motif obligatoire |
 | F-26 | Gérer la famille d'un membre | AT (et au-dessus) | Facultative : saisie si les données sont disponibles ; même circuit de validation que le membre |
-| F-27 | Délivrer la carte de membre et le gilet numéroté | VN, PR, SU | Membre actif, identification de l'année valide et cotisation annuelle payée (art. 11) ; carte PDF imprimable avec photo, identifiant, année de validité et QR code de vérification ; numéro de gilet unique |
+| F-27 | Délivrer la carte de membre et le gilet numéroté | VN, PR, SU | Membre actif, identification de l'année valide et cotisation annuelle payée (art. 11) ; carte imprimable A4, 8 cartes par page, avec photo, logo FENAMO-RDC, logo de l'association membre, N°, Nom, Qualité (Conducteur(trice), Propriétaire, Conducteur(trice) et propriétaire), Fonction, Antenne, Asbl (sigle), Province et QR de vérification ; verso au logo FENAMO-RDC ; année de validité reportée à F-29 / F-80 ; numéro de gilet unique |
 | F-28 | Lister, filtrer et exporter les membres | Tous sauf ED, selon périmètre | Filtres par coordination, antenne, parking, association membre, état, qualité ; pagination ; export CSV / Excel journalisé ; les visiteurs voient les listes nominatives |
 | F-29 | Renouveler l'identification annuelle | AT (et au-dessus) | Charte art. 7.2 : identification chaque année ; à l'échéance le membre passe « à renouveler » sans perdre sa validation ; liste des identifications expirées par périmètre |
 
@@ -311,6 +311,7 @@ La refonte reprend toutes les fonctionnalités existantes et les complète sur c
 | F-50 | Recherche globale | Selon périmètre | Par nom, identifiant MBR, téléphone, numéro d'engin, plaque ou numéro de gilet ; résultats pendant la frappe |
 | F-51 | Statistiques et effectifs | Tous sauf ED, selon périmètre | Membres et engins par mois, par coordination, antenne, parking, association membre et type d'engin ; calculées par agrégation en base |
 | F-52 | Rapport hebdomadaire des coordinations | VP (et au-dessus) | Charte art. 56 : rapport chaque lundi vers l'exécutif national ; généré automatiquement (nouveaux membres et engins, validations, renvois, identifications expirées) ; export PDF / Excel |
+| F-53 | Graphique d'évolution des membres par étape du circuit | Tous sauf ED, selon périmètre | Courbes temps × nombre de membres pour chaque étape du circuit du § 4.4 (saisi, validé antenne, validé province, actif, renvoyé) ; périodes 30 j, 90 j, 12 mois, tout ; périmètre du tableau de bord ; alimenté par l'historique des états des membres (un seul intervalle ouvert par membre, écriture atomique avec le changement d'état), approximatif avant le déploiement ; décision de l'utilisateur 2026-10 |
 
 ### 5.7 Contenu du site
 

@@ -283,15 +283,20 @@ class MembreQuerySet(models.QuerySet):
                 champs.setdefault('etat_precedent', '')
             precedent = champs.get('etat_precedent', '')
             champs = {**{k: v for k, v in miroirs_de(champs['etat'], precedent).items() if k not in champs}, **champs}
-            pks = list(self.values_list('pk', flat=True))  # historique des états (graphique du circuit) : mêmes lignes que l'update
-            total = super().update(**champs)
-            if pks:
-                from coptapp.services.historique_etat import enregistrer_etat
-                enregistrer_etat(pks, champs['etat'])
+            with transaction.atomic(using=self.db):  # l'état et son historique réussissent ou échouent ensemble
+                pks = list(self.values_list('pk', flat=True))  # historique des états (graphique du circuit) : mêmes lignes que l'update
+                total = super().update(**champs)
+                if pks:
+                    from coptapp.services.historique_etat import enregistrer_etat
+                    enregistrer_etat(pks, champs['etat'], using=self.db)
             return total
         if not heritage:
             return super().update(**champs)
         logger.warning("Membre.objects.update(%s) : écriture héritée des booléens traduite en état (règle transitoire).", ', '.join(heritage))
+        with transaction.atomic(using=self.db):
+            return self._update_heritage(champs)
+
+    def _update_heritage(self, champs):
         total = 0
         lignes = list(self.values('pk', 'etat', 'etat_precedent', *CHAMPS_MIROIRS))
         groupes = {}
@@ -313,7 +318,7 @@ class MembreQuerySet(models.QuerySet):
             total += models.QuerySet(model=self.model, using=self.db).filter(pk__in=pks).update(
                 etat=etat, etat_precedent=precedent, **miroirs_de(etat, precedent), **autres)
             from coptapp.services.historique_etat import enregistrer_etat
-            enregistrer_etat(pks, etat)
+            enregistrer_etat(pks, etat, using=self.db)
         return total
 
 
@@ -430,7 +435,7 @@ class Membre(models.Model):
             super().save(*args, **kwargs)
             if etat_ecrit:  # historique des états (graphique du circuit), dans la même transaction que le changement
                 from coptapp.services.historique_etat import enregistrer_etat
-                enregistrer_etat([self.pk], self.etat)
+                enregistrer_etat([self.pk], self.etat, using=self._state.db)
             if creation and not self.identifiant_mbr:
                 self.identifiant_mbr = f'MBR{self.pk:07d}'  # séquence : la clé primaire est unique et attribuée par la base, sans verrou
                 models.QuerySet(model=Membre, using=self._state.db).filter(pk=self.pk).update(identifiant_mbr=self.identifiant_mbr)
@@ -464,6 +469,9 @@ class HistoriqueEtatMembre(models.Model):
         indexes = [
             models.Index(fields=['membre', 'jusqu_a'], name='histetat_membre_ouvert_idx'),
             models.Index(fields=['depuis', 'jusqu_a'], name='histetat_periode_idx'),
+        ]
+        constraints = [  # un seul intervalle ouvert par membre (ignorée par MySQL, qui ne gère pas les contraintes conditionnelles : verrou applicatif)
+            models.UniqueConstraint(fields=['membre'], condition=models.Q(jusqu_a__isnull=True), name='histetat_un_seul_ouvert_par_membre'),
         ]
 
     def __str__(self):

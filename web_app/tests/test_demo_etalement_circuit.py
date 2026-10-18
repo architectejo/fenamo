@@ -27,7 +27,7 @@ def _lancer(*args):
 
 
 @pytest.mark.django_db
-def test_F21_demo_historique_coherent_un_intervalle_ouvert_etat_final_egal_etat():
+def test_F53_demo_historique_coherent_un_intervalle_ouvert_etat_final_egal_etat():
     _lancer(*PETIT)
     maintenant = timezone.now()
     for membre in Membre.objects.filter(idf__startswith='DEMO'):
@@ -40,7 +40,7 @@ def test_F21_demo_historique_coherent_un_intervalle_ouvert_etat_final_egal_etat(
 
 
 @pytest.mark.django_db
-def test_F21_demo_serie_montre_plusieurs_etapes_a_des_dates_differentes():
+def test_F53_demo_serie_montre_plusieurs_etapes_a_des_dates_differentes():
     _lancer(*PETIT)
     su = Compte.objects.create_superuser('su-demo-test', 's@example.invalid', 'x')
     r = serie(su, 'tout')
@@ -54,14 +54,14 @@ def test_F21_demo_serie_montre_plusieurs_etapes_a_des_dates_differentes():
 
 
 @pytest.mark.django_db
-def test_F21_demo_sans_etalement_garde_une_seule_ligne_recente_par_membre():
+def test_F53_demo_sans_etalement_garde_une_seule_ligne_recente_par_membre():
     _lancer('--sans-etalement', *PETIT)
     for membre in Membre.objects.filter(idf__startswith='DEMO'):
         assert membre.historique_etats.count() == 1 and membre.historique_etats.get().etat == membre.etat
 
 
 @pytest.mark.django_db
-def test_F21_demo_reinitialiser_purge_l_historique_et_garde_celui_des_autres():
+def test_F53_demo_reinitialiser_purge_l_historique_et_garde_celui_des_autres():
     reel = Membre.objects.create(nom='Fiche non démo', idf='MBR0000001')
     _lancer(*PETIT)
     assert HistoriqueEtatMembre.objects.filter(membre__idf__startswith='DEMO').exists()

@@ -174,7 +174,7 @@ Chaque gabarit de `templates/components/` documente ses paramètres en tête de 
 | `_circuit.html` | `.circuit` | 4 étapes : `fait`, `courant`, `renvoi`, à venir. |
 | `_plaque.html` | `.plaque`, `.plaque--grande` | Numéro + code de coordination (format fixé par F-31). |
 | `_carte_membre.html` | `.carte-membre` | Aperçu écran sur la fiche. Seulement si la carte est délivrable ; sinon alerte info qui dit ce qui manque. `qr_svg` marqué sûr côté Python. À remplacer à terme par `_carte_imprimable.html` (même carte, taille réelle : 323 px à l'écran). |
-| `_carte_imprimable.html` | `.carte-imp`, `--verso` | Carte ID-1 imprimable (F-27), § 8.8. Recto : logos FENAMO-RDC et association membre, photo, nom, MBR, qualité, coordination, antenne, QR, devise, validité. Variantes : sans logo d'association (nom seul), sans association (bloc absent), sans photo (cadre « Photo »), validité vide. `verso=True` : le logo FENAMO-RDC seul, centré (`.carte-imp-verso-logo`). |
+| `_carte_imprimable.html` | `.carte-imp`, `--verso` | Carte ID-1 imprimable (F-27), § 8.8. Recto : logos FENAMO-RDC et association membre, photo, N°, Nom, Qualité, Fonction, Antenne, Asbl (sigle), Province, QR (la devise du pied est fixe, hors dict ; pas de validité). Variantes : sans logo d'association (le N° glisse à droite), sans association (ligne Asbl omise), sans photo (cadre « Photo »), fonction vide (« — »). `verso=True` : le logo FENAMO-RDC seul, centré (`.carte-imp-verso-logo`). |
 | `_planche_cartes.html` | `.planche`, `--verso`, `.planche-libre` | 8 emplacements A4 (2 × 4) ; `None` = emplacement libre ; verso aux colonnes inversées. |
 | `_reperes_coupe.html` | `.planche-reperes` | Repères de coupe en SVG (mm), liés aux jetons de la planche. |
 | `_choix_carte.html` | `.choix-carte` | Case de la liste des membres (`td[data-role="choix"]`, première colonne) ; désactivée avec sa raison. |
@@ -460,7 +460,6 @@ Règles (`maquettes/cartes-membre.css`, section 4) : `.carte-imp--verso { displa
 | `fonction` | `membre.fonction` | `''` → « — » |
 | `antenne` | nom de l'antenne | `''` → « — » |
 | `asbl` | **sigle** de l'association membre, ou nom abrégé s'il n'y a pas de sigle ; remplace `association` | `''` → ligne omise |
-| `asbl_nom` | nom complet de l'association (facultatif, **non affiché** sur la carte) | `''` |
 | `province` | nom de la coordination provinciale (antenne → coordination, sinon province du membre) ; remplace `coordination` | `''` → « — » |
 | `logo_association` | URL du logo par la vue privée | `None` → pas d'image (affiché seulement si `asbl` est rempli) |
 | `photo` | URL de la photo (vue privée, vignette) | `None` → cadre « Photo » |

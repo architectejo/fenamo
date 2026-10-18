@@ -26,7 +26,7 @@ def tableau_bord(request):
 @membres_lecture_requise
 @require_GET
 def circuit_graphique(request):
-    """Fragment (modale) du graphique du circuit : toujours un fragment, même hors HTMX (contrat F-21). Lecture seule.
+    """Fragment (modale) du graphique du circuit : toujours un fragment, même hors HTMX (contrat F-53). Lecture seule.
     Droit : celui du tableau de bord (tout rôle qui lit les membres, donc pas ED) ; les chiffres viennent de ``circuit-serie``."""
     reponse = render(request, 'coptapp/tableau_bord/partials/_circuit_graphique.html', {
         'periodes': [(code, str(libelle)) for code, libelle in PERIODES_LIBELLES], 'periode': '30j',

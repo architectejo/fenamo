@@ -135,7 +135,7 @@ VISIBLES = dict(nu=404, p4=404, ed=404)
 COMPLEMENT = [
     # (route, méthode, arguments, données, attendus par profil)
     ('tableau-bord', 'get', {}, None, S(200)),
-    # graphique du circuit : droit du tableau de bord (tout rôle qui lit les membres, sauf ED nommé : 403, voir test_F21_serie_circuit.py)
+    # graphique du circuit : droit du tableau de bord (tout rôle qui lit les membres, sauf ED nommé : 403, voir test_F53_serie_circuit.py)
     ('circuit-graphique', 'get', {}, None, S(200)),
     ('circuit-graphique', 'post', {}, {}, S(405)),
     ('circuit-serie', 'get', {}, None, S(200)),

@@ -137,3 +137,16 @@ implémenté ; en attendant, plus aucun message de contact ne peut être dépos�
 - **Logo de l'association** : servi par la vue privée contrôlée `fichier` (champ `logo`, périmètre vérifié, sans droit sur les pièces). Photo : vue existante.
 - **Hors périmètre de cette passe** : numéro de gilet (F-27), PDF côté serveur, gabarits et CSS de l'aperçu (gabarit provisoire `coptapp/cartes/apercu.html`,
   à remplacer par frontend-htmx).
+
+## 2026-10 : cartes et graphique
+
+- **Carte (F-27)** : exactement **sept informations** demandées par le président (N°, Nom, Qualité, Fonction, Antenne, Asbl, Province), plus photo, logos et QR.
+  Le dict de carte abandonne la validité et la devise (la devise du pied est fixe dans le gabarit) et la clé `asbl_nom` (jamais affichée).
+- **« Asbl »** : libellé admis sur la carte seulement ; partout ailleurs, « association membre ». Valeur = sigle, ou nom abrégé à 22 caractères au plus
+  (mot entier, « … ») s'il n'y a pas de sigle.
+- **Qualité accordée au genre** : Conducteur / Conductrice, Propriétaire, Conducteur(trice) et propriétaire.
+- **Verso** : logo FENAMO-RDC seul, centré, 36 mm. **Aperçu qui journalise** : chaque aperçu généré écrit une ligne F-70. Les refus (403, 400, 404)
+  rendent la page d'erreur des cartes avec `private, no-store` et `noindex, nofollow`. **Sélection mémorisée** effacée après 30 minutes.
+- **Graphique du circuit (F-53)** : courbes par étape, périodes 30 j / 90 j / 12 mois / tout, périmètre du tableau de bord. `HistoriqueEtatMembre`
+  est **approximatif avant le déploiement** (migration 0071), exact ensuite ; un seul intervalle ouvert par membre (contrainte conditionnelle, migration
+  0072) et écriture atomique avec l'état. **Jeu de démo étalé** dans le temps pour que les courbes soient lisibles.

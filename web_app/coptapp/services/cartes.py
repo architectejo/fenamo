@@ -156,7 +156,6 @@ def _carte(membre):
         'fonction': (membre.fonction or '').strip(),
         'antenne': membre.antenne.nom if membre.antenne_id else '',
         'asbl': association['asbl'],                  # sigle, ou nom abrégé sans sigle ; '' sans association
-        'asbl_nom': association['nom'],               # nom complet, non affiché
         'province': coordination.nom if coordination else '',
         'logo_association': association['logo_url'],  # vue privée contrôlée ; None sans logo ou sans association
         'photo': reverse('fichier', args=['membre', membre.pk, 'photo']) + '?vignette=1' if membre.photo else None,

@@ -294,10 +294,10 @@ def edit_structure(request, id):
 @associations_lecture_requise
 def structures_liste(request):
     """Associations membres du compte (toutes pour SU / privilege5)."""
-    structures = list(associations_du_compte(request.user).select_related('antenne', 'ville').order_by('nom'))  # D9 : le gabarit lit str.antenne
-    for struct in structures:
-        struct.membres = membres_du_perimetre(request.user).filter(structure=struct).count()
-    return render(request, 'app/structures.html', locals())
+    associations = list(associations_du_compte(request.user).select_related('antenne', 'ville').order_by('nom'))  # D9 : le gabarit lit str.antenne
+    for association in associations:
+        association.membres = membres_du_perimetre(request.user).filter(structure=association).count()
+    return render(request, 'app/structures.html', {'structures': associations})  # le gabarit hérité lit encore « structures »
 
 #Home session
 @associations_lecture_requise

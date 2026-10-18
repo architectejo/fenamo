@@ -5,7 +5,10 @@ from datetime import date, datetime, time, timedelta
 import pytest
 from django.apps import apps as apps_django
 from django.core.exceptions import PermissionDenied
-from django.db import connection
+from unittest import mock
+
+from django.db import IntegrityError, connection, transaction
+from django.db.models import QuerySet
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone
@@ -52,7 +55,7 @@ def _valeur(resultat, etat, jour):
 
 # ---------------------------------------------------------------- historique alimenté par le modèle et les transitions
 
-def test_F21_historique_ouvert_a_la_creation_et_a_chaque_changement(monde, acteurs_roles):
+def test_F53_historique_ouvert_a_la_creation_et_a_chaque_changement(monde, acteurs_roles):
     membre = Membre.objects.create(nom='Nouveau', province=monde['P'], antenne=monde['antenne_p'])
     assert [(h.etat, h.jusqu_a) for h in membre.historique_etats.order_by('id')] == [('saisi', None)]
     membre.nom = 'Nouveau 2'
@@ -67,7 +70,7 @@ def test_F21_historique_ouvert_a_la_creation_et_a_chaque_changement(monde, acteu
     assert lignes[0].jusqu_a == lignes[1].depuis  # aucun trou, aucun chevauchement
 
 
-def test_F21_enregistrer_etat_est_idempotent(monde):
+def test_F53_enregistrer_etat_est_idempotent(monde):
     n = HistoriqueEtatMembre.objects.count()
     assert enregistrer_etat([monde['M'].pk], monde['M'].etat) == 0
     assert HistoriqueEtatMembre.objects.count() == n
@@ -75,7 +78,7 @@ def test_F21_enregistrer_etat_est_idempotent(monde):
 
 # ---------------------------------------------------------------- service : dates, pas, valeurs
 
-def test_F21_serie_30_jours_pas_jour_sur_un_jeu_connu(histoire):
+def test_F53_serie_30_jours_pas_jour_sur_un_jeu_connu(histoire):
     r = serie(histoire['compte'], '30j')  # SU : tout
     jour, aujourdhui = histoire['jour'], histoire['aujourdhui']
     assert r['periode'] == '30j' and r['pas'] == 'jour' and len(r['dates']) == 30
@@ -89,7 +92,7 @@ def test_F21_serie_30_jours_pas_jour_sur_un_jeu_connu(histoire):
     assert _valeur(r, 'valide_province', aujourdhui) == 0
 
 
-def test_F21_serie_90_jours_pas_semaine(histoire):
+def test_F53_serie_90_jours_pas_semaine(histoire):
     r = serie(histoire['compte'], '90j')
     assert r['pas'] == 'semaine' and len(r['dates']) == 13 and r['dates'][-1] == histoire['aujourdhui'].isoformat()
     jours = [date.fromisoformat(d) for d in r['dates']]
@@ -97,7 +100,7 @@ def test_F21_serie_90_jours_pas_semaine(histoire):
     assert r['series']['actif'][0] == 1 and r['series']['actif'][-1] == 2  # P2 depuis 100 j ; N depuis 50 j
 
 
-def test_F21_serie_12_mois_pas_mois_et_tout(histoire):
+def test_F53_serie_12_mois_pas_mois_et_tout(histoire):
     r = serie(histoire['compte'], '12m')
     jours = [date.fromisoformat(d) for d in r['dates']]
     assert r['pas'] == 'mois' and len(jours) == 12 and jours[-1] == histoire['aujourdhui']
@@ -108,7 +111,7 @@ def test_F21_serie_12_mois_pas_mois_et_tout(histoire):
     assert tout['series']['actif'][0] == 1 and tout['series']['actif'][-1] == 2
 
 
-def test_F21_serie_tout_sans_historique_donne_un_point(monde):
+def test_F53_serie_tout_sans_historique_donne_un_point(monde):
     HistoriqueEtatMembre.objects.all().delete()
     r = serie(monde['compte'], 'tout')
     assert len(r['dates']) == 1 and all(v == [0] for v in r['series'].values())
@@ -116,7 +119,7 @@ def test_F21_serie_tout_sans_historique_donne_un_point(monde):
 
 # ---------------------------------------------------------------- droits et périmètre
 
-def test_F21_serie_perimetre_par_role(histoire, acteurs_roles):
+def test_F53_serie_perimetre_par_role(histoire, acteurs_roles):
     aujourdhui = histoire['aujourdhui']
     va_q = _nommer(histoire, roles.VA, antenne=histoire['antenne_q'])
 
@@ -132,7 +135,7 @@ def test_F21_serie_perimetre_par_role(histoire, acteurs_roles):
     assert etats(histoire['compte']) == [2, 1, 1]  # SU
 
 
-def test_F21_serie_refusee_a_ed_et_aux_comptes_inactifs(histoire, acteurs_roles):
+def test_F53_serie_refusee_a_ed_et_aux_comptes_inactifs(histoire, acteurs_roles):
     with pytest.raises(PermissionDenied):
         serie(acteurs_roles['ED'], '30j')
     inactif = acteurs_roles['VA']
@@ -141,7 +144,7 @@ def test_F21_serie_refusee_a_ed_et_aux_comptes_inactifs(histoire, acteurs_roles)
         serie(inactif, '30j')
 
 
-def test_F21_serie_periode_invalide(histoire):
+def test_F53_serie_periode_invalide(histoire):
     for periode in ('', '7j', '30J', None, '1an'):
         with pytest.raises(PeriodeInvalide):
             serie(histoire['compte'], periode)
@@ -149,7 +152,7 @@ def test_F21_serie_periode_invalide(histoire):
 
 # ---------------------------------------------------------------- requêtes bornées
 
-def test_F21_serie_requetes_bornees_quel_que_soit_le_nombre_de_membres(monde, acteurs_roles):
+def test_F53_serie_requetes_bornees_quel_que_soit_le_nombre_de_membres(monde, acteurs_roles):
     def nombre(periode):
         with CaptureQueriesContext(connection) as c:
             serie(acteurs_roles['SU'] if 'SU' in acteurs_roles else monde['compte'], periode)
@@ -163,7 +166,7 @@ def test_F21_serie_requetes_bornees_quel_que_soit_le_nombre_de_membres(monde, ac
     assert apres == avant and max(avant.values()) <= 3, (avant, apres)
 
 
-def test_F21_serie_va_requetes_bornees(monde, acteurs_roles):
+def test_F53_serie_va_requetes_bornees(monde, acteurs_roles):
     va = acteurs_roles['VA']
     for _ in range(2):  # le profil du compte est mémorisé sur l'objet : on le recharge pour mesurer le cas à froid
         va = type(va).objects.get(pk=va.pk)
@@ -174,7 +177,7 @@ def test_F21_serie_va_requetes_bornees(monde, acteurs_roles):
 
 # ---------------------------------------------------------------- vues
 
-def test_F21_vue_serie_json_entetes_periode_et_methode(histoire, client):
+def test_F53_vue_serie_json_entetes_periode_et_methode(histoire, client):
     client.force_login(histoire['compte'])
     r = client.get(reverse('circuit-serie'), {'periode': '90j'})
     assert r.status_code == 200 and r['Content-Type'].startswith('application/json')
@@ -187,7 +190,7 @@ def test_F21_vue_serie_json_entetes_periode_et_methode(histoire, client):
     assert client.post(reverse('circuit-serie')).status_code == 405
 
 
-def test_F21_vues_refusees_a_ed_et_aux_anonymes(histoire, acteurs_roles, client):
+def test_F53_vues_refusees_a_ed_et_aux_anonymes(histoire, acteurs_roles, client):
     for nom in ('circuit-serie', 'circuit-graphique'):
         assert client.get(reverse(nom)).status_code == 302  # anonyme : connexion
     client.force_login(acteurs_roles['ED'])
@@ -195,13 +198,13 @@ def test_F21_vues_refusees_a_ed_et_aux_anonymes(histoire, acteurs_roles, client)
         assert client.get(reverse(nom)).status_code == 403
 
 
-def test_F21_vue_serie_ne_montre_que_le_perimetre_de_la_va(histoire, acteurs_roles, client):
+def test_F53_vue_serie_ne_montre_que_le_perimetre_de_la_va(histoire, acteurs_roles, client):
     client.force_login(acteurs_roles['VA'])
     corps = client.get(reverse('circuit-serie'), {'periode': '30j'}).json()
     assert corps['series']['actif'][-1] == 1 and corps['series']['renvoye'][-1] == 0
 
 
-def test_F21_vue_graphique_fragment_sans_ecriture(histoire, client):
+def test_F53_vue_graphique_fragment_sans_ecriture(histoire, client):
     client.force_login(histoire['compte'])
     avant = HistoriqueEtatMembre.objects.count()
     for entetes in ({}, {'HTTP_HX_REQUEST': 'true'}):
@@ -215,7 +218,7 @@ def test_F21_vue_graphique_fragment_sans_ecriture(histoire, client):
 
 # ---------------------------------------------------------------- migration d'amorçage (aller-retour)
 
-def test_F21_migration_amorcage_aller_retour(monde):
+def test_F53_migration_amorcage_aller_retour(monde):
     module = importlib.import_module('coptapp.migrations.0071_amorcer_historique_etat_membre')
     aujourdhui = timezone.localdate()
     creation = timezone.now() - timedelta(days=30)
@@ -245,3 +248,52 @@ def test_F21_migration_amorcage_aller_retour(monde):
     assert HistoriqueEtatMembre.objects.count() == 0
     module.amorcer(apps_django, None)  # puis de nouveau aller
     assert HistoriqueEtatMembre.objects.count() == total
+
+
+# ---------------------------------------------------------------- intégrité : un seul intervalle ouvert, atomicité
+
+def test_F53_contrainte_un_seul_intervalle_ouvert_par_membre(monde):
+    membre = monde['M']
+    assert membre.historique_etats.filter(jusqu_a__isnull=True).count() == 1
+    with pytest.raises(IntegrityError), transaction.atomic():
+        HistoriqueEtatMembre.objects.create(membre=membre, etat='actif', depuis=timezone.now())
+    HistoriqueEtatMembre.objects.create(membre=membre, etat='actif', depuis=timezone.now(), jusqu_a=timezone.now())  # fermé : permis
+
+
+def test_F53_enregistrer_etat_verrouille_les_intervalles_ouverts(monde):
+    """select_for_update est demandé (SQLite l'ignore ; MySQL verrouille les lignes : deux écritures simultanées se suivent)."""
+    with mock.patch.object(QuerySet, 'select_for_update', autospec=True, side_effect=QuerySet.select_for_update) as verrou:
+        assert enregistrer_etat([monde['M'].pk], 'actif') == 1
+    assert verrou.called
+    assert monde['M'].historique_etats.filter(jusqu_a__isnull=True).count() == 1
+
+
+def test_F53_echec_de_l_historique_annule_le_changement_d_etat_update(monde):
+    membre = monde['M']
+    avant = membre.etat
+    with mock.patch('coptapp.services.historique_etat.enregistrer_etat', side_effect=RuntimeError('panne')):
+        with pytest.raises(RuntimeError):
+            Membre.objects.filter(pk=membre.pk).update(etat='actif')
+    membre.refresh_from_db()
+    assert membre.etat == avant
+    assert membre.historique_etats.filter(jusqu_a__isnull=True).count() == 1
+
+
+def test_F53_echec_de_l_historique_annule_le_changement_d_etat_update_herite(monde):
+    membre = monde['M']
+    avant = membre.etat
+    with mock.patch('coptapp.services.historique_etat.enregistrer_etat', side_effect=RuntimeError('panne')):
+        with pytest.raises(RuntimeError):
+            Membre.objects.filter(pk=membre.pk).update(is_validate2=True)
+    membre.refresh_from_db()
+    assert membre.etat == avant and membre.is_validate2 is False
+
+
+def test_F53_echec_de_l_historique_annule_le_changement_d_etat_save(monde):
+    membre = Membre.objects.get(pk=monde['M'].pk)
+    avant = membre.etat
+    membre.etat = 'actif'
+    with mock.patch('coptapp.services.historique_etat.enregistrer_etat', side_effect=RuntimeError('panne')):
+        with pytest.raises(RuntimeError):
+            membre.save()
+    assert Membre.objects.get(pk=membre.pk).etat == avant
