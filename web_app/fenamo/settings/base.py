@@ -196,6 +196,19 @@ COMPRESSION_JPEG_QUALITE = env.int('COMPRESSION_JPEG_QUALITE', default=85)
 COMPRESSION_GAIN_MIN_POURCENT = env.float('COMPRESSION_GAIN_MIN_POURCENT', default=5)
 COMPRESSION_PDF_PAGES_MAX = env.int('COMPRESSION_PDF_PAGES_MAX', default=100)
 COMPRESSION_PDF_DUREE_MAX_S = env.float('COMPRESSION_PDF_DUREE_MAX_S', default=3)
+# PDF : le traitement tourne dans un sous-processus tué à DUREE_MAX + DEMARRAGE (démarrage de Python et de pypdf compris). Au-delà de
+# OCTETS_MAX, de PAGES_MAX ou de DUREE_MAX, le PDF est seulement nettoyé (/Info, XMP) au dépôt ; la commande compresser_fichiers_existants
+# (cron) le compresse ensuite avec les bornes DIFFERE. Bornes de décompression : par flux, par page, total.
+COMPRESSION_PDF_SOUS_PROCESSUS = env.bool('COMPRESSION_PDF_SOUS_PROCESSUS', default=True)
+COMPRESSION_PDF_DEMARRAGE_S = env.float('COMPRESSION_PDF_DEMARRAGE_S', default=2)
+COMPRESSION_PDF_OCTETS_MAX = env.int('COMPRESSION_PDF_OCTETS_MAX', default=4_000_000)
+COMPRESSION_PDF_FLUX_MAX_OCTETS = env.int('COMPRESSION_PDF_FLUX_MAX_OCTETS', default=20_000_000)
+COMPRESSION_PDF_FLUX_PAR_PAGE_MAX = env.int('COMPRESSION_PDF_FLUX_PAR_PAGE_MAX', default=50)
+COMPRESSION_PDF_TOTAL_MAX_OCTETS = env.int('COMPRESSION_PDF_TOTAL_MAX_OCTETS', default=60_000_000)
+COMPRESSION_PDF_DIFFERE_PAGES_MAX = env.int('COMPRESSION_PDF_DIFFERE_PAGES_MAX', default=1000)
+COMPRESSION_PDF_DIFFERE_DUREE_MAX_S = env.float('COMPRESSION_PDF_DIFFERE_DUREE_MAX_S', default=60)
+# Dépôts d'adhésion avec pièces : plafond GLOBAL par heure (l'API voit l'adresse du serveur du site, pas celle du visiteur).
+API_DEPOTS_PIECES_PAR_HEURE = env.int('API_DEPOTS_PIECES_PAR_HEURE', default=30)
 # Taille maximale d'une pièce jointe (PDF, JPEG, PNG), en Mo.
 UPLOAD_PIECE_MAX_MO = env.float('UPLOAD_PIECE_MAX_MO', default=3)
 # Pièces de l'art. 9 d'une association membre : par fichier, et au total par association (en Mo).

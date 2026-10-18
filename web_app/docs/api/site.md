@@ -96,6 +96,8 @@ Mêmes contrôles que le contact (verrou 503, clé 401, débit par clé 429 sur 
 
 Corps **multipart** (`multipart/form-data`) ; autre type : 400 `non_field_errors`. Au plus 13 Mo (12 Mo de pièces, `UPLOAD_PIECES_ASSOCIATION_TOTAL_MAX_MO`, + 1 Mo de champs) : 413 sinon, avant toute lecture du corps. Champs inconnus ignorés (jamais écrits : l'état, la référence, le slug, l'origine sont posés par le serveur).
 
+**Limites de dépôt** (429, `Retry-After`) : 3 demandes par heure pour un même e-mail ou numéro d'acte, **et** un plafond GLOBAL de dépôts avec pièces par heure (`API_DEPOTS_PIECES_PAR_HEURE`, 30 par défaut). Le contrat ne prévoit pas d'en-tête transmettant l'adresse du visiteur : l'API ne voit que l'adresse du serveur du site, donc une limite par adresse IP est impossible ici. Elle reste à la charge du site (cahier du site § 8) ; le plafond global empêche seulement de submerger l'analyse des PDF en changeant d'e-mail. Compromis : une rafale d'abus peut retarder les dépôts légitimes jusqu'à la fin de l'heure. Si le site transmet un jour l'adresse (en-tête signé), ajouter une limite par empreinte de cette adresse.
+
 | Champ | Règle |
 | --- | --- |
 | `nom`, `sigle`, `num_acte`, `ville_siege`, `adresse_siege`, `nom_responsable` | obligatoires ; 255, 50, 50, 100, 255, 255 caractères au plus ; texte brut (toute balise HTML retirée) |

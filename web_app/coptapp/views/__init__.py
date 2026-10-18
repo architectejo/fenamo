@@ -1,3 +1,4 @@
+from django.db.models import Count
 from django.core.exceptions import PermissionDenied
 from django.contrib import messages as contrib_messages
 from django.shortcuts import get_object_or_404, redirect, render
@@ -295,8 +296,11 @@ def edit_structure(request, id):
 def structures_liste(request):
     """Associations membres du compte (toutes pour SU / privilege5)."""
     associations = list(associations_du_compte(request.user).select_related('antenne', 'ville').order_by('nom'))  # D9 : le gabarit lit str.antenne
+    # Un seul décompte groupé (ORM) pour toutes les associations, au lieu d'un count() par association.
+    comptes = dict(membres_du_perimetre(request.user).filter(structure__in=[a.pk for a in associations])
+                   .order_by().values_list('structure').annotate(total=Count('pk')))
     for association in associations:
-        association.membres = membres_du_perimetre(request.user).filter(structure=association).count()
+        association.membres = comptes.get(association.pk, 0)
     return render(request, 'app/structures.html', {'structures': associations})  # le gabarit hérité lit encore « structures »
 
 #Home session

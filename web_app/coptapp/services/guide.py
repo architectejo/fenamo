@@ -18,6 +18,7 @@ peuvent viser qu'une section visible (``#identifiant``), sinon ils sont rendus c
 CACHE : sources lues une fois, conversion mémorisée par rôle ; en DEBUG, une modification d'un fichier source invalide le cache.
 """
 import json
+import logging
 import re
 import threading
 import unicodedata
@@ -34,6 +35,7 @@ from django.utils.translation import gettext as _
 
 from compte import roles
 
+logger = logging.getLogger('coptapp.guide')
 ROLES_CONNUS = frozenset(roles.ROLES)
 FIGURES_CONNUES = ('circuit', 'etats', 'barre-basse', 'planche', 'piece-cochee')
 ENCADRES = {
@@ -42,6 +44,8 @@ ENCADRES = {
     'interdit': ('guide-interdit', 'ban', 'guide-interdit-titre', 'Ce que vous ne pouvez pas faire avec votre rôle'),
 }
 RE_MARQUE = re.compile(r'^(:{3,})\s*(\S.*?)?\s*$')
+RE_MARQUE_INDENTEE = re.compile(r'^[ \t]+:{3,}')  # marque décalée (liste, citation) : le filtre ne la voit pas, donc refusée
+RE_FICHIER_CAPTURE = re.compile(r'[a-z0-9][a-z0-9_-]*\.webp')
 RE_ENTETE = re.compile(r'^---\n(.*?)\n---\n(.*)$', re.S)
 RE_NOM_FICHIER = re.compile(r'^(\d\d)-([a-z0-9-]+)\.md$')
 RE_ANCRE = re.compile(r'#[a-z0-9-]+')
@@ -120,6 +124,8 @@ def filtrer_blocs_par_role(corps, role, nom='?'):
     pile = []  # (nombre de deux-points, bloc 'pour' ?, visible ?)
     sortie = []
     for ligne in corps.split('\n'):
+        if RE_MARQUE_INDENTEE.match(ligne):  # échec fermé : un bloc d'un autre rôle ne doit jamais passer inaperçu
+            raise GuideErreur(f"{nom} : marque ':::' indentée interdite ({ligne.strip()!r}) : écrivez-la au début de la ligne")
         m = RE_MARQUE.match(ligne)
         if m:
             n, info = len(m.group(1)), m.group(2)
@@ -233,6 +239,17 @@ def _regle_guide(state):
     state.tokens[:] = sortie
 
 
+def _en_ligne(texte, env):
+    """HTML d'une légende : même politique que le corps (liens limités aux sections visibles, images limitées à img/*.webp), jamais de
+    HTML brut. Le convertisseur est appelé AVEC `env` : sans lui, les règles propres au guide ne s'appliquent pas."""
+    md = env['md']
+    jetons = md.parseInline(texte, env)
+    for jeton in jetons:
+        if jeton.children:
+            _traiter_en_ligne(jeton.children, env)
+    return ''.join(md.renderer.render([jeton], md.options, env) for jeton in jetons)
+
+
 def _rendre_capture(self, tokens, idx, options, env):
     meta = tokens[idx].meta
     cap = env['captures'].get(meta['argument'])
@@ -242,9 +259,12 @@ def _rendre_capture(self, tokens, idx, options, env):
     if len(legendes) != len(pastilles):
         raise GuideErreur(f"{env['fichier']} : capture « {meta['argument']} » : {len(legendes)} légende(s) pour "
                           f"{len(pastilles)} pastille(s)")
+    fichier = str(cap.get('fichier', ''))
+    if not RE_FICHIER_CAPTURE.fullmatch(fichier):
+        raise GuideErreur(f"{env['fichier']} : capture « {meta['argument']} » : nom de fichier invalide (nom simple *.webp attendu)")
     w, h = int(cap['largeur']), int(cap['hauteur'])
     rayon = max(14, round(w / 58))
-    src = static(f"guide/img/{cap['fichier']}")
+    src = static(f"guide/img/{fichier}")
     detail, svg = [], []
     for p, legende in zip(pastilles, legendes):
         cx, cy = round(float(p['x']) * w / 100), round(float(p['y']) * h / 100)
@@ -254,7 +274,7 @@ def _rendre_capture(self, tokens, idx, options, env):
                    f'<text x="{cx}" y="{cy}" font-size="{round(rayon * 1.25)}">{int(p["n"])}</text></g>')
     env['images'].append({'id': meta['argument'], 'src': src, 'alt': cap['alt'], 'largeur': w, 'hauteur': h, 'pastilles': detail})
     format_ = 'telephone' if w <= 400 else 'ordinateur'
-    items = ''.join(f'<li>{env["md"].renderInline(legende)}</li>' for legende in legendes)
+    items = ''.join(f'<li>{_en_ligne(legende, env)}</li>' for legende in legendes)
     return (f'<figure class="guide-capture guide-capture--{format_}"><div class="guide-capture-cadre">'
             f'<img src="{escape(src)}" width="{w}" height="{h}" loading="lazy" decoding="async" alt="{escape(cap["alt"])}">'
             f'<svg class="guide-capture-pastilles" viewBox="0 0 {w} {h}" aria-hidden="true" focusable="false">{"".join(svg)}</svg>'
@@ -270,9 +290,10 @@ def _rendre_figure(self, tokens, idx, options, env):
         raise GuideErreur(f"{env['fichier']} : figure inconnue « {nom} »")
     try:
         interieur = get_template(f'guide/figures/_{nom}.html').render({})
-    except TemplateDoesNotExist:  # gabarit pas encore livré par frontend-htmx : emplacement vide, jamais d'erreur à l'écran
-        interieur = ''
-    legende = env['md'].renderInline(' '.join(meta['lignes']))
+    except TemplateDoesNotExist as exc:
+        logger.error("guide : gabarit de figure absent (%s)", nom)
+        raise GuideErreur(f"{env['fichier']} : gabarit de la figure « {nom} » absent (guide/figures/_{nom}.html)") from exc
+    legende = _en_ligne(' '.join(meta['lignes']), env)
     return (f'<figure class="guide-figure" data-figure="{escape(nom)}">{interieur}<figcaption>{legende}</figcaption></figure>\n')
 
 

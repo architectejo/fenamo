@@ -532,7 +532,7 @@ Panneau du tableau de bord                       Modale (feuille sur téléphone
 
 ### 8.10 Guide utilisateur selon le rôle (instructions.md, ligne 24)
 
-Maquette : `maquettes/guide-utilisateur.html` (`?role=SU|PR|VN|VP|VA|AT|VI|ED`, AT par défaut ; `?theme=sombre`, `?q=carte`, `?sommaire=ouvert`, `#valider-un-membre`), **générée** depuis les sources du guide par `maquettes/generer_maquette_guide.py` (gabarit `guide-utilisateur.gabarit.html`) : c'est aussi le prototype du rendu serveur. Règles nouvelles : `maquettes/guide.css` (à reporter dans `app.css`, section « Guide utilisateur », jetons seulement, aucun jeton ni icône ajouté). Comportement : `maquettes/guide.js` (à copier tel quel dans `static/js/guide.js`). Simulation du rôle : `maquettes-guide.js` (ne pas intégrer). Contenu : `docs/guide/*.md` (19 sections + l'en-tête de rôle) et `static/guide/img/` (47 captures réelles et `captures.json`), décrits dans `docs/guide/LISEZMOI.md`. Captures de la maquette : `captures/guide-utilisateur-{360,1280}[-sombre].png`, `guide-utilisateur-{editeur,visiteur,super-utilisateur}-1280.png`, `guide-section-{valider-1280,saisir-360,se-reperer-360,cartes-1280-sombre}.png`, `guide-recherche-{360,1280}.png`, `guide-recherche-vide-360.png`, `guide-sommaire-ouvert-360.png`, rendu imprimé `guide-impression-agent.png` et `guide-impression-agent.pdf`.
+Maquette : `maquettes/guide-utilisateur.html` (`?role=SU|PR|VN|VP|VA|AT|VI|ED`, AT par défaut ; `?theme=sombre`, `?q=carte`, `?sommaire=ouvert`, `#valider-un-membre`), **générée** depuis les sources du guide par `maquettes/generer_maquette_guide.py` (gabarit `guide-utilisateur.gabarit.html`) : c'est aussi le prototype du rendu serveur. Règles nouvelles : `maquettes/guide.css` (à reporter dans `app.css`, section « Guide utilisateur », jetons seulement, aucun jeton ni icône ajouté). Comportement : `maquettes/guide.js` (à copier tel quel dans `static/js/guide.js`). Simulation du rôle : `maquettes-guide.js` (ne pas intégrer). Contenu : `docs/guide/*.md` (19 sections + l'en-tête de rôle) et `static/guide/img/` (48 captures réelles et `captures.json`), décrits dans `docs/guide/LISEZMOI.md`. Captures de la maquette : `captures/guide-utilisateur-{360,1280}[-sombre].png`, `guide-utilisateur-{editeur,visiteur,super-utilisateur}-1280.png`, `guide-section-{valider-1280,saisir-360,se-reperer-360,cartes-1280-sombre}.png`, `guide-recherche-{360,1280}.png`, `guide-recherche-vide-360.png`, `guide-sommaire-ouvert-360.png`, rendu imprimé `guide-impression-agent.png` et `guide-impression-agent.pdf`.
 
 ```
 Téléphone (360)                         Ordinateur (≥ 992)
@@ -573,7 +573,7 @@ Téléphone (360)                         Ordinateur (≥ 992)
 
 **Accessibilité** : `h1` > `h2` (section) > `h3` (sous-tâche) ; ancres stables (identifiant du fichier) ; focus visible sur le titre atteint ; cibles de 44 à 48 px ; texte alternatif descriptif sur chaque capture, pastilles `aria-hidden` (la légende numérotée porte le sens) ; aucun débordement horizontal à 360 px (contrôlé par `?mesure=1`).
 
-**Points à trancher avec l'utilisateur** : convertisseur (markdown-it-py + mdit-py-plugins, ou convertisseur maison du sous-ensemble) ; adresse `/aide/guide/` ; écarts de l'application relevés par les captures (§ 9).
+**Décidé** : convertisseur markdown-it-py (`html=False`) + mdit-py-plugins, voir `docs/decisions.md` (convertisseur Markdown du guide). **À trancher avec l'utilisateur** : adresse `/aide/guide/` ; écarts de l'application relevés par les captures (§ 9).
 
 ## 9. Autocritique après captures
 

@@ -7,7 +7,10 @@ PRIVATE_MEDIA_ROOT, ni un lien symbolique. Le nom d'un fichier n'est jamais écr
 """
 import logging
 import os
+import shutil
+import stat
 import tempfile
+from datetime import datetime
 from pathlib import Path
 
 from django.apps import apps
@@ -63,11 +66,32 @@ def _chemin_sur(champ, nom):
     return chemin
 
 
+def dossier_sauvegarde(horodatage=None):
+    """Dossier daté des copies faites par ``--sauvegarde`` : HORS des racines média (rien n'y est servi par le serveur web)."""
+    horodatage = horodatage or datetime.now().strftime('%Y%m%d-%H%M%S')
+    return Path(settings.BASE_DIR).resolve().parent / 'sauvegardes_compression' / horodatage
+
+
+def _sauvegarder(chemin, dossier):
+    """Copie `chemin` (avec ses dates) sous `dossier`, dans une arborescence qui rappelle sa racine média ; renvoie la copie."""
+    for racine in _racines():
+        if racine in chemin.parents:
+            destination = dossier / racine.name / chemin.relative_to(racine)
+            break
+    else:  # ne devrait pas arriver : _chemin_sur n'accepte que les racines média
+        raise OSError('fichier hors des racines média')
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(chemin, destination)
+    return destination
+
+
 def _remplacer(chemin, octets):
     descripteur, temporaire = tempfile.mkstemp(dir=chemin.parent, prefix='.compression-')
     try:
         with os.fdopen(descripteur, 'wb') as f:
             f.write(octets)
+        # mkstemp crée en 0600 : on reprend les droits de l'original, sinon le serveur web (autre utilisateur) renverrait 403.
+        os.chmod(temporaire, stat.S_IMODE(chemin.stat().st_mode))
         os.replace(temporaire, chemin)
     except OSError:
         if os.path.exists(temporaire):
@@ -75,12 +99,16 @@ def _remplacer(chemin, octets):
         raise
 
 
-def compresser_existants(appliquer=False, limite=None, modele=None, champ=None):
+def compresser_existants(appliquer=False, limite=None, modele=None, champ=None, sauvegarde=False):
     """Bilan {'champs': {étiquette: {...}}, 'total': {...}}. `appliquer=False` : rien n'est écrit (simulation).
 
-    `modele` : « Membre » ou « coptapp.Membre » ; `champ` : nom du champ ; `limite` : nombre maximal de fichiers examinés.
+    `modele` : « Membre » ou « coptapp.Membre » ; `champ` : nom du champ ; `limite` : nombre maximal de fichiers examinés ;
+    `sauvegarde` : copie datée de chaque fichier AVANT son remplacement (``dossier_sauvegarde``, bilan['sauvegarde']).
+
+    Passage hors requête : les PDF trop lourds ou trop longs pour le dépôt (``differe``) sont compressés ici, avec des bornes élargies.
     """
-    bilan = {'champs': {}, 'total': {'examines': 0, 'modifies': 0, 'avant': 0, 'apres': 0, 'ignores': 0, 'erreurs': 0}}
+    dossier = dossier_sauvegarde() if (appliquer and sauvegarde) else None
+    bilan = {'sauvegarde': None, 'champs': {}, 'total': {'examines': 0, 'modifies': 0, 'avant': 0, 'apres': 0, 'ignores': 0, 'erreurs': 0}}
     restant = limite
     for classe, champ_modele in champs_fichiers():
         etiquette = f'{classe._meta.label}.{champ_modele.name}'
@@ -95,6 +123,7 @@ def compresser_existants(appliquer=False, limite=None, modele=None, champ=None):
         vus = set()
         for nom in noms.iterator(chunk_size=200):
             if restant is not None and restant <= 0:
+                bilan['sauvegarde'] = str(dossier) if dossier is not None and dossier.exists() else None
                 return _totaliser(bilan)
             if nom in vus:
                 continue
@@ -112,7 +141,7 @@ def compresser_existants(appliquer=False, limite=None, modele=None, champ=None):
                 ligne['ignores'] += 1
                 continue
             try:
-                resultat, rapport = compression.compresser(octets, type_reel, usage)
+                resultat, rapport = compression.compresser(octets, type_reel, usage, differe=True)
             except ValidationError:
                 ligne['erreurs'] += 1
                 logger.warning('compression des fichiers existants : fichier invalide (type=%s, usage=%s)', type_reel, usage)
@@ -124,7 +153,10 @@ def compresser_existants(appliquer=False, limite=None, modele=None, champ=None):
             ligne['apres'] += len(resultat)
             ligne['modifies'] += 1
             if appliquer:
+                if dossier is not None:
+                    _sauvegarder(chemin, dossier)
                 _remplacer(chemin, resultat)
+    bilan['sauvegarde'] = str(dossier) if dossier is not None and dossier.exists() else None
     return _totaliser(bilan)
 
 

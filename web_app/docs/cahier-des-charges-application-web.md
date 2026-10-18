@@ -325,6 +325,7 @@ La refonte reprend toutes les fonctionnalités existantes et les complète sur c
 | F-65 | Activer / désactiver le paiement en ligne | SU uniquement | Interrupteur unique ; désactivé, le site masque le paiement et l'API le refuse ; changement journalisé |
 | F-66 | Fixer les montants des frais | PR, SU | Frais d'enregistrement, d'adhésion, de carte, de numérotation et cotisation annuelle, en francs congolais, avec date d'effet (règlement administratif du comité national, art. 9) |
 | F-67 | Activer / désactiver les données réelles du site | SU uniquement | Interrupteur unique, **désactivé par défaut** (identifiant de décision DR-01). Désactivé, le site public affiche un jeu d'exemple fixe, sans aucune donnée réelle, avec un bandeau « Données d'exemple », et les points d'accès de données de l'API répondent 403 `inactif` (seule la configuration minimale reste servie). Activé, le site affiche les données réelles. Confirmation par modale avec avertissement (« visibles par tout le monde »), motif facultatif de 500 caractères, changement journalisé (F-70), purge du cache du site |
+| F-68 | Consulter le guide utilisateur selon son rôle | Tous les rôles connectés (SU, PR, VN, VP, VA, AT, VI, ED) | Page `/aide/guide/` : seules les sections et les blocs du rôle de la nomination active sont envoyés (SU : tout) ; un compte sans nomination ne reçoit que le contenu commun ; lecture seule (GET), recherche et impression ; voir § 11.5 |
 
 ### 5.8 Journal des actions
 
@@ -638,7 +639,7 @@ Le calendrier de chaque lot sera fixé avec la FENAMO à la validation de ce doc
 
 - `README.md` : installation locale et lancement.
 - Guide de déploiement cPanel.
-- Guide utilisateur court par rôle (agent de terrain, validateurs, président, visiteur, éditeur du site).
+- Guide utilisateur court par rôle (agent de terrain, validateurs, président, visiteur, éditeur du site), consultable dans l'application (F-68).
 
 ## 12. Annexes
 

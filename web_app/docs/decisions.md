@@ -161,24 +161,37 @@ implémenté ; en attendant, plus aucun message de contact ne peut être dépos�
 stockées brutes avec leur EXIF et leurs coordonnées GPS. Toutes les métadonnées d'image sont désormais retirées, même sans gain de poids
 (orientation appliquée avant). Quand les pixels n'ont pas à changer, le retrait se fait sans réencodage (segments JPEG, blocs PNG et RIFF supprimés).
 
-**Décisions par défaut** (numérotation Q1 à Q7 : à confirmer avec le plan de l'architecte)
-- Q1, **original non conservé** après compression (aucune copie `.orig`) ; la sauvegarde avant la commande sur l'existant est obligatoire.
-- Q2, **PDF par `pypdf`** (Python pur, épinglé dans `requirements.txt`, import facultatif : absent, l'original est conservé). Flux de contenu recompressés,
-  objets identiques fusionnés, orphelins, `/Info` et XMP retirés ; aucune recompression des images internes ; PDF signé (`/Sig`, `/ByteRange`) ou chiffré
-  stocké tel quel ; au-delà de 100 pages ou 3 s, original conservé.
-- Q3, **JPEG** qualité 85, tables optimisées, progressif, sous-échantillonnage d'origine ; un JPEG de qualité estimée <= 85 (tables de quantification) sous le
-  plafond n'est pas réencodé. **PNG** optimisé sans perte, palette seulement si <= 256 couleurs et identique au pixel près, jamais converti en JPEG.
-- Q4, **WebP** seulement pour les médias publics déjà concernés (galerie, vignettes d'articles, comité, partenaires) et seulement si plus léger ; photos
-  privées et `mobapp` restent en JPEG ou PNG.
-- Q5, **plafonds conservés** : 1200 px par défaut, 2000 scans (et pièces jointes images), 1920 fond du site, 800 comité, 1600 site ; jamais d'agrandissement ;
-  `Image.MAX_IMAGE_PIXELS` aligné sur `PIXELS_MAX` (25 Mpx).
-- Q6, **traitement synchrone borné** (images <= 25 Mpx, PDF <= 100 pages et 3 s), garde-fous : original gardé si le résultat est plus gros, si le gain est
-  inférieur à 5 % ou si le résultat est invalide (image relue avec mêmes dimensions ; PDF même nombre de pages et `controler_pdf` OK). Exception : métadonnées d'image.
-- Q7, **DOC, XLSX et ZIP restent refusés** ; l'APK et les types déjà compressés sont stockés tels quels.
+**Décisions Q1 à Q7** (questions du plan de l'architecte ; Q2 à Q7 sont des décisions de l'utilisateur, Q1 reste à confirmer)
+- Q1, **original non conservé** après compression (aucune copie `.orig`) : **À CONFIRMER PAR L'UTILISATEUR.** Conséquences si c'est confirmé : une
+  compression ou un retrait de métadonnées est irréversible ; la sauvegarde de `media/`, `media_prive/` et de la base est obligatoire avant la commande
+  sur l'existant (`--sauvegarde-faite`) ; l'option `--sauvegarde` de la commande ajoute une copie datée de chaque fichier remplacé, dans
+  `sauvegardes_compression/` (hors de `media/`), à supprimer à la main une fois le résultat vérifié. Si l'utilisateur veut conserver les originaux, il
+  faut un champ ou un dossier d'originaux privés (migration) et une purge : à chiffrer avant.
+- Q2, **PDF par `pypdf`** (décision de l'utilisateur ; Python pur, épinglé dans `requirements.txt`, import facultatif : absent, l'original est conservé et
+  les métadonnées PDF ne sont PAS retirées, avec un avertissement du journal). Traitement dans un **sous-processus** (`coptapp/services/pdf_worker.py`),
+  tué au bout de `COMPRESSION_PDF_DUREE_MAX_S` + `COMPRESSION_PDF_DEMARRAGE_S` : vrai délai maximal, sans dépendance nouvelle. Bornes : octets du
+  fichier (`COMPRESSION_PDF_OCTETS_MAX`, 4 Mo), pages déclarées puis réelles (100), flux par page (50), taille décodée par flux (20 Mo) et au total (60 Mo).
+  **Métadonnées** : `/Info` et XMP racine sont retirés dans TOUS les cas (gain < 5 %, trop de pages, délai dépassé, `COMPRESSION_ACTIVE` faux) ;
+  un PDF trop lourd ou trop long est stocké nettoyé mais non compressé, puis compressé plus tard par la commande cron avec des bornes élargies.
+  **Exceptions** : un PDF **signé** (`/Sig`, `/ByteRange`) ou **chiffré** n'est pas modifié (le modifier casserait la signature, ou est impossible) ; il garde
+  donc ses métadonnées, le fait est journalisé (avertissement). **Limite connue** : les images INTERNES d'un PDF ne sont ni recompressées ni nettoyées
+  (EXIF/GPS d'une photo incluse dans un PDF restent). Le contrôle `controler_pdf` s'applique au PDF produit.
+- Q3, **JPEG** qualité 85 (décision de l'utilisateur), tables optimisées, progressif, sous-échantillonnage d'origine ; un JPEG de qualité estimée <= 85 (tables
+  de quantification) sous le plafond n'est pas réencodé. **PNG** optimisé sans perte, palette seulement si <= 256 couleurs et identique au pixel près, jamais
+  converti en JPEG ; plafond de pixels propre au PNG (12 Mpx, décodage en RGBA).
+- Q4, **WebP** seulement pour les médias publics déjà concernés (galerie, vignettes d'articles, comité, partenaires) et seulement si plus léger (décision de
+  l'utilisateur) ; photos privées et `mobapp` restent en JPEG ou PNG.
+- Q5, **plafonds conservés** (décision de l'utilisateur) : 1200 px par défaut, 2000 scans (et pièces jointes images), 1920 fond du site, 800 comité, 1600 site ;
+  jamais d'agrandissement ; `Image.MAX_IMAGE_PIXELS` aligné sur `PIXELS_MAX` (25 Mpx, 12 Mpx pour un PNG).
+- Q6, **traitement synchrone borné** (décision de l'utilisateur ; images <= 25 Mpx, PDF selon les bornes de Q2), garde-fous : original gardé si le résultat est
+  plus gros, si le gain est inférieur à 5 % ou si le résultat est invalide (image relue avec mêmes dimensions ; PDF même nombre de pages et `controler_pdf` OK).
+  Exception : les métadonnées d'une image ou d'un PDF non protégé sont retirées dans tous les cas.
+- Q7, **DOC, XLSX et ZIP restent refusés** (décision de l'utilisateur) ; l'APK et les types déjà compressés sont stockés tels quels.
 - Journal `coptapp.compression` : type, usage, tailles, durée, décision ; jamais le nom d'origine ni un identifiant.
-- Réglages : `COMPRESSION_ACTIVE`, `COMPRESSION_JPEG_QUALITE`, `COMPRESSION_GAIN_MIN_POURCENT`, `COMPRESSION_PDF_PAGES_MAX`, `COMPRESSION_PDF_DUREE_MAX_S`.
-- **Fichiers existants** : commande `compresser_fichiers_existants` (simulation par défaut, `--appliquer --sauvegarde-faite`, `--limite`, `--modele`,
-  `--champ`, rejouable, limitée à `MEDIA_ROOT` et `PRIVATE_MEDIA_ROOT`). Procédure : `docs/exploitation-pieces-privees-et-mobile.md` § 4.
+- Réglages : `COMPRESSION_ACTIVE`, `COMPRESSION_JPEG_QUALITE`, `COMPRESSION_GAIN_MIN_POURCENT`, `COMPRESSION_PDF_PAGES_MAX`, `COMPRESSION_PDF_DUREE_MAX_S` et les autres `COMPRESSION_PDF_*` (`.env.example`).
+- **Fichiers existants** : commande `compresser_fichiers_existants` (simulation par défaut, `--appliquer --sauvegarde-faite`, `--sauvegarde`, `--limite`, `--modele`,
+  `--champ`, rejouable, limitée à `MEDIA_ROOT` et `PRIVATE_MEDIA_ROOT`, droits du fichier remplacé alignés sur l'original). **Passage cron** : elle compresse aussi
+  les PDF laissés « différés » au dépôt (trop lourds ou trop longs), avec des bornes élargies. Procédure : `docs/exploitation-pieces-privees-et-mobile.md` § 4.
 - **Limite connue** : le profil de couleur ICC est retiré avec les autres métadonnées (couleurs légèrement différentes pour une photo en gamut étendu).
 
 ## 2026-10-18 : convertisseur Markdown du guide utilisateur (instructions.md l. 24, design § 8.10)

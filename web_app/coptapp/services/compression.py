@@ -29,9 +29,13 @@ Exception : les métadonnées d'une image sont retirées dans tous les cas.
 Journal : type, usage, tailles, durée, décision. Jamais le nom d'origine ni un identifiant.
 """
 import io
+import json
 import logging
+import os
 import re
 import struct
+import subprocess
+import sys
 import time
 
 from django.conf import settings
@@ -42,6 +46,7 @@ from PIL import Image, ImageChops, ImageOps, JpegImagePlugin
 logger = logging.getLogger('coptapp.compression')
 
 PIXELS_MAX = 25_000_000  # au-delà : bombe de décompression probable (un appareil de 24 Mpx passe)
+PIXELS_MAX_PNG = 12_000_000  # un PNG est décodé en RGBA (4 octets/pixel) puis copié : plafond plus bas que pour un JPEG
 Image.MAX_IMAGE_PIXELS = PIXELS_MAX  # aligné : Pillow avertit au-delà et refuse au-delà du double
 
 # Plafond du plus grand côté, en pixels, selon l'usage (plafonds d'origine conservés).
@@ -113,16 +118,21 @@ def _normaliser_type(type_reel):
 
 # ---------------------------------------------------------------- retrait des métadonnées sans réencodage
 
+_FIN_DE_DONNEES = re.compile(rb'\xff[^\x00\xd0-\xd7\xff]')  # premier marqueur qui n'est ni un octet bourré, ni un RSTn, ni du remplissage
+
+
 def _retirer_jpeg(octets):
     """(octets sans métadonnées, modifié ?) ou None si le fichier n'est pas analysable. Supprime APP1 à APP13, APP15, les
-    commentaires, les profils et les JFIF/JFXX avec vignette ; tout ce qui suit le premier EOI (images MPO, données ajoutées)."""
+    commentaires, les profils et les JFIF/JFXX avec vignette ; tout ce qui suit le premier EOI (images MPO, données ajoutées).
+    Les données de chaque passe (SOS) sont copiées jusqu'au marqueur suivant, puis ce marqueur est jugé comme les autres : un
+    segment APPn glissé ENTRE les passes d'un JPEG progressif est donc retiré aussi."""
     n = len(octets)
     if octets[:2] != b'\xff\xd8':
         return None
     sortie = bytearray(b'\xff\xd8')
     modifie = False
     i = 2
-    while i + 4 <= n:
+    while i + 2 <= n:
         if octets[i] != 0xFF:
             return None
         m = octets[i + 1]
@@ -136,16 +146,21 @@ def _retirer_jpeg(octets):
             sortie += octets[i:i + 2]
             i += 2
             continue
+        if i + 4 > n:
+            return None
         longueur = struct.unpack('>H', octets[i + 2:i + 4])[0]
         fin = i + 2 + longueur
         if longueur < 2 or fin > n:
             return None
-        if m == 0xDA:  # début des données : on copie jusqu'à l'EOI (FF D9 ne peut pas apparaître dans les données)
-            eoi = octets.find(b'\xff\xd9', fin)
-            if eoi < 0:
-                return None
-            return bytes(sortie) + octets[i:eoi + 2], modifie or n > eoi + 2
         segment = octets[i:fin]
+        if m == 0xDA:  # entête de passe, puis données jusqu'au marqueur suivant (autre passe, segment ou EOI)
+            suivant = _FIN_DE_DONNEES.search(octets, fin)
+            if suivant is None:
+                return None
+            sortie += segment
+            sortie += octets[fin:suivant.start()]
+            i = suivant.start()
+            continue
         garder = m == 0xEE or not (0xE0 <= m <= 0xEF or m == 0xFE)
         if m == 0xE0:  # JFIF sans vignette : on garde ; JFXX ou JFIF avec vignette : on retire
             garder = segment[4:9] == b'JFIF\x00' and len(segment) >= 18 and segment[16] == 0 and segment[17] == 0
@@ -240,7 +255,7 @@ def _ouvrir_octets(octets):
         format_reel = 'JPEG' if image.format == 'MPO' else image.format
         if format_reel not in ('JPEG', 'PNG', 'WEBP'):
             _refus(_("Format refusé : utilisez une image JPEG, PNG ou WebP."), 'image_format')
-        if image.width * image.height > PIXELS_MAX:
+        if image.width * image.height > (PIXELS_MAX_PNG if format_reel == 'PNG' else PIXELS_MAX):
             _refus(_("Image trop grande (nombre de pixels)."), 'image_trop_grande')
     except ValidationError:
         raise
@@ -268,7 +283,7 @@ def _pixels_seuls(image):
 
 def _palette_sans_perte(image):
     """Version à palette de `image` (RGB ou RGBA) si elle compte <= 256 couleurs ET se relit à l'identique ; sinon None."""
-    if image.mode not in ('RGB', 'RGBA') or image.width * image.height > 8_000_000 or image.getcolors(256) is None:
+    if image.mode not in ('RGB', 'RGBA') or image.width * image.height > 4_000_000 or image.getcolors(256) is None:
         return None
     if image.mode == 'RGB':
         palette = image.convert('P', palette=Image.Palette.ADAPTIVE, colors=256)
@@ -322,9 +337,11 @@ def _relire_identique(octets, image, sans_perte):
         relue.load()
         if relue.size != image.size:
             return False
-        if sans_perte:
-            mode = 'RGBA'
-            return ImageChops.difference(relue.convert(mode), image.convert(mode)).getbbox() is None
+        if sans_perte:  # comparaison dans le mode d'origine : pas de copie RGBA supplémentaire des deux images
+            mode = image.mode if image.mode in ('L', 'RGB', 'RGBA') else 'RGBA'
+            a = relue if relue.mode == mode else relue.convert(mode)
+            b = image if image.mode == mode else image.convert(mode)
+            return ImageChops.difference(a, b).getbbox() is None
     except (OSError, SyntaxError, ValueError, EOFError, Image.DecompressionBombError):
         return False
     return True
@@ -425,62 +442,115 @@ def vignette(octets, cote=COTE_VIGNETTE):
 
 # ---------------------------------------------------------------- PDF
 
-def _compresser_pdf(octets):
-    """(octets, rapport partiel). Les motifs de conservation de l'original sont donnés par rapport['raison']."""
+def _reglages_pdf(differe):
+    """Bornes du traitement PDF. `differe` : passage de la commande cron (hors requête), bornes élargies."""
+    return {
+        'pages_max': int(_reglage('COMPRESSION_PDF_DIFFERE_PAGES_MAX', 1000) if differe else _reglage('COMPRESSION_PDF_PAGES_MAX', 100)),
+        'duree_max': float(_reglage('COMPRESSION_PDF_DIFFERE_DUREE_MAX_S', 60) if differe else _reglage('COMPRESSION_PDF_DUREE_MAX_S', 3)),
+        'flux_max': int(_reglage('COMPRESSION_PDF_FLUX_MAX_OCTETS', 20_000_000)),
+        'flux_par_page_max': int(_reglage('COMPRESSION_PDF_FLUX_PAR_PAGE_MAX', 50)),
+        'total_max': int(_reglage('COMPRESSION_PDF_TOTAL_MAX_OCTETS', 60_000_000)),
+    }
+
+
+def _lancer_pdf(octets, reglages):
+    """(entête, PDF produit) du traitement ``pdf_worker``. Sous-processus tué à ``duree_max`` + ``COMPRESSION_PDF_DEMARRAGE_S`` (le
+    démarrage de Python et de pypdf compte dans le délai) ; repli dans le processus (bornes et délai coopératif) si le lancement est
+    impossible ou ``COMPRESSION_PDF_SOUS_PROCESSUS`` est faux. Lève TimeoutError au dépassement."""
+    from coptapp.services import pdf_worker
+
+    if _reglage('COMPRESSION_PDF_SOUS_PROCESSUS', True):
+        script = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pdf_worker.py')
+        environnement = {cle: valeur for cle, valeur in os.environ.items()
+                         if cle.upper() in ('PATH', 'SYSTEMROOT', 'TEMP', 'TMP', 'TMPDIR', 'LANG')}
+        delai = reglages['duree_max'] + float(_reglage('COMPRESSION_PDF_DEMARRAGE_S', 2))
+        try:
+            fini = subprocess.run([sys.executable, '-I', script, json.dumps(reglages)], input=octets, capture_output=True,
+                                  timeout=delai, env=environnement, check=False)
+        except subprocess.TimeoutExpired as erreur:
+            raise TimeoutError from erreur
+        except OSError as erreur:
+            logger.warning("compression PDF : sous-processus impossible (%s), traitement dans le processus", type(erreur).__name__)
+        else:
+            entete, _, corps = fini.stdout.partition(b'\n')
+            try:
+                return json.loads(entete.decode() or '{}'), corps
+            except ValueError:
+                logger.warning("compression PDF : sortie du sous-processus illisible (code %s)", fini.returncode)
+                return {'statut': 'illisible'}, b''
     try:
-        from pypdf import PdfReader, PdfWriter
+        return pdf_worker.traiter(octets, reglages)
+    except Exception as erreur:  # noqa: BLE001 - analyseur tiers face à un fichier hostile : l'appelant garde l'original
+        logger.warning("compression PDF abandonnée (%s)", type(erreur).__name__)
+        return {'statut': 'illisible'}, b''
+
+
+def _compresser_pdf(octets, differe=False):
+    """(octets, rapport partiel). Les motifs sont donnés par rapport['raison'].
+
+    Le PDF produit n'a jamais /Info ni XMP racine, compressé ou non. Seuls les PDF signés ou chiffrés restent intacts (les modifier
+    casserait la signature ou est impossible) : le fait est journalisé. Un PDF trop lourd ou trop long pour la requête n'est pas
+    compressé mais nettoyé ; la commande ``compresser_fichiers_existants`` le compresse plus tard (``differe=True``)."""
+    try:
+        import pypdf  # noqa: F401
     except ImportError:
-        logger.warning("compression PDF ignorée : pypdf n'est pas installé")
+        logger.warning("compression PDF ignorée : pypdf n'est pas installé (métadonnées PDF NON retirées)")
         return octets, {'decision': 'original', 'raison': 'pypdf_absent'}
     from coptapp import validators
 
     if b'/Encrypt' in octets:
+        logger.warning("PDF chiffré : conservé tel quel, métadonnées non retirées")
         return octets, {'decision': 'original', 'raison': 'chiffre'}
     if b'/ByteRange' in octets or re.search(rb'/Sig(?![A-Za-z0-9])', octets):
+        logger.warning("PDF signé : conservé tel quel (le modifier casserait la signature), métadonnées non retirées")
         return octets, {'decision': 'original', 'raison': 'signe'}
-    debut = time.monotonic()
-    duree_max = float(_reglage('COMPRESSION_PDF_DUREE_MAX_S', 3))
-    pages_max = int(_reglage('COMPRESSION_PDF_PAGES_MAX', 100))
+    reglages = _reglages_pdf(differe)
+    raison_sans = None
+    if not active():
+        raison_sans = 'desactive'
+    elif not differe and len(octets) > int(_reglage('COMPRESSION_PDF_OCTETS_MAX', 4_000_000)):
+        raison_sans = 'differe'  # trop lourd pour la requête : nettoyé maintenant, compressé par la commande cron
+    entete = resultat = None
+    delai = False
+    for compresser in ((True, False) if raison_sans is None else (False,)):
+        try:
+            entete, resultat = _lancer_pdf(octets, {**reglages, 'compresser': compresser})
+        except TimeoutError:
+            logger.warning("compression PDF : délai dépassé (compression=%s)", compresser)
+            delai = True
+            entete = resultat = None
+            continue
+        if compresser and entete.get('statut') not in ('ok', 'chiffre'):
+            logger.warning("compression PDF impossible (%s) : nettoyage seul", entete.get('statut'))
+            delai = delai or entete.get('statut') == 'delai'
+            raison_sans = raison_sans or 'flux_trop_gros'
+            continue
+        break
+    if entete is None or entete.get('statut') != 'ok':
+        statut = (entete or {}).get('statut', 'delai')
+        logger.warning("PDF conservé tel quel, métadonnées non retirées (%s)", statut)
+        return octets, {'decision': 'original', 'raison': 'chiffre' if statut == 'chiffre' else ('delai' if entete is None else 'pdf_illisible')}
     try:
-        lecteur = PdfReader(io.BytesIO(octets), strict=False)
-        if lecteur.is_encrypted:
-            return octets, {'decision': 'original', 'raison': 'chiffre'}
-        pages = len(lecteur.pages)
-        if pages > pages_max:
-            return octets, {'decision': 'original', 'raison': 'trop_de_pages'}
-        auteur = PdfWriter(clone_from=lecteur)
-        for page in auteur.pages:
-            page.compress_content_streams(level=9)
-            if time.monotonic() - debut > duree_max:
-                return octets, {'decision': 'original', 'raison': 'delai'}
-        racine = auteur._root_object
-        if '/Metadata' in racine:
-            del racine['/Metadata']  # XMP
-        auteur._info = None  # dictionnaire /Info (auteur, logiciel, dates)
-        # En dernier : retire les objets devenus orphelins (XMP, /Info) et fusionne les objets identiques.
-        auteur.compress_identical_objects(remove_duplicates=True, remove_unreferenced=True)
-        if time.monotonic() - debut > duree_max:
-            return octets, {'decision': 'original', 'raison': 'delai'}
-        tampon = io.BytesIO()
-        auteur.write(tampon)
-        resultat = tampon.getvalue()
-        relu = PdfReader(io.BytesIO(resultat), strict=False)
-        if len(relu.pages) != pages:
-            return octets, {'decision': 'original', 'raison': 'resultat_invalide'}
+        if entete.get('pages') is not None:
+            from pypdf import PdfReader
+            if len(PdfReader(io.BytesIO(resultat), strict=False).pages) != entete['pages']:
+                raise ValidationError('pages', code='resultat_invalide')
         validators.controler_pdf(io.BytesIO(resultat))
-    except ValidationError:
+    except Exception as erreur:  # noqa: BLE001 - analyseur tiers : on garde l'original et on journalise
+        logger.warning("PDF produit invalide (%s) : original conservé, métadonnées non retirées", type(erreur).__name__)
         return octets, {'decision': 'original', 'raison': 'resultat_invalide'}
-    except Exception as erreur:  # noqa: BLE001 - analyseur tiers face à un fichier hostile : on garde l'original et on journalise
-        logger.warning("compression PDF abandonnée (%s)", type(erreur).__name__)
-        return octets, {'decision': 'original', 'raison': 'pdf_illisible'}
-    if len(resultat) > len(octets) * (1 - gain_min()):
-        return octets, {'decision': 'original', 'raison': 'gain_insuffisant'}
-    return resultat, {'decision': 'reencode', 'raison': 'ok', 'metadonnees_retirees': True}
+    compresse = bool(entete.get('compresse'))
+    raison = raison_sans or ('delai' if delai else entete.get('raison'))
+    if raison == 'ok' and len(resultat) > len(octets) * (1 - gain_min()):
+        raison = 'gain_insuffisant'
+    # Le PDF nettoyé est TOUJOURS retenu : /Info et XMP doivent disparaître même sans gain de poids.
+    return resultat, {'decision': 'reencode' if compresse and raison == 'ok' else 'metadonnees', 'raison': raison,
+                      'metadonnees_retirees': True, 'differe': raison in ('differe', 'trop_de_pages', 'delai', 'flux_trop_gros')}
 
 
 # ---------------------------------------------------------------- point d'entrée
 
-def compresser(octets, type_reel, usage='defaut', *, cote_max=None, sortie=None):
+def compresser(octets, type_reel, usage='defaut', *, cote_max=None, sortie=None, differe=False):
     """(octets compressés, rapport). `type_reel` : 'JPEG', 'PNG', 'WEBP' ou 'PDF' (type RÉEL, déjà validé par l'appelant).
 
     `cote_max` remplace le plafond de l'usage ; `sortie='WEBP'` convertit une image publique en WebP si c'est plus léger.
@@ -493,10 +563,10 @@ def compresser(octets, type_reel, usage='defaut', *, cote_max=None, sortie=None)
                'metadonnees_retirees': False}
     if type_ in ('JPEG', 'PNG', 'WEBP'):
         resultat, details = _compresser_image(octets, type_, usage, cote_max, sortie)
-    elif type_ == 'PDF' and active():
-        resultat, details = _compresser_pdf(octets)
+    elif type_ == 'PDF':
+        resultat, details = _compresser_pdf(octets, differe=differe)
     else:
-        resultat, details = octets, {'decision': 'original', 'raison': 'type_non_compressible' if type_ != 'PDF' else 'desactive'}
+        resultat, details = octets, {'decision': 'original', 'raison': 'type_non_compressible'}
     rapport.update(details)
     rapport['apres'] = len(resultat)
     rapport['duree_ms'] = int((time.monotonic() - debut) * 1000)

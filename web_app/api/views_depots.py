@@ -30,6 +30,7 @@ LIMITE_ADHESION_PAR_HEURE = 3  # demandes valides par e-mail et par numéro d'ac
 LIMITE_SUIVI_PAR_HEURE = 10  # essais par couple (référence, e-mail)
 LIMITE_ECHECS_PAR_REFERENCE = 30  # échecs 404 par référence (frein aux essais d'e-mails différents), suivi et paiement séparés
 CORPS_SUIVI_MAX = 2_000
+LIMITE_PIECES_GLOBALE_DEFAUT = 30  # dépôts AVEC pièces par heure, tous expéditeurs confondus (``API_DEPOTS_PIECES_PAR_HEURE`` dans .env)
 TYPES_CORPS_FORMULAIRE = ('multipart/form-data', 'application/x-www-form-urlencoded')
 
 
@@ -63,7 +64,7 @@ def _donnees_adhesion(post):
 def adhesion(request):
     """A3 : demande d'adhésion (multipart : champs texte et pièces ``piece_statuts``, ``piece_agrement``, ``piece_paiement``). 201
     ``{"statut": "recue", "reference", "detail"}`` sans écho des données ; 400 ``{"champ": ["message"]}`` ; 409 numéro d'acte déjà enregistré ;
-    413 ; 429 (3 demandes par heure pour un même e-mail ou numéro d'acte). Champ piège ``site_web`` rempli : faux 201, rien d'enregistré."""
+    413 ; 429 (3 demandes par heure pour un même e-mail ou numéro d'acte ; plafond global de dépôts avec pièces par heure). Champ piège ``site_web`` rempli : faux 201, rien d'enregistré."""
     try:
         depots.trop_gros(request, _corps_adhesion_max())
         if request.content_type not in TYPES_CORPS_FORMULAIRE:
@@ -85,8 +86,11 @@ def adhesion(request):
         return reponses.champs_invalides({**invalide.erreurs, **erreurs})
     if erreurs:
         return reponses.champs_invalides(erreurs)
-    attente = depots.attente_max(depots.limiter('adhesion-mail', valeurs['mail'].casefold(), LIMITE_ADHESION_PAR_HEURE),
-                                 depots.limiter('adhesion-acte', ''.join(valeurs['num_acte'].split()).casefold(), LIMITE_ADHESION_PAR_HEURE))
+    limites = [depots.limiter('adhesion-mail', valeurs['mail'].casefold(), LIMITE_ADHESION_PAR_HEURE),
+               depots.limiter('adhesion-acte', ''.join(valeurs['num_acte'].split()).casefold(), LIMITE_ADHESION_PAR_HEURE)]
+    if pieces:  # changer d'e-mail ou de numéro d'acte ne doit pas permettre un flot de PDF à analyser : plafond global par heure
+        limites.append(depots.limiter('adhesion-pieces', 'global', int(getattr(settings, 'API_DEPOTS_PIECES_PAR_HEURE', LIMITE_PIECES_GLOBALE_DEFAUT))))
+    attente = depots.attente_max(*limites)
     if attente is not None:
         return reponses.erreur(429, 'Trop de demandes envoyées : réessayez plus tard.', Retry_After=attente)
     try:

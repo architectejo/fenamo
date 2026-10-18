@@ -226,7 +226,8 @@ def test_F22_compression_desactivee_retire_quand_meme_les_metadonnees(settings):
     sortie, rapport = compression.compresser(source, 'JPEG', 'defaut')
     assert sans_metadonnees(sortie) and not rapport['reencode']
     assert ImageChops.difference(ouvrir(sortie), ouvrir(source)).getbbox() is None
-    assert compression.compresser(pdf(), 'PDF', 'piece')[1]['decision'] == 'original'
+    sortie_pdf, rapport_pdf = compression.compresser(pdf(), 'PDF', 'piece')  # métadonnées retirées même sans compression
+    assert rapport_pdf['raison'] == 'desactive' and rapport_pdf['metadonnees_retirees'] and b'Titre confidentiel' not in sortie_pdf
 
 
 def test_F22_types_deja_compresses_stockes_tels_quels():
@@ -322,24 +323,25 @@ def test_F22_pdf_pypdf_absent_garde_l_original(monkeypatch):
     assert sortie == source and rapport['raison'] == 'pypdf_absent'
 
 
-def test_F22_pdf_au_dela_du_nombre_de_pages_garde_l_original(settings):
+def test_F22_pdf_au_dela_du_nombre_de_pages_nettoye_sans_compression(settings):
     settings.COMPRESSION_PDF_PAGES_MAX = 2
     source = pdf(pages=3)
     sortie, rapport = compression.compresser(source, 'PDF', 'piece')
-    assert sortie == source and rapport['raison'] == 'trop_de_pages'
+    assert rapport['raison'] == 'trop_de_pages' and rapport['differe'] and b'Titre confidentiel' not in sortie
+    assert texte_pdf(sortie) == texte_pdf(source)
 
 
-def test_F22_pdf_trop_lent_garde_l_original(settings):
+def test_F22_pdf_trop_lent_nettoye_sans_compression(settings):
     settings.COMPRESSION_PDF_DUREE_MAX_S = -1
     source = pdf()
     sortie, rapport = compression.compresser(source, 'PDF', 'piece')
-    assert sortie == source and rapport['raison'] == 'delai'
+    assert rapport['raison'] == 'delai' and b'Titre confidentiel' not in sortie and texte_pdf(sortie) == texte_pdf(source)
 
 
 def test_F22_pdf_deja_compact_gain_insuffisant_garde_l_original():
     premiere, _ = compression.compresser(pdf(), 'PDF', 'piece')
     seconde, rapport = compression.compresser(premiere, 'PDF', 'piece')
-    assert seconde == premiere and rapport['decision'] == 'original'
+    assert rapport['raison'] == 'gain_insuffisant' and rapport['decision'] == 'metadonnees' and texte_pdf(seconde) == texte_pdf(premiere)
 
 
 # ---------------------------------------------------------------- enregistrement des modèles

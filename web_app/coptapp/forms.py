@@ -1,6 +1,7 @@
 from django import forms
 from coptapp.models import *
 from django.contrib.auth import get_user_model
+from django.utils.translation import gettext_lazy as _
 
 User = get_user_model()
 # Formulaires de l'association membre et de l'antenne : LISTE BLANCHE de champs (jamais d'exclude).
@@ -99,23 +100,23 @@ class MembreForm(forms.ModelForm):
             'qualite',
         )
         labels = {
-            'nom':"Nom complet",
-            'date_naissance':"Date de naissance",
-            'comite':"Rôle",
-            'brevet':"Numéro brevet",
-            'nom_epouse':"Nom de l'épouse",
-            'mail':"E-mail",
-            'fiche_id':"Numéro de fiche",
-            'lieux_naissance':"Lieu de naissance",
-            'telephone':"Téléphone",
-            'qualite':"Qualité",
-            'etat_civil':"État civil",
-            'numero_carte_d_electeur':"Numéro de la carte d'électeur",
-            'numero_carte_de_membre':"Numéro de la carte de membre",
-            'nom_pere':"Nom du père",
-            'nom_mere':"Nom de la mère",
-            'province_origine':"Province d'origine",
-            'code_parking':"Parking",
+            'nom': _("Nom complet"),
+            'date_naissance': _("Date de naissance"),
+            'comite': _("Rôle"),
+            'brevet': _("Numéro brevet"),
+            'nom_epouse': _("Nom de l'épouse"),
+            'mail': _("E-mail"),
+            'fiche_id': _("Numéro de fiche"),
+            'lieux_naissance': _("Lieu de naissance"),
+            'telephone': _("Téléphone"),
+            'qualite': _("Qualité"),
+            'etat_civil': _("État civil"),
+            'numero_carte_d_electeur': _("Numéro de la carte d'électeur"),
+            'numero_carte_de_membre': _("Numéro de la carte de membre"),
+            'nom_pere': _("Nom du père"),
+            'nom_mere': _("Nom de la mère"),
+            'province_origine': _("Province d'origine"),
+            'code_parking': _("Parking"),
         }
 
     def __init__(self, *args, **kwargs):
