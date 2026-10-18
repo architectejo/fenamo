@@ -176,3 +176,23 @@ def test_S13_page_de_saisie_sous_150_ko_hors_jsqr(client):
         if fichier.is_file() and not chemin.endswith(".png"):
             total += len(gzip.compress(fichier.read_bytes())) if fichier.suffix in (".css", ".js", ".svg") else fichier.stat().st_size
     assert total < 150 * 1024, f"{total} octets"
+
+
+@pytest.mark.xfail(strict=True, reason="Anomalie S-13 : Django écrit un fichier temporaire (gestionnaire par défaut) pour un POST multipart > 2,5 Mo sur /verifier/ et /v/<jeton>/ ; à corriger côté site-web (refuser le multipart sur ces routes ou gestionnaire mémoire)")
+@pytest.mark.parametrize("chemin", ["/verifier/", "/v/abcdef1234567890xyz/"])
+def test_S13_un_post_multipart_volumineux_n_ecrit_aucun_fichier(client, api, monkeypatch, chemin):
+    """Au-delà de 2,5 Mo Django écrit un fichier temporaire : aucun gestionnaire de dépôt sur disque ne doit être actif."""
+    from django.core.files import uploadedfile
+    from django.core.files.uploadedfile import SimpleUploadedFile
+    crees = []
+    original = uploadedfile.TemporaryUploadedFile.__init__
+
+    def espion(self, *args, **kwargs):
+        crees.append(args)
+        original(self, *args, **kwargs)
+
+    monkeypatch.setattr(uploadedfile.TemporaryUploadedFile, "__init__", espion)
+    image = SimpleUploadedFile("qr.png", b"\x89PNG\r\n\x1a\n" + b"0" * (3 * 1024 * 1024), content_type="image/png")
+    reponse = client.post(chemin, {"numero": "MBR0000123", "photo": image})
+    assert reponse.status_code < 500
+    assert crees == [], "un fichier temporaire a été créé pour l'image"
