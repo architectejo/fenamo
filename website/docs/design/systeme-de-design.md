@@ -63,7 +63,7 @@ Téléphone (360 px) d'abord : une colonne, l'action de la page pleine largeur, 
 │ (logo) FENAMO-RDC [Vérifier] ☰│ en-tête collant 56 px, sur papier
 ├──────────────────────────────┤
 │▓▓▓▓▓▓▓▓▓▓ aplat encre ▓▓▓▓▓▓▓│
-│ Chaque motard identifié,     │ accroche Barlow 42 px
+│ Chaque conducteur identifié,     │ accroche Barlow 42 px
 │ chaque engin numéroté.       │
 │ [ MBR0004127 ou 00147 KN-E ] │ vérification immédiate
 │ [        Vérifier (jaune)  ] │
@@ -114,7 +114,7 @@ Rubriques (5) : **La FENAMO-RDC** (présentation, comité exécutif, coordinatio
 | Apparition des blocs au défilement, bouton « retour en haut » | Aucun | Tic d'interface ; gêne sur un téléphone lent. |
 | Sous-titre long à côté du logo (« Fédération nationale des… ») | **Retiré** à la vérification visuelle | Il passait sur trois lignes et serrait le menu. Le nom complet est dans l'accroche et le pied. |
 
-**L'élément audacieux, un seul : la bande réfléchissante du gilet.** Jaune, argent, jaune, à bords nets, elle traverse l'écran d'un bord à l'autre sous l'accroche (et se déroule une fois), borde le haut du pied de page sur toutes les pages, et ouvre les pages d'erreur. C'est ce qu'on voit d'un motard FENAMO-RDC la nuit, dans les phares. Tout le reste est sobre.
+**L'élément audacieux, un seul : la bande réfléchissante du gilet.** Jaune, argent, jaune, à bords nets, elle traverse l'écran d'un bord à l'autre sous l'accroche (et se déroule une fois), borde le haut du pied de page sur toutes les pages, et ouvre les pages d'erreur. C'est ce qu'on voit d'un conducteur FENAMO-RDC la nuit, dans les phares. Tout le reste est sobre.
 
 ---
 
@@ -296,7 +296,7 @@ Simulation des états (`maquettes.js`, à ne pas intégrer) : nouvel attribut `d
 | Membre à renouveler | `verdict--renouveler` (jaune, texte encre) | `clock` | À renouveler | Même fiche + où renouveler |
 | Non valide (perdue, suspendue, supprimée) | `verdict--non-valide` | `circle-x` | Carte non valide | **Seulement** le numéro vérifié (§ 10.2) |
 | Inconnu | `verdict--inconnu` (tirets) | `search-x` | Numéro inconnu | Format attendu + champ prérempli à corriger |
-| Engin | `verdict--actif` (ou `--renouveler`) | `circle-check` | Engin identifié | `.plaque-engin`, type, marque, couleur, plaque, propriétaire, motard rattaché, validité |
+| Engin | `verdict--actif` (ou `--renouveler`) | `circle-check` | Engin identifié | `.plaque-engin`, type, marque, couleur, plaque, propriétaire, conducteur rattaché, validité |
 
 - Le cahier écrit « suspendu » : affiché « Carte non valide », sans détail (§ 10.2). Une fiche de membre **n'affiche pas ses engins** (non listés au § 10.2) ; un engin se vérifie par son numéro.
 - **Heure de consultation** (`.verif-heure`) sous chaque résultat : « Consulté le JJ/MM/AAAA à HH h MM », « Heure de Kinshasa » (la RDC a deux fuseaux ; le serveur affiche celui de Kinshasa). « à HH h MM » en `.insecable`.

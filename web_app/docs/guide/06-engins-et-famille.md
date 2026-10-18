@@ -34,7 +34,7 @@ de châssis et de moteur qu'un engin déjà enregistré est refusé.
 
 ### Attribuer un engin déjà enregistré
 
-Quand un membre qui conduit (qualité « motard ») prend un engin déjà connu de la FENAMO-RDC :
+Quand un membre qui conduit (qualité « conducteur ») prend un engin déjà connu de la FENAMO-RDC :
 
 1. Ouvrez la fiche du membre, onglet **Engins**.
 2. Touchez **Attribuer un engin**.

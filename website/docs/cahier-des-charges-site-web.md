@@ -243,8 +243,8 @@ Le site ne détient aucune donnée personnelle et n'affiche que ce qui sert à i
 
 | Affiché sur le site | Jamais affiché (compte requis dans l'application web) |
 | --- | --- |
-| **Membre** : photo, nom, identifiant MBR, qualité (motard / propriétaire), association membre, coordination, antenne, parking, état, validité de la carte | Adresse, téléphone, e-mail |
-| **Engin** : numéro FENAMO, type, marque, couleur, plaque, nom du propriétaire, motard rattaché, état, validité de l'identification | Date et lieu de naissance, filiation, état civil |
+| **Membre** : photo, nom, identifiant MBR, qualité (conducteur / propriétaire), association membre, coordination, antenne, parking, état, validité de la carte | Adresse, téléphone, e-mail |
+| **Engin** : numéro FENAMO, type, marque, couleur, plaque, nom du propriétaire, conducteur rattaché, état, validité de l'identification | Date et lieu de naissance, filiation, état civil |
 | Date et heure de la consultation | N° de carte d'électeur, n° de permis, pièces jointes, famille, historique, paiements |
 
 - Le jeton QR est un code aléatoire, distinct de l'identifiant interne, pour qu'on ne puisse pas parcourir les fiches en changeant un numéro.

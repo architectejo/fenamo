@@ -96,7 +96,7 @@
     if (params.get('cible')) { var r = fp.querySelector('[name=cible][value=' + params.get('cible') + ']'); if (r) { r.checked = true; } }
     if (params.get('remplir')) {
       document.getElementById('c-titre').value = 'Contrôle conjoint avec la police de circulation routière à Limete';
-      document.getElementById('c-message').value = "Du lundi 19 au samedi 24 octobre, la police de circulation routière et la coordination Kinshasa-Est contrôlent ensemble les engins au rond-point Ngaba et sur le boulevard Lumumba, de 6 h à 18 h.\n\nChaque motard porte son gilet numéroté et présente sa carte de membre.";
+      document.getElementById('c-message').value = "Du lundi 19 au samedi 24 octobre, la police de circulation routière et la coordination Kinshasa-Est contrôlent ensemble les engins au rond-point Ngaba et sur le boulevard Lumumba, de 6 h à 18 h.\n\nChaque conducteur porte son gilet numéroté et présente sa carte de membre.";
       if (params.get('cible') === 'antenne') { maj(); selAnt.value = 'Limete'; }
       if (params.get('cible') === 'coordination') { maj(); selCoord.value = 'KN-E'; }
       [document.getElementById('c-titre'), document.getElementById('c-message')].forEach(D.compterCaracteres);

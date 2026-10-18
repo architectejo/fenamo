@@ -31,7 +31,7 @@ Aucun appel HTTP à l'API ailleurs que dans `services/api_client.py`.
 
 ## Règles
 
-- **Vérification publique (§ 10.2)** : afficher seulement photo, nom, identifiant MBR, qualité, association membre, coordination, antenne, parking, état, validité ; pour un engin : numéro, type, marque, couleur, plaque, propriétaire, motard, état, validité. Tout autre champ reçu est ignoré. Pages `noindex`. Limite de 20 vérifications par heure et par IP, puis captcha.
+- **Vérification publique (§ 10.2)** : afficher seulement photo, nom, identifiant MBR, qualité, association membre, coordination, antenne, parking, état, validité ; pour un engin : numéro, type, marque, couleur, plaque, propriétaire, conducteur, état, validité. Tout autre champ reçu est ignoré. Pages `noindex`. Limite de 20 vérifications par heure et par IP, puis captcha.
 - **Langues** : français par défaut ; lingala (`ln`), kiswahili (`sw`), tshiluba (`lua`), kikongo (`kg`) via `i18n_patterns` et fichiers `.po`. Tout texte affiché passe par `{% translate %}` / `gettext`. Repli sur le français si une traduction manque.
 - **Paiement en ligne** : visible seulement si la config de l'API l'indique activé (F-65).
 - **Formulaires** : CSRF, champ piège invisible, limite par IP ; pièces jointes vérifiées (type réel, taille) puis transmises à l'API et supprimées localement.
