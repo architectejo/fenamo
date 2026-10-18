@@ -132,7 +132,7 @@
     inertes = [];
   }
   function focalisables() {
-    return Array.prototype.filter.call(dialogue.querySelectorAll('button, [href], input, [tabindex]:not([tabindex="-1"])'), function (el) {
+    return Array.prototype.filter.call(dialogue.querySelectorAll('button, a[href], input, [tabindex]:not([tabindex="-1"])'), function (el) {
       return !el.disabled && !el.hidden && !el.closest('[hidden]');
     });
   }
