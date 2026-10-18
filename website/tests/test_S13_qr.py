@@ -381,3 +381,11 @@ def test_S13_le_script_garde_l_appel_la_pile_de_focus_et_les_photos():
     # « QR code lu » : on navigue sans appeler arreter() avant, sinon le message serait effacé
     trouve = js[js.index("data-qr-statut-trouve") - 300: js.index("data-qr-statut-trouve") + 300]
     assert "arreter();\n        aller" not in trouve
+
+
+@pytest.mark.xfail(strict=True, reason="Anomalie S-13 : focalisables() utilise le sélecteur [href], qui capte aussi les <use href> des icônes SVG ; le dernier « focalisable » n'est jamais l'élément actif et Tab sort du dialogue (constaté dans Chrome)")
+def test_S13_piege_de_focus_n_utilise_que_des_elements_focalisables():
+    texte = JS.read_text(encoding="utf-8")
+    bloc = re.search(r"function focalisables\(\) \{.*?\n  \}", texte, flags=re.S).group(0)
+    selecteur = re.search(r"querySelectorAll\('([^']+)'\)", bloc).group(1)
+    assert not re.search(r"(^|,\s*)\[href\]", selecteur), selecteur
