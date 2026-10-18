@@ -404,5 +404,6 @@ def test_F01_check_deploy_production():
         'SECRET_KEY': 'x' * 60 + '!aZ9' * 5,
         'ALLOWED_HOSTS': 'app.fenamordc.cd',
         'CSRF_TRUSTED_ORIGINS': 'https://app.fenamordc.cd',
+        'SITE_PUBLIC_URL': 'https://fenamordc.cd',
     })
     assert r.returncode == 0, r.stdout + r.stderr

@@ -150,3 +150,33 @@ implémenté ; en attendant, plus aucun message de contact ne peut être dépos�
 - **Graphique du circuit (F-53)** : courbes par étape, périodes 30 j / 90 j / 12 mois / tout, périmètre du tableau de bord. `HistoriqueEtatMembre`
   est **approximatif avant le déploiement** (migration 0071), exact ensuite ; un seul intervalle ouvert par membre (contrainte conditionnelle, migration
   0072) et écriture atomique avec l'état. **Jeu de démo étalé** dans le temps pour que les courbes soient lisibles.
+
+## 2026-10-18 : compression sans perte des fichiers téléversés (instructions.md, F-22 et § 9.2)
+
+**Exigence** : « tout fichier uploadé doit être compressé sans perdre la qualité (image, PDF et autres) ». Service unique
+`coptapp.services.compression.compresser(octets, type_reel, usage)`, appelé par `traiter_image`, `convertir_webp` (site), les pièces
+(`_traiter_fichiers`) et les documents publics. La validation (type réel, taille) précède toujours la compression.
+
+**Priorité 1, fuite de données** : les pièces JPEG et PNG (fiche d'identité, pièces d'association, y compris celles envoyées par le site) étaient
+stockées brutes avec leur EXIF et leurs coordonnées GPS. Toutes les métadonnées d'image sont désormais retirées, même sans gain de poids
+(orientation appliquée avant). Quand les pixels n'ont pas à changer, le retrait se fait sans réencodage (segments JPEG, blocs PNG et RIFF supprimés).
+
+**Décisions par défaut** (numérotation Q1 à Q7 : à confirmer avec le plan de l'architecte)
+- Q1, **original non conservé** après compression (aucune copie `.orig`) ; la sauvegarde avant la commande sur l'existant est obligatoire.
+- Q2, **PDF par `pypdf`** (Python pur, épinglé dans `requirements.txt`, import facultatif : absent, l'original est conservé). Flux de contenu recompressés,
+  objets identiques fusionnés, orphelins, `/Info` et XMP retirés ; aucune recompression des images internes ; PDF signé (`/Sig`, `/ByteRange`) ou chiffré
+  stocké tel quel ; au-delà de 100 pages ou 3 s, original conservé.
+- Q3, **JPEG** qualité 85, tables optimisées, progressif, sous-échantillonnage d'origine ; un JPEG de qualité estimée <= 85 (tables de quantification) sous le
+  plafond n'est pas réencodé. **PNG** optimisé sans perte, palette seulement si <= 256 couleurs et identique au pixel près, jamais converti en JPEG.
+- Q4, **WebP** seulement pour les médias publics déjà concernés (galerie, vignettes d'articles, comité, partenaires) et seulement si plus léger ; photos
+  privées et `mobapp` restent en JPEG ou PNG.
+- Q5, **plafonds conservés** : 1200 px par défaut, 2000 scans (et pièces jointes images), 1920 fond du site, 800 comité, 1600 site ; jamais d'agrandissement ;
+  `Image.MAX_IMAGE_PIXELS` aligné sur `PIXELS_MAX` (25 Mpx).
+- Q6, **traitement synchrone borné** (images <= 25 Mpx, PDF <= 100 pages et 3 s), garde-fous : original gardé si le résultat est plus gros, si le gain est
+  inférieur à 5 % ou si le résultat est invalide (image relue avec mêmes dimensions ; PDF même nombre de pages et `controler_pdf` OK). Exception : métadonnées d'image.
+- Q7, **DOC, XLSX et ZIP restent refusés** ; l'APK et les types déjà compressés sont stockés tels quels.
+- Journal `coptapp.compression` : type, usage, tailles, durée, décision ; jamais le nom d'origine ni un identifiant.
+- Réglages : `COMPRESSION_ACTIVE`, `COMPRESSION_JPEG_QUALITE`, `COMPRESSION_GAIN_MIN_POURCENT`, `COMPRESSION_PDF_PAGES_MAX`, `COMPRESSION_PDF_DUREE_MAX_S`.
+- **Fichiers existants** : commande `compresser_fichiers_existants` (simulation par défaut, `--appliquer --sauvegarde-faite`, `--limite`, `--modele`,
+  `--champ`, rejouable, limitée à `MEDIA_ROOT` et `PRIVATE_MEDIA_ROOT`). Procédure : `docs/exploitation-pieces-privees-et-mobile.md` § 4.
+- **Limite connue** : le profil de couleur ICC est retiré avec les autres métadonnées (couleurs légèrement différentes pour une photo en gamut étendu).

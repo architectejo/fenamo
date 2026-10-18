@@ -185,6 +185,13 @@ UPLOAD_PDF_MAX_MO = env.float('UPLOAD_PDF_MAX_MO', default=10)
 UPLOAD_APK_MAX_MO = env.float('UPLOAD_APK_MAX_MO', default=80)
 # Antirobot de l'inscription mobile (/mob/register/) : inscriptions par heure et par adresse IP.
 MOB_INSCRIPTIONS_PAR_HEURE = env.int('MOB_INSCRIPTIONS_PAR_HEURE', default=5)
+# Compression sans perte visible des fichiers téléversés (coptapp.services.compression). Les métadonnées des images (EXIF, GPS) sont
+# retirées même quand COMPRESSION_ACTIVE est faux. Gain minimal (en %) pour remplacer l'original ; limites du traitement PDF.
+COMPRESSION_ACTIVE = env.bool('COMPRESSION_ACTIVE', default=True)
+COMPRESSION_JPEG_QUALITE = env.int('COMPRESSION_JPEG_QUALITE', default=85)
+COMPRESSION_GAIN_MIN_POURCENT = env.float('COMPRESSION_GAIN_MIN_POURCENT', default=5)
+COMPRESSION_PDF_PAGES_MAX = env.int('COMPRESSION_PDF_PAGES_MAX', default=100)
+COMPRESSION_PDF_DUREE_MAX_S = env.float('COMPRESSION_PDF_DUREE_MAX_S', default=3)
 # Taille maximale d'une pièce jointe (PDF, JPEG, PNG), en Mo.
 UPLOAD_PIECE_MAX_MO = env.float('UPLOAD_PIECE_MAX_MO', default=3)
 # Pièces de l'art. 9 d'une association membre : par fichier, et au total par association (en Mo).

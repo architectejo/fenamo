@@ -1,7 +1,7 @@
 """Médias publics du site (F-60 à F-63) : images converties en WebP avec vignette, PDF publics, APK de l'application mobile.
 
-- ``convertir_webp`` : image validée (types réels JPEG, PNG, WebP ; ``UPLOAD_IMAGE_MAX_MO``), sans métadonnées, réduite, réencodée en WebP,
-  avec sa vignette WebP (160 px).
+- ``convertir_webp`` : image validée (types réels JPEG, PNG, WebP ; ``UPLOAD_IMAGE_MAX_MO``), sans métadonnées, réduite, réencodée en WebP (si plus léger),
+  avec sa vignette (160 px). Compression : ``coptapp.services.compression``.
 - ``valider_pdf_public`` : PDF réel (``%PDF-``), sans élément actif (``controler_pdf``), taille <= ``UPLOAD_PDF_MAX_MO`` (10 Mo par défaut).
 - ``valider_apk`` : archive ZIP réelle contenant ``AndroidManifest.xml``, taille <= ``UPLOAD_APK_MAX_MO`` (80 Mo par défaut).
 - ``traiter_fichiers_publics`` : récepteur pre_save des champs marqués ``traitement_propre`` : validation, nom aléatoire, suppression de
@@ -15,9 +15,9 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.files.base import ContentFile
 from django.utils.translation import gettext_lazy as _
-from PIL import ImageOps
 
 from coptapp import validators as v
+from coptapp.services import compression
 
 COTE_MAX = 1600
 UPLOAD_PDF_MAX_MO_DEFAUT = 10
@@ -32,21 +32,19 @@ def marquer_propre(champ):
 
 # ---------------------------------------------------------------- images
 
-def convertir_webp(fichier, cote_max=COTE_MAX):
-    """(octets WebP, octets de la vignette WebP) d'une image téléversée ; ValidationError si elle est refusée."""
+def convertir_webp(fichier, cote_max=COTE_MAX, usage='site'):
+    """(octets, octets de la vignette, extension) d'une image téléversée : compressée sans perte visible, sans métadonnées, réduite et
+    convertie en WebP quand c'est plus léger (sinon dans son format d'origine). ValidationError si elle est refusée."""
     v._controler_taille(fichier)
-    image, format_reel = v._ouvrir(fichier)
-    if format_reel not in v.FORMATS:
+    octets = v._lire(fichier)
+    type_reel = compression.detecter_type(octets)
+    if type_reel not in v.FORMATS:
         raise ValidationError(_("Format refusé : utilisez une image JPEG, PNG ou WebP."), code='image_format')
-    image = v._nettoyer(ImageOps.exif_transpose(image))
-    image.thumbnail((cote_max, cote_max))
-    principale = v._encoder(image, 'WEBP')
-    vignette = image.copy()
-    vignette.thumbnail((v.COTE_VIGNETTE, v.COTE_VIGNETTE))
-    return principale, v._encoder(vignette, 'WEBP')
+    principale, rapport = compression.compresser(octets, type_reel, usage, cote_max=cote_max, sortie='WEBP')
+    return principale, compression.vignette(principale), v.FORMATS[rapport['type_sortie']]
 
 
-def appliquer_webp(instance, champ, champ_vignette=None, cote_max=COTE_MAX):
+def appliquer_webp(instance, champ, champ_vignette=None, cote_max=COTE_MAX, usage='site'):
     """Si `champ` de `instance` porte un NOUVEAU fichier : le convertit en WebP (nom aléatoire) et remplit `champ_vignette` si donné ;
     l'ancien fichier remplacé est supprimé après validation de la transaction. À appeler avant ``super().save()``."""
     fichier = getattr(instance, champ)
@@ -57,11 +55,11 @@ def appliquer_webp(instance, champ, champ_vignette=None, cote_max=COTE_MAX):
     ancienne_vignette = None
     if champ_vignette and instance.pk:
         ancienne_vignette = type(instance)._default_manager.filter(pk=instance.pk).values_list(champ_vignette, flat=True).first()
-    principale, vignette = convertir_webp(fichier, cote_max)
+    principale, vignette, extension = convertir_webp(fichier, cote_max, usage=usage)
     nom = uuid.uuid4().hex
-    fichier.save(f'{nom}.webp', ContentFile(principale), save=False)
+    fichier.save(f'{nom}.{extension}', ContentFile(principale), save=False)
     if champ_vignette:
-        getattr(instance, champ_vignette).save(f'{nom}_vignette.webp', ContentFile(vignette), save=False)
+        getattr(instance, champ_vignette).save(f'{nom}_vignette.{extension}', ContentFile(vignette), save=False)
     if ancien and ancien != fichier.name:
         v.planifier_suppression(champ_modele.storage, ancien, avec_vignette=True)
     if ancienne_vignette:
@@ -122,8 +120,12 @@ def traiter_fichiers_publics(sender, instance, **kwargs):
         fichier = getattr(instance, champ.attname)
         if not fichier or getattr(fichier, '_committed', True) or validateur is None:
             continue
-        validateur(fichier)
+        validateur(fichier)  # type réel et taille TOUJOURS avant la compression
+        contenu = fichier.file
+        if extension == 'pdf':  # APK : déjà compressé (ZIP), stocké tel quel
+            octets, _rapport = compression.compresser(v._lire(fichier), 'PDF', 'document_public')
+            contenu = ContentFile(octets)
         ancien = type(instance)._default_manager.filter(pk=instance.pk).values_list(champ.attname, flat=True).first() if instance.pk else None
-        fichier.save(f'{uuid.uuid4().hex}.{extension}', fichier.file, save=False)
+        fichier.save(f'{uuid.uuid4().hex}.{extension}', contenu, save=False)
         if ancien and ancien != fichier.name:
             v.planifier_suppression(champ.storage, ancien, avec_vignette=False)

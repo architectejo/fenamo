@@ -274,7 +274,7 @@ La refonte reprend toutes les fonctionnalités existantes et les complète sur c
 | --- | --- | --- | --- |
 | F-20 | Enregistrer un membre | AT (et au-dessus) | Un seul formulaire (fusion des deux actuels) ; identifiant `MBR` + 7 chiffres généré automatiquement ; qualité motard et / ou propriétaire ; association membre, antenne et parking ; contrôle de doublon sur nom + date de naissance + téléphone |
 | F-21 | Modifier un membre | AT avant V1 ; ensuite VV, VP, VN, PR, SU | Toute modification après la saisie est journalisée (avant / après) |
-| F-22 | Joindre les pièces | AT (et au-dessus) | Photo, pièce d'identité, jeton de résidence signé par le chef d'avenue et de quartier (art. 7.2), permis de conduire pour un motard (numéro + scan) ; formats JPG, PNG, PDF ; images redimensionnées côté serveur |
+| F-22 | Joindre les pièces | AT (et au-dessus) | Photo, pièce d'identité, jeton de résidence signé par le chef d'avenue et de quartier (art. 7.2), permis de conduire pour un motard (numéro + scan) ; formats JPG, PNG, PDF ; images redimensionnées côté serveur ; **compression sans perte visible** de tout fichier téléversé et **suppression des métadonnées** des images (EXIF, GPS), voir § 9.2 |
 | F-23 | Valider, corriger ou renvoyer un membre | VV (V1), VP (V2), VN (V3), PR et SU (tous niveaux) | Circuit du § 4.4 ; renvoi au niveau juste en dessous avec motif |
 | F-24 | Changer un membre d'association membre, d'antenne ou de parking | Validateurs dans leur périmètre | Historique conservé |
 | F-25 | Supprimer un membre | Demande : AT ou validateur ; exécution : VN, PR, SU | Suppression logique (le membre est masqué, pas effacé) ; motif obligatoire |
@@ -503,6 +503,8 @@ L'application traite des données personnelles sensibles (identité, filiation, 
 - HTTPS obligatoire en production, cookies `Secure` et `HttpOnly`, HSTS.
 - En-têtes de sécurité : `X-Frame-Options`, `Referrer-Policy`, politique de contenu (CSP) compatible avec HTMX et Alpine.js.
 - Validation de tous les fichiers envoyés : type réel, extension, taille.
+- Compression de tous les fichiers téléversés **sans perte visible** (`coptapp.services.compression`), après la validation : images JPEG à la qualité 85 (un JPEG déjà plus léger n'est pas réencodé), PNG optimisé sans perte, jamais d'agrandissement ; PDF allégés sans toucher aux images internes (PDF signé ou chiffré conservé tel quel) ; autres types déjà compressés (APK) conservés. Le fichier d'origine n'est pas gardé après compression.
+- **Métadonnées des images toujours supprimées** (EXIF dont position GPS, XMP, commentaires), pièces d'identité et justificatifs compris, même quand la compression ne fait gagner aucun octet ; l'orientation est appliquée aux pixels avant.
 
 ### 9.3 Secrets et configuration
 

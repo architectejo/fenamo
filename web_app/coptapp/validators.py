@@ -3,14 +3,14 @@
 - `valider_image` : validateur réutilisable (``validators=[valider_image]`` sur un champ, ou appel direct dans une
   vue qui affecte un fichier à la main). Contrôle la taille et le TYPE RÉEL avec Pillow (JPEG, PNG, WebP) ; un SVG,
   un HTML ou tout autre fichier renommé en .jpg est refusé. L'extension envoyée n'est jamais crue.
-- `traiter_image` : réencode l'image (métadonnées EXIF supprimées), impose l'extension du format réel, donne un nom
-  aléatoire, réduit à 1200 px de côté au plus et fabrique une vignette de 160 px.
+- `traiter_image` : compresse l'image sans perte visible (coptapp.services.compression : métadonnées EXIF/GPS toujours supprimées),
+  impose l'extension du format réel, donne un nom aléatoire, réduit à 1200 px de côté au plus et fabrique une vignette de 160 px.
+  Les pièces jointes (PDF, JPEG, PNG) passent par la même compression (``_traiter_fichiers``).
 - `traiter_images_avant_enregistrement` : récepteur ``pre_save`` branché sur les modèles qui portent des images
   (voir ``coptapp.apps``) : tout nouveau fichier image est ainsi traité, y compris quand une vue l'affecte directement.
 
 Réglage : ``UPLOAD_IMAGE_MAX_MO`` (variable d'environnement, 3 par défaut).
 """
-import io
 import re
 import uuid
 
@@ -19,15 +19,18 @@ from django.core.exceptions import ValidationError
 from django.core.files.base import ContentFile
 from django.db import models, transaction
 from django.utils.translation import gettext_lazy as _
-from PIL import Image, ImageOps, UnidentifiedImageError
+from PIL import Image, UnidentifiedImageError
+
+from coptapp.services import compression
+from coptapp.services.compression import PIXELS_MAX
 
 # Format réel détecté par Pillow -> extension imposée.
 FORMATS = {'JPEG': 'jpg', 'PNG': 'png', 'WEBP': 'webp'}
 COTE_MAX = 1200
 COTE_VIGNETTE = 160
-PIXELS_MAX = 25_000_000  # au-delà : bombe de décompression probable (un appareil de 24 Mpx passe)
 # Pièces à lire en détail (scans) ou fonds d'écran : côté maximal plus grand, par nom de champ.
 COTE_MAX_PAR_CHAMP = {'capture_justice': 2000, 'preuve_de_paiement': 2000, 'image_background': 1920}
+USAGE_PAR_CHAMP = {'capture_justice': 'scan', 'preuve_de_paiement': 'scan', 'image_background': 'fond'}
 SUFFIXE_VIGNETTE = '_vignette'
 
 
@@ -80,39 +83,27 @@ def valider_image(fichier):
         raise ValidationError(_("Format refusé : utilisez une image JPEG, PNG ou WebP."), code='image_format')
 
 
-def _nettoyer(image):
-    """Copie de `image` SANS aucune métadonnée (EXIF, commentaire JPEG, segments APP, textes PNG) : seuls les pixels passent."""
-    mode = image.mode if image.mode in ('RGB', 'RGBA', 'L', 'LA') else ('RGBA' if 'A' in image.getbands() or 'transparency' in image.info else 'RGB')
-    source = image.convert(mode) if image.mode != mode else image
-    return Image.frombytes(mode, source.size, source.tobytes())
+def _lire(fichier):
+    fichier.seek(0)
+    octets = fichier.read()
+    fichier.seek(0)
+    return octets
 
 
-def _encoder(image, format_reel):
-    tampon = io.BytesIO()
-    if format_reel == 'JPEG':
-        image.convert('RGB').save(tampon, 'JPEG', quality=85, optimize=True)
-    elif format_reel == 'PNG':
-        image.save(tampon, 'PNG', optimize=True)
-    else:
-        image.save(tampon, 'WEBP', quality=85)
-    return tampon.getvalue()
+def traiter_image(fichier, cote_max=COTE_MAX, usage='defaut', sortie=None):
+    """Image compressée sans perte visible et sans métadonnées. Retourne (octets, octets de la vignette, extension).
 
-
-def traiter_image(fichier, cote_max=COTE_MAX):
-    """Image réencodée, réduite, sans métadonnées. Retourne (octets, octets de la vignette, extension).
-
-    Contrôle la taille et le type réel puis décode UNE fois. Lève ValidationError si l'image est refusée.
+    Contrôle la taille et le type réel AVANT toute compression (``coptapp.services.compression.compresser`` : orientation appliquée,
+    EXIF/GPS retirés, réduction au plafond sans agrandissement, JPEG qualité 85, PNG optimisé sans perte). Lève ValidationError.
     """
     _controler_taille(fichier)
-    image, format_reel = _ouvrir(fichier)
-    if format_reel not in FORMATS:
+    octets = _lire(fichier)
+    type_reel = compression.detecter_type(octets)
+    if type_reel not in FORMATS:
         raise ValidationError(_("Format refusé : utilisez une image JPEG, PNG ou WebP."), code='image_format')
-    image = _nettoyer(ImageOps.exif_transpose(image))
-    image.thumbnail((cote_max, cote_max))
-    principale = _encoder(image, format_reel)
-    vignette = image.copy()
-    vignette.thumbnail((COTE_VIGNETTE, COTE_VIGNETTE))
-    return principale, _encoder(vignette, format_reel), FORMATS[format_reel]
+    principale, rapport = compression.compresser(octets, type_reel, usage, cote_max=cote_max, sortie=sortie)
+    type_sortie = rapport['type_sortie']
+    return principale, compression.vignette(principale), FORMATS[type_sortie]
 
 
 def nom_vignette(nom):
@@ -173,12 +164,15 @@ def _traiter_fichiers(sender, instance, images):
             continue
         if nouveau:
             if images:
-                principale, vignette, extension = traiter_image(fichier, COTE_MAX_PAR_CHAMP.get(champ.name, COTE_MAX))
+                principale, vignette, extension = traiter_image(
+                    fichier, COTE_MAX_PAR_CHAMP.get(champ.name, COTE_MAX), usage=USAGE_PAR_CHAMP.get(champ.name, 'defaut'))
                 fichier.save(f'{uuid.uuid4().hex}.{extension}', ContentFile(principale), save=False)
                 champ.storage.save(nom_vignette(fichier.name), ContentFile(vignette))
             else:
-                valider_piece(fichier, champ.name)
-                fichier.save(f'{uuid.uuid4().hex}.{type_reel_piece(fichier)}', fichier.file, save=False)
+                valider_piece(fichier, champ.name)  # type réel et taille TOUJOURS avant la compression
+                extension = type_reel_piece(fichier)
+                octets, _rapport = compression.compresser(_lire(fichier), {'pdf': 'PDF', 'jpg': 'JPEG', 'png': 'PNG'}[extension], 'piece')
+                fichier.save(f'{uuid.uuid4().hex}.{extension}', ContentFile(octets), save=False)
         if anciens is None:
             anciens = _anciens_fichiers(sender, instance, champs)
         ancien = anciens.get(champ.attname)
