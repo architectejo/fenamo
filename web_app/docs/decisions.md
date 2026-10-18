@@ -161,8 +161,8 @@ implémenté ; en attendant, plus aucun message de contact ne peut être dépos�
 stockées brutes avec leur EXIF et leurs coordonnées GPS. Toutes les métadonnées d'image sont désormais retirées, même sans gain de poids
 (orientation appliquée avant). Quand les pixels n'ont pas à changer, le retrait se fait sans réencodage (segments JPEG, blocs PNG et RIFF supprimés).
 
-**Décisions Q1 à Q7** (questions du plan de l'architecte ; Q2 à Q7 sont des décisions de l'utilisateur, Q1 reste à confirmer)
-- Q1, **original non conservé** après compression (aucune copie `.orig`) : **À CONFIRMER PAR L'UTILISATEUR.** Conséquences si c'est confirmé : une
+**Décisions Q1 à Q7** (questions du plan de l'architecte ; Q2 à Q7 sont des décisions de l'utilisateur, Q1 confirmée le 2026-10-18)
+- Q1, **original non conservé** après compression (aucune copie `.orig`) : **CONFIRMÉ par l'utilisateur le 2026-10-18 (« il ne faut pas occuper l'espace de stockage pour rien »).** Conséquences si c'est confirmé : une
   compression ou un retrait de métadonnées est irréversible ; la sauvegarde de `media/`, `media_prive/` et de la base est obligatoire avant la commande
   sur l'existant (`--sauvegarde-faite`) ; l'option `--sauvegarde` de la commande ajoute une copie datée de chaque fichier remplacé, dans
   `sauvegardes_compression/` (hors de `media/`), à supprimer à la main une fois le résultat vérifié. Si l'utilisateur veut conserver les originaux, il
