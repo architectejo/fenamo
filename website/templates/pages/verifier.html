@@ -13,7 +13,7 @@
   <div class="enveloppe verif-page">
     <nav aria-label="{% translate "Fil d'Ariane" %}"><ol class="fil"><li><a href="{% url 'pages:accueil' %}">{% translate "Accueil" %}</a></li><li aria-current="page">{% translate "Vérifier" %}</li></ol></nav>
     <h1 class="page-titre">{% translate "Vérifier une carte ou un engin" %}</h1>
-    <p class="chapo">{% translate "Scannez le QR code de la carte de membre, ou saisissez le numéro imprimé sur la carte ou sur l'autocollant de l'engin." %}</p>
+    <p class="chapo"{% if etat.cas == "saisie" %} data-qr-chapo="{% translate "Scannez le QR code de la carte de membre, ou saisissez le numéro imprimé sur la carte ou sur l'autocollant de l'engin." %}"{% endif %}>{% translate "Saisissez le numéro imprimé sur la carte ou sur l'autocollant de l'engin." %}</p>
   </div>
 </header>
 <div class="section verif-page">
@@ -58,11 +58,12 @@
     </form>
     <div class="erreur-aide"><p class="sans-marge">{% translate "Pour une question sur une carte, adressez-vous à l'antenne du membre ou" %} <a href="{% url 'pages:contact' %}">{% translate "écrivez à la FENAMO-RDC" %}</a>.</p></div>
     {% else %}
-    <section class="qr-bloc" data-qr hidden data-gabarit="{% url 'pages:verifier-qr' jeton='__JETON__' %}" data-hotes="{{ qr_hotes }}" data-decodeur="{% static 'vendor/jsqr.min.js' %}" aria-label="{% translate "Scanner le QR code de la carte" %}">
+    <section class="qr-bloc" data-qr hidden data-gabarit="{% url 'pages:verifier-qr' jeton='__JETON__' %}" data-hotes="{{ qr_hotes }}" data-decodeur="{% static 'vendor/jsqr.min.js' %}"{% if qr_integrity %} data-decodeur-integrity="{{ qr_integrity }}"{% endif %} aria-label="{% translate "Scanner le QR code de la carte" %}">
       <div class="qr-messages" data-qr-messages>
         <div class="alerte alerte--alerte qr-message" data-qr-message="refus" tabindex="-1" hidden>{% icone "camera" %}<div><span class="alerte-titre">{% translate "Caméra bloquée pour ce site" %}</span><p>{% translate "Autorisez la caméra dans les réglages du navigateur (souvent le cadenas à côté de l'adresse), puis scannez à nouveau. Vous pouvez aussi choisir une photo du QR code." %}</p></div></div>
         <div class="alerte alerte--alerte qr-message" data-qr-message="illisible" tabindex="-1" hidden>{% icone "triangle-alert" %}<div><span class="alerte-titre">{% translate "QR code illisible" %}</span><p>{% translate "Reprenez la photo de plus près, bien nette, sans reflet, avec tout le QR code dans l'image. Ou saisissez le numéro imprimé sur la carte." %}</p></div></div>
         <div class="alerte alerte--danger qr-message" data-qr-message="etranger" tabindex="-1" hidden>{% icone "circle-x" %}<div><span class="alerte-titre">{% translate "QR code non reconnu par la FENAMO-RDC" %}</span><p>{% translate "Ce QR code ne mène pas à une carte de la fédération. Saisissez le numéro imprimé sur la carte pour la vérifier." %}</p></div></div>
+        <div class="alerte alerte--alerte qr-message" data-qr-message="decodeur" tabindex="-1" hidden>{% icone "triangle-alert" %}<div><span class="alerte-titre">{% translate "Lecteur de QR code non chargé" %}</span><p>{% translate "Le lecteur n'a pas pu être chargé, sans doute à cause de la connexion. Réessayez dans un instant, ou saisissez le numéro imprimé sur la carte." %}</p></div></div>
         <div class="alerte alerte--info qr-message" data-qr-message="sans-camera" tabindex="-1" hidden>{% icone "info" %}<div><span class="alerte-titre">{% translate "Caméra indisponible sur ce navigateur" %}</span><p>{% translate "Photographiez le QR code avec l'appareil photo du téléphone, puis choisissez la photo ici." %}</p></div></div>
       </div>
       <div class="qr-actions">
@@ -74,7 +75,7 @@
     </section>
 
     <form class="qr-saisie" action="{% url 'pages:verifier' %}" method="get" role="search">
-      <label class="champ-libelle" for="v-numero">{% translate "Ou saisissez le numéro de carte ou d'engin" %}</label>
+      <label class="champ-libelle" for="v-numero" data-qr-libelle="{% translate "Ou saisissez le numéro de carte ou d'engin" %}">{% translate "Saisissez le numéro de carte ou d'engin" %}</label>
       <div class="verif-saisie espace-haut-2">
         <input class="champ-saisie champ-saisie--numero" id="v-numero" name="numero" maxlength="64" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="MBR0004127 ou 00147 KN-E" aria-describedby="v-numero-aide">
         <button class="bouton bouton--principal bouton--grand" type="submit">{% icone "scan-qr-code" %}<span>{% translate "Vérifier" %}</span></button>
@@ -111,4 +112,4 @@
   </div>
 </div>
 {% endif %}{% endblock %}
-{% block scripts %}<script src="{% static 'js/verifier-qr.js' %}" defer></script>{% endblock %}
+{% block scripts %}{% if etat.cas == "saisie" %}<script src="{% static 'js/verifier-qr.js' %}" defer></script>{% endif %}{% endblock %}

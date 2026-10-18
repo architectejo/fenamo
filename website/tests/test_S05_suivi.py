@@ -173,7 +173,7 @@ def test_S05_mode_exemple_formulaire_indisponible_sans_appel(client, api):
     api.inactive()
     for rep in (client.get(URL), client.post(URL, DONNEES)):
         html = page(rep)
-        assert rep.status_code == 200 and "Formulaire indisponible" in html and "Données d'exemple." in html
+        assert rep.status_code == 200 and "Formulaire indisponible" in html and "Données d'exemple" not in html
         assert 'name="reference"' not in html and 'href="mailto:exemple@exemple.invalid"' in html
     assert not posts(api)
 

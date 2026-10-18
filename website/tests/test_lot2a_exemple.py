@@ -26,7 +26,7 @@ def test_exemple_chaque_page_sans_appel_aux_points_de_donnees(client, api, chemi
         chemin = "/associations/association-d-exemple-1/"
     rep = client.get(chemin)
     html = rep.content.decode()
-    assert rep.status_code == 200 and "Données d'exemple." in html and "noindex" in html
+    assert rep.status_code == 200 and "Données d'exemple" not in html and "noindex" in html
     assert appels_de_donnees(api) == []
 
 
@@ -51,13 +51,13 @@ def test_exemple_bascule_par_403_inactif_sur_un_point_de_donnees(client, api):
     client.get("/")  # config réelle en cache : mode réel
     api.repondre("articles/", 403, {"statut": "inactif", "detail": "Données réelles désactivées."})
     html = lire(client, "/actualites/")
-    assert "Données d'exemple." in html and "Communiqué d'exemple" in html and "Assemblée générale" not in html
+    assert "Données d'exemple" not in html and "Communiqué d'exemple" in html and "Assemblée générale" not in html
     assert api_client.dernier_mode() == "statique" and api_client.statique_force()
 
 
 def test_exemple_retour_au_reel_apres_purge(client, api):
     api.inactive()
-    assert "Données d'exemple." in lire(client, "/")
+    assert "Données d'exemple" not in lire(client, "/")
     api.rallumee()
     api_client.purger_cache()
     html = lire(client, "/")
@@ -71,7 +71,7 @@ def test_exemple_api_coupee_apres_mode_statique_reste_statique(client, api):
     api_client.purger_cache()
     cache.delete("api:panne")
     html = lire(client, "/actualites/")
-    assert "Données d'exemple." in html and "Communiqué d'exemple" in html
+    assert "Données d'exemple" not in html and "Communiqué d'exemple" in html
 
 
 def test_exemple_copie_reelle_jamais_servie_si_dernier_etat_statique(client, api):
@@ -121,7 +121,7 @@ def test_exemple_purge_signee_relit_le_mode(client, api, settings):
     t = str(int(time.time()))
     sig = hmac.new(b"s", t.encode(), hashlib.sha256).hexdigest()
     assert client.post("/_purge/", HTTP_X_PURGE_HORODATAGE=t, HTTP_X_PURGE_SIGNATURE=sig).status_code == 204
-    assert "Données d'exemple." in lire(client, "/")
+    assert "Données d'exemple" not in lire(client, "/")
 
 
 def test_exemple_fixture_inactif_conforme_au_contrat():

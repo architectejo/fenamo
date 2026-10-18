@@ -316,7 +316,7 @@ msgstr ""
 msgid "Chaque conducteur identifié, chaque engin numéroté."
 msgstr ""
 
-#: templates/pages/accueil.html templates/pages/verifier.html pages/views_verification.py:17
+#: templates/pages/accueil.html templates/pages/verifier.html pages/views_verification.py:32
 msgid "Vérifier une carte ou un engin"
 msgstr ""
 
@@ -1585,6 +1585,10 @@ msgid "Scannez le QR code de la carte de membre, ou saisissez le numéro imprim�
 msgstr ""
 
 #: templates/pages/verifier.html
+msgid "Saisissez le numéro imprimé sur la carte ou sur l'autocollant de l'engin."
+msgstr ""
+
+#: templates/pages/verifier.html
 msgid "Pour continuer, recopiez les caractères de l'image. C'est une protection contre les robots."
 msgstr ""
 
@@ -1661,6 +1665,14 @@ msgid "Ce QR code ne mène pas à une carte de la fédération. Saisissez le num
 msgstr ""
 
 #: templates/pages/verifier.html
+msgid "Lecteur de QR code non chargé"
+msgstr ""
+
+#: templates/pages/verifier.html
+msgid "Le lecteur n'a pas pu être chargé, sans doute à cause de la connexion. Réessayez dans un instant, ou saisissez le numéro imprimé sur la carte."
+msgstr ""
+
+#: templates/pages/verifier.html
 msgid "Caméra indisponible sur ce navigateur"
 msgstr ""
 
@@ -1682,6 +1694,10 @@ msgstr ""
 
 #: templates/pages/verifier.html
 msgid "Ou saisissez le numéro de carte ou d'engin"
+msgstr ""
+
+#: templates/pages/verifier.html
+msgid "Saisissez le numéro de carte ou d'engin"
 msgstr ""
 
 #: templates/pages/verifier.html
@@ -2123,14 +2139,6 @@ msgstr ""
 #: templates/partials/_bandeau.html
 #, python-format
 msgid "Les pages affichent les informations du %(jour)s à %(heure)s."
-msgstr ""
-
-#: templates/partials/_bandeau.html
-msgid "Données d'exemple."
-msgstr ""
-
-#: templates/partials/_bandeau.html
-msgid "Les contenus, noms et chiffres affichés sont fictifs : ils servent à montrer le site."
 msgstr ""
 
 #: templates/partials/_bandeau.html
@@ -2651,23 +2659,23 @@ msgstr ""
 msgid "Élément suivant"
 msgstr ""
 
-#: pages/templatetags/site_tags.py:203
+#: pages/templatetags/site_tags.py:204
 msgid "Fondateur"
 msgstr ""
 
-#: pages/templatetags/site_tags.py:204
+#: pages/templatetags/site_tags.py:205
 msgid "Co-fondateur"
 msgstr ""
 
-#: pages/templatetags/site_tags.py:205
+#: pages/templatetags/site_tags.py:206
 msgid "Effectif"
 msgstr ""
 
-#: pages/templatetags/site_tags.py:206
+#: pages/templatetags/site_tags.py:207
 msgid "Sympathisant"
 msgstr ""
 
-#: pages/templatetags/site_tags.py:207 pages/views_associations.py:26
+#: pages/templatetags/site_tags.py:208 pages/views_associations.py:26
 msgid "D'honneur"
 msgstr ""
 
@@ -2791,7 +2799,7 @@ msgstr ""
 msgid "Association membre de la FENAMO-RDC : sigle, numéro d'acte, qualité, coordination provinciale et ville du siège."
 msgstr ""
 
-#: pages/views_verification.py:23 pages/views_verification.py:29
+#: pages/views_verification.py:38 pages/views_verification.py:45
 msgid "Vérification d'une carte de membre ou d'un engin de la FENAMO-RDC."
 msgstr ""
 
@@ -3211,22 +3219,22 @@ msgstr ""
 msgid "Tricycle"
 msgstr ""
 
-#: site_fenamo/settings/base.py:110
+#: site_fenamo/settings/base.py:111
 msgid "Français"
 msgstr ""
 
-#: site_fenamo/settings/base.py:111
+#: site_fenamo/settings/base.py:112
 msgid "Lingala"
 msgstr ""
 
-#: site_fenamo/settings/base.py:112
+#: site_fenamo/settings/base.py:113
 msgid "Kiswahili"
 msgstr ""
 
-#: site_fenamo/settings/base.py:113
+#: site_fenamo/settings/base.py:114
 msgid "Tshiluba"
 msgstr ""
 
-#: site_fenamo/settings/base.py:114
+#: site_fenamo/settings/base.py:115
 msgid "Kikongo"
 msgstr ""

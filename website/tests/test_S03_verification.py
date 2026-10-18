@@ -238,7 +238,7 @@ def test_S03_mode_exemple_verification_indisponible_sans_appel(client, api):
     api.inactive()
     for chemin in ("/verifier/", MEMBRE, f"/v/{JETON_MEMBRE}/"):
         html = page(client.get(chemin))
-        assert "Vérification indisponible (site en données d'exemple)" in html and "Données d'exemple." in html
+        assert "Vérification indisponible (site en données d'exemple)" in html and "Données d'exemple" not in html
         assert "disabled" in html and "verdict" not in html
     assert not appels_verification(api)
 

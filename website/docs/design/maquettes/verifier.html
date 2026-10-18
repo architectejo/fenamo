@@ -13,9 +13,14 @@
   Racine
     [data-qr]                      Bloc « scanner ». Rendu avec l'attribut hidden par Django ; le JS le retire au chargement
                                    (sans JS, la page reste le formulaire de saisie, qui suffit).
-      data-qr-origine="https://fenamordc.cd"     origine acceptée (en dev : http://localhost:8001)
-      data-qr-decodeur="{% static 'js/vendor/jsqr.min.js' %}"  décodeur local (jsQR, Apache-2.0), chargé SEULEMENT
+      data-gabarit="/v/__JETON__/"               gabarit de navigation, fourni par le serveur et préfixé par la langue
+                                   (/ln/v/__JETON__/ …) : le JS remplace __JETON__, il ne navigue jamais vers l'URL lue.
+      data-hotes="fenamordc.cd"                  hôtes acceptés (QR_HOTES_ACCEPTES), séparés par des virgules.
+      data-decodeur="{% static 'vendor/jsqr.min.js' %}"  décodeur local (jsQR, Apache-2.0), chargé SEULEMENT
                                    au premier appui (3G) ; BarcodeDetector natif utilisé d'abord s'il existe.
+      data-decodeur-integrity="sha256-…"         empreinte SRI de jsQR (même origine) : le fichier altéré est refusé.
+    Sans JS : chapô et libellé de saisie neutres (« Saisissez le numéro… ») ; le JS les remplace par les textes
+    data-qr-chapo (« Scannez… ») et data-qr-libelle (« Ou saisissez… »). Le script n'est chargé qu'à l'état saisie.
 
   Écran de saisie
     [data-qr-ouvrir]               Bouton principal « Scanner le QR code ». Masqué (hidden) si !isSecureContext ou
@@ -30,6 +35,7 @@
     [data-qr-message="illisible"]  Photo sans QR décodable (la caméra, elle, ne dit jamais « illisible » : elle cherche).
     [data-qr-message="etranger"]   QR lu mais hors FENAMO-RDC. Le contenu n'est JAMAIS affiché.
     [data-qr-message="sans-camera"] Pas d'API caméra, NotFoundError, OverconstrainedError.
+    [data-qr-message="decodeur"]   Échec du chargement (ou de l'empreinte) de jsQR : distinct de « sans-camera ».
                                    Le JS masque tous les messages, en montre un, puis lui donne le focus (tabindex="-1").
 
   Vue caméra (dialogue plein écran)
@@ -44,9 +50,15 @@
     [data-qr-annuler]              Ferme. Échap aussi. Focus à l'ouverture sur Annuler ; au retour, sur [data-qr-ouvrir].
 
   Règles de lecture
-    - Analyse d'une image toutes les 250 ms sur un canvas réduit (640 px au plus) ; photo réduite à 1280 px au plus.
-    - Accepté seulement si new URL(texte).origin === data-qr-origine et pathname ~ ^/v/[A-Za-z0-9_-]{8,64}/?$.
-      Navigation vers location.origin + "/v/" + jeton + "/" (jamais vers l'URL brute lue : pas de redirection ouverte).
+    - Analyse d'une image toutes les 250 ms sur un canvas réduit (640 px au plus) ; photo réduite à 1024 px au plus
+      (décodage avec inversionAttempts « attemptBoth » pour les photos, « dontInvert » pour la caméra).
+    - Accepté seulement si le texte est https://<hôte de data-hotes>/v/<jeton>/ , jeton ~ [A-Za-z0-9_-]{16,64}, sans
+      préfixe de langue, sans port, sans identifiants, sans paramètres. Jamais de jeton nu. L'hôte courant n'est accepté
+      qu'en développement (page en http : http://<location.host>/v/<jeton>/). Navigation vers data-gabarit avec le jeton
+      (jamais vers l'URL brute lue : pas de redirection ouverte).
+    - ouvrir() : sans effet si un appel est en cours ou si la caméra est ouverte ; aria-busy sur [data-qr-ouvrir] ; un flux
+      qui arrive après annulation, pagehide ou page masquée est arrêté aussitôt. Le dialogue piège le focus (inert sur
+      le reste de la page, boucle de Tab).
     - Toute autre lecture → message « etranger », caméra arrêtée.
     - Arrêt de TOUTES les pistes (track.stop()) : Annuler, Échap, lecture réussie, visibilitychange caché, pagehide.
 
@@ -143,7 +155,6 @@ body.qr-ouvert { overflow: hidden; }
     </div>
   </nav>
 </div>
-<div class="bandeau-degrade bandeau-exemple" role="status" data-demo-param="cas" data-demo-valeur="exemple" hidden><div class="enveloppe"><svg class="ic ic--petite" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-info"></use></svg><span><strong>Données d'exemple.</strong> Les contenus, noms et chiffres affichés sont fictifs : ils servent à montrer le site.</span></div></div>
 <main id="contenu" tabindex="-1">
 <!-- Saisie (aucun paramètre) : la page d'entrée depuis l'en-tête ou l'accueil -->
 <header class="page-tete" data-demo-si="cas=|captcha|indisponible|exemple|camera|camera-sombre|camera-refusee|illisible|etranger|sans-camera">

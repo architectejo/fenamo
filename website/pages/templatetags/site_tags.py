@@ -149,7 +149,8 @@ def icone(nom, variante=""):
     """Icône du sprite local (`static/img/icons.svg`), décorative : {% icone "globe" %} ou {% icone "check" "petite" %}."""
     from django.templatetags.static import static
 
-    classe = "ic" + (f" ic--{variante}" if variante else "")
+    # « roue » : roue de chargement du bouton occupé, stylée par la classe .roue (comme dans les maquettes)
+    classe = "ic roue" if variante == "roue" else "ic" + (f" ic--{variante}" if variante else "")
     return mark_safe(
         f'<svg class="{escape(classe)}" aria-hidden="true" focusable="false"><use href="{escape(static("img/icons.svg"))}#i-{escape(nom)}"></use></svg>'
     )

@@ -323,7 +323,7 @@ def test_S04_403_inactif_bascule_en_mode_exemple_pieces_effacees(client, api, se
     api.repondre("adhesion/", 403, {"statut": "inactif", "detail": "Données réelles désactivées."})
     rep = envoyer(client)
     page = html(rep)
-    assert "Formulaire indisponible" in page and "Données d'exemple." in page
+    assert "Formulaire indisponible" in page and "Données d'exemple" not in page
     assert depots(settings) == []
 
 
@@ -440,7 +440,7 @@ def test_S04_mode_exemple_formulaire_indisponible_avec_contacts_sans_appel(clien
     api.inactive()
     rep = client.get("/adhesion/")
     page = html(rep)
-    assert rep.status_code == 200 and "Formulaire indisponible" in page and "Données d'exemple." in page
+    assert rep.status_code == 200 and "Formulaire indisponible" in page and "Données d'exemple" not in page
     assert 'id="adhesion-formulaire"' not in page
     assert 'href="mailto:exemple@exemple.invalid"' in page
     assert [a for a in api.appels_donnees() if a[1] != "config/"] == []

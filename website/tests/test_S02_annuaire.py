@@ -195,7 +195,7 @@ def test_S02_mode_exemple_jeu_fictif_et_bandeau_sans_appel(client, api):
     api.inactive()
     rep = client.get("/associations/")
     html = page(rep)
-    assert rep.status_code == 200 and "Données d'exemple." in html and "Association d'exemple 1" in html
+    assert rep.status_code == 200 and "Données d'exemple" not in html and "Association d'exemple 1" in html
     assert "Alpha Motards" not in html and "noindex" in html
     assert appels_annuaire(api) == []
 
@@ -203,7 +203,7 @@ def test_S02_mode_exemple_jeu_fictif_et_bandeau_sans_appel(client, api):
 def test_S02_mode_exemple_fiche_d_exemple(client, api):
     api.inactive()
     html = page(client.get("/associations/association-d-exemple-1/"))
-    assert "Association d'exemple 1" in html and "Données d'exemple." in html and "Ville d'exemple" in html
+    assert "Association d'exemple 1" in html and "Données d'exemple" not in html and "Ville d'exemple" in html
     assert client.get("/associations/alpha-motards/").status_code == 404
     assert appels_annuaire(api) == []
 
@@ -220,7 +220,7 @@ def test_S02_403_inactif_d_un_point_d_acces_bascule_en_exemple(client, api):
     client.get("/")
     api.repondre("associations/", 403, {"statut": "inactif", "detail": "Données réelles désactivées."})
     html = page(client.get("/associations/"))
-    assert "Données d'exemple." in html and "Association d'exemple 1" in html and "Alpha Motards" not in html
+    assert "Données d'exemple" not in html and "Association d'exemple 1" in html and "Alpha Motards" not in html
 
 
 def test_S02_jeu_d_exemple_sans_donnee_reelle():

@@ -3,7 +3,12 @@ tout se décide dans `services/verification.py`.
 
 Pages `noindex`, jamais mises en cache (ni par le navigateur, ni par un relais) : un résultat vaut pour l'instant de la consultation.
 """
+import base64
+import functools
+import hashlib
+
 from django.conf import settings
+from django.contrib.staticfiles import finders
 from django.shortcuts import render
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_http_methods
@@ -11,6 +16,16 @@ from django.views.decorators.http import require_http_methods
 from services import limites, verification
 
 from .views import _court
+
+
+@functools.lru_cache(maxsize=1)
+def _integrite_decodeur():
+    """Empreinte SRI (sha256) de jsQR, pour que le navigateur refuse un fichier altéré ; vide si le fichier est introuvable."""
+    chemin = finders.find("vendor/jsqr.min.js")
+    if not chemin:
+        return ""
+    with open(chemin, "rb") as f:
+        return "sha256-" + base64.b64encode(hashlib.sha256(f.read()).digest()).decode()
 
 
 def _rendre(request, etat):
@@ -25,7 +40,8 @@ def _rendre(request, etat):
     else:
         reponse = render(
             request, "pages/verifier.html",
-            {"etat": etat, "limite": settings.VERIFICATION_LIMITE_IP, "qr_hotes": ",".join(settings.QR_HOTES_ACCEPTES), "page_title": titre,
+            {"etat": etat, "limite": settings.VERIFICATION_LIMITE_IP, "qr_hotes": ",".join(settings.QR_HOTES_ACCEPTES),
+             "qr_integrity": _integrite_decodeur() if etat.cas == "saisie" else "", "page_title": titre,
              "page_description": _court(_("Vérification d'une carte de membre ou d'un engin de la FENAMO-RDC.")), "noindex": True},
         )
     reponse.status_code = etat.status
