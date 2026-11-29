@@ -99,7 +99,7 @@ Les adresses sont en français ; une autre langue ajoute un préfixe (`/ln/`, `/
 | Adhésion | `/adhesion/` | Conditions de l'art. 9, pièces exigées, frais en vigueur, formulaire de demande (S-04) | API : config, coordinations ; dépôt : adhésion |
 | Suivi de demande | `/adhesion/suivi/` | État d'une demande à partir de sa référence et de l'e-mail du demandeur | API : adhésion |
 | Paiement des frais | `/adhesion/paiement/` | Paiement mobile money des frais d'adhésion, seulement si activé (F-65) | API : paiement |
-| Vérifier | `/verifier/` | Saisie d'un identifiant MBR ou d'un numéro d'engin ; résultat selon le § 10.2 | API : vérification |
+| Vérifier | `/verifier/` | Saisie d'un identifiant de membre (`KN-E/0000123`, ou ancien `MBR0000001`) ou d'un numéro d'engin ; résultat selon le § 10.2 | API : vérification |
 | Lien du QR code | `/v/<jeton>/` | Ouvre directement le résultat de la vérification | API : vérification |
 | Actualités | `/actualites/` et `/actualites/<slug>/` | Articles et communiqués publics, filtrables par type ; partage sur les réseaux | API : articles |
 | Galerie | `/galerie/` | Photos et vidéos d'activités | API : galerie |
@@ -121,7 +121,7 @@ Le site n'a pas de comptes utilisateurs : toutes ses fonctions sont ouvertes au 
 | --- | --- | --- |
 | S-01 | Afficher les contenus | Toutes les pages dynamiques lisent l'API (§ 6) ; un contenu absent dans la langue choisie s'affiche en français |
 | S-02 | Rechercher | Recherche dans les actualités et l'annuaire des associations membres ; résultats pendant la frappe (HTMX) |
-| S-03 | Vérifier un membre ou un engin | Par identifiant MBR, numéro d'engin ou lien du QR code ; affichage limité aux données du § 10.2 ; états affichés : actif, à renouveler, suspendu, inconnu ; date et heure de la consultation affichées (preuve pour un contrôle) ; limite de 20 vérifications par heure et par adresse IP, puis captcha |
+| S-03 | Vérifier un membre ou un engin | Par identifiant de membre (nouveau format `<code officiel>/<7 chiffres>` ou ancien `MBR`, décision du 2026-11-29), numéro d'engin ou lien du QR code ; affichage limité aux données du § 10.2 ; états affichés : actif, à renouveler, suspendu, inconnu ; date et heure de la consultation affichées (preuve pour un contrôle) ; limite de 20 vérifications par heure et par adresse IP, puis captcha |
 | S-04 | Déposer une demande d'adhésion | Formulaire en 3 étapes : (1) l'association (nom, sigle, n° F92 ou arrêté, siège, coordination et antenne choisies, responsable, téléphone, e-mail) ; (2) les pièces de l'art. 9 (statuts avec F92 ou arrêté, agrément du ministère des Transports, preuve de paiement si payé hors ligne) ; (3) acceptation de la charte et envoi. Le site reçoit une référence de suivi et l'affiche ; un e-mail la confirme. Un numéro F92 déjà enregistré est refusé avec un message clair |
 | S-05 | Suivre sa demande | Référence + e-mail ; états : reçue, en vérification (coordination, national), renvoyée avec motif, acceptée ; aucune donnée interne affichée |
 | S-06 | Payer les frais d'adhésion en ligne | Visible seulement si le SU a activé le paiement (F-65) ; montant lu dans l'API (F-66) ; paiement par mobile money via FlexPaie ou équivalent ; la confirmation est reçue par l'application web, pas par le site ; le site affiche le résultat et la référence |
@@ -246,7 +246,7 @@ Le site ne détient aucune donnée personnelle et n'affiche que ce qui sert à i
 
 | Affiché sur le site | Jamais affiché (compte requis dans l'application web) |
 | --- | --- |
-| **Membre** : photo, nom, identifiant MBR, qualité (conducteur / propriétaire), association membre, coordination, antenne, parking, état, validité de la carte | Adresse, téléphone, e-mail |
+| **Membre** : photo, nom, identifiant de membre, qualité (conducteur / propriétaire), association membre, coordination, antenne, parking, état, validité de la carte | Adresse, téléphone, e-mail |
 | **Engin** : numéro FENAMO, type, marque, couleur, plaque, nom du propriétaire, conducteur rattaché, état, validité de l'identification | Date et lieu de naissance, filiation, état civil |
 | Date et heure de la consultation | N° de carte d'électeur, n° de permis, pièces jointes, famille, historique, paiements |
 
