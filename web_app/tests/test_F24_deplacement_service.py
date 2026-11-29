@@ -36,13 +36,13 @@ def monde(db):
 
 def test_F24_lot_deplace_garde_etat_et_identifiant_et_journalise_avec_lot(monde):
     membres = monde['membres']
-    avant = {m.pk: (m.etat, m.identifiant_mbr) for m in membres}
+    avant = {m.pk: (m.etat, m.identifiant) for m in membres}
     membres[2].structure = monde['dest']
     membres[2].save(update_fields=['structure'])
     resultat = service.deplacer_en_lot(monde['PR'], [m.pk for m in membres], monde['dest'])
     assert resultat == {'deplaces': 2, 'ignores': 1}
     for m in Membre.objects.filter(pk__in=avant):
-        assert m.structure == monde['dest'] and (m.etat, m.identifiant_mbr) == avant[m.pk]
+        assert m.structure == monde['dest'] and (m.etat, m.identifiant) == avant[m.pk]
     lignes = JournalAction.objects.filter(action='rattachement', objet_id__in=list(avant))
     assert lignes.count() == 2 and len({l.apres['lot'] for l in lignes}) == 1
 
@@ -81,11 +81,11 @@ def test_F24_vue_post_seulement_et_htmx(client, monde):
 def test_F24_lot_ne_change_que_l_association_antenne_province_parking_inchanges(monde):
     """Décision de l'utilisateur du 2026-11-29 : seule l'association membre change."""
     membres = monde['membres']
-    avant = {m.pk: (m.antenne_id, m.province_id, m.ville_id, m.code_parking, m.etat, m.identifiant_mbr) for m in membres}
+    avant = {m.pk: (m.antenne_id, m.province_id, m.ville_id, m.code_parking, m.etat, m.identifiant) for m in membres}
     service.deplacer_en_lot(monde['PR'], list(avant), monde['dest'])
     assert monde['dest'].antenne_id != monde['a1'].pk
     for m in Membre.objects.filter(pk__in=avant):
         assert m.structure_id == monde['dest'].pk
-        assert (m.antenne_id, m.province_id, m.ville_id, m.code_parking, m.etat, m.identifiant_mbr) == avant[m.pk]
+        assert (m.antenne_id, m.province_id, m.ville_id, m.code_parking, m.etat, m.identifiant) == avant[m.pk]
     ligne = JournalAction.objects.filter(action='rattachement', objet_id=membres[0].pk).get()
     assert ligne.avant['structure'] == monde['source'].pk and ligne.apres['structure'] == monde['dest'].pk and ligne.apres['lot']

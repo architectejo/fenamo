@@ -30,7 +30,7 @@ Données personnelles : hx-history="false".
           hx-get="{% url 'utilisateurs' %}" hx-trigger="input changed delay:300ms from:#q, change, submit, utilisateursModifies from:body"
           hx-vals='{"zone": "comptes"}' hx-target="#comptes-zone" hx-push-url="false" hx-indicator="#comptes-zone" hx-sync="this:replace">
       <div class="filtres">
-        <div class="recherche">{% icone "search" %}<label class="lecteur" for="q">{% translate "Rechercher un utilisateur" %}</label><input id="q" type="search" name="q" value="{{ filtres.q }}" placeholder="{% translate 'Nom, identifiant ou MBR' %}" autocomplete="off"></div>
+        <div class="recherche">{% icone "search" %}<label class="lecteur" for="q">{% translate "Rechercher un utilisateur" %}</label><input id="q" type="search" name="q" value="{{ filtres.q }}" placeholder="{% translate 'Nom ou identifiant' %}" autocomplete="off"></div>
         <button class="bouton filtres-deplier" type="button" data-deplier="#filtres-plus" aria-expanded="false" aria-controls="filtres-plus">{% icone "sliders-horizontal" %}<span>{% translate "Filtres" %}</span>{% if nb_filtres %}<span class="ident">{{ nb_filtres }}</span>{% endif %}</button>
       </div>
       <div class="filtres-plus" id="filtres-plus">

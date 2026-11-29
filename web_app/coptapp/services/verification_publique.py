@@ -25,7 +25,10 @@ import re
 from django.utils import timezone
 from PIL import Image, ImageOps, UnidentifiedImageError
 
+from django.db.models import Q
+
 from coptapp.models import Membre, Moto, VerificationPublique
+from coptapp.services.identifiants import coordination_du_membre, normaliser_identifiant
 from coptapp.validators import nom_vignette
 
 logger = logging.getLogger(__name__)
@@ -41,7 +44,6 @@ CHAMPS_MEMBRE = ('identifiant', 'nom', 'qualite', 'association', 'coordination',
 CHAMPS_ENGIN = ('numero', 'type', 'marque', 'couleur', 'plaque', 'proprietaire', 'motard', 'etat', 'validite_identification')
 CHAMPS_ENVELOPPE = ('resultat', 'objet', 'consulte_le', 'donnees')
 
-_RE_IDENTIFIANT = re.compile(r'^MBR\d{7,10}$')
 _RE_NUMERO = re.compile(r'^[0-9A-Z-]{3,20}$')
 _RE_JETON = re.compile(r'^[A-Za-z0-9_-]{16,32}$')
 
@@ -83,10 +85,11 @@ def vignette_webp_base64(fichier, max_octets=PHOTO_MAX_OCTETS):
 
 def _membre(mode, valeur):
     if mode == 'identifiant':
-        cle = valeur.strip().upper()
-        if not _RE_IDENTIFIANT.match(cle):
+        cle = normaliser_identifiant(valeur)  # nouveau format ``KN-E/0000123`` ou ancien ``MBR0000001``
+        if cle is None:
             return None
-        return Membre.objects.select_related('antenne__coordination', 'province', 'structure').filter(identifiant_mbr=cle).first()
+        return (Membre.objects.select_related('antenne__coordination', 'province', 'structure')
+                .filter(Q(identifiant=cle) | Q(identifiant_mbr=cle)).first())
     if mode == 'jeton' and _RE_JETON.match(valeur):
         trouve = Membre.objects.select_related('antenne__coordination', 'province', 'structure').filter(jeton_qr=valeur).first()
         return trouve if trouve and hmac.compare_digest(trouve.jeton_qr, valeur) else None  # MySQL compare sans tenir compte de la casse
@@ -129,10 +132,10 @@ def etat_public_engin(moto, aujourdhui=None):
 
 def _donnees_membre(membre, etat):
     antenne = membre.antenne
-    coordination = (antenne.coordination if antenne and antenne.coordination_id else None) or membre.province
+    coordination = coordination_du_membre(membre)
     association = membre.structure
     return _liste_blanche({
-        'identifiant': membre.identifiant_mbr,
+        'identifiant': membre.identifiant or membre.identifiant_mbr,
         'nom': membre.nom,
         'qualite': membre.qualite,
         'association': (association.sigle or association.nom) if association and association.etat != 'supprime' else None,
@@ -171,7 +174,7 @@ def _enveloppe(resultat, objet, maintenant, donnees=None):
 
 
 def verifier(mode, valeur, objet=None):
-    """Vérifie `valeur` selon `mode` ('identifiant' MBR, 'numero' d'engin ou 'jeton' du QR) et retourne le résultat PUBLIC.
+    """Vérifie `valeur` selon `mode` ('identifiant' de membre, 'numero' d'engin ou 'jeton' du QR) et retourne le résultat PUBLIC.
 
     {'resultat': 'trouve', 'objet': 'membre'|'engin', 'consulte_le': ISO, 'donnees': {liste blanche}}, ou
     {'resultat': 'non_valide', 'objet': ..., 'consulte_le'} (sans autre détail), ou {'resultat': 'inconnu', 'objet': 'inconnu',

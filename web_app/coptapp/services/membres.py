@@ -15,6 +15,7 @@ from coptapp.forms import CHAMPS_MODIFIABLES, MembreModificationForm
 from coptapp.models import Antenne, AssociationMembre, Membre, Notification
 from compte.services.droits import droits_membre, etapes_a_valider, membres_du_perimetre
 from coptapp.services import transitions
+from coptapp.services.identifiants import filtre_identifiant
 from coptapp.services.etats import ETATS, filtrer_membres_par_etat
 
 PAR_PAGE = 25
@@ -64,7 +65,7 @@ def membres_filtres(user, filtres):
     q = filtres.get('q')
     if q:
         membres = membres.filter(
-            Q(nom__icontains=q) | Q(idf__icontains=q) | Q(numero_carte_de_membre__icontains=q) | Q(telephone__icontains=q)
+            Q(nom__icontains=q) | Q(idf__icontains=q) | filtre_identifiant(q) | Q(telephone__icontains=q)
         )
     if filtres.get('etat'):
         membres = filtrer_membres_par_etat(membres, filtres['etat'])

@@ -11,6 +11,7 @@ from compte.models import JournalAction
 from compte.services.journal import journaliser
 from coptapp.models import Antenne, Moto, Province
 from compte.services.droits import droits_membre, engins_visibles
+from coptapp.services.identifiants import filtre_identifiant
 
 
 @transaction.atomic
@@ -152,7 +153,7 @@ def lister_engins(user, filtres, numero_page=None, par_page=PAR_PAGE):
         q = filtres['q']
         engins = engins.filter(
             Q(numero__icontains=q) | Q(num_plaque__icontains=q) | Q(num_chassie__icontains=q) | Q(num_moteur__icontains=q)
-            | Q(proprietaire__nom__icontains=q) | Q(proprietaire__idf__icontains=q))
+            | Q(proprietaire__nom__icontains=q) | Q(proprietaire__idf__icontains=q) | filtre_identifiant(q, 'proprietaire__'))
     if filtres['coordination']:
         engins = engins.filter(province_id=filtres['coordination'])
     if filtres['antenne']:

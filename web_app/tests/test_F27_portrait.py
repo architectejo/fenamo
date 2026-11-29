@@ -43,7 +43,7 @@ def _nb_recto(bloc):
 def test_F27_portrait_carte_sans_logo_d_association(client, monde):
     """Plus de logo d'association : ni clé ``logo_association``, ni image d'association ; le sigle est en texte (Asbl)."""
     client.force_login(monde['compte'])
-    ident = monde['membre'].identifiant_mbr
+    ident = monde['membre'].identifiant
     prepare = cartes.preparer(monde['compte'], [ident])
     assert 'logo_association' not in prepare[0] and prepare[0]['asbl'] == 'AF'
     html = _get(client, [ident]).content.decode()
@@ -57,7 +57,7 @@ def test_F27_portrait_carte_sans_logo_d_association(client, monde):
 
 def test_F27_portrait_denomination_complete_et_logo_fenamo_centre_en_tete(client, monde):
     client.force_login(monde['compte'])
-    html = _get(client, [monde['membre'].identifiant_mbr]).content.decode()
+    html = _get(client, [monde['membre'].identifiant]).content.decode()
     carte = _recto(html)
     assert DENOMINATION in carte
     # logo FENAMO dans l'en-tête, AVANT la dénomination
@@ -70,7 +70,7 @@ def test_F27_portrait_denomination_complete_et_logo_fenamo_centre_en_tete(client
 
 def test_F27_portrait_champs_demandes_presents(client, monde):
     client.force_login(monde['compte'])
-    carte = _recto(_get(client, [monde['membre'].identifiant_mbr]).content.decode())
+    carte = _recto(_get(client, [monde['membre'].identifiant]).content.decode())
     for libelle in ('Nom', 'Qualité', 'Fonction', 'Antenne', 'Asbl', 'Province'):
         assert f'<dt>{libelle}</dt>' in carte, libelle
     assert 'carte-imp-photo' in carte and 'carte-imp-qr' in carte and '<svg' in carte and 'N°' in carte
@@ -91,7 +91,7 @@ def test_F27_portrait_format_id1_en_css(monde):
 def test_F27_portrait_planche_3x3_9e_case_vide_page_complete(client, monde):
     client.force_login(monde['compte'])
     membres = _membres(monde, 3)
-    reponse = _get(client, [m.identifiant_mbr for m in membres])
+    reponse = _get(client, [m.identifiant for m in membres])
     html = reponse.content.decode()
     assert reponse.status_code == 200 and '<html' in html and 'A4 portrait' in html
     recto = _recto(html)
@@ -106,7 +106,7 @@ def test_F27_portrait_planche_3x3_9e_case_vide_page_complete(client, monde):
 def test_F27_portrait_planche_pleine_8_cartes_et_9e_case_vide(client, monde):
     client.force_login(monde['compte'])
     membres = _membres(monde, 8)
-    reponse = _get(client, [m.identifiant_mbr for m in membres])
+    reponse = _get(client, [m.identifiant for m in membres])
     recto = _recto(reponse.content.decode())
     assert reponse.status_code == 200 and _nb_recto(recto) == 8
     assert 'Emplacement libre' not in recto and recto.count('data-neuvieme') == 1
@@ -115,13 +115,13 @@ def test_F27_portrait_planche_pleine_8_cartes_et_9e_case_vide(client, monde):
 def test_F27_portrait_plafond_9_cartes_refuse(client, monde):
     client.force_login(monde['compte'])
     membres = _membres(monde, 9)
-    assert _get(client, [m.identifiant_mbr for m in membres]).status_code == 400
+    assert _get(client, [m.identifiant for m in membres]).status_code == 400
 
 
 def test_F27_portrait_reponse_htmx_meme_planche(client, monde):
     """L'aperçu est une page d'impression : une requête HTMX (fragment) reçoit la même planche, sans erreur."""
     client.force_login(monde['compte'])
-    ident = monde['membre'].identifiant_mbr
+    ident = monde['membre'].identifiant
     complet = _get(client, [ident])
     fragment = _get(client, [ident], HTTP_HX_REQUEST='true')
     assert fragment.status_code == 200 and complet.status_code == 200
@@ -133,7 +133,7 @@ def test_F27_portrait_reponse_htmx_meme_planche(client, monde):
 
 def test_F27_portrait_verso_logo_et_devise(client, monde):
     client.force_login(monde['compte'])
-    html = _get(client, [monde['membre'].identifiant_mbr], mode='repete').content.decode()
+    html = _get(client, [monde['membre'].identifiant], mode='repete').content.decode()
     verso = _verso(html)
     assert len(re.findall(r'<article class="carte-imp carte-imp--verso"', verso)) == 8
     assert verso.count(DEVISE) == 8
@@ -147,7 +147,7 @@ def test_F27_portrait_verso_logo_et_devise(client, monde):
 def test_F27_portrait_verso_unite_discipline_progres_aussi_en_mode_plusieurs(client, monde):
     client.force_login(monde['compte'])
     membres = _membres(monde, 2)
-    html = _get(client, [m.identifiant_mbr for m in membres]).content.decode()
+    html = _get(client, [m.identifiant for m in membres]).content.decode()
     verso = _verso(html)
     assert verso.count(DEVISE) == 2 and verso.count('Emplacement libre') == 6
 
@@ -156,7 +156,7 @@ def test_F27_portrait_verso_unite_discipline_progres_aussi_en_mode_plusieurs(cli
 
 def test_F27_repete_huit_exemplaires_d_un_seul_membre(client, monde):
     client.force_login(monde['compte'])
-    ident = monde['membre'].identifiant_mbr
+    ident = monde['membre'].identifiant
     reponse = _get(client, [ident], mode='repete')
     recto = _recto(reponse.content.decode())
     assert reponse.status_code == 200 and reponse.context['mode'] == 'repete' and reponse.context['nombre'] == 8
@@ -167,15 +167,15 @@ def test_F27_repete_huit_exemplaires_d_un_seul_membre(client, monde):
 
 
 def test_F27_repete_service_huit_copies_independantes(monde):
-    liste = cartes.preparer(monde['comptes']['PR'], [monde['membre'].identifiant_mbr], 'repete')
-    assert len(liste) == 8 and all(c['numero'] == monde['membre'].identifiant_mbr for c in liste)
+    liste = cartes.preparer(monde['comptes']['PR'], [monde['membre'].identifiant], 'repete')
+    assert len(liste) == 8 and all(c['numero'] == monde['membre'].identifiant for c in liste)
     assert len({id(c) for c in liste}) == 8  # dicts indépendants
 
 
 @pytest.mark.parametrize('nombre', [0, 2])
 def test_F27_repete_exige_exactement_un_membre(client, monde, nombre):
     client.force_login(monde['compte'])
-    ids = [m.identifiant_mbr for m in _membres(monde, nombre)]
+    ids = [m.identifiant for m in _membres(monde, nombre)]
     assert _get(client, ids, mode='repete').status_code == 400
     assert not JournalAction.objects.filter(action='impression_cartes').exists()
 
@@ -185,7 +185,7 @@ def test_F27_repete_hors_perimetre_service_http404(monde, monkeypatch):
     j = monde
     monkeypatch.setattr(cartes, 'membres_du_perimetre', lambda user: Membre.objects.filter(pk=j['membre'].pk))
     with pytest.raises(Http404):
-        cartes.preparer(j['comptes']['PR'], [j['hors'].identifiant_mbr], 'repete')
+        cartes.preparer(j['comptes']['PR'], [j['hors'].identifiant], 'repete')
     with pytest.raises(Http404):
         cartes.preparer(j['comptes']['PR'], ['MBR9999999'], 'repete')
 
@@ -194,23 +194,23 @@ def test_F27_repete_hors_perimetre_vue_404_identique_a_inconnu(client, monde, mo
     j = monde
     monkeypatch.setattr(cartes, 'membres_du_perimetre', lambda user: Membre.objects.filter(pk=j['membre'].pk))
     client.force_login(j['comptes']['PR'])
-    hors = _get(client, [j['hors'].identifiant_mbr], mode='repete')
+    hors = _get(client, [j['hors'].identifiant], mode='repete')
     inconnu = _get(client, ['MBR9999999'], mode='repete')
     assert hors.status_code == inconnu.status_code == 404
     nettoyer = lambda r: re.sub(rb'[A-Za-z0-9]{32,64}', b'X', r.content)  # noqa: E731
-    assert nettoyer(hors) == nettoyer(inconnu) and j['hors'].identifiant_mbr.encode() not in hors.content
+    assert nettoyer(hors) == nettoyer(inconnu) and j['hors'].identifiant.encode() not in hors.content
 
 
 def test_F27_repete_membre_non_actif_400(client, monde):
     client.force_login(monde['compte'])
     membre = _membres(monde, 1)[0]
     forcer_etat(membre, 'saisi')
-    assert _get(client, [membre.identifiant_mbr], mode='repete').status_code == 400
+    assert _get(client, [membre.identifiant], mode='repete').status_code == 400
     assert not JournalAction.objects.filter(action='impression_cartes').exists()
 
 
 def test_F27_repete_exige_les_memes_roles(client, monde):
-    ident = monde['membre'].identifiant_mbr
+    ident = monde['membre'].identifiant
     for cle, attendu in (('PR', 200), ('VN', 200), ('VP', 403), ('VA', 403), ('AT', 403), ('VI', 403), ('ED', 403)):
         client.force_login(monde['comptes'][cle])
         assert _get(client, [ident], mode='repete').status_code == attendu, cle
@@ -219,13 +219,13 @@ def test_F27_repete_exige_les_memes_roles(client, monde):
 @pytest.mark.parametrize('mode', ['inconnu', 'REPETE', 'plusieur', ' repete'])
 def test_F27_mode_inconnu_400(client, monde, mode):
     client.force_login(monde['compte'])
-    assert _get(client, [monde['membre'].identifiant_mbr], mode=mode).status_code == 400
+    assert _get(client, [monde['membre'].identifiant], mode=mode).status_code == 400
     assert not JournalAction.objects.filter(action='impression_cartes').exists()
 
 
 def test_F27_mode_vide_vaut_plusieurs(client, monde):
     client.force_login(monde['compte'])
-    reponse = _get(client, [monde['membre'].identifiant_mbr], mode='')
+    reponse = _get(client, [monde['membre'].identifiant], mode='')
     assert reponse.status_code == 200 and reponse.context['mode'] == 'plusieurs' and reponse.context['nombre'] == 1
 
 
@@ -233,7 +233,7 @@ def test_F27_mode_vide_vaut_plusieurs(client, monde):
 
 def test_F27_plusieurs_refuse_les_doublons(client, monde):
     client.force_login(monde['compte'])
-    ident = monde['membre'].identifiant_mbr
+    ident = monde['membre'].identifiant
     assert _get(client, [ident, ident], mode='plusieurs').status_code == 400
     assert _get(client, [ident, ident]).status_code == 400
     with pytest.raises(cartes.SelectionInvalide):
@@ -243,7 +243,7 @@ def test_F27_plusieurs_refuse_les_doublons(client, monde):
 def test_F27_plusieurs_une_carte_par_membre_dans_l_ordre(client, monde):
     client.force_login(monde['compte'])
     membres = _membres(monde, 3)
-    ids = [membres[2].identifiant_mbr, membres[0].identifiant_mbr, membres[1].identifiant_mbr]
+    ids = [membres[2].identifiant, membres[0].identifiant, membres[1].identifiant]
     liste = cartes.preparer(monde['compte'], ids)
     assert [c['numero'] for c in liste] == ids and [c['nom'] for c in liste] == ['Membre 2', 'Membre 0', 'Membre 1']
 
@@ -252,7 +252,7 @@ def test_F27_plusieurs_une_carte_par_membre_dans_l_ordre(client, monde):
 
 def test_F27_journal_une_ligne_mode_et_nombre_repete(client, monde):
     client.force_login(monde['compte'])
-    ident = monde['membre'].identifiant_mbr
+    ident = monde['membre'].identifiant
     assert _get(client, [ident], mode='repete').status_code == 200
     lignes = JournalAction.objects.filter(action='impression_cartes')
     assert lignes.count() == 1
@@ -265,7 +265,7 @@ def test_F27_journal_une_ligne_mode_et_nombre_repete(client, monde):
 def test_F27_journal_une_ligne_mode_et_nombre_plusieurs(client, monde):
     client.force_login(monde['compte'])
     membres = _membres(monde, 3)
-    assert _get(client, [m.identifiant_mbr for m in membres]).status_code == 200
+    assert _get(client, [m.identifiant for m in membres]).status_code == 200
     ligne = JournalAction.objects.get(action='impression_cartes')
     assert ligne.apres['mode'] == 'plusieurs' and ligne.apres['nombre'] == 3 and len(ligne.apres['identifiants']) == 3
     assert not any(cle in ligne.apres for cle in ('nom', 'noms', 'telephone', 'photo'))  # aucune autre donnée personnelle
@@ -273,8 +273,8 @@ def test_F27_journal_une_ligne_mode_et_nombre_plusieurs(client, monde):
 
 def test_F27_journal_rien_en_cas_de_refus(client, monde):
     client.force_login(monde['comptes']['VP'])
-    _get(client, [monde['membre'].identifiant_mbr], mode='repete')
+    _get(client, [monde['membre'].identifiant], mode='repete')
     client.force_login(monde['compte'])
     _get(client, ['MBR9999999'], mode='repete')
-    _get(client, [monde['membre'].identifiant_mbr], mode='bidon')
+    _get(client, [monde['membre'].identifiant], mode='bidon')
     assert not JournalAction.objects.filter(action='impression_cartes').exists()

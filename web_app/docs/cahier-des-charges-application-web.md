@@ -308,7 +308,7 @@ La refonte reprend toutes les fonctionnalités existantes et les complète sur c
 
 | ID | Fonction | Acteur | Règles de gestion |
 | --- | --- | --- | --- |
-| F-50 | Recherche globale | Selon périmètre | Par nom, identifiant MBR, téléphone, numéro d'engin, plaque ou numéro de gilet ; résultats pendant la frappe |
+| F-50 | Recherche globale | Selon périmètre | Par nom, identifiant de membre (nouveau format ou ancien MBR), téléphone, numéro d'engin, plaque ou numéro de gilet ; résultats pendant la frappe |
 | F-51 | Statistiques et effectifs | Tous sauf ED, selon périmètre | Membres et engins par mois, par coordination, antenne, parking, association membre et type d'engin ; calculées par agrégation en base |
 | F-52 | Rapport hebdomadaire des coordinations | VP (et au-dessus) | Charte art. 56 : rapport chaque lundi vers l'exécutif national ; généré automatiquement (nouveaux membres et engins, validations, renvois, identifications expirées) ; export PDF / Excel |
 | F-53 | Graphique d'évolution des membres par étape du circuit | Tous sauf ED, selon périmètre | Courbes temps × nombre de membres pour chaque étape du circuit du § 4.4 (saisi, validé antenne, validé province, actif, renvoyé) ; périodes 30 j, 90 j, 12 mois, tout ; périmètre du tableau de bord ; alimenté par l'historique des états des membres (un seul intervalle ouvert par membre, écriture atomique avec le changement d'état), approximatif avant le déploiement ; décision de l'utilisateur 2026-10 |

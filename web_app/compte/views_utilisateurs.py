@@ -15,6 +15,7 @@ from datetime import datetime, timedelta
 from django.contrib.auth import get_user_model
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
+from django.db.models import Q
 from django.http import Http404
 from django.shortcuts import render
 from django.utils import timezone
@@ -31,6 +32,7 @@ from compte.services.nommage import annoter_nommage, raison_non_nommable
 from compte.services.droits import antennes_du_perimetre, associations_du_compte, membres_du_perimetre, provinces_du_perimetre
 from coptapp.models import Antenne, AssociationMembre, Membre, Province
 from coptapp.services.etats import etat_de
+from coptapp.services.identifiants import filtre_identifiant
 from fenamo.htmx import reponse_succes, veut_fragment
 
 Compte = get_user_model()
@@ -280,7 +282,7 @@ def _resultats_membres(auteur, trouves):
     resultats = []
     for m in trouves:
         resultats.append({
-            'id': m.pk, 'nom': m.nom or '—', 'identifiant': m.numero_carte_de_membre or m.idf or f'MBR{m.pk:07d}',
+            'id': m.pk, 'nom': m.nom or '—', 'identifiant': m.identifiant or m.identifiant_mbr or m.idf or _("Identifiant non attribué"),
             'lieu': _("Antenne de %(nom)s") % {'nom': m.antenne.nom} if m.antenne_id else '—', 'etat': etat_de(m),
             'nommable': m.pk in nommables, 'raison': '' if m.pk in nommables else raison_non_nommable(m, avec_nomination),
         })
@@ -296,8 +298,8 @@ def membres_nommables(request):
     resultats = []
     if q:
         trouves = (membres_du_perimetre(auteur)
-                   .filter(nom__icontains=q) | membres_du_perimetre(auteur).filter(numero_carte_de_membre__icontains=q)
-                   | membres_du_perimetre(auteur).filter(telephone__icontains=q)).select_related('antenne').distinct()[:8]
+                   .filter(Q(nom__icontains=q) | filtre_identifiant(q) | Q(telephone__icontains=q))
+                   .select_related('antenne').distinct()[:8])
         resultats = _resultats_membres(auteur, trouves)
     return render(request, 'compte/utilisateurs/partials/_resultats_membres.html', {'resultats': resultats, 'q': q})
 

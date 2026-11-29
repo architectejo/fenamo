@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 
 from django.db.models import Q
 
+from coptapp.services.identifiants import filtre_identifiant
 from compte.services.droits import associations_du_compte, droits_membre, membres_du_perimetre, voit_tout
 
 MAX_ASSOCIATIONS = 50
@@ -50,7 +51,7 @@ def membres_pour_engin(user, q=''):
     membres = membres_du_perimetre(user).exclude(nom__isnull=True).exclude(nom='').select_related('antenne')
     q = (q or '').strip()[:Q_LONGUEUR_MAX]
     if q:
-        membres = membres.filter(Q(nom__icontains=q) | Q(idf__icontains=q) | Q(numero_carte_de_membre__icontains=q))
+        membres = membres.filter(Q(nom__icontains=q) | Q(idf__icontains=q) | filtre_identifiant(q))
     resultats = []
     for membre in membres.order_by('nom', 'pk')[:CANDIDATS_MAX]:
         if droits_membre(user, membre)['peut_ajouter_engin']:

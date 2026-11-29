@@ -17,6 +17,8 @@ urlpatterns = [
     path('site/statistiques/', views_site.statistiques, name='site-statistiques'),
     path('site/associations/', views_site.associations, name='site-associations'),
     re_path(r'^site/associations/(?P<slug>[-a-z0-9]{1,80})/$', views_site.association, name='site-association'),
+    re_path(r'^site/verifier/membre/(?P<code>[A-Za-z0-9-]{1,5})/(?P<numero>\d{7})/$', views_verification.membre_identifiant,
+            name='site-verifier-membre-identifiant'),
     re_path(r'^site/verifier/membre/(?P<x>[A-Za-z0-9_-]{1,64})/$', views_verification.membre, name='site-verifier-membre'),
     re_path(r'^site/verifier/engin/(?P<x>[A-Za-z0-9_-]{1,64})/$', views_verification.engin, name='site-verifier-engin'),
     path('site/adhesion/', views_depots.adhesion, name='site-adhesion'),

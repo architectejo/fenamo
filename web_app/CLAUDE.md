@@ -31,6 +31,7 @@ Les noms d'apps `compte`, `coptapp`, `virtrine`, `mobapp` sont conservés pour n
 - **Hiérarchie** (charte) : national → coordination provinciale (27, codes de l'annexe C) → antenne (commune ou territoire) → parking. Pas de niveau « ville ».
 - **Rôles** : SU, PR (président), VN, VP, VA (validateur d'antenne), AT (agent de terrain), VI (visiteur, lecture seule), ED (éditeur). Matrice complète au § 4.3. Un utilisateur nomme seulement des rôles inférieurs, dans son périmètre ; le membre nommé doit être actif.
 - **Circuit de validation** (membres, engins, associations membres) : saisi → validé antenne → validé province → actif. Un refus renvoie au niveau juste en dessous, avec motif. PR et SU peuvent valider plusieurs niveaux d'un coup. Chaque étape est journalisée.
+- **Identifiant de membre (F-20)** : `<code officiel de la coordination>/<7 chiffres>` (ex. `KN-E/0000123`), compteur par coordination sous verrou, attribué une seule fois (jamais modifié), ancien `MBR` conservé et accepté (recherche, vérification publique, connexion mobile) ; voir `docs/reprise-identifiants-membres.md`.
 - **Engins** : moto ou tricycle ; numéro = compteur par coordination + code officiel, attribué sans doublon possible (verrou ou séquence).
 - **Identification annuelle** des membres et des engins ; carte de membre seulement si actif + identification valide + cotisation payée.
 - **Verrouillage (F-07)** : interrupteur réservé aux SU ; middleware vérifié à chaque requête, API comprise. Seuls les SU se connectent quand l'application est verrouillée.

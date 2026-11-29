@@ -46,12 +46,20 @@ def _noms(r):
 # ---------------------------------------------------------------- recherche
 
 @pytest.mark.parametrize('q, attendu', [
-    ('kasongo', 'Alpha Kasongo'), ('MBR2222', 'Bravo Ilunga'), ('CARTE-777', 'Alpha Kasongo'),
+    ('kasongo', 'Alpha Kasongo'), ('MBR2222', 'Bravo Ilunga'),  # le numéro de carte n'est plus cherché (F-20, 2026-11-29)
     ('82222', 'Bravo Ilunga'), ('  ilunga  ', 'Bravo Ilunga'),
 ])
-def test_F28_recherche_sur_nom_idf_carte_telephone(client, su, base, q, attendu):
+def test_F28_recherche_sur_nom_idf_telephone(client, su, base, q, attendu):
     r = client.get(URL, {'q': q})
     assert r.status_code == 200 and _noms(r) == [attendu]
+
+
+@pytest.mark.parametrize('q', ['KN-E/0000321', 'kn-e / 321', 'KN-E/00003', '0000321'])
+def test_F28_recherche_par_nouvel_identifiant(client, su, base, q):
+    """F-20 : la recherche trouve un membre par son identifiant ``<code>/<7 chiffres>`` (saisie tolérante ou partielle)."""
+    Membre.objects.filter(nom='Bravo Ilunga').update(identifiant='KN-E/0000321')
+    r = client.get(URL, {'q': q})
+    assert r.status_code == 200 and _noms(r) == ['Bravo Ilunga']
 
 
 def test_F28_recherche_sans_resultat_message_vide(client, su, base):

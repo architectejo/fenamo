@@ -28,6 +28,8 @@ class Province(models.Model):
     sigle = models.CharField(max_length=5, null=True, blank=True)
     code = models.CharField(max_length=5, unique=True, null=True, blank=True, verbose_name=_('code officiel'))
     ordre = models.PositiveSmallIntegerField(null=True, blank=True, verbose_name=_("ordre d'affichage"))
+    # Dernier numéro d'identifiant de membre émis pour cette coordination (F-20) ; incrémenté SOUS VERROU par services.identifiants.
+    compteur_membres = models.PositiveIntegerField(default=0, editable=False)
     mise_a_jour = models.DateTimeField(auto_now=True, null=True, blank=True)
 
     def __str__(self):
@@ -40,7 +42,7 @@ class Province(models.Model):
 
     def code_fige(self):
         """Vrai si le code enregistré ne peut plus changer : un engin a été numéroté AVEC ce code (son numéro se termine par
-        le code, précédé de chiffres). Une coordination sans code enregistré n'est jamais figée, même si elle a d'anciens
+        le code, précédé de chiffres) OU un identifiant de membre a été émis avec ce code (F-20). Une coordination sans code enregistré n'est jamais figée, même si elle a d'anciens
         engins numérotés avec son sigle : on peut encore lui donner son code."""
         if not self.pk:
             return False
@@ -48,13 +50,16 @@ class Province(models.Model):
         if not ancien:
             return False
         numeros = Moto.objects.filter(province=self, numero__endswith=ancien).values_list('numero', flat=True)
-        return any(numero[:-len(ancien)].isdigit() for numero in numeros)
+        if any(numero[:-len(ancien)].isdigit() for numero in numeros):
+            return True
+        # F-20 : figé aussi dès qu'un identifiant de membre a été émis avec ce code (``KN-E/0000123``)
+        return Membre.objects.filter(identifiant__startswith=f'{ancien}/').exists()
 
     def _verifier_code_modifiable(self):
         if self.pk and self.code_fige():
             ancien = Province.objects.filter(pk=self.pk).values_list('code', flat=True).first()
             if ancien != self.normaliser_code(self.code):
-                raise ValidationError({'code': _("Le code ne peut plus changer : des engins sont déjà numérotés avec ce code.")})
+                raise ValidationError({'code': _("Le code ne peut plus changer : des engins ou des membres sont déjà numérotés avec ce code.")})
 
     def clean(self):
         super().clean()
@@ -325,8 +330,11 @@ class MembreQuerySet(models.QuerySet):
 #Démande du client
 class Membre(models.Model):
     idf = models.CharField(max_length=50, null=True, blank=True)
-    # Identifiant MBR (``MBR`` + 7 chiffres, F-20) ENREGISTRÉ et unique ; attribué à la création par Membre.save (séquence = clé primaire).
+    # ANCIEN identifiant MBR (``MBR`` + 7 chiffres), conservé et accepté en recherche ; plus attribué aux nouveaux membres (F-20, 2026-11-29).
     identifiant_mbr = models.CharField(max_length=20, unique=True, null=True, blank=True, editable=False)
+    # Identifiant de membre (F-20) ``<code de la coordination>/<7 chiffres>`` : unique, attribué UNE FOIS par services.identifiants
+    # (jamais pour un membre sans coordination codifiée, jamais modifié ensuite). Remplace identifiant_mbr, gardé pour les anciens membres.
+    identifiant = models.CharField(max_length=20, unique=True, null=True, blank=True, editable=False)
     # Jeton du QR de la carte (F-27) : aléatoire, distinct de l'identifiant ; seul lien public vers la fiche.
     jeton_qr = models.CharField(max_length=32, unique=True, default=generer_jeton, editable=False)
     # Mot de passe de l'espace mobile /mob/ : TOUJOURS un hachage Django (128 caractères), jamais le texte en clair.
@@ -431,14 +439,15 @@ class Membre(models.Model):
             kwargs['update_fields'] = [f.name for f in self._meta.concrete_fields if not f.primary_key and f.name not in CHAMPS_ETAT]
         creation = self._state.adding
         etat_ecrit = creation or (etat_modifie and (update_fields is None or bool(set(CHAMPS_ETAT) & set(update_fields))))
-        with transaction.atomic():
+        with transaction.atomic(using=self._state.db):
             super().save(*args, **kwargs)
             if etat_ecrit:  # historique des états (graphique du circuit), dans la même transaction que le changement
                 from coptapp.services.historique_etat import enregistrer_etat
                 enregistrer_etat([self.pk], self.etat, using=self._state.db)
-            if creation and not self.identifiant_mbr:
-                self.identifiant_mbr = f'MBR{self.pk:07d}'  # séquence : la clé primaire est unique et attribuée par la base, sans verrou
-                models.QuerySet(model=Membre, using=self._state.db).filter(pk=self.pk).update(identifiant_mbr=self.identifiant_mbr)
+            # F-20 : identifiant attribué dès que le membre a une coordination codifiée (création, ou rattachement ultérieur)
+            if not self.identifiant and (creation or update_fields is None or {'antenne', 'province'} & set(update_fields)):
+                from coptapp.services.identifiants import attribuer_identifiant
+                attribuer_identifiant(self)
         self._etat_charge = self.etat
 
     def refresh_from_db(self, using=None, fields=None, **kwargs):
@@ -528,7 +537,7 @@ class VerificationPublique(models.Model):
     """Comptage des vérifications publiques (S-03, § 10.2 du site) : date, objet, mode et résultat SEULEMENT. Ni adresse IP, ni
     lien vers la fiche vérifiée, ni valeur saisie : on compte, on ne surveille pas. Purgée par ``purger_verifications``."""
     OBJETS = [('membre', _('Membre')), ('engin', _('Engin')), ('inconnu', _('Inconnu'))]
-    MODES = [('identifiant', _('Identifiant MBR')), ('numero', _("Numéro d'engin")), ('jeton', _('Lien du QR code'))]
+    MODES = [('identifiant', _('Identifiant de membre')), ('numero', _("Numéro d'engin")), ('jeton', _('Lien du QR code'))]
     RESULTATS = [('trouve', _('Trouvé')), ('non_valide', _('Non valide')), ('inconnu', _('Inconnu'))]
 
     horodatage = models.DateTimeField(default=timezone.now, db_index=True)

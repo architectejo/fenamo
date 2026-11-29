@@ -85,11 +85,11 @@ def test_F24_va_deplace_dans_son_antenne_seulement(client, monde):
 
 
 def test_F24_etat_identifiant_antenne_province_parking_conserves(client, monde):
-    avant = {m.pk: (m.etat, m.identifiant_mbr, m.antenne_id, m.province_id, m.code_parking, m.ville_id) for m in monde['membres']}
+    avant = {m.pk: (m.etat, m.identifiant, m.antenne_id, m.province_id, m.code_parking, m.ville_id) for m in monde['membres']}
     client.force_login(monde['PR'])
     assert _post(client, monde, **HTMX).status_code == 204
     for m in Membre.objects.filter(pk__in=avant):
-        assert (m.etat, m.identifiant_mbr, m.antenne_id, m.province_id, m.code_parking, m.ville_id) == avant[m.pk]
+        assert (m.etat, m.identifiant, m.antenne_id, m.province_id, m.code_parking, m.ville_id) == avant[m.pk]
         assert m.structure == monde['dest'] and m.antenne == monde['a1']  # l'antenne de la destination (a1b) n'est PAS reprise
 
 

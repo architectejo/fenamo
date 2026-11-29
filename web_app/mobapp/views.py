@@ -27,6 +27,7 @@ from compte.services.mobile import (
     session_valide, verifier_mot_de_passe,
 )
 from coptapp.models import Antenne, AssociationMembre, Membre, Ville
+from coptapp.services.identifiants import normaliser_identifiant
 from coptapp.services.engins import CoordinationInconnue, EnginDejaEnregistre, enregistrer_engin
 from coptapp.services.fichiers_prives import reponse_fichier
 from coptapp.services.geographie import rattacher_antenne, rattacher_association, rattacher_ville
@@ -77,15 +78,26 @@ def home(request):
     if request.method == 'POST':
         idf_post = (request.POST.get('idf') or '').strip()
         password = request.POST.get('pass') or ''
-        if connexion_bloquee(request, idf_post):
+        # Clé UNIQUE de limitation : toutes les écritures d'un même identifiant (KN-E/123, kn-e/0000123, KN-E / 123) comptent ensemble
+        nouveau = normaliser_identifiant(idf_post)
+        cle = nouveau or idf_post.strip().lower()
+        if connexion_bloquee(request, cle):
             contexte.update(_message(request, _("Trop d'essais : réessayez plus tard."), 'danger'))
             return render(request, 'mob/home.html', contexte, status=429)
-        membre = Membre.objects.filter(idf=idf_post, is_delete=False).first() if idf_post else None
+        # Connexion par l'identifiant de membre F-20 (nouveau format, saisie tolérante) sinon par l'identifiant mobile (``idf``) :
+        # une seule colonne cherchée, jamais de OU ambigu
+        membre = None
+        if idf_post:
+            if nouveau and not nouveau.startswith('MBR'):
+                colonne = {'identifiant': nouveau}
+            else:
+                colonne = {'idf': idf_post}  # identifiant mobile (ancien MBR ou libre), comparé tel que saisi comme avant
+            membre = Membre.objects.filter(is_delete=False, **colonne).order_by('pk').first()
         if verifier_mot_de_passe(membre, password):
-            effacer_echecs(request, idf_post)
+            effacer_echecs(request, cle)
             ouvrir_session(request, membre)
             return redirect('session', id=membre.id)
-        noter_echec(request, idf_post)  # message UNIQUE (rien ne révèle si l'identifiant existe) ; toutes les branches d'échec comptent, y compris « mot de passe à définir »
+        noter_echec(request, cle)  # message UNIQUE (rien ne révèle si l'identifiant existe) ; toutes les branches d'échec comptent, y compris « mot de passe à définir »
         contexte.update(_message(request, _("Identifiant ou mot de passe incorrect."), 'danger'))
     return render(request, 'mob/home.html', contexte)
 

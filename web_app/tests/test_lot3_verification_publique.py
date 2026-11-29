@@ -39,6 +39,8 @@ def monde(db):
     asso = AssociationMembre.objects.create(nom='Association Fictive', sigle='AFI', province=p, antenne=a)
     membre = Membre.objects.create(nom='Membre Fictif', province=p, antenne=a, structure=asso, qualite='motard', code_parking='PK-01',
                                    etat='actif', **SENTINELLES)
+    membre.identifiant_mbr = f'MBR{membre.pk:07d}'  # membre « ancien » : porte aussi son MBR (F-20 : les nouveaux membres n'en ont plus)
+    Membre.objects.filter(pk=membre.pk).update(identifiant_mbr=membre.identifiant_mbr)
     moto = Moto.objects.create(numero='001PU', abonnement=date(2099, 1, 1), proprietaire=membre, marque='Marque', couleur='Rouge',
                                num_plaque='AB123', num_moteur='MOTEUR-SENTINELLE', num_chassie='CHASSIS-SENTINELLE', motard_id=str(membre.pk),
                                province=p, antenne=a)
@@ -60,18 +62,18 @@ def aplatir(valeur):
 # ---------------------------------------------------------------- liste blanche
 
 def test_S03_membre_par_identifiant_champs_exacts_de_la_liste_blanche(monde):
-    r = vp.verifier('identifiant', monde['membre'].identifiant_mbr)
+    r = vp.verifier('identifiant', monde['membre'].identifiant)
     assert r['resultat'] == 'trouve' and r['objet'] == 'membre'
     assert set(r) == {'resultat', 'objet', 'consulte_le', 'donnees'}
     assert set(r['donnees']) == set(vp.CHAMPS_MEMBRE)  # ni plus, ni moins
     d = r['donnees']
     assert (d['identifiant'], d['nom'], d['qualite'], d['association'], d['coordination'], d['antenne'], d['parking'], d['etat']) == (
-        monde['membre'].identifiant_mbr, 'Membre Fictif', 'motard', 'AFI', 'Province Un', 'Antenne Une', 'PK-01', 'actif')
+        monde['membre'].identifiant, 'Membre Fictif', 'motard', 'AFI', 'Province Un', 'Antenne Une', 'PK-01', 'actif')
     assert d['validite_carte'] is None and d['photo'] is None
 
 
 def test_S03_aucun_champ_interdit_dans_le_resultat_membre(monde):
-    texte = aplatir(vp.verifier('identifiant', monde['membre'].identifiant_mbr))
+    texte = aplatir(vp.verifier('identifiant', monde['membre'].identifiant))
     assert not any(s in texte for s in INTERDITS)
     for cle in ('telephone', 'mail', 'adresse', 'date_naissance', 'nom_pere', 'password', 'jeton', 'pk', 'id"'):
         assert cle not in texte.replace('identifiant', '')
@@ -110,7 +112,7 @@ def test_S03_jeton_membre_et_engin(monde):
     assert vp.verifier('jeton', 'court')['resultat'] == 'inconnu'
     assert vp.verifier('jeton', str(monde['membre'].pk))['resultat'] == 'inconnu'  # la clé primaire n'ouvre rien
     assert vp.verifier('identifiant', monde['membre'].jeton_qr)['resultat'] == 'inconnu'  # un mode n'ouvre pas l'autre
-    assert vp.verifier('numero', monde['membre'].identifiant_mbr)['resultat'] == 'inconnu'
+    assert vp.verifier('numero', monde['membre'].identifiant)['resultat'] == 'inconnu'
 
 
 # ---------------------------------------------------------------- états
@@ -118,7 +120,7 @@ def test_S03_jeton_membre_et_engin(monde):
 @pytest.mark.parametrize('etat', ['saisi', 'valide_antenne', 'valide_province', 'renvoye'])
 def test_S03_dossier_en_cours_identique_a_un_identifiant_inconnu(monde, etat):
     Membre.objects.filter(pk=monde['membre'].pk).update(etat=etat)
-    reel = vp.verifier('identifiant', monde['membre'].identifiant_mbr)
+    reel = vp.verifier('identifiant', monde['membre'].identifiant)
     absent = vp.verifier('identifiant', 'MBR9999999')
     assert {k: v for k, v in reel.items() if k != 'consulte_le'} == {k: v for k, v in absent.items() if k != 'consulte_le'}
     assert reel['resultat'] == 'inconnu'
@@ -126,14 +128,14 @@ def test_S03_dossier_en_cours_identique_a_un_identifiant_inconnu(monde, etat):
 
 def test_S03_membre_supprime_non_valide_sans_detail(monde):
     Membre.objects.filter(pk=monde['membre'].pk).update(etat='supprime', etat_precedent='actif')
-    r = vp.verifier('identifiant', monde['membre'].identifiant_mbr)
+    r = vp.verifier('identifiant', monde['membre'].identifiant)
     assert r['resultat'] == 'non_valide' and 'donnees' not in r
     assert 'Membre Fictif' not in aplatir(r)
 
 
 def test_S03_a_renouveler_est_affiche(monde):
     Membre.objects.filter(pk=monde['membre'].pk).update(etat='a_renouveler')
-    r = vp.verifier('identifiant', monde['membre'].identifiant_mbr)
+    r = vp.verifier('identifiant', monde['membre'].identifiant)
     assert r['resultat'] == 'trouve' and r['donnees']['etat'] == 'a_renouveler'
 
 
@@ -168,7 +170,7 @@ def test_S03_mode_inconnu_leve_une_erreur(monde):
 # ---------------------------------------------------------------- comptage sans identité
 
 def test_S03_chaque_verification_est_comptee_sans_identite(monde):
-    vp.verifier('identifiant', monde['membre'].identifiant_mbr)
+    vp.verifier('identifiant', monde['membre'].identifiant)
     vp.verifier('numero', '001PU')
     vp.verifier('jeton', 'x' * 20)
     lignes = list(VerificationPublique.objects.order_by('id').values('objet', 'mode', 'resultat'))
@@ -190,7 +192,7 @@ def test_S03_photo_en_vignette_webp_base64_de_15_ko_au_plus(monde):
     m.photo = photo()
     m.save()
     m.refresh_from_db()
-    d = vp.verifier('identifiant', m.identifiant_mbr)['donnees']
+    d = vp.verifier('identifiant', m.identifiant)['donnees']
     assert d['photo'].startswith('data:image/webp;base64,')
     octets = base64.b64decode(d['photo'].split(',', 1)[1])
     assert len(octets) <= 15_000 and octets[:4] == b'RIFF' and octets[8:12] == b'WEBP'
@@ -207,7 +209,7 @@ def test_S03_photo_absente_ou_fichier_disparu_donne_none(monde):
     for racine, _d, fichiers in os.walk(str(m.photo.storage.location)):
         for f in fichiers:
             os.remove(os.path.join(racine, f))
-    assert vp.verifier('identifiant', m.identifiant_mbr)['donnees']['photo'] is None
+    assert vp.verifier('identifiant', m.identifiant)['donnees']['photo'] is None
 
 
 # ---------------------------------------------------------------- purge

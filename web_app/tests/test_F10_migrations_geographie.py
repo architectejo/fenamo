@@ -79,7 +79,7 @@ VERIFIER_0058 = """
     print(json.dumps({
         'antennes': Antenne.objects.count(), 'issues': issues.count(),
         'villes_sans_antenne': Ville.objects.filter(antenne_issue=None).count(),
-        'coord_kin': issues.get(nom='Ville Kin').coordination.nom,
+        'coord_kin': issues.values_list('coordination__nom', flat=True).get(nom='Ville Kin'),  # colonnes nommées : Province a un champ plus récent (0073)
         'coord_orpheline': issues.get(nom='Ville orpheline').coordination_id,
         'types_remplis': issues.exclude(type='').count(), 'codes_remplis': issues.exclude(code=None).count(),
         'membres': dict(Membre.objects.values_list('nom', 'antenne__nom')),  # colonnes nommées : le modèle courant a des champs plus récents que cette cible
@@ -122,9 +122,12 @@ def test_F10_0057_ne_touche_pas_l_existant_rejeu_et_retour(base, tmp_path):
     assert ['Nom local fictif', 'BU', None] in lignes and ['Kinshasa fictive', None, None] in lignes
     assert not any(nom == 'Bas-Uele' for nom, _, _ in lignes)   # pas de doublon ni de fusion automatique
     rejeu = _script(base, """
-        from django.apps import apps
-        from coptapp.models import Province
+        from django.db import connection
+        from django.db.migrations.executor import MigrationExecutor
         import importlib
+        # modèles de l'ÉTAT 0057 (le modèle courant a des colonnes plus récentes : 0073)
+        apps = MigrationExecutor(connection).loader.project_state([('coptapp', '0057_precharger_coordinations')]).apps
+        Province = apps.get_model('coptapp', 'Province')
         m = importlib.import_module('coptapp.migrations.0057_precharger_coordinations')
         avant = Province.objects.count()
         m.precharger(apps, None)
@@ -139,7 +142,7 @@ def test_F10_0057_retour_arriere_garde_une_coordination_referencee(base, tmp_pat
     _manage(base, 'migrate', 'coptapp', '0057', '--noinput')
     _script(base, """
         from coptapp.models import Province, Ville
-        Ville.objects.create(nom='Ville liee', province=Province.objects.get(code='HK'))
+        Ville.objects.create(nom='Ville liee', province_id=Province.objects.values_list('pk', flat=True).get(code='HK'))  # pas de SELECT * : 0073 est postérieure
         print(json.dumps(1))
     """, tmp_path)
     _manage(base, 'migrate', 'coptapp', '0056', '--noinput')

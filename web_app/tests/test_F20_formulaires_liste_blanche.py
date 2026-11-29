@@ -10,15 +10,14 @@ from tests.test_plan_url import hachage_rapide, jeu  # noqa: F401
 
 COMMUNS = [
     'nom', 'date_naissance', 'lieux_naissance', 'genre', 'titre', 'fonction', 'comite', 'brevet', 'etat_civil',
-    'nom_epouse', 'nation', 'numero_carte_d_electeur', 'numero_carte_de_membre', 'nom_pere', 'nom_mere', 'village',
+    'nom_epouse', 'nation', 'numero_carte_d_electeur', 'nom_pere', 'nom_mere', 'village',
     'chefferie', 'territoire', 'province_origine', 'photo', 'adresse', 'telephone', 'mail', 'categorie', 'permis',
     'qualite',
 ]
 ATTENDUS = {
     MembreForm: ['fiche_id', 'ville', 'code_parking'] + COMMUNS,
     MembreFenamoForm: ['fiche_id', 'province', 'code_parking'] + COMMUNS,
-    # formulaire public : jamais le numéro de carte de membre (attribué par la FENAMO)
-    MembreFormRegister: ['province'] + [c for c in COMMUNS if c != 'numero_carte_de_membre'],
+    MembreFormRegister: ['province'] + COMMUNS,  # plus de numéro de carte de membre nulle part (F-20, 2026-11-29)
 }
 INTERDITS = ('suppression_demandee', 'motif_suppression', 'suppression_demandee_par', 'is_delete', 'is_validate1',
              'is_validate2', 'is_validate3', 'is_user', 'is_membre', 'user', 'structure', 'antenne', 'idf', 'password',

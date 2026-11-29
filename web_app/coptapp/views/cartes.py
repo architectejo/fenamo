@@ -21,8 +21,8 @@ def _page_erreur(request, statut):
 @require_GET
 @never_cache
 def apercu(request):
-    """``GET /membres/cartes/apercu/?m=MBR…&m=…`` (mode ``plusieurs``, défaut : 8 identifiants au plus, sans doublon) ou
-    ``GET /membres/cartes/apercu/?mode=repete&m=MBR…`` (un seul membre, 8 exemplaires).
+    """``GET /membres/cartes/apercu/?m=KN-E/0000123&m=…`` (mode ``plusieurs``, défaut : 8 identifiants au plus, sans doublon) ou
+    ``GET /membres/cartes/apercu/?mode=repete&m=KN-E/0000123`` (un seul membre, 8 exemplaires).
 
     403 sans le rôle VN, PR ou SU ; 400 si le mode est inconnu, si la sélection est vide, dépasse 8, répète un membre, compte plus d'un
     membre en mode ``repete`` ou contient un membre dont la carte est indisponible ; 404 identique pour un identifiant inconnu ou hors

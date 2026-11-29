@@ -61,7 +61,7 @@ urlpatterns = [
     path('membres/valider-tous/', validerTous, name="valider-tous"),  # POST : « Valider tout le monde » (plafond VALIDER_TOUS_PLAFOND, 100 par défaut)
     path('membres/deplacer/choisir/', vues_deplacement.choisir, name="membres-deplacer-choisir"),  # F-24 : GET modale, ?m=<pk>… (&liste=1&q= : associations)
     path('membres/deplacer/', vues_deplacement.deplacer, name="membres-deplacer"),  # F-24 : POST, m=… (plafond DEPLACEMENT_LOT_PLAFOND) + association
-    path('membres/cartes/apercu/', cartes.apercu, name="cartes-apercu"),  # F-27 : GET lecture seule, ?m=MBR… (8 au plus) ; VN, PR, SU
+    path('membres/cartes/apercu/', cartes.apercu, name="cartes-apercu"),  # F-27 : GET lecture seule, ?m=KN-E/0000123 (8 au plus) ; VN, PR, SU
     path('membres/ajouter/', add_membre_from_fenamo, name="add-fenamo-membre"),
     path('membres/ajouter/choix-association/', membre_choix_association, name="add-membre-choix"),  # GET : modale de choix
     path('membres/ajouter/association/<int:id>/', addMembre, name="add-membre"),

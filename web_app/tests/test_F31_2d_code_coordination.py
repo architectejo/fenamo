@@ -9,17 +9,27 @@ from tests.test_plan_url import hachage_rapide, jeu  # noqa: F401
 DONNEES = {'num_plaque': 'P', 'num_moteur': 'M1', 'num_chassie': 'C1', 'marque': 'X', 'couleur': 'ROUGE'}
 
 
+def _sans_code(jeu):
+    """Le jeu commun donne un code à la coordination et un identifiant F-20 au membre : on revient à une coordination sans code
+    (écritures par requête, sans passer par Province.save qui fige un code déjà utilisé)."""
+    Membre.objects.update(identifiant=None)
+    Province.objects.filter(pk=jeu['province'].pk).update(code=None, compteur_membres=0)
+    jeu['province'].refresh_from_db()
+
+
 def _d(i):
     return {**DONNEES, 'num_moteur': f'M{i}', 'num_chassie': f'C{i}'}
 
 
 def test_F31_2d_repli_sur_le_sigle_tant_que_le_code_manque(jeu):
+    _sans_code(jeu)
     assert jeu['province'].code is None and code_de_numerotation(jeu['province']) == 'PF'
     e = enregistrer_engin(jeu['membre'], jeu['compte'], _d(1))
     assert e.numero == '002PF'  # l'engin du jeu porte déjà 001PF : la numérotation continue
 
 
 def test_F31_2d_le_code_officiel_prime_sur_le_sigle(jeu):
+    _sans_code(jeu)
     jeu['province'].code = 'KNE'
     jeu['province'].save()
     assert code_de_numerotation(jeu['province']) == 'KNE'
@@ -28,6 +38,7 @@ def test_F31_2d_le_code_officiel_prime_sur_le_sigle(jeu):
 
 
 def test_F31_2d_anciens_numeros_jamais_modifies(jeu):
+    _sans_code(jeu)
     avant = {m.pk: m.numero for m in Moto.objects.all()}
     jeu['province'].code = 'KNE'
     jeu['province'].save()
@@ -48,6 +59,7 @@ def test_F31_2d_coordination_inconnue_seulement_sans_code_ni_sigle(jeu):
 
 
 def test_F31_2d_un_sigle_herite_identique_a_un_code_ne_produit_pas_de_doublon(jeu):
+    _sans_code(jeu)
     autre = Province.objects.create(nom='Autre', sigle='ZZ', code='PF')  # son code coïncide avec le sigle du jeu
     membre_autre = Membre.objects.create(nom='Autre', province=autre)
     a = enregistrer_engin(jeu['membre'], jeu['compte'], _d(1))        # sigle PF
@@ -71,8 +83,10 @@ def test_F31_2d_le_verrou_porte_sur_la_ligne_de_la_coordination(jeu, monkeypatch
 
 
 def test_F31_2d_code_fige_des_le_premier_engin_numerote(jeu):
+    _sans_code(jeu)
     p = Province.objects.create(nom='Neuve', code='NV')
     membre = Membre.objects.create(nom='M', province=p)
+    Membre.objects.filter(pk=membre.pk).update(identifiant=None)  # F-20 fige aussi le code : ici on ne teste que le gel par les engins
     p.code = 'NW'
     p.full_clean()  # aucun engin encore : modifiable
     p.save()
@@ -88,6 +102,7 @@ def test_F31_2d_code_fige_des_le_premier_engin_numerote(jeu):
 
 
 def test_F31_2d_numerotation_web_et_mobile_utilisent_le_code(client, jeu):
+    _sans_code(jeu)
     from django.urls import reverse
     jeu['province'].code = 'WEB'
     jeu['province'].save()

@@ -50,7 +50,7 @@ Contexte : membre, user, villes, antennes, structures, age, nbrMoto.
       <div><dt>{% translate "Coordination provinciale" %}</dt><dd>{{ membre.province.nom|default:"—" }}</dd></div>
       <div><dt>{% translate "Association membre" %}</dt><dd>{{ membre.structure.sigle|default:"—" }}</dd></div>
       <div><dt>{% translate "Antenne d'enregistrement" %}</dt><dd>{{ membre.antenne.nom|default:"—" }}</dd></div>
-      <div><dt>{% translate "Numéro de carte de membre" %}</dt><dd class="ident">{{ membre.numero_carte_de_membre|default:"—" }}</dd></div>
+      <div><dt>{% translate "Identifiant de membre" %}</dt><dd class="ident">{% if membre.identifiant %}{{ membre.identifiant }}{% if membre.identifiant_mbr %} <span class="meta">({% translate "ancien" %} : {{ membre.identifiant_mbr }})</span>{% endif %}{% elif membre.identifiant_mbr %}{{ membre.identifiant_mbr }}{% else %}{% translate "Non attribué" %}{% endif %}</dd></div>
       <div><dt>{% translate "Titre" %}</dt><dd>{{ membre.titre|default:"—" }}</dd></div>
       <div><dt>{% translate "Fonction" %}</dt><dd>{{ membre.fonction|default:"—" }}</dd></div>
       <div><dt>{% translate "Comité" %}</dt><dd>{{ membre.comite|default:"—" }}</dd></div>

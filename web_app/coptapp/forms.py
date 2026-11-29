@@ -84,7 +84,6 @@ class MembreForm(forms.ModelForm):
             'nom_epouse',
             'nation',
             'numero_carte_d_electeur',
-            'numero_carte_de_membre',
             'nom_pere',
             'nom_mere',
             'village',
@@ -112,7 +111,6 @@ class MembreForm(forms.ModelForm):
             'qualite': _("Qualité"),
             'etat_civil': _("État civil"),
             'numero_carte_d_electeur': _("Numéro de la carte d'électeur"),
-            'numero_carte_de_membre': _("Numéro de la carte de membre"),
             'nom_pere': _("Nom du père"),
             'nom_mere': _("Nom de la mère"),
             'province_origine': _("Province d'origine"),
@@ -166,7 +164,6 @@ class MembreFenamoForm(forms.ModelForm):
             'nom_epouse',
             'nation',
             'numero_carte_d_electeur',
-            'numero_carte_de_membre',
             'nom_pere',
             'nom_mere',
             'village',
@@ -194,7 +191,6 @@ class MembreFenamoForm(forms.ModelForm):
             'qualite':"Qualité",
             'etat_civil':"État civil",
             'numero_carte_d_electeur':"Numéro de la carte d'électeur",
-            'numero_carte_de_membre':"Numéro de la carte de membre",
             'nom_pere':"Nom du père",
             'nom_mere':"Nom de la mère",
             'province_origine':"Province d'origine",
@@ -246,7 +242,7 @@ class AntenneSaisieForm(forms.Form):
 CHAMPS_MODIFIABLES = (
     'nom', 'a_propos', 'date_naissance', 'genre', 'titre', 'fonction', 'comite', 'nation', 'brevet', 'etat_civil',
     'adresse', 'telephone', 'mail', 'categorie', 'permis', 'qualite', 'autre_asb', 'nom_epouse', 'numero_carte_d_electeur',
-    'numero_carte_de_membre', 'nom_pere', 'nom_mere', 'village', 'chefferie', 'territoire', 'province_origine',
+    'nom_pere', 'nom_mere', 'village', 'chefferie', 'territoire', 'province_origine',
 )
 # Noms envoyés par la modale de la fiche -> champs du modèle (utilisés par MembreModificationForm).
 ALIAS_POST = {'about': 'a_propos', 'date': 'date_naissance', 'autre_asbl': 'autre_asb', 'epouse': 'nom_epouse'}

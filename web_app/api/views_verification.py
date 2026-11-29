@@ -27,6 +27,13 @@ def membre(request, x):
 
 
 @cle_site_requise(prive=True)
+def membre_identifiant(request, code, numero):
+    """Nouvel identifiant ``CODE/NNNNNNN`` (F-20) : la barre oblique est coupée en deux segments de chemin (pas de %2F). Le serveur
+    reconstitue ``CODE/NNNNNNN`` en majuscules puis cherche dans ``Membre.identifiant`` (et l'ancien MBR si l'identifiant correspond)."""
+    return _repondre('identifiant', f'{code}/{numero}'.upper(), 'membre')
+
+
+@cle_site_requise(prive=True)
 def engin(request, x):
     """`x` : numéro FENAMO de l'engin (moins de 16 caractères) ou jeton QR (16 caractères ou plus)."""
     return _repondre('numero' if len(x) < LONGUEUR_JETON_MIN else 'jeton', x, 'engin')

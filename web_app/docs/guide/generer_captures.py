@@ -218,7 +218,7 @@ ids = {
     'membre_renvoye_at': premier(vus_at.filter(user=at, etat='renvoye')) or premier(vus_at.filter(etat='renvoye')),
     'membre_saisi_va': premier(vus_va.filter(etat='saisi').exclude(user=va)),
     'membre_actif': premier(vus_va.filter(etat='actif').exclude(photo='')),
-    'actifs_mbr': list(Membre.objects.filter(etat='actif').exclude(photo='').order_by('pk').values_list('identifiant_mbr', flat=True)[:3]),
+    'actifs_identifiants': list(Membre.objects.filter(etat='actif').exclude(photo='').order_by('pk').values_list('identifiant', flat=True)[:3]),
     'association': premier(AssociationMembre.objects.filter(etat='actif')),
     'demande_saisie': premier(AssociationMembre.objects.filter(origine='site', etat='saisi')),
     'demande_coordination': premier(AssociationMembre.objects.filter(origine='site', etat='valide_province')),
@@ -343,7 +343,7 @@ CAPTURES = [
          actions=[('cocher', '.choix-carte input:not(:disabled)', 3), ('attendre', 700)], zone='fenetre',
          alt="Liste des membres actifs avec trois cases cochées et la barre « 3 cartes sur 8 » en bas.",
          pastilles=[('.choix-carte', None), ('.selection-cartes', None), ('.selection-cartes .bouton--principal', None)]),
-    dict(id='cartes-apercu', role='PR', largeur=1280, hauteur=900, chemin='/membres/cartes/apercu/?{actifs_mbr}', section='imprimer-les-cartes',
+    dict(id='cartes-apercu', role='PR', largeur=1280, hauteur=900, chemin='/membres/cartes/apercu/?{actifs_identifiants}', section='imprimer-les-cartes',
          alt="Aperçu des cartes : page A4 avec trois cartes, case Imprimer aussi le verso, bouton Imprimer.",
          pastilles=[('#contenu .alerte--info', None), ('#contenu input[type=checkbox]', None), ('#contenu .bouton--principal', None)]),
     # Utilisateurs

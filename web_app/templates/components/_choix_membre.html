@@ -12,5 +12,5 @@ Usage : {% include "components/_choix_membre.html" with resultats=resultats choi
     <span><span class="choix-membre-nom">{{ m.nom }}</span><span class="meta"><span class="ident">{{ m.identifiant }}</span> · {{ m.lieu }}</span>
       <span class="bloc u-mt-2">{% badge_etat m.etat %}</span>{% if not m.nommable %}<span class="choix-membre-raison">{% icone "lock" %}{{ m.raison }}</span>{% endif %}</span>
     {% if m.nommable %}<span class="coche">{% icone "check" %}</span>{% endif %}</label></li>{% empty %}
-  <li>{% translate "Aucun membre actif ne correspond. Vérifiez l'orthographe ou cherchez par MBR." as texte_vide %}{% include "components/_etat_vide.html" with titre=_("Aucun membre trouvé") texte=texte_vide icone="search" %}</li>{% endfor %}
+  <li>{% translate "Aucun membre actif ne correspond. Vérifiez l'orthographe ou cherchez par identifiant." as texte_vide %}{% include "components/_etat_vide.html" with titre=_("Aucun membre trouvé") texte=texte_vide icone="search" %}</li>{% endfor %}
 </ul>

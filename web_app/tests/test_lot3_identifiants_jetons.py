@@ -38,23 +38,24 @@ def _peupler(apps, membres=60, engins=40):
 # ---------------------------------------------------------------- modèle
 
 @pytest.mark.django_db
-def test_F20_identifiant_mbr_attribue_a_la_creation_et_unique():
-    ms = [Membre.objects.create(nom=f'M{i}') for i in range(5)]
-    ids = [m.identifiant_mbr for m in ms]
-    assert all(i == f'MBR{m.pk:07d}' for i, m in zip(ids, ms)) and len(set(ids)) == 5
-    Membre.objects.get(pk=ms[0].pk).save()  # une réécriture ne change pas l'identifiant
-    assert Membre.objects.get(pk=ms[0].pk).identifiant_mbr == ids[0]
+def test_F20_nouveau_membre_sans_mbr_et_unicite_de_l_ancien_identifiant():
+    """Décision du 2026-11-29 : plus de MBR pour les nouveaux membres ; la colonne reste unique pour les anciens."""
+    ms = [Membre.objects.create(nom=f'M{i}') for i in range(3)]
+    assert all(m.identifiant_mbr is None for m in ms)
+    Membre.objects.filter(pk=ms[0].pk).update(identifiant_mbr='MBR0000001')
     with pytest.raises(IntegrityError), transaction.atomic():
-        Membre.objects.filter(pk=ms[1].pk).update(identifiant_mbr=ids[0])
+        Membre.objects.filter(pk=ms[1].pk).update(identifiant_mbr='MBR0000001')
 
 
 @pytest.mark.django_db
-def test_F20_identifiant_mbr_ne_change_pas_apres_modification_de_l_etat():
-    m = Membre.objects.create(nom='Etat')
-    ancien = m.identifiant_mbr
+def test_F20_identifiant_ne_change_pas_apres_modification_de_l_etat():
+    from coptapp.models import Province
+    m = Membre.objects.create(nom='Etat', province=Province.objects.create(nom='Coordination', code='CO'))
+    ancien = m.identifiant
+    assert ancien == 'CO/0000001'
     Membre.objects.filter(pk=m.pk).update(etat='actif')
     m.refresh_from_db()
-    assert m.identifiant_mbr == ancien and m.etat == 'actif'
+    assert m.identifiant == ancien and m.etat == 'actif'
 
 
 @pytest.mark.django_db

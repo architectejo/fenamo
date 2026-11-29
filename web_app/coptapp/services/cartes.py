@@ -10,18 +10,20 @@ Aujourd'hui seule la première est appliquée. POINTS D'EXTENSION : ``condition_
 ``condition_cotisation_payee`` (F-80, F-81) sont déjà écrites et branchées dans ``CONDITIONS_A_VENIR`` ; quand F-29 et F-80
 existent, il suffit d'implémenter leur corps et de les déplacer dans ``CONDITIONS`` (voir docs/decisions.md).
 
-Le QR encode ``<SITE_PUBLIC_URL>/v/<jeton_qr>/`` : jamais la clé interne ni l'identifiant MBR.
+Le QR encode ``<SITE_PUBLIC_URL>/v/<jeton_qr>/`` : jamais la clé interne ni l'identifiant de membre.
 """
 from django.conf import settings
 from django.http import Http404
 from django.urls import reverse
 from django.utils.safestring import mark_safe
 from django.utils.text import capfirst
+from django.utils.translation import gettext_lazy as _
 
 from compte import roles
 from compte.models import JournalAction
 from compte.services.droits import associations_du_compte, membres_du_perimetre, profil_de
 from compte.services.journal import journaliser
+from coptapp.services.identifiants import coordination_du_membre, normaliser_identifiant
 
 PLAFOND = 8              # cartes par planche A4 portrait (grille 3 × 3, 9e case vide)
 MODE_PLUSIEURS = 'plusieurs'
@@ -29,7 +31,8 @@ MODE_REPETE = 'repete'
 MODES = (MODE_PLUSIEURS, MODE_REPETE)
 ASBL_MAX = 22            # sans sigle, le nom de l'association est abrégé à 22 caractères au plus (« … » compris)
 COULEUR_QR = "#121a26"   # segno refuse currentColor ; la feuille d'impression impose cette couleur
-MOTIF_NON_ACTIF = "Carte indisponible : membre non actif"
+MOTIF_NON_ACTIF = _("Carte indisponible : membre non actif")
+MOTIF_SANS_IDENTIFIANT = _("Carte indisponible : identifiant non attribué")
 
 
 class SelectionInvalide(Exception):
@@ -51,6 +54,12 @@ def peut_imprimer_cartes(user):
 
 # ---------------------------------------------------------------- conditions de délivrance
 
+def condition_identifiant(membre):
+    """Motif de refus ou '' : la carte porte l'identifiant F-20 (N° de la carte) ; un membre sans coordination codifiée n'en a pas encore
+    (il le reçoit dès son rattachement à une coordination codifiée). Un ancien MBR seul ne suffit pas : la carte porte le nouvel identifiant."""
+    return '' if membre.identifiant else MOTIF_SANS_IDENTIFIANT
+
+
 def condition_actif(membre):
     """Motif de refus ou '' : seul un membre actif reçoit une carte."""
     return '' if membre.etat == 'actif' else MOTIF_NON_ACTIF
@@ -66,7 +75,7 @@ def condition_cotisation_payee(membre):
     return ''
 
 
-CONDITIONS = (condition_actif,)
+CONDITIONS = (condition_identifiant, condition_actif)
 CONDITIONS_A_VENIR = (condition_identification_valide, condition_cotisation_payee)  # à déplacer dans CONDITIONS avec F-29 et F-80
 
 
@@ -108,7 +117,7 @@ def qr_svg(adresse):
 def _identifiants_valides(identifiants, mode=MODE_PLUSIEURS):
     if mode not in MODES:
         raise SelectionInvalide("Mode d'impression inconnu.")
-    liste = [str(i).strip() for i in identifiants or []]
+    liste = [normaliser_identifiant(i) or str(i).strip() for i in identifiants or []]  # saisie tolérante : « kn-e/123 » = « KN-E/0000123 »
     if not liste:
         raise SelectionInvalide("Choisissez au moins une carte.")
     if mode == MODE_REPETE and len(liste) != 1:
@@ -154,9 +163,9 @@ def qualite_accordee(qualite, genre):
 
 
 def decouper_numero(numero):
-    """N° de la carte en « plaque » (guide § 8.8) : ``(code, suite)``. ``KN-E/0000123`` donne ``('KN-E', '0000123')`` (le gabarit
-    remet la barre oblique) ; un numéro sans « / » (ancien identifiant ``MBR0004127``, en attendant F-20) donne ``('', numero)`` :
-    pas de plaque, le numéro est affiché entier. Seul découpage à l'affichage, aucune règle d'attribution ici."""
+    """N° de la carte en « plaque » (guide § 8.8) : ``(code, suite)``. ``KN-E/0000123`` (identifiant F-20) donne ``('KN-E', '0000123')``
+    (le gabarit remet la barre oblique) ; un numéro sans « / » ou vide (jamais émis pour une carte, qui exige l'identifiant F-20 ;
+    cas de repli défensif) donne ``('', numero)`` : pas de plaque, le numéro est affiché tel quel. Découpage d'affichage seulement."""
     numero = (numero or '').strip()
     code, barre, suite = numero.partition('/')
     if barre and code.strip() and suite.strip():
@@ -168,10 +177,10 @@ def _carte(membre):
     """Dict de carte pour ``components/_carte_imprimable.html``. « Fonction » : champ ``Membre.fonction`` (Membre simple, Membre du comité,
     Associe), tel quel ; vide : '' (le gabarit affiche « — »)."""
     association = _association(membre)
-    coordination = membre.antenne.coordination if membre.antenne_id and membre.antenne.coordination_id else membre.province
-    code, suite = decouper_numero(membre.identifiant_mbr)
+    coordination = coordination_du_membre(membre)
+    code, suite = decouper_numero(membre.identifiant)
     return {
-        'numero': membre.identifiant_mbr or '',
+        'numero': membre.identifiant or '',
         'code': code,                                 # code de coordination de la plaque ('' sans « / » : pas de plaque)
         'numero_suite': suite,                        # partie après « / » (ou numéro entier sans « / »)
         'nom': membre.nom or '',
@@ -193,14 +202,14 @@ def preparer(user, identifiants, mode=MODE_PLUSIEURS):
     if not peut_imprimer_cartes(user):
         raise PermissionDenied
     liste = _identifiants_valides(identifiants, mode)
-    trouves = {m.identifiant_mbr: m for m in membres_du_perimetre(user)
-               .filter(identifiant_mbr__in=liste).select_related('antenne__coordination', 'province', 'structure')}
+    trouves = {m.identifiant: m for m in membres_du_perimetre(user)
+               .filter(identifiant__in=liste).select_related('antenne__coordination', 'province', 'structure')}
     if len(trouves) != len(liste):
         raise Http404  # inconnu, hors périmètre ou mal formé : même réponse
     membres = [trouves[i] for i in liste]
-    indisponibles = [m.identifiant_mbr for m in membres if motif_indisponibilite(m)]
+    indisponibles = [(m.identifiant, motif_indisponibilite(m)) for m in membres if motif_indisponibilite(m)]
     if indisponibles:
-        raise SelectionInvalide(f"{MOTIF_NON_ACTIF} ({', '.join(indisponibles)}).")
+        raise SelectionInvalide(f"{indisponibles[0][1]} ({', '.join(i for i, _motif in indisponibles)}).")
     if mode == MODE_REPETE:
         carte = _carte(membres[0])  # un seul QR calculé, 8 copies indépendantes
         return [dict(carte) for _ in range(PLAFOND)]

@@ -20,7 +20,7 @@ def _liste(client, **extra):
 
 
 def _apercu(client, membres):
-    return client.get(reverse('cartes-apercu'), {'m': [m.identifiant_mbr for m in membres]})
+    return client.get(reverse('cartes-apercu'), {'m': [m.identifiant for m in membres]})
 
 
 # ---------------------------------------------------------------- liste des membres
@@ -56,7 +56,7 @@ def test_F27_rendu_case_desactivee_avec_motif_si_non_eligible(client, monde):
     assert 'class="sans-carte"' in html and 'Sans carte' in html and 'Carte indisponible : Carte indisponible' not in html
     assert not re.search(r'<input type="checkbox"[^>]*disabled', html)
     # le membre éligible : valeur = identifiant de carte, data-pk = clé, formulaire commun
-    assert f'value="{monde["membre"].identifiant_mbr}"' in html and 'form="form-selection"' in html
+    assert f'value="{monde["membre"].identifiant}"' in html and 'form="form-selection"' in html
 
 
 def test_F27_rendu_barre_de_selection_hors_de_la_zone_rafraichie(client, monde):
@@ -97,7 +97,7 @@ def test_F27_js_sessionstorage_sans_nom_et_purge_a_la_deconnexion():
     js = (RACINE / 'static/js/fenamo.js').read_text(encoding='utf-8')
     # seuls la clé, l'identifiant de carte et le drapeau « sans carte » sont stockés, jamais le nom ni l'association
     assert 'JSON.stringify(stocke)' in js and 'JSON.stringify(this.choisis)' not in js
-    assert 'return { pk: x.pk, mbr: x.mbr, sc: x.sc }' in js
+    assert 'return { pk: x.pk, ident: x.ident, sc: x.sc }' in js
     assert js.count('sessionStorage.removeItem') == 2  # une seule fonction de purge (deux clés)
     assert "'fenamo.cartes'" in js and js.count("'fenamo.cartes.t'") == 1
     corps = js[js.index("/\/deconnexion"):]
@@ -119,7 +119,7 @@ def test_F27_rendu_planche_de_huit_cartes_avec_qr(client, monde):
     assert html.count('class="planche-reperes"') == 2
     assert 'data-imprimer' in html and 'Imprimer' in html
     for m in membres:
-        assert m.identifiant_mbr in html  # le numéro MBR est affiché (clé « numero »)
+        assert m.identifiant in html  # le numéro MBR est affiché (clé « numero »)
     assert re.search(r'<section class="apercu-verso" data-verso-bloc hidden>', html)  # planche du verso présente, masquée par défaut
     assert html.count('class="carte-imp carte-imp--verso"') == 8
     assert re.search(r'<section class="apercu-verso" data-verso-bloc hidden>', html)
@@ -141,7 +141,7 @@ def test_F27_rendu_sans_association_ni_logo(client, monde):
     membre = monde['membre']
     type(membre).objects.filter(pk=membre.pk).update(structure=None)
     html = _apercu(client, [membre]).content.decode()
-    assert '<dt>Asbl</dt>' not in html and 'carte-imp-logo-asso' not in html and membre.identifiant_mbr in html  # ligne « Asbl » omise
+    assert '<dt>Asbl</dt>' not in html and 'carte-imp-logo-asso' not in html and membre.identifiant in html  # ligne « Asbl » omise
 
 
 def test_F27_rendu_deux_colonnes_quatre_rangees_et_impression_dans_app_css():
@@ -179,11 +179,11 @@ def test_F27_rendu_app_css_porte_toutes_les_classes_de_la_carte():
 
 def test_F27_rendu_page_erreur_404_et_400_utilisable_sans_fuite(client, monde):
     client.force_login(monde['compte'])
-    ok = monde['membre'].identifiant_mbr
+    ok = monde['membre'].identifiant
     membres = _membres(monde, 9)
     cas = {
         404: [[ok, 'MBR9999999'], [ok, 'n-importe-quoi']],
-        400: [[], [ok, ok], [m.identifiant_mbr for m in membres]],
+        400: [[], [ok, ok], [m.identifiant for m in membres]],
     }
     for code, essais in cas.items():
         for ids in essais:

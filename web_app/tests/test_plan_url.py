@@ -18,7 +18,7 @@ def hachage_rapide(settings):
 
 @pytest.fixture
 def jeu(db):
-    province = Province.objects.create(nom="Province fictive", sigle="PF")
+    province = Province.objects.create(nom="Province fictive", sigle="PF", code="PF")
     ville = Ville.objects.create(nom="Antenne fictive", province=province)
     association = AssociationMembre.objects.create(
         nom="Association fictive", sigle="AF", province=province, ville=ville,

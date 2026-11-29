@@ -188,3 +188,93 @@ def test_S03_mode_exemple_403_inactif_rien_compte(client, cle, monde, chemin):
     r = get(client, chemin, cle)
     assert r.status_code == 403 and corps(r) == {'statut': 'inactif', 'detail': 'Données réelles désactivées.'}
     assert not VerificationPublique.objects.exists()
+
+
+# ---------------------------------------------------------------- F-20 : verifier/membre/<code>/<numero>/
+
+NOUVEAU = 'verifier/membre/KN-E/0000123/'
+
+
+def _donner_identifiant(monde):
+    Membre.objects.filter(pk=monde['membre'].pk).update(identifiant='KN-E/0000123')
+
+
+def test_F20_membre_par_nouvel_identifiant_nominal(client, cle, monde):
+    _donner_identifiant(monde)
+    for chemin in (NOUVEAU, 'verifier/membre/kn-e/0000123/'):
+        r = get(client, chemin, cle)
+        assert r.status_code == 200 and r['Cache-Control'] == 'no-store' and 'Set-Cookie' not in r.headers
+        c = corps(r)
+        assert set(c) == ENVELOPPE and (c['resultat'], c['objet']) == ('trouve', 'membre')
+        assert set(c['donnees']) == set(vp.CHAMPS_MEMBRE) and c['donnees']['identifiant'] == 'KN-E/0000123'
+        assert c['donnees']['nom'] == 'Membre Fictif'
+
+
+def test_F20_ancien_mbr_et_jeton_toujours_acceptes(client, cle, monde):
+    _donner_identifiant(monde)
+    assert get(client, f"verifier/membre/{monde['membre'].identifiant_mbr}/", cle).status_code == 200
+    assert get(client, f"verifier/membre/{monde['membre'].jeton_qr}/", cle).status_code == 200
+
+
+def test_F20_identifiant_non_attribue_ou_inconnu_404_identique(client, cle, monde):
+    inconnu = corps(get(client, 'verifier/membre/KN-E/0000999/', cle))
+    assert inconnu == {'detail': 'Introuvable.'}
+    assert get(client, NOUVEAU, cle).status_code == 404  # pas encore attribué
+    _donner_identifiant(monde)
+    Membre.objects.filter(pk=monde['membre'].pk).update(etat='saisi')
+    r = get(client, NOUVEAU, cle)
+    assert r.status_code == 404 and corps(r) == inconnu and r['Cache-Control'] == 'no-store'
+
+
+def test_F20_non_valide_sans_autre_champ(client, cle, monde):
+    _donner_identifiant(monde)
+    Membre.objects.filter(pk=monde['membre'].pk).update(etat='supprime', etat_precedent='actif')
+    c = corps(get(client, NOUVEAU, cle))
+    assert set(c) == {'resultat', 'objet', 'consulte_le'} and c['resultat'] == 'non_valide'
+
+
+@pytest.mark.parametrize('champ,valeur', sorted((k, str(v)) for k, v in SENTINELLES.items()))
+def test_F20_champ_interdit_absent(client, cle, monde, champ, valeur):
+    _donner_identifiant(monde)
+    r = get(client, NOUVEAU, cle)
+    assert valeur not in aplatir(corps(r)) and champ not in corps(r)['donnees']
+    assert monde['membre'].jeton_qr not in r.content.decode()
+
+
+@pytest.mark.parametrize('chemin', ['verifier/membre/KN-E/123/', 'verifier/membre/KN-E/00001234/', 'verifier/membre/KNEXYZ/0000123/',
+                                    'verifier/membre/KN-E/000012a/', 'verifier/membre/KN%2FE/0000123/'])
+def test_F20_forme_invalide_404_de_route_rien_compte(client, cle, monde, chemin):
+    assert get(client, chemin, cle).status_code == 404
+    assert not VerificationPublique.objects.exists()
+
+
+def test_F20_comptage_mode_identifiant_sans_valeur(client, cle, monde):
+    _donner_identifiant(monde)
+    get(client, NOUVEAU, cle)
+    assert list(VerificationPublique.objects.values('objet', 'mode', 'resultat')) == [
+        {'objet': 'membre', 'mode': 'identifiant', 'resultat': 'trouve'}]
+
+
+def test_F20_cle_absente_ou_invalide_401(client, cle, monde):
+    assert get(client, NOUVEAU).status_code == 401 and get(client, NOUVEAU, cle[:-3] + 'xyz').status_code == 401
+    assert not VerificationPublique.objects.exists()
+
+
+def test_F20_methodes_autres_que_get_405(client, cle):
+    for methode in ('post', 'put', 'delete'):
+        r = getattr(client, methode)(BASE + NOUVEAU, HTTP_X_SITE_KEY=cle)
+        assert r.status_code == 405 and r['Allow'] == 'GET'
+
+
+def test_F20_application_verrouillee_503(client, jeu, cle):
+    verrouiller(jeu)
+    for entetes in ({}, {'HTTP_X_SITE_KEY': cle}):
+        r = client.get(BASE + NOUVEAU, **entetes)
+        assert r.status_code == 503 and corps(r)['statut'] == 'suspendu'
+    assert not VerificationPublique.objects.exists()
+
+
+def test_F20_mode_exemple_403_inactif(client, cle, monde):
+    regler(donnees_reelles_actif=False)
+    assert get(client, NOUVEAU, cle).status_code == 403
+    assert not VerificationPublique.objects.exists()

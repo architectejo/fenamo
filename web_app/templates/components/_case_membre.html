@@ -8,11 +8,11 @@ Ligne choisie : fond calme + repère jaune à gauche (CSS :has, aucun script).
 La case n'est jamais désactivée pour un membre non actif (on peut le déplacer) : data-sans-carte porte la raison, l'impression est
 alors bloquée tant qu'il est dans la sélection (la cellule d'état affiche « Sans carte »). Seul le plafond désactive les autres cases.
 Paramètres :
-  membre       objet avec .pk, .nom, .identifiant_mbr, .structure
+  membre       objet avec .pk, .nom, .identifiant, .structure
   cartes       vrai si le compte imprime les cartes (sinon pas de data-sans-carte)
   disponible   vrai si la carte peut être délivrée
   raison       motif du service (« Carte indisponible : membre non actif ») ; title de la case
 La case porte form="form-selection" (formulaire de _selection_membres.html, hors de la zone rafraîchie), name="m",
 value = identifiant de carte (aperçu des cartes), data-pk = clé (déplacement).
 Usage : <td data-role="choix">{% include "components/_case_membre.html" with membre=m cartes=avec_cartes disponible=m.carte_delivrable raison=m.carte_motif %}</td>
-{% endcomment %}{% load i18n %}<label class="choix-membre-case"{% if cartes and not disponible %} title="{{ raison }}"{% endif %}><input type="checkbox" name="m" value="{{ membre.identifiant_mbr|default:'' }}" form="form-selection" data-pk="{{ membre.pk }}" data-nom="{{ membre.nom }}" data-asso="{% if membre.structure %}{% firstof membre.structure.sigle membre.structure.nom %}{% endif %}"{% if cartes and not disponible %} data-sans-carte="{{ raison }}"{% endif %}><span class="choix-membre-texte">{% translate "Choisir" %}<span class="lecteur"> {{ membre.nom }}</span></span></label>
+{% endcomment %}{% load i18n %}<label class="choix-membre-case"{% if cartes and not disponible %} title="{{ raison }}"{% endif %}><input type="checkbox" name="m" value="{{ membre.identifiant|default:'' }}" form="form-selection" data-pk="{{ membre.pk }}" data-nom="{{ membre.nom }}" data-asso="{% if membre.structure %}{% firstof membre.structure.sigle membre.structure.nom %}{% endif %}"{% if cartes and not disponible %} data-sans-carte="{{ raison }}"{% endif %}><span class="choix-membre-texte">{% translate "Choisir" %}<span class="lecteur"> {{ membre.nom }}</span></span></label>

@@ -140,11 +140,6 @@ Contexte : membre, request ; envoi par POST ordinaire avec CSRF (post_classique 
     {% erreur_modifier 'numero_carte_d_electeur' %}
   </div>
   <div class="champ">
-    <label class="champ-libelle" for="mm-carte">{% translate "Numéro de carte de membre" %}</label>
-    <input name="numero_carte_de_membre"{% invalide 'numero_carte_de_membre' %} type="text" id="mm-carte" value="{% saisie 'numero_carte_de_membre' membre.numero_carte_de_membre %}">
-    {% erreur_modifier 'numero_carte_de_membre' %}
-  </div>
-  <div class="champ">
     <label class="champ-libelle" for="mm-pere">{% translate "Nom du père" %}</label>
     <input name="nom_pere"{% invalide 'nom_pere' %} type="text" id="mm-pere" value="{% saisie 'nom_pere' membre.nom_pere %}">
     {% erreur_modifier 'nom_pere' %}

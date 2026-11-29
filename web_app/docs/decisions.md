@@ -211,3 +211,21 @@ ancres des sections visibles, images limitées à `img/*.webp` ; le HTML d'une s
 - Page `/aide/guide/` (nom `guide-utilisateur`) : GET, connexion seule (tous les rôles, ED compris), `Cache-Control: private, max-age=60`.
 - Réglages : `GUIDE_DIR` (textes) et `GUIDE_IMG_DIR` = `static/guide/img/` (captures). Une entrée `STATICFILES_DIRS` préfixée a été abandonnée : sous
   **Windows**, `runserver` ne la sert pas (préfixe comparé avec `os.sep`). Les images sont physiquement dans `static/`, chemin public inchangé.
+
+
+## 2026-11-29 : identifiant de membre par coordination (F-20)
+
+**Décision de l'utilisateur** : l'identifiant de membre devient `<code officiel de la coordination, annexe C>/<7 chiffres>` (`KN-E/0000123`),
+avec un compteur par coordination ; il remplace `MBR` + 7 chiffres, est attribué une fois pour toutes et ne change pas quand le membre change
+de coordination. Tous les membres existants le reçoivent ; l'ancien `MBR` reste enregistré et accepté (recherche, vérification publique,
+connexion mobile). Détail de la reprise et des contrôles : `docs/reprise-identifiants-membres.md`.
+
+**Choix retenus**
+- Membre sans coordination codifiée : pas d'identifiant à la création, attribué dès le rattachement à une coordination codifiée ou par la
+  commande `attribuer_identifiants_membres` (à relancer après chaque codification) ; sa carte est refusée (« identifiant non attribué »).
+- Le code d'une coordination est figé dès qu'un engin ou un identifiant de membre a été émis avec ce code.
+- **L'identifiant mobile `idf` d'une inscription reste `MBR` + clé primaire, volontairement** : l'application mobile déjà distribuée
+  l'attend. La connexion mobile accepte `idf` OU le nouvel identifiant (saisie tolérante) ; le membre inscrit reçoit en plus son
+  identifiant F-20. Cette entrée remplace toute référence à une « décision Q5 » dans les tests (Q5 de ce fichier traite des images).
+- Limitation des essais de connexion mobile : une clé unique (forme normalisée de l'identifiant), donc `KN-E/123`, `kn-e/0000123` et
+  `KN-E / 123` se cumulent ; un identifiant inconnu est limité exactement comme un identifiant connu.

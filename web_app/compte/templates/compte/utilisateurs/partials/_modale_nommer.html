@@ -21,15 +21,15 @@ Contexte : action, roles_choix, coordinations, antennes, associations, durees, m
       <div class="formulaire etape-panneau" x-show="etape === 1" {% if membre_retenu %}x-cloak{% endif %}>
         <div class="champ">
           <label class="champ-libelle" for="cherche-membre">{% translate "Rechercher un membre actif" %}</label>
-          <div class="recherche">{% icone "search" %}<input id="cherche-membre" type="search" name="q" placeholder="{% translate 'Nom, MBR ou téléphone' %}" autocomplete="off" aria-describedby="cherche-membre-aide"
+          <div class="recherche">{% icone "search" %}<input id="cherche-membre" type="search" name="q" placeholder="{% translate 'Nom, identifiant ou téléphone' %}" autocomplete="off" aria-describedby="cherche-membre-aide"
                hx-get="{% url 'utilisateurs-membres-nommables' %}" hx-trigger="input changed delay:300ms, search" hx-target="#resultats-membres-zone" hx-indicator="#resultats-membres-zone" hx-sync="this:replace" hx-swap="innerHTML"></div>
           <p class="champ-aide" id="cherche-membre-aide">{% translate "Seul un membre actif, sans nomination en cours, peut être nommé." %}</p>
         </div>
         <fieldset>
           <legend class="champ-libelle">{% if suggestions %}{% translate "Suggestions" %}{% else %}{% translate "Résultats" %}{% endif %}</legend>
           <div id="resultats-membres-zone" class="zone-rafraichie" @change="choisir($event)" aria-live="polite">
-            {% if suggestions %}<p class="meta">{% translate "Membres actifs prêts à être nommés. Cherchez par nom ou MBR pour en trouver d'autres." %}</p>{% include "components/_choix_membre.html" with resultats=suggestions %}
-            {% else %}<p class="meta">{% translate "Saisissez au moins une lettre du nom, ou un numéro MBR." %}</p>{% endif %}
+            {% if suggestions %}<p class="meta">{% translate "Membres actifs prêts à être nommés. Cherchez par nom ou identifiant pour en trouver d'autres." %}</p>{% include "components/_choix_membre.html" with resultats=suggestions %}
+            {% else %}<p class="meta">{% translate "Saisissez au moins une lettre du nom, ou un identifiant de membre." %}</p>{% endif %}
           </div>
         </fieldset>
         <input type="hidden" name="membre" :value="membre" x-ref="membre" value="{{ membre_retenu.id|default:'' }}">

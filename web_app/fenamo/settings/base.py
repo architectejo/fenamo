@@ -261,8 +261,12 @@ LOGGING = {
     'formatters': {
         'simple': {'format': '{asctime} {levelname} {name} {message}', 'style': '{'},
     },
+    'filters': {
+        # Audit F4 : ni identifiant de membre ni jeton de QR dans les journaux (chemins /api/v1/site/verifier/… et /v/…)
+        'masquer_verification': {'()': 'fenamo.journal.MasquerVerificationPublique'},
+    },
     'handlers': {
-        'console': {'class': 'logging.StreamHandler', 'formatter': 'simple'},
+        'console': {'class': 'logging.StreamHandler', 'formatter': 'simple', 'filters': ['masquer_verification']},
     },
     'root': {'handlers': ['console'], 'level': env('LOG_LEVEL', default='INFO')},
 }
