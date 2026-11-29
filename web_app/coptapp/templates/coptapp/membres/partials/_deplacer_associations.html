@@ -1,0 +1,10 @@
+{% load i18n design %}{% comment %}
+Liste des associations membres de destination du déplacement en lot (F-24), dans la modale _modale_deplacer.html.
+Servie seule par coptapp.views.deplacement.choisir (``liste=1``) pendant la recherche, et incluse par la modale : une seule source.
+Contexte : associations (actives, du périmètre, rattachables ; nb_membres), tronque, choisie (pk ou None), q.
+Une colonne, défilante (.choix--associations) : nom, sigle s'il diffère, « Antenne · Coordination · n membres ».
+{% endcomment %}{% if associations %}<div class="choix choix--associations" role="radiogroup" aria-labelledby="dep-legende" aria-describedby="dep-aide dep-erreur">
+{% for a in associations %}<label data-nom-asso="{% firstof a.nom a.sigle %}"><input type="radio" name="association" value="{{ a.pk }}"{% if a.pk == choisie %} checked{% endif %}><span>{% firstof a.nom a.sigle %}{% if a.sigle and a.nom and a.sigle != a.nom %} <span class="ident">{{ a.sigle }}</span>{% endif %}<span class="choix-sous">{% if a.antenne %}{{ a.antenne.nom }} · {% endif %}{% if a.antenne.coordination %}{{ a.antenne.coordination.nom }}{% elif a.province %}{{ a.province.nom }}{% endif %}{% if a.antenne or a.province %} · {% endif %}{% blocktranslate count n=a.nb_membres %}{{ n }} membre{% plural %}{{ n }} membres{% endblocktranslate %}</span></span><span class="coche">{% icone "check" %}</span></label>
+{% endfor %}</div>
+{% if tronque %}<p class="champ-aide">{% translate "D'autres associations membres existent : précisez la recherche." %}</p>{% endif %}
+{% else %}<p class="choix-vide">{% if q %}{% translate "Aucune association membre ne correspond. Vérifiez l'orthographe ou cherchez par antenne." %}{% else %}{% translate "Aucune association membre active ne peut recevoir ces membres dans votre périmètre." %}{% endif %}</p>{% endif %}

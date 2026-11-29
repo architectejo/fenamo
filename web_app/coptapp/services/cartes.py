@@ -1,8 +1,9 @@
 """Carte de membre imprimable (F-27) : sélection, conditions de délivrance, données de carte, journal.
 
-Droits : VN, PR et SU seulement (cahier des charges F-27), dans leur périmètre (``membres_du_perimetre``). Une sélection compte
-8 cartes au plus (une page A4), sans doublon ; un identifiant inconnu, hors périmètre ou mal formé donne la MÊME réponse (404),
-pour ne pas révéler l'existence d'un membre.
+Droits : VN, PR et SU seulement (cahier des charges F-27), dans leur périmètre (``membres_du_perimetre``). Deux modes
+(décision du 2026-11-29) : ``plusieurs`` (une carte par membre, 8 au plus, sans doublon) et ``repete`` (un seul membre, 8 exemplaires
+sur la planche A4 portrait 3 × 3). Un identifiant inconnu, hors périmètre ou mal formé donne la MÊME réponse (404), pour ne pas
+révéler l'existence d'un membre. La carte ne porte plus de logo d'association : le sigle (Asbl) est en texte.
 
 Conditions de délivrance (F-27, art. 11) : membre actif, identification de l'année valide, cotisation annuelle payée.
 Aujourd'hui seule la première est appliquée. POINTS D'EXTENSION : ``condition_identification_valide`` (F-29) et
@@ -22,14 +23,18 @@ from compte.models import JournalAction
 from compte.services.droits import associations_du_compte, membres_du_perimetre, profil_de
 from compte.services.journal import journaliser
 
-PLAFOND = 8
+PLAFOND = 8              # cartes par planche A4 portrait (grille 3 × 3, 9e case vide)
+MODE_PLUSIEURS = 'plusieurs'
+MODE_REPETE = 'repete'
+MODES = (MODE_PLUSIEURS, MODE_REPETE)
 ASBL_MAX = 22            # sans sigle, le nom de l'association est abrégé à 22 caractères au plus (« … » compris)
 COULEUR_QR = "#121a26"   # segno refuse currentColor ; la feuille d'impression impose cette couleur
 MOTIF_NON_ACTIF = "Carte indisponible : membre non actif"
 
 
 class SelectionInvalide(Exception):
-    """Sélection refusée (400) : vide, plus de 8 cartes, doublon ou membre dont la carte est indisponible."""
+    """Sélection refusée (400) : mode inconnu, vide, plus de 8 cartes, doublon, plus d'un membre en mode ``repete`` ou membre dont la
+    carte est indisponible."""
 
 
 class QrIndisponible(RuntimeError):
@@ -100,10 +105,14 @@ def qr_svg(adresse):
 
 # ---------------------------------------------------------------- préparation
 
-def _identifiants_valides(identifiants):
+def _identifiants_valides(identifiants, mode=MODE_PLUSIEURS):
+    if mode not in MODES:
+        raise SelectionInvalide("Mode d'impression inconnu.")
     liste = [str(i).strip() for i in identifiants or []]
     if not liste:
         raise SelectionInvalide("Choisissez au moins une carte.")
+    if mode == MODE_REPETE and len(liste) != 1:
+        raise SelectionInvalide("L'impression en 8 exemplaires porte sur un seul membre.")
     if len(liste) > PLAFOND:
         raise SelectionInvalide(f"{PLAFOND} cartes au plus par impression.")
     if len(set(liste)) != len(liste):
@@ -126,13 +135,13 @@ def _abreger(nom, limite=ASBL_MAX):
 
 
 def _association(membre):
-    """{'asbl': sigle (ou nom abrégé si l'association n'a pas de sigle ; '' sans association), 'nom': nom complet, 'logo_url'}."""
+    """{'asbl': sigle (ou nom abrégé si l'association n'a pas de sigle ; '' sans association), 'nom': nom complet}.
+    Plus de logo d'association sur la carte (décision du 2026-11-29)."""
     association = membre.structure
     if association is None:
-        return {'asbl': '', 'nom': '', 'logo_url': None}
+        return {'asbl': '', 'nom': ''}
     nom, sigle = association.nom or '', (association.sigle or '').strip()
-    logo = reverse('fichier', args=['association', association.pk, 'logo']) if association.logo else None
-    return {'asbl': sigle or _abreger(nom), 'nom': nom, 'logo_url': logo}
+    return {'asbl': sigle or _abreger(nom), 'nom': nom}
 
 
 def qualite_accordee(qualite, genre):
@@ -144,31 +153,46 @@ def qualite_accordee(qualite, genre):
             'MOTARD ET PROPRIETAIRE': f'{conducteur} et propriétaire'}.get(qualite.upper(), capfirst(qualite.lower()))
 
 
+def decouper_numero(numero):
+    """N° de la carte en « plaque » (guide § 8.8) : ``(code, suite)``. ``KN-E/0000123`` donne ``('KN-E', '0000123')`` (le gabarit
+    remet la barre oblique) ; un numéro sans « / » (ancien identifiant ``MBR0004127``, en attendant F-20) donne ``('', numero)`` :
+    pas de plaque, le numéro est affiché entier. Seul découpage à l'affichage, aucune règle d'attribution ici."""
+    numero = (numero or '').strip()
+    code, barre, suite = numero.partition('/')
+    if barre and code.strip() and suite.strip():
+        return code.strip(), suite.strip()
+    return '', numero
+
+
 def _carte(membre):
     """Dict de carte pour ``components/_carte_imprimable.html``. « Fonction » : champ ``Membre.fonction`` (Membre simple, Membre du comité,
     Associe), tel quel ; vide : '' (le gabarit affiche « — »)."""
     association = _association(membre)
     coordination = membre.antenne.coordination if membre.antenne_id and membre.antenne.coordination_id else membre.province
+    code, suite = decouper_numero(membre.identifiant_mbr)
     return {
         'numero': membre.identifiant_mbr or '',
+        'code': code,                                 # code de coordination de la plaque ('' sans « / » : pas de plaque)
+        'numero_suite': suite,                        # partie après « / » (ou numéro entier sans « / »)
         'nom': membre.nom or '',
         'qualite': qualite_accordee(membre.qualite, membre.genre),
         'fonction': (membre.fonction or '').strip(),
         'antenne': membre.antenne.nom if membre.antenne_id else '',
         'asbl': association['asbl'],                  # sigle, ou nom abrégé sans sigle ; '' sans association
         'province': coordination.nom if coordination else '',
-        'logo_association': association['logo_url'],  # vue privée contrôlée ; None sans logo ou sans association
         'photo': reverse('fichier', args=['membre', membre.pk, 'photo']) + '?vignette=1' if membre.photo else None,
         'qr_svg': qr_svg(adresse_verification(membre)),
     }
 
 
-def preparer(user, identifiants):
-    """Liste de dicts de carte, dans l'ordre demandé. Lève ``PermissionDenied`` (403), ``SelectionInvalide`` (400) ou ``Http404``."""
+def preparer(user, identifiants, mode=MODE_PLUSIEURS):
+    """Liste de dicts de carte, dans l'ordre demandé. ``mode`` : ``plusieurs`` (une carte par membre, 8 au plus, sans doublon) ou
+    ``repete`` (exactement un identifiant, 8 copies de sa carte). Mêmes conditions de délivrance dans les deux modes.
+    Lève ``PermissionDenied`` (403), ``SelectionInvalide`` (400 : mode inconnu, sélection invalide, carte indisponible) ou ``Http404``."""
     from django.core.exceptions import PermissionDenied
     if not peut_imprimer_cartes(user):
         raise PermissionDenied
-    liste = _identifiants_valides(identifiants)
+    liste = _identifiants_valides(identifiants, mode)
     trouves = {m.identifiant_mbr: m for m in membres_du_perimetre(user)
                .filter(identifiant_mbr__in=liste).select_related('antenne__coordination', 'province', 'structure')}
     if len(trouves) != len(liste):
@@ -177,11 +201,15 @@ def preparer(user, identifiants):
     indisponibles = [m.identifiant_mbr for m in membres if motif_indisponibilite(m)]
     if indisponibles:
         raise SelectionInvalide(f"{MOTIF_NON_ACTIF} ({', '.join(indisponibles)}).")
+    if mode == MODE_REPETE:
+        carte = _carte(membres[0])  # un seul QR calculé, 8 copies indépendantes
+        return [dict(carte) for _ in range(PLAFOND)]
     return [_carte(m) for m in membres]
 
 
-def journaliser_impression(user, cartes):
-    """Une ligne F-70 par aperçu généré : auteur, nombre de cartes, identifiants MBR. Aucune autre donnée personnelle."""
-    identifiants = [c['numero'] for c in cartes]
+def journaliser_impression(user, cartes, mode=MODE_PLUSIEURS):
+    """Une ligne F-70 par aperçu généré : auteur, mode, nombre de cartes, identifiants (sans répétition, dans l'ordre).
+    Aucune autre donnée personnelle."""
+    identifiants = list(dict.fromkeys(c['numero'] for c in cartes))
     return journaliser(user, JournalAction.Action.IMPRESSION_CARTES, libelle=f"{len(cartes)} carte(s) de membre",
-                       apres={'nombre': len(cartes), 'identifiants': identifiants})
+                       apres={'mode': mode, 'nombre': len(cartes), 'identifiants': identifiants})

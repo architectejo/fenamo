@@ -178,12 +178,12 @@ def test_F27_forme_du_dict(monde):
     j = monde
     membre = j['membre']
     carte = _carte_de(j, qualite='MOTARD ET PROPRIETAIRE', genre='HOMME', fonction='Membre du comité')
-    assert set(carte) == {'numero', 'nom', 'qualite', 'fonction', 'antenne', 'asbl', 'province', 'logo_association', 'photo', 'qr_svg'}
+    assert set(carte) == {'numero', 'code', 'numero_suite', 'nom', 'qualite', 'fonction', 'antenne', 'asbl', 'province', 'photo', 'qr_svg'}  # plus de logo d'association (2026-11-29)
     assert carte['nom'] == 'Membre Fictif' and carte['numero'] == membre.identifiant_mbr
     assert carte['qualite'] == 'Conducteur et propriétaire' and carte['fonction'] == 'Membre du comité'
     assert carte['asbl'] == 'AF'
     assert carte['antenne'] == 'Antenne A' and carte['province'] == 'Province fictive'
-    assert carte['photo'] is None and carte['logo_association'] is None
+    assert carte['photo'] is None
 
 
 @pytest.mark.parametrize('qualite, genre, attendu', [
@@ -256,7 +256,7 @@ def test_F27_asbl_sans_sigle_nom_abrege_a_un_mot_entier(monde, nom, attendu):
 
 def test_F27_sans_association_asbl_vide(monde):
     carte = _carte_de(monde, structure=None)
-    assert carte['asbl'] == '' and carte['logo_association'] is None
+    assert carte['asbl'] == '' and 'logo_association' not in carte
 
 
 # ---------------------------------------------------------------- photo et logo privés
@@ -270,17 +270,16 @@ def test_F27_photo_et_logo_par_vues_controlees(client, monde):
     association.save()
     carte = cartes.preparer(j['comptes']['PR'], [membre.identifiant_mbr])[0]
     assert carte['photo'] == reverse('fichier', args=['membre', membre.pk, 'photo']) + '?vignette=1'
-    assert carte['logo_association'] == reverse('fichier', args=['association', association.pk, 'logo'])
-    assert '/media/' not in carte['photo'] and '/media/' not in carte['logo_association']
+    assert 'logo_association' not in carte  # décision du 2026-11-29 : plus de logo d'association sur la carte
+    assert '/media/' not in carte['photo']
     client.force_login(j['comptes']['PR'])
-    for url in (carte['photo'], carte['logo_association']):
+    for url in (carte['photo'],):
         reponse = client.get(url)
         assert reponse.status_code == 200 and reponse['Content-Type'] == 'image/jpeg' and 'no-store' in reponse['Cache-Control']
     client.logout()
     assert client.get(carte['photo']).status_code == 302
     client.force_login(j['comptes']['ED'])  # hors périmètre
     assert client.get(carte['photo']).status_code == 404
-    assert client.get(carte['logo_association']).status_code == 404
 
 
 def test_F27_logo_n_ouvre_pas_les_pieces(client, monde):
@@ -310,7 +309,7 @@ def test_F27_apercu_en_tetes_contexte_et_journal(client, monde):
     assert JournalAction.objects.count() == avant + 1 and lignes.count() == 1
     ligne = lignes.get()
     assert ligne.auteur == j['comptes']['VN'] and ligne.role == 'VN'
-    assert ligne.apres == {'nombre': 3, 'identifiants': ids}
+    assert ligne.apres == {'mode': 'plusieurs', 'nombre': 3, 'identifiants': ids}
     texte = str(ligne.apres) + ligne.objet_libelle + ligne.motif
     for membre in membres:
         assert membre.nom not in texte and membre.jeton_qr not in texte
@@ -330,3 +329,61 @@ def test_F27_aucune_ecriture_sur_les_donnees_en_get(client, monde):
     avant = list(Membre.objects.order_by('pk').values(*champs))
     _apercu(client, [monde['membre'].identifiant_mbr])
     assert list(Membre.objects.order_by('pk').values(*champs)) == avant
+
+
+# ---------------------------------------------------------------- mode « repete » (décision du 2026-11-29) : tests de base du service
+
+def test_F27_mode_repete_huit_copies_et_journal(client, monde):
+    j = monde
+    ident = j['membre'].identifiant_mbr
+    liste = cartes.preparer(j['comptes']['PR'], [ident], 'repete')
+    assert len(liste) == 8 and all(c['numero'] == ident for c in liste)
+    assert liste[0] is not liste[1]  # copies indépendantes
+    client.force_login(j['comptes']['VN'])
+    reponse = client.get(reverse('cartes-apercu'), {'mode': 'repete', 'm': [ident]})
+    assert reponse.status_code == 200
+    assert reponse.context['mode'] == 'repete' and reponse.context['nombre'] == 8 and reponse.context['emplacements_libres'] == 0
+    ligne = JournalAction.objects.get(action='impression_cartes')
+    assert ligne.apres == {'mode': 'repete', 'nombre': 8, 'identifiants': [ident]}
+
+
+def test_F27_mode_repete_exige_un_seul_identifiant(monde):
+    j = monde
+    ids = [m.identifiant_mbr for m in _membres(j, 2)]
+    for selection in (ids, [], [ids[0], ids[0]]):
+        with pytest.raises(cartes.SelectionInvalide):
+            cartes.preparer(j['comptes']['PR'], selection, 'repete')
+
+
+def test_F27_mode_inconnu_400_et_droits_inchanges(client, monde):
+    j = monde
+    ident = j['membre'].identifiant_mbr
+    client.force_login(j['comptes']['PR'])
+    assert client.get(reverse('cartes-apercu'), {'mode': 'tout', 'm': [ident]}).status_code == 400
+    assert client.get(reverse('cartes-apercu'), {'mode': 'repete', 'm': ['MBR9999999']}).status_code == 404
+    client.force_login(j['comptes']['VP'])
+    assert client.get(reverse('cartes-apercu'), {'mode': 'repete', 'm': [ident]}).status_code == 403
+    assert not JournalAction.objects.filter(action='impression_cartes').exists()
+
+
+def test_F27_mode_repete_carte_indisponible_400(client, monde):
+    j = monde
+    forcer_etat(j['membre'], 'saisi')
+    with pytest.raises(cartes.SelectionInvalide):
+        cartes.preparer(j['comptes']['PR'], [j['membre'].identifiant_mbr], 'repete')
+
+
+@pytest.mark.parametrize('numero, attendu', [
+    ('KN-E/0000123', ('KN-E', '0000123')),
+    ('HK/0000231', ('HK', '0000231')),
+    (' KT / 0000001 ', ('KT', '0000001')),
+    ('MBR0004127', ('', 'MBR0004127')),     # ancien identifiant (avant F-20) : pas de plaque, numéro entier
+    ('/0000123', ('', '/0000123')),         # code absent : pas de plaque
+    ('KN-E/', ('', 'KN-E/')),
+    ('', ('', '')),
+    (None, ('', '')),
+])
+def test_F27_decouper_numero_pour_la_plaque(numero, attendu):
+    """N° en plaque (guide § 8.8) : découpage à l'affichage tant que l'identifiant reste MBR (F-20 à venir)."""
+    from coptapp.services.cartes import decouper_numero
+    assert decouper_numero(numero) == attendu

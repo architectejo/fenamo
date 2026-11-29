@@ -21,14 +21,18 @@ def _page_erreur(request, statut):
 @require_GET
 @never_cache
 def apercu(request):
-    """``GET /membres/cartes/apercu/?m=MBR…&m=…`` : 8 identifiants au plus.
+    """``GET /membres/cartes/apercu/?m=MBR…&m=…`` (mode ``plusieurs``, défaut : 8 identifiants au plus, sans doublon) ou
+    ``GET /membres/cartes/apercu/?mode=repete&m=MBR…`` (un seul membre, 8 exemplaires).
 
-    403 sans le rôle VN, PR ou SU ; 400 si la sélection est vide, dépasse 8, répète un membre ou contient un membre dont la carte est
-    indisponible ; 404 identique pour un identifiant inconnu ou hors périmètre ; 503 si segno manque.
-    Contexte : ``cartes`` (liste de dicts, voir ``service._carte``), ``nombre``, ``emplacements_libres``, ``plafond``,
-    ``sans_photo`` (noms des membres sans photo). Chaque aperçu généré est journalisé (F-70). En-têtes : no-store, private, noindex."""
+    403 sans le rôle VN, PR ou SU ; 400 si le mode est inconnu, si la sélection est vide, dépasse 8, répète un membre, compte plus d'un
+    membre en mode ``repete`` ou contient un membre dont la carte est indisponible ; 404 identique pour un identifiant inconnu ou hors
+    périmètre ; 503 si segno manque.
+    Contexte : ``cartes`` (liste de dicts, voir ``service._carte`` ; plus de clé ``logo_association``), ``mode`` (``plusieurs`` ou
+    ``repete``), ``nombre``, ``emplacements_libres``, ``plafond``, ``sans_photo`` (noms des membres sans photo, sans répétition).
+    Chaque aperçu généré est journalisé (F-70 : mode, nombre, identifiants). En-têtes : no-store, private, noindex."""
+    mode = request.GET.get('mode') or service.MODE_PLUSIEURS
     try:
-        cartes = service.preparer(request.user, request.GET.getlist('m'))
+        cartes = service.preparer(request.user, request.GET.getlist('m'), mode)
     except PermissionDenied:
         return _page_erreur(request, 403)
     except service.SelectionInvalide:
@@ -37,11 +41,11 @@ def apercu(request):
         return _page_erreur(request, 404)
     except service.QrIndisponible as erreur:
         return HttpResponse(str(erreur), status=503, content_type='text/plain; charset=utf-8')
-    service.journaliser_impression(request.user, cartes)
+    service.journaliser_impression(request.user, cartes, mode)
     reponse = render(request, 'coptapp/cartes/apercu.html', {
-        'cartes': cartes, 'nombre': len(cartes), 'plafond': service.PLAFOND,
+        'cartes': cartes, 'mode': mode, 'nombre': len(cartes), 'plafond': service.PLAFOND,
         'emplacements_libres': service.PLAFOND - len(cartes),
-        'sans_photo': [c['nom'] for c in cartes if not c['photo']],
+        'sans_photo': list(dict.fromkeys(c['nom'] for c in cartes if not c['photo'])),
     })
     reponse['Cache-Control'] = 'private, no-store'
     reponse['X-Robots-Tag'] = 'noindex, nofollow'

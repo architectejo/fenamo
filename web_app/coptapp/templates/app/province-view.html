@@ -1,20 +1,18 @@
 {% extends "base.html" %}
-{% load i18n static design %}{% comment %}Coordination provinciale et ses antennes (écran migré). La vue fournit province, villes (antennes héritées du périmètre).{% endcomment %}
+{% load i18n static design %}{% comment %}
+Fiche de la coordination provinciale et ses antennes (F-11, décision du 2026-11-29). La vue province_view fournit province et
+antennes (nb_membres, nb_associations). Ajout, modification, suppression en modale (VN, PR, SU : fn_droits.peut_ecrire_referentiel) ;
+succès : 204 + toast + « antennesMaj », la zone #antennes-zone se recharge ; suppression : HX-Redirect vers cette fiche.
+{% endcomment %}
 {% block titre %}{{ province.nom }} - FENAMO-RDC{% endblock %}
 {% block contenu %}
 <nav class="fil" aria-label="{% translate 'Fil d’Ariane' %}"><span>{% translate "Coordination provinciale" %}</span></nav>
 <div class="page-tete">
   <div class="page-tete-texte"><h1 class="page-titre">{{ province.nom }}</h1><p class="page-contexte">{% icone "map" %}{% translate "Coordination provinciale" %}{% if province.code %} · <span class="ident texte-plein">{{ province.code }}</span>{% endif %}</p></div>
-  {% if fn_droits.peut_ecrire_referentiel %}<div class="page-actions"><a class="bouton bouton--principal" href="{% url 'add-ville' province.id %}" hx-get="{% url 'add-ville' province.id %}" hx-target="#modale-contenu" hx-swap="innerHTML" hx-disabled-elt="this">{% icone "plus" %}<span>{% translate "Ajouter une antenne" %}</span></a></div>{% endif %}
+  {% if fn_droits.peut_ecrire_referentiel %}<div class="page-actions"><a class="bouton bouton--principal" href="{% url 'province-antenne-ajouter' province.id %}" hx-get="{% url 'province-antenne-ajouter' province.id %}" hx-target="#modale-contenu" hx-swap="innerHTML" hx-disabled-elt="this"><span class="roue" aria-hidden="true"></span>{% icone "plus" %}<span>{% translate "Ajouter une antenne" %}</span></a></div>{% endif %}
 </div>
-{% if villes %}
-<div class="liste-enveloppe"><table class="liste">
-  <caption class="lecteur">{% translate "Antennes de la coordination" %}</caption>
-  <thead><tr><th scope="col">{% translate "Antenne" %}</th></tr></thead>
-  <tbody>{% for ville in villes %}<tr><td data-role="titre"><div class="cellule-personne"><span class="avatar">{% icone "radio-tower" %}</span><div><a class="lien-ligne" href="{% url 'ville-view' ville.id %}">{{ ville.nom }}</a></div></div></td></tr>{% endfor %}</tbody>
-</table></div>
-{% else %}
-{% translate "Aucune antenne" as t_vide %}{% translate "Les antennes de cette coordination apparaîtront ici." as t_msg %}
-{% include "components/_etat_vide.html" with icone="radio-tower" titre=t_vide texte=t_msg %}
-{% endif %}
+<h2 class="section-titre">{% translate "Antennes" %}</h2>
+<div id="antennes-zone" class="zone-rafraichie" tabindex="-1" hx-get="{% url 'province-view' province.id %}" hx-trigger="antennesMaj from:body" hx-indicator="#antennes-zone">
+  {% include "coptapp/antennes/partials/_liste.html" %}
+</div>
 {% endblock %}

@@ -1,13 +1,16 @@
 {% comment %}
-Planche A4 portrait de 8 cartes de membre (F-27) : 2 colonnes × 4 rangées, ordre de lecture (gauche puis droite, de haut en bas).
-C'est la page imprimée (@page planche : A4, marge 0) ; à l'écran, feuille blanche si la zone fait au moins 210 mm, sinon cartes empilées à taille réelle.
+Planche A4 PORTRAIT de cartes de membre (F-27, décision du 2026-11-29) : grille 3 × 3 de cases debout, 8 cartes au plus, la 9e case
+(en bas à droite) TOUJOURS vide. Maquette : docs/design/maquettes/cartes-apercu.html ; guide § 8.8.
+C'est la page imprimée (@page planche : A4, marge 0) ; à l'écran, feuille blanche si la zone fait au moins 210 mm, sinon cartes
+empilées à taille réelle (sans repères ni cases libres).
+Toujours 9 enfants après le SVG : 8 cartes ou cases libres (« Emplacement libre »), puis la 9e case (« Case non utilisée »,
+data-neuvieme). Au verso, .planche--verso inverse les colonnes (retournement sur le bord long) : chaque logo tombe derrière sa
+carte et la case vide du verso est en bas à gauche, derrière la 9e case du recto.
 Paramètres :
-  cartes      liste de 1 à 8 objets « carte » (voir _carte_imprimable.html) ; la vue complète à 8 avec None (emplacements libres)
-  verso=True  planche du verso : colonnes inversées par .planche--verso (retournement bord long), mêmes cartes, même ordre
-Un emplacement libre est un cadre tireté « Emplacement libre » à l'écran, blanc à l'impression (repères de coupe conservés).
-Usage : {% include "components/_planche_cartes.html" with cartes=emplacements %}
-        <section class="apercu-verso" {% if not verso %}hidden{% endif %}>{% include "components/_planche_cartes.html" with cartes=emplacements verso=True %}</section>
-{% endcomment %}{% load i18n %}<div class="planche{% if verso %} planche--verso{% endif %}" aria-label="{% if verso %}{% translate 'Verso, page A4 (colonnes inversées pour le recto verso)' %}{% else %}{% translate 'Recto, page A4' %}{% endif %}">
-  {% include "components/_reperes_coupe.html" %}
-  {% for carte in cartes %}{% if carte %}{% include "components/_carte_imprimable.html" with carte=carte verso=verso %}{% else %}<div class="planche-libre">{% translate "Emplacement libre" %}</div>{% endif %}{% endfor %}
-</div>
+  cartes      liste de 8 éléments : objets « carte » (voir _carte_imprimable.html) ou None (emplacement libre) ; filtre |emplacements:8
+  verso=True  planche du verso : mêmes cartes, même ordre
+Usage : {% include "components/_planche_cartes.html" with cartes=cartes|emplacements:plafond %}
+{% endcomment %}{% load i18n %}<section class="planche{% if verso %} planche--verso{% endif %}" aria-label="{% if verso %}{% translate 'Verso, page A4 (colonnes inversées pour le recto verso)' %}{% else %}{% translate 'Recto, page A4' %}{% endif %}">
+{% include "components/_reperes_coupe.html" %}{% for carte in cartes %}{% if carte %}{% include "components/_carte_imprimable.html" with carte=carte verso=verso %}{% else %}<div class="planche-libre">{% translate "Emplacement libre" %}</div>{% endif %}
+{% endfor %}<div class="planche-libre" data-neuvieme>{% translate "Case non utilisée" %}</div>
+</section>

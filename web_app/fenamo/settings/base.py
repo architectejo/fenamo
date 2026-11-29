@@ -184,6 +184,8 @@ UPLOAD_IMAGE_MAX_MO = env.float('UPLOAD_IMAGE_MAX_MO', default=3)
 FENAMO_DROITS_HERITES = env.bool('FENAMO_DROITS_HERITES', default=True)
 # « Valider tout le monde » : nombre maximal de membres validés par appel (le reste est signalé, on relance).
 VALIDER_TOUS_PLAFOND = env.int('VALIDER_TOUS_PLAFOND', default=100)
+# Déplacement en lot vers une autre association membre (F-24) : membres au plus par opération (tout ou rien au-delà : refus).
+DEPLACEMENT_LOT_PLAFOND = env.int('DEPLACEMENT_LOT_PLAFOND', default=100)
 # Contenu public du site : taille maximale d'un PDF (documents) et de l'APK de l'application mobile, en Mo.
 UPLOAD_PDF_MAX_MO = env.float('UPLOAD_PDF_MAX_MO', default=10)
 UPLOAD_APK_MAX_MO = env.float('UPLOAD_APK_MAX_MO', default=80)

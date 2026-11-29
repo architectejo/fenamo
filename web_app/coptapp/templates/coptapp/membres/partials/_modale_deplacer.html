@@ -1,0 +1,44 @@
+{% extends "components/modale_base.html" %}
+{% load i18n design %}{% comment %}
+Modale « Changer d'association membre » (F-24 en lot, décision du 2026-11-29). Maquette : docs/design/maquettes/cartes-selection.html
+(?deplacer=1), guide § 8.8. Ouverte par la barre .selection-membres de la liste des membres (GET membres-deplacer-choisir), envoyée
+en POST + CSRF vers membres-deplacer. Plein écran sur téléphone (modale commune).
+Contexte (coptapp.views.deplacement) : membres (visibles et modifiables par le compte, dans l'ordre), associations (+ nb_membres),
+tronque, q, choisie (pk ou None), refus (cause d'un refus tout ou rien, 422), action, plafond.
+Seule l'association membre change : antenne, coordination, parking, état de validation et N° sont conservés.
+Le résumé et le libellé du bouton suivent le choix (static/js/fenamo.js, [data-deplacer]) ; textes portés par data-t-* ({n}, {nom}).
+Succès : 204 + toast + événement membresMaj (liste rafraîchie) ; la sélection est vidée par fenamo.js.
+{% endcomment %}
+{% block titre %}{% translate "Changer d'association membre" %}{% endblock %}
+{% block sous_titre %}{% blocktranslate count n=membres|length %}{{ n }} membre choisi{% plural %}{{ n }} membres choisis{% endblocktranslate %}{% endblock %}
+{% block corps %}
+<div hidden data-deplacer data-total="{{ membres|length }}"
+  data-t-attente="{% translate "Choisissez une association membre : le résumé du déplacement s'affiche ici." %}"
+  data-t-passe-un="{% translate '1 membre passe à {nom}.' %}" data-t-passe-plus="{% translate '{n} membres passent à {nom}.' %}"
+  data-t-deja-un="{% translate '1 membre y est déjà : inchangé.' %}" data-t-deja-plus="{% translate '{n} membres y sont déjà : inchangés.' %}"
+  data-t-aucun="{% translate 'Tous les membres choisis y sont déjà : rien ne change.' %}"
+  data-t-bouton-un="{% translate 'Déplacer le membre' %}" data-t-bouton-plus="{% translate 'Déplacer les {n} membres' %}" data-t-bouton-zero="{% translate 'Déplacer' %}"></div>
+{% if refus %}<div class="alerte alerte--danger" role="alert">{% icone "circle-alert" %}<div><strong class="alerte-titre">{% translate "Aucun membre n'a été déplacé." %}</strong>{{ refus }} {% translate "Retirez de la sélection le membre en cause, puis recommencez." %}</div></div>{% endif %}
+{% for m in membres %}<input type="hidden" name="m" value="{{ m.pk }}">{% endfor %}
+<div class="champ">
+  <p class="champ-libelle" id="dep-membres-titre">{% translate "Membres à déplacer" %}</p>
+  <ul class="deplacer-membres" id="dep-membres" aria-labelledby="dep-membres-titre">{% for m in membres %}<li data-asso="{{ m.structure_id|default:'' }}"><strong>{{ m.nom }}</strong><span class="meta">{% if m.structure %}{% firstof m.structure.sigle m.structure.nom %}{% else %}{% translate "sans association membre" %}{% endif %}</span></li>{% endfor %}</ul>
+  {% if membres|length > 3 %}<button class="bouton bouton--discret bouton--petit deplacer-plus" type="button" data-deplacer-plus aria-expanded="false" aria-controls="dep-membres">{% icone "chevron-down" %}<span>{% blocktranslate with n=membres|length %}Voir les {{ n }} membres{% endblocktranslate %}</span></button>{% endif %}
+</div>
+<fieldset class="champ" data-champ="association">
+  <legend class="champ-libelle" id="dep-legende">{% translate "Association membre de destination" %}</legend>
+  <div class="recherche u-mb-2">{% icone "search" %}<label class="lecteur" for="dep-q">{% translate "Rechercher une association membre" %}</label><input id="dep-q" type="search" name="q" value="{{ q }}" placeholder="{% translate 'Nom, sigle ou antenne' %}" autocomplete="off" aria-describedby="dep-aide" maxlength="60"
+    hx-get="{% url 'membres-deplacer-choisir' %}" hx-vals='{"liste": "1"}' hx-include="closest form" hx-params="not csrfmiddlewaretoken" hx-trigger="input changed delay:300ms, search" hx-target="#dep-associations" hx-swap="innerHTML" hx-sync="this:replace"></div>
+  <p class="champ-aide" id="dep-aide">{% translate "Seules les associations membres actives de votre périmètre sont proposées." %}</p>
+  <div id="dep-associations">{% include "coptapp/membres/partials/_deplacer_associations.html" %}</div>
+  <p class="champ-erreur" id="dep-erreur" role="alert" data-deplacer-erreur hidden>{% icone "circle-alert" %}{% translate "Choisissez l'association membre qui reçoit les membres." %}</p>
+</fieldset>
+<div class="destinataires" aria-live="polite">
+  {% icone "info" %}
+  <div>
+    <p data-deplacer-resume>{% translate "Choisissez une association membre : le résumé du déplacement s'affiche ici." %}</p>
+    <p class="meta">{% translate "Seule l'association membre change : chaque membre garde son antenne, son parking, son état de validation et son N°. Une ligne d'historique est ajoutée pour chacun. Si un seul membre ne peut pas être déplacé, aucun ne l'est." %}</p>
+  </div>
+</div>
+{% endblock %}
+{% block pied %}<button type="button" class="bouton" data-ferme-modale>{% translate "Annuler" %}</button><button type="submit" class="bouton bouton--principal"><span class="roue" aria-hidden="true"></span>{% icone "building-2" %}<span data-deplacer-valider>{% blocktranslate count n=membres|length %}Déplacer le membre{% plural %}Déplacer les {{ n }} membres{% endblocktranslate %}</span></button>{% endblock %}

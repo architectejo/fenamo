@@ -11,7 +11,7 @@ from tests.test_plan_url import hachage_rapide, jeu  # noqa: F401
 RACINE = Path(__file__).resolve().parent.parent
 GABARITS = [
     RACINE / 'templates/components' / n for n in
-    ('_carte_imprimable.html', '_planche_cartes.html', '_reperes_coupe.html', '_choix_carte.html', '_selection_cartes.html')
+    ('_carte_imprimable.html', '_planche_cartes.html', '_reperes_coupe.html', '_case_membre.html', '_selection_membres.html')
 ] + [RACINE / 'coptapp/templates/coptapp/cartes/apercu.html', RACINE / 'coptapp/templates/coptapp/cartes/apercu_erreur.html']
 
 
@@ -26,16 +26,24 @@ def _apercu(client, membres):
 # ---------------------------------------------------------------- liste des membres
 
 def test_F27_rendu_case_visible_seulement_pour_vn_pr_su(client, monde):
+    """Sélection commune (2026-11-29) : la colonne de choix sert aux cartes (VN, PR, SU) ET au déplacement en lot (validateurs) ;
+    les boutons d'impression ne sont que pour VN, PR, SU."""
     for cle in ('VN', 'PR'):
         client.force_login(monde['comptes'][cle])
         html = _liste(client)
         assert 'data-role="choix"' in html and 'class="col-choix"' in html and 'name="m"' in html, cle
+        assert 'data-action="cartes"' in html and 'data-action="deplacer"' in html, cle
     client.force_login(monde['compte'])
     assert 'data-role="choix"' in _liste(client)
-    for cle in ('VP', 'VA', 'AT', 'VI'):
+    for cle in ('VP', 'VA'):  # validateurs : la colonne ne s'affiche que s'ils ont une association membre de destination
         client.force_login(monde['comptes'][cle])
         html = _liste(client)
-        assert 'data-role="choix"' not in html and 'col-choix' not in html and 'form-cartes' not in html, cle
+        assert 'data-role="choix"' not in html or 'data-action="deplacer"' in html, cle
+        assert 'data-action="cartes"' not in html and 'data-action="repete"' not in html, cle
+    for cle in ('AT', 'VI'):
+        client.force_login(monde['comptes'][cle])
+        html = _liste(client)
+        assert 'data-role="choix"' not in html and 'col-choix' not in html and 'form-selection' not in html, cle
 
 
 def test_F27_rendu_case_desactivee_avec_motif_si_non_eligible(client, monde):
@@ -43,54 +51,58 @@ def test_F27_rendu_case_desactivee_avec_motif_si_non_eligible(client, monde):
     membre = _membres(monde, 1)[0]
     forcer_etat(membre, 'saisi')
     html = _liste(client)
-    assert 'disabled data-indisponible' in html
-    assert html.count('Carte indisponible : membre non actif') >= 1 and 'Carte indisponible : Carte indisponible' not in html
-    # le membre éligible garde sa case active, avec sa valeur MBR et son nom
-    assert f'value="{monde["membre"].identifiant_mbr}"' in html and 'form="form-cartes"' in html
+    # 2026-11-29 : la case reste cochable (déplacement) ; data-sans-carte porte le motif, la cellule d'état dit « Sans carte »
+    assert f'data-pk="{membre.pk}"' in html and 'data-sans-carte="Carte indisponible : membre non actif"' in html
+    assert 'class="sans-carte"' in html and 'Sans carte' in html and 'Carte indisponible : Carte indisponible' not in html
+    assert not re.search(r'<input type="checkbox"[^>]*disabled', html)
+    # le membre éligible : valeur = identifiant de carte, data-pk = clé, formulaire commun
+    assert f'value="{monde["membre"].identifiant_mbr}"' in html and 'form="form-selection"' in html
 
 
 def test_F27_rendu_barre_de_selection_hors_de_la_zone_rafraichie(client, monde):
     client.force_login(monde['comptes']['PR'])
     html = _liste(client)
-    assert html.index('id="form-cartes"') > html.index('id="liste-zone"')
-    assert 'x-data="selectionCartes"' in html and 'method="get"' in html
-    assert reverse('cartes-apercu') in html and 'Imprimer les cartes' in html
+    assert html.index('id="form-selection"') > html.index('id="liste-zone"')
+    assert 'x-data="selectionMembres"' in html and 'method="get"' in html and 'class="selection-membres"' in html
+    assert reverse('cartes-apercu') in html and 'Imprimer les cartes' in html and 'Imprimer 8 exemplaires' in html
+    assert reverse('membres-deplacer-choisir') in html and 'data-plafond="100"' in html
     fragment = _liste(client, HTTP_HX_REQUEST='true')
-    assert 'id="form-cartes"' not in fragment and 'data-role="choix"' in fragment
+    assert 'id="form-selection"' not in fragment and 'data-role="choix"' in fragment
 
 
 def test_F27_rendu_bouton_tout_deselectionner_dans_la_barre(client, monde):
     client.force_login(monde['comptes']['PR'])
     html = _liste(client)
-    assert 'id="selection-tout-vider"' in html and 'Tout désélectionner' in html
-    assert 'x-show="n > 0"' in html and '@click="toutDeselectionner()"' in html
+    assert 'id="selection-tout-vider"' in html and 'Vider la sélection' in html and '@click="vider()"' in html
     assert 'id="selection-annonce"' in html and 'aria-live="polite"' in html and 'data-t-vide="Sélection vidée"' in html
-    assert html.index('id="selection-tout-vider"') > html.index('id="form-cartes"')
-    assert 'onclick=' not in html[html.index('id="form-cartes"'):html.index('id="selection-annonce"')]
+    assert html.index('id="selection-tout-vider"') > html.index('id="form-selection"')
+    assert 'onclick=' not in html[html.index('id="form-selection"'):html.index('id="selection-annonce"')]
 
 
 def test_F27_js_tout_deselectionner_vide_stockage_et_annonce():
     js = (RACINE / 'static/js/fenamo.js').read_text(encoding='utf-8')
-    corps = js[js.index('toutDeselectionner: function'):]
-    corps = corps[:corps.index('ouvrir: function')]
-    assert 'this.choisis = []' in corps and 'purgerCartes()' in corps
-    assert 'selection-annonce' in corps and 'tVide' in corps and '.focus()' in corps
+    corps = js[js.index('vider: function'):]
+    corps = corps[:corps.index('refuser: function')]
+    assert 'this.choisis = []' in corps and 'purgerSelection()' in corps
+    assert 'selection-annonce' in corps and 'this.t.vide' in corps and '.focus()' in corps
 
 
 def test_F27_composant_alpine_et_aucune_dependance_nouvelle():
     js = (RACINE / 'static/js/fenamo.js').read_text(encoding='utf-8')
-    assert "Alpine.data('selectionCartes'" in js and 'sessionStorage' in js and 'htmx:afterSettle' in js
+    assert "Alpine.data('selectionMembres'" in js and 'sessionStorage' in js and 'htmx:afterSettle' in js
     assert not re.search(r'https?://', js)
 
 
 def test_F27_js_sessionstorage_sans_nom_et_purge_a_la_deconnexion():
     js = (RACINE / 'static/js/fenamo.js').read_text(encoding='utf-8')
-    assert 'JSON.stringify(ids)' in js and 'JSON.stringify(this.choisis)' not in js
+    # seuls la clé, l'identifiant de carte et le drapeau « sans carte » sont stockés, jamais le nom ni l'association
+    assert 'JSON.stringify(stocke)' in js and 'JSON.stringify(this.choisis)' not in js
+    assert 'return { pk: x.pk, mbr: x.mbr, sc: x.sc }' in js
     assert js.count('sessionStorage.removeItem') == 2  # une seule fonction de purge (deux clés)
     assert "'fenamo.cartes'" in js and js.count("'fenamo.cartes.t'") == 1
     corps = js[js.index("/\/deconnexion"):]
-    assert 'purgerCartes()' in corps[:corps.index('});')]
-    assert 'vider: function' not in js
+    assert 'purgerSelection()' in corps[:corps.index('});')]
+    assert 'toutDeselectionner' not in js
 
 
 # ---------------------------------------------------------------- aperçu A4
@@ -102,7 +114,7 @@ def test_F27_rendu_planche_de_huit_cartes_avec_qr(client, monde):
     html = reponse.content.decode()
     assert reponse.status_code == 200
     assert len(re.findall(r'<article class="carte-imp"', html)) == 8
-    assert html.count('class="planche-libre"') == 0
+    assert html.count('class="planche-libre">') == 0 and html.count('class="planche-libre" data-neuvieme') == 2  # 9e case, recto et verso
     assert html.count('<div class="carte-imp-qr"><svg') == 8
     assert html.count('class="planche-reperes"') == 2
     assert 'data-imprimer' in html and 'Imprimer' in html
@@ -118,7 +130,8 @@ def test_F27_rendu_emplacements_libres_et_alerte_sans_photo(client, monde):
     membres = _membres(monde, 3)
     html = _apercu(client, membres).content.decode()
     assert len(re.findall(r'<article class="carte-imp"', html)) == 3
-    assert html.count('class="planche-libre"') == 10  # 5 par planche, recto et verso
+    assert html.count('class="planche-libre">') == 10  # 5 par planche, recto et verso
+    assert html.count('class="planche-libre" data-neuvieme') == 2  # la 9e case, toujours vide
     assert 'alerte--alerte' in html and '3 cartes sans photo' in html
     assert membres[0].nom in html and 'Photo' in html and 'carte-imp-photo--vide' in html
 
@@ -132,8 +145,12 @@ def test_F27_rendu_sans_association_ni_logo(client, monde):
 
 
 def test_F27_rendu_deux_colonnes_quatre_rangees_et_impression_dans_app_css():
+    """Planche A4 portrait 3 × 3 (décision du 2026-11-29) ; le nom du test est historique."""
     css = (RACINE / 'static/css/app.css').read_text(encoding='utf-8')
-    assert 'grid-template-columns: repeat(2, var(--carte-largeur)); grid-template-rows: repeat(4, var(--carte-hauteur))' in css
+    assert 'grid-template-columns: repeat(var(--planche-colonnes), var(--carte-largeur));' in css
+    assert 'grid-template-rows: repeat(var(--planche-rangees), var(--carte-hauteur));' in css
+    jetons = (RACINE / 'static/css/tokens.css').read_text(encoding='utf-8')
+    assert '--carte-largeur: 53.98mm' in jetons and '--carte-hauteur: 85.6mm' in jetons and '--planche-colonnes: 3' in jetons
     assert '@page planche { size: A4 portrait; margin: 0; }' in css and '@media print' in css
     assert '.apercu-zoom' not in css
 
@@ -151,10 +168,10 @@ def test_F27_rendu_app_css_porte_toutes_les_classes_de_la_carte():
     css = (RACINE / 'static/css/app.css').read_text(encoding='utf-8')
     gabarit = (RACINE / 'templates/components/_carte_imprimable.html').read_text(encoding='utf-8')
     classes = set(re.findall(r'carte-imp[\w-]*', re.sub(r'\{% comment %\}.*?\{% endcomment %\}', '', gabarit, flags=re.S)))
-    assert {'carte-imp-numero', 'carte-imp-infos--personne', 'carte-imp-infos--lieu', 'carte-imp-nom', 'carte-imp-deux', 'carte-imp-vide'} <= classes
-    for classe in classes - {'carte-imp-devise'}:  # « devise » : simple repère, sans règle propre dans la maquette
+    assert {'carte-imp-numero', 'carte-imp-ident-code', 'carte-imp-ident-suite', 'carte-imp-denomination', 'carte-imp-nom', 'carte-imp-deux', 'carte-imp-vide'} <= classes
+    for classe in classes:
         assert f'.{classe}' in css, f'.{classe} absente de app.css'
-    for obsolete in ('.carte-imp-asso', '.carte-imp-validite', '.carte-imp-infos p'):
+    for obsolete in ('.carte-imp-asso', '.carte-imp-validite', '.carte-imp-infos p', '.carte-imp-marque', '.carte-imp-pied', '.carte-imp-logo-asso', '.choix-carte', '.selection-cartes'):
         assert obsolete not in css, obsolete
 
 
@@ -198,7 +215,9 @@ def test_F27_verso_logo_seul_sans_texte_ni_qr(client, monde):
     assert len(articles) == 8
     for article in articles:
         assert 'aria-label="Verso de la carte de ' in article
-        assert re.fullmatch(r'<article[^>]*><img class="carte-imp-verso-logo" src="[^"]*logo-impression\.webp" width="469" height="469" alt=""></article>', article)
+        # verso : le logo puis la devise dessous (décision de l'utilisateur du 2026-11-29)
+        assert re.fullmatch(r'<article[^>]*><img class="carte-imp-verso-logo" src="[^"]*logo-impression\.webp" width="469" height="469" alt="">'
+                            r'<p class="carte-imp-verso-devise">Unité, Discipline et Progrès</p></article>', article)
     for ancien in ('carte-imp-verifier', 'carte-imp-adresse', 'carte-imp-perdue', 'carte-imp-pied', 'fenamordc.cd', 'Vérifier', '<svg', 'carte-imp-qr'):
         assert all(ancien not in article for article in articles)
     assert 'id="verso-cartes"' in html and 'Imprimer aussi le verso' in html
@@ -209,7 +228,7 @@ def test_F27_verso_emplacements_libres_restent_blancs(client, monde):
     html = _apercu(client, _membres(monde, 3)).content.decode()
     verso = _verso(html)
     assert verso.count('carte-imp--verso"') == 3
-    assert verso.count('class="planche-libre"') == 5
+    assert verso.count('class="planche-libre">') == 5
 
 
 def test_F27_css_verso_et_jeton():

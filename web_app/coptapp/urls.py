@@ -11,7 +11,7 @@ from django.urls import path
 from coptapp.views import *
 from coptapp.views.mobile import definir_mot_de_passe_mobile
 from coptapp.views.fichiers import fichier_par_nom, fichier_prive
-from coptapp.views import cartes, communiques, demandes_adhesion, tarifs as vues_tarifs
+from coptapp.views import antennes as vues_antennes, cartes, deplacement as vues_deplacement, communiques, demandes_adhesion, tarifs as vues_tarifs
 from coptapp.views.guide import guide as vue_guide
 from coptapp.views.tableau_bord import circuit_graphique, circuit_serie, tableau_bord
 from virtrine.views_donnees_reelles import donnees_reelles, donnees_reelles_etat
@@ -45,6 +45,7 @@ urlpatterns = [
     path('provinces/ajouter/', addProvince, name="add-province"),
     path('provinces/<int:id>/', province_view, name="province-view"),
     path('provinces/<int:id>/villes/ajouter/', addVille, name="add-ville"),
+    path('provinces/<int:id>/antennes/ajouter/', vues_antennes.ajouter, name="province-antenne-ajouter"),  # F-11 : GET modale, POST ; VN, PR, SU
 
     # Villes (niveau hérité, remplacé par l'antenne)
     path('villes/<int:id>/', ville_view, name="ville-view"),
@@ -52,11 +53,14 @@ urlpatterns = [
 
     # Antennes
     path('antennes/<int:id>/', antenneView, name="antenne-view"),
-    path('antennes/<int:id>/modifier/', editAntenne, name="edit-antenne"),
+    path('antennes/<int:id>/modifier/', vues_antennes.modifier, name="edit-antenne"),  # F-11 : GET modale, POST (coordination non modifiable)
+    path('antennes/<int:id>/supprimer/', vues_antennes.supprimer, name="delete-antenne"),  # F-11 : GET confirmation, POST suppression définitive
 
     # Membres
     path('membres/', membreListe, name="liste-membre"),
     path('membres/valider-tous/', validerTous, name="valider-tous"),  # POST : « Valider tout le monde » (plafond VALIDER_TOUS_PLAFOND, 100 par défaut)
+    path('membres/deplacer/choisir/', vues_deplacement.choisir, name="membres-deplacer-choisir"),  # F-24 : GET modale, ?m=<pk>… (&liste=1&q= : associations)
+    path('membres/deplacer/', vues_deplacement.deplacer, name="membres-deplacer"),  # F-24 : POST, m=… (plafond DEPLACEMENT_LOT_PLAFOND) + association
     path('membres/cartes/apercu/', cartes.apercu, name="cartes-apercu"),  # F-27 : GET lecture seule, ?m=MBR… (8 au plus) ; VN, PR, SU
     path('membres/ajouter/', add_membre_from_fenamo, name="add-fenamo-membre"),
     path('membres/ajouter/choix-association/', membre_choix_association, name="add-membre-choix"),  # GET : modale de choix

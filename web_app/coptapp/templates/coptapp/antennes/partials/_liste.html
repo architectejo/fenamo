@@ -1,0 +1,26 @@
+{% load i18n design %}{% comment %}
+Antennes d'une coordination provinciale (F-11, décision du 2026-11-29) : tableau devenu cartes sous 576 px.
+Servi seul par la vue province_view pour une requête HTMX (rafraîchissement sur l'événement « antennesMaj ») et inclus par la page
+app/province-view.html : une seule source de HTML.
+Contexte : province, antennes (nb_membres, nb_associations) ; fn_droits.peut_ecrire_referentiel (VN, PR, SU) : boutons Modifier et
+Supprimer en modale (coptapp.views.antennes : edit-antenne, delete-antenne ; la suppression demande confirmation et explique un refus).
+{% endcomment %}{% if antennes %}
+<div class="liste-enveloppe"><table class="liste">
+  <caption class="lecteur">{% blocktranslate with nom=province.nom %}Antennes de la coordination {{ nom }}{% endblocktranslate %}</caption>
+  <thead><tr><th scope="col">{% translate "Antenne" %}</th><th scope="col">{% translate "Type" %}</th><th scope="col">{% translate "Code" %}</th><th scope="col">{% translate "Membres" %}</th><th scope="col">{% translate "Associations membres" %}</th>{% if fn_droits.peut_ecrire_referentiel %}<th scope="col"><span class="lecteur">{% translate "Actions" %}</span></th>{% endif %}</tr></thead>
+  <tbody>{% for antenne in antennes %}<tr>
+    <td data-role="titre"><div class="cellule-personne"><span class="avatar" aria-hidden="true">{% icone "radio-tower" %}</span><div><a class="lien-ligne" href="{% url 'antenne-view' antenne.id %}">{{ antenne.nom|default:"—" }}</a>{% if antenne.zone %}<span class="meta">{{ antenne.zone }}</span>{% endif %}</div></div></td>
+    <td data-libelle="{% translate 'Type' %}">{% if antenne.type %}{{ antenne.get_type_display|capfirst }}{% else %}<span class="doux">—</span>{% endif %}</td>
+    <td data-libelle="{% translate 'Code' %}">{% if antenne.code %}<span class="ident">{{ antenne.code }}</span>{% else %}<span class="doux">—</span>{% endif %}</td>
+    <td data-libelle="{% translate 'Membres' %}" class="chiffres">{{ antenne.nb_membres }}</td>
+    <td data-libelle="{% translate 'Associations membres' %}" class="chiffres">{{ antenne.nb_associations }}</td>
+    {% if fn_droits.peut_ecrire_referentiel %}<td data-role="actions"><div class="groupe-boutons">
+      <button type="button" class="bouton" hx-get="{% url 'edit-antenne' antenne.id %}" hx-target="#modale-contenu" hx-swap="innerHTML" hx-disabled-elt="this"><span class="roue" aria-hidden="true"></span>{% icone "pencil" %}<span>{% translate "Modifier" %}</span><span class="lecteur"> {{ antenne.nom }}</span></button>
+      <button type="button" class="bouton bouton--danger" hx-get="{% url 'delete-antenne' antenne.id %}" hx-target="#modale-contenu" hx-swap="innerHTML" hx-disabled-elt="this"><span class="roue" aria-hidden="true"></span>{% icone "trash-2" %}<span>{% translate "Supprimer" %}</span><span class="lecteur"> {{ antenne.nom }}</span></button>
+    </div></td>{% endif %}
+  </tr>{% endfor %}</tbody>
+</table></div>
+{% else %}
+{% translate "Aucune antenne" as t_vide %}{% if fn_droits.peut_ecrire_referentiel %}{% translate "Ajoutez la première antenne (commune ou territoire) de cette coordination." as t_msg %}{% else %}{% translate "Les antennes de cette coordination apparaîtront ici." as t_msg %}{% endif %}
+{% include "components/_etat_vide.html" with icone="radio-tower" titre=t_vide texte=t_msg %}
+{% endif %}

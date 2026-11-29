@@ -232,6 +232,16 @@ class AntenneForm(forms.ModelForm):
         return donnees
 
 
+class AntenneSaisieForm(forms.Form):
+    """Saisie d'une antenne depuis la fiche de la coordination (F-11, 2026-11-29) : nom, type, zone, code. Jamais la coordination
+    (fixée par l'adresse à l'ajout, non modifiable ensuite). Les règles (unicité, normalisation) sont dans coptapp.services.antennes."""
+    nom = forms.CharField(label=_("Nom de l'antenne"), max_length=50)
+    type = forms.ChoiceField(label=_('Type'), choices=[('', _('Choisissez'))] + list(Antenne.Type.choices))
+    zone = forms.CharField(label=_('Zone opérationnelle'), max_length=50, required=False)
+    code = forms.CharField(label=_('Code'), max_length=30, required=False,
+                           help_text=_('Facultatif, unique ; enregistré en capitales, sans espaces (20 caractères au plus).'))
+
+
 # Modification d'un membre depuis la fiche (F-21) : liste blanche, `nom` et la date de naissance obligatoires.
 CHAMPS_MODIFIABLES = (
     'nom', 'a_propos', 'date_naissance', 'genre', 'titre', 'fonction', 'comite', 'nation', 'brevet', 'etat_civil',

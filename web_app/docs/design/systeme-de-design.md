@@ -15,7 +15,7 @@ Ce document est la référence de `frontend-htmx` : il applique ce qui est écri
 | Captures des maquettes, 360 px et 1280 px, clair et sombre | `docs/design/captures/` |
 | Captures des écrans intégrés (application réelle), 360 px et 1280 px | `docs/design/captures-integration/` |
 
-Pour ouvrir les maquettes avec les polices : depuis `web_app/`, `python -m http.server 8078`, puis `http://localhost:8078/docs/design/maquettes/`. Paramètres utiles : `?theme=sombre`, `?modale=modale-renvoi`, `?menu=ouvert`, `?bulle=1`, `?etat=invalide` (vérification) ; écran Utilisateurs : `?onglet=mandats`, `?filtres=ouverts`, `?modale=modale-nommer&etape=2` ; verrouillage : `?etat=verrouillee`, `?modale=modale-verrouiller&remplir=1`, `&erreur=1` (message manquant) ; connexion : `?verrou=1` ; lot 3 (demandes d'adhésion, tarifs, paiement en ligne) : § 8.7 ; cartes de membre : `?choix=3`, `?cas=sans-photo`, `&verso=1` (§ 8.8) ; graphique du circuit : `?modale=modale-graphique`, `&periode=30j|90j|12m|tout`, `&etat=vide`, `&basculer=actif`, `&tableau=ouvert` (§ 8.9) ; guide utilisateur : `?role=AT|VA|…`, `?q=carte`, `?sommaire=ouvert` (§ 8.10).
+Pour ouvrir les maquettes avec les polices : depuis `web_app/`, `python -m http.server 8078`, puis `http://localhost:8078/docs/design/maquettes/`. Paramètres utiles : `?theme=sombre`, `?modale=modale-renvoi`, `?menu=ouvert`, `?bulle=1`, `?etat=invalide` (vérification) ; écran Utilisateurs : `?onglet=mandats`, `?filtres=ouverts`, `?modale=modale-nommer&etape=2` ; verrouillage : `?etat=verrouillee`, `?modale=modale-verrouiller&remplir=1`, `&erreur=1` (message manquant) ; connexion : `?verrou=1` ; lot 3 (demandes d'adhésion, tarifs, paiement en ligne) : § 8.7 ; cartes de membre et sélection commune : `?choix=0..12`, `&deplacer=1`, `?cas=3|sans-photo|repete`, `&verso=1` (§ 8.8) ; graphique du circuit : `?modale=modale-graphique`, `&periode=30j|90j|12m|tout`, `&etat=vide`, `&basculer=actif`, `&tableau=ouvert` (§ 8.9) ; guide utilisateur : `?role=AT|VA|…`, `?q=carte`, `?sommaire=ouvert` (§ 8.10).
 
 ---
 
@@ -142,7 +142,7 @@ Comparaison du premier jet (et du brouillon trouvé dans le dépôt) avec ce qu'
 - Toute couleur, taille, durée, ombre, rayon ou plan (`z-index`) vient d'une variable. Aucune valeur en dur dans les gabarits ni dans une autre feuille.
 - Thème sombre : attribut `data-theme="sombre"` sur `<html>`, posé par `theme.js` (choix enregistré dans `localStorage` sous la clé `fn-theme`, sinon préférence du système). Bascule : tout élément portant `data-theme-basculer` (géré par `design.js`, qui émet l'événement `themechange` pour Chart.js).
 - `prefers-reduced-motion: reduce` met toutes les durées à 0 (jetons `--d-*`) et `app.css` neutralise les animations restantes.
-- **Jetons d'impression** (section « Impression » de `tokens.css`, ajoutée pour F-27) : géométrie de la carte ID-1 et de la planche A4 en millimètres (`--a4-largeur`, `--a4-hauteur`, `--carte-largeur` 85,6 mm, `--carte-hauteur` 53,98 mm, `--carte-marge` 2,5 mm, `--carte-fond-perdu` 1 mm, `--carte-photo` 20 mm, `--carte-qr` 19 mm, `--carte-logo` 9 mm, `--planche-gouttiere` 8 mm), typographie en points (`--ti-1` 6 pt à `--ti-4` 14 pt) et quatre couleurs **fixes** (`--imp-papier`, `--imp-encre`, `--imp-doux` 7,2:1, `--imp-trait`) que le thème sombre ne touche pas : un objet imprimé ne s'assombrit pas. Nécessaires parce qu'une carte se mesure en millimètres, pas en `rem`.
+- **Jetons d'impression** (section « Impression » de `tokens.css`, ajoutée pour F-27) : géométrie de la carte ID-1 et de la planche A4 en millimètres (`--a4-largeur`, `--a4-hauteur`, carte **portrait** depuis le 2026-11-29 : `--carte-largeur` 53,98 mm, `--carte-hauteur` 85,6 mm, `--carte-marge` 2,5 mm, `--carte-fond-perdu` 1 mm, `--carte-photo` 20 mm, `--carte-qr` 22 mm, `--carte-logo` 10 mm, `--planche-colonnes` et `--planche-rangees` 3, `--planche-gouttiere` 8 mm), typographie en points (`--ti-1` 6 pt à `--ti-4` 13 pt, `--ti-denomination` 7 pt ; tableau au § 8.8) et quatre couleurs **fixes** (`--imp-papier`, `--imp-encre`, `--imp-doux` 7,2:1, `--imp-trait`) que le thème sombre ne touche pas : un objet imprimé ne s'assombrit pas. Nécessaires parce qu'une carte se mesure en millimètres, pas en `rem`.
 - Le pont temporaire `--fn-*` du brouillon est supprimé : `base.html` charge `tokens.css` puis `app.css`, aucune variable `--fn-*` ne subsiste.
 
 Variables les plus utilisées :
@@ -174,11 +174,12 @@ Chaque gabarit de `templates/components/` documente ses paramètres en tête de 
 | `_circuit.html` | `.circuit` | 4 étapes : `fait`, `courant`, `renvoi`, à venir. |
 | `_plaque.html` | `.plaque`, `.plaque--grande` | Numéro + code de coordination (format fixé par F-31). |
 | `_carte_membre.html` | `.carte-membre` | Aperçu écran sur la fiche. Seulement si la carte est délivrable ; sinon alerte info qui dit ce qui manque. `qr_svg` marqué sûr côté Python. À remplacer à terme par `_carte_imprimable.html` (même carte, taille réelle : 323 px à l'écran). |
-| `_carte_imprimable.html` | `.carte-imp`, `--verso` | Carte ID-1 imprimable (F-27), § 8.8. Recto : logos FENAMO-RDC et association membre, photo, N°, Nom, Qualité, Fonction, Antenne, Asbl (sigle), Province, QR (la devise du pied est fixe, hors dict ; pas de validité). Variantes : sans logo d'association (le N° glisse à droite), sans association (ligne Asbl omise), sans photo (cadre « Photo »), fonction vide (« — »). `verso=True` : le logo FENAMO-RDC seul, centré (`.carte-imp-verso-logo`). |
-| `_planche_cartes.html` | `.planche`, `--verso`, `.planche-libre` | 8 emplacements A4 (2 × 4) ; `None` = emplacement libre ; verso aux colonnes inversées. |
+| `_carte_imprimable.html` | `.carte-imp`, `--verso` | Carte ID-1 imprimable (F-27), § 8.8. **Portrait.** Recto : logo FENAMO-RDC centré, dénomination complète, photo et QR, N° en plaque (`code` + `numero_suite`), Nom, Qualité, Fonction, Antenne, Asbl (sigle en texte, plus de logo d'association), Province. Variantes : sans association (ligne Asbl omise), sans photo (cadre « Photo »), valeur vide (« — »). `verso=True` : le logo FENAMO-RDC seul, centré (`.carte-imp-verso-logo`). |
+| `_planche_cartes.html` | `.planche`, `--verso`, `.planche-libre` | A4 portrait 3 × 3 : 8 emplacements (`None` = emplacement libre) puis la 9e case toujours vide (`data-neuvieme`) ; verso aux colonnes inversées ; mode `repete` = la même carte 8 fois. |
 | `_reperes_coupe.html` | `.planche-reperes` | Repères de coupe en SVG (mm), liés aux jetons de la planche. |
-| `_choix_carte.html` | `.choix-carte` | Case de la liste des membres (`td[data-role="choix"]`, première colonne) ; désactivée avec sa raison. |
-| `_selection_cartes.html` | `.selection-cartes`, `.planchette` | Barre collante « n carte(s) sur 8 » + « Imprimer les cartes (n/8) », bloquée à 8. |
+| `_case_membre.html` | `.choix-membre-case` (ex-`.choix-carte`) | Case commune de la liste des membres (cartes et déplacement) ; désactivée seulement au plafond de 100 ; `data-sans-carte` si la carte n'est pas délivrable. |
+| `_selection_membres.html` | `.selection-membres` (ex-`.selection-cartes`), `.planchette` | Barre collante commune : « Imprimer les cartes (n/8) », « Imprimer 8 exemplaires » (un seul membre), « Changer d'association membre (n) » (100 au plus) ; § 8.8. |
+| `_modale_deplacer.html` | `.deplacer-membres`, `.choix--associations` | Modale « Changer d'association membre » (F-24 en lot), § 8.8. |
 | `_dossier.html` | `.file`, `.dossier` | Ligne de file de validation : boutons Valider / Renvoyer (ou « Corriger le dossier » pour l'agent), motif du renvoi, ancienneté (rouge si trop longue). |
 | `tableau_base.html` | `.liste-enveloppe`, `.liste` | Tableau → cartes sous 576 px. Chaque `<td>` porte `data-libelle` et **une seule enveloppe** de contenu ; `data-role="titre"` et `data-role="actions"`. |
 | `_pagination.html` | `.pages` | Garde les filtres (`{% querystring %}`), HTMX si `cible`. Numéros dès 768 px. |
@@ -383,91 +384,134 @@ Points à trancher avec l'utilisateur : place de l'antenne dans le circuit d'une
 
 Autocritique : corrigé à la vérification visuelle, montants coupés entre les milliers dans l'historique (insécables) et code de fonction (« S-04, S-06 ») affiché aux utilisateurs (retiré). Ornement écarté : une icône par type de frais dans le tableau (le libellé suffit).
 
-### 8.8 Cartes de membre imprimables (F-27, sélection dans F-28)
+### 8.8 Cartes de membre imprimables (F-27, portrait, décision du 2026-11-29) et sélection commune de la liste des membres (F-28, F-24 en lot)
 
-Maquettes : `maquettes/cartes-selection.html` (`?choix=0..8`), `cartes-apercu.html` (`?cas=8|3|sans-logo|sans-photo`, `&verso=1` ; `sans-logo` : trois associations sans logo, dont la dernière carte sans association), `carte-membre.html` (carte seule, variantes : conducteur sans fonction, conductrice et propriétaire, nom très long en capitales avec association sans sigle, association sans logo, sans association, sans photo, verso : le logo seul). Règles nouvelles : `maquettes/cartes-membre.css`, à reporter dans `app.css` (section « Cartes de membre », jetons seulement ; la dernière règle, `.apercu-zoom`, ne sert qu'à la maquette). Simulation : `maquettes-cartes.js` (ne pas intégrer). Images fictives : `maquettes/img/` (photos, logos d'associations) ; `maquettes/img/logo-impression.webp` n'est pas fictif : c'est le logo officiel pour le verso, à copier dans `static/img/`. Captures : `captures/cartes-selection-*.png`, `cartes-apercu-*.png`, `carte-membre-*.png` ; rendu imprimé : `captures/cartes-impression-{8,8-verso,3,3-verso,sans-logo,sans-photo}.png` (média « print », A4 ; les quatre premières tirées des PDF) et `captures/cartes-impression-{8,3}.pdf` (Chrome sans tête, deux pages A4 : recto, puis verso au logo seul) ; à l'écran : `captures/cartes-apercu-verso-{360,1280}.png`.
+Cette section **remplace** la carte paysage 2 × 4 d'octobre 2026. Maquettes : `maquettes/carte-membre.html` (carte seule, variantes : conducteur sans fonction, conductrice et propriétaire avec fonction, nom très long en capitales avec association sans sigle, code le plus long `KOC`, sans association membre, sans photo, verso), `maquettes/cartes-apercu.html` (`?cas=8|3|sans-photo|repete`, `&verso=1`), `maquettes/cartes-selection.html` (`?choix=0..12`, `&cent=1` plafond atteint, `&deplacer=1` ouvre la modale, `&asso=0..6`, `&erreur=vide|perimetre`). Règles : `maquettes/cartes-membre.css`, qui **remplace intégralement** la section « 16 quinquies. Cartes de membre » de `app.css` ; son bloc 0 contient les jetons à reporter dans `tokens.css` (section « Impression »). Les deux dernières règles (`.apercu-zoom`, `.apercu-variantes`) ne servent qu'à la maquette. Simulation : `maquettes-cartes.js` (ne pas intégrer).
 
-**Dimensions retenues** (mesurées dans le rendu imprimé) : page A4 210 × 297 mm sans marge (`@page planche`) ; carte 85,6 × 53,98 mm (ID-1, carte bancaire) ; 2 colonnes × 4 rangées, gouttières de 8 mm, bloc centré (marges de 15,4 mm à gauche et à droite, 28,54 mm en haut et en bas) ; repères de coupe de 0,2 mm, à 2 mm des cartes ; liseré du drapeau de 1,25 mm avec 1 mm de fond perdu ; zone de sécurité de 2,5 mm ; photo 20 × 26,7 mm (3:4) ; QR 19 mm ; logos 9 mm ; textes de 6 à 14 pt. Vérifié dans le rendu imprimé : aucune carte ne déborde (cas le plus haut : nom sur deux lignes, bas du bloc « lieu » à 42,6 mm, pied à 48,4 mm).
+Captures (`captures/`) : carte `carte-membre-portrait-{360,1280}.png` ; aperçu `cartes-apercu-portrait-{360,1280}.png`, `cartes-apercu-portrait-1280-sombre.png` (3 cartes), `cartes-apercu-repete-1280.png` ; impression (média « print », A4) `cartes-impression-portrait-{8,3,repete,sans-photo}.png` et `.pdf` (deux pages A4, recto puis verso, sauf `sans-photo`) ; sélection `cartes-selection-commune-{1,3,12}-360.png`, `cartes-selection-commune-{1,5,9}-1280.png`, `cartes-selection-commune-cent-1280-sombre.png` ; modale `modale-deplacer-{360,1280}.png`, `modale-deplacer-choisie-360.png`, `modale-deplacer-erreur-360.png`, `modale-deplacer-refus-1280.png`. Les anciennes captures `cartes-*.png` et `carte-membre-*.png` sans « portrait » ni « commune » montrent la carte paysage abandonnée.
 
-**Contenu (consigne du président de la FENAMO-RDC, octobre 2026)** : exactement sept informations, dans cet ordre : **N°**, **Nom**, **Qualité**, **Fonction**, **Antenne**, **Asbl**, **Province**. On garde le logo FENAMO-RDC, le logo de l'association membre, la photo et le QR. La case « Valide jusqu'au » disparaît (absente de la liste ; à rétablir seulement si le président la redemande avec F-29).
+#### Jetons « Impression » (à reporter dans `tokens.css`)
 
-**Carte (recto)** :
+| Jeton | Paysage (ancien) | Portrait (nouveau) | Rôle |
+| --- | --- | --- | --- |
+| `--carte-largeur` / `--carte-hauteur` | 85.6mm / 53.98mm | **53.98mm / 85.6mm** | ID-1 debout |
+| `--carte-logo` | 9mm | **10mm** | logo FENAMO-RDC centré (`logo-160.webp`, environ 400 ppp) |
+| `--carte-photo` | 20mm | 20mm | photo 20 × 26,7 mm (3:4) |
+| `--carte-qr` | 19mm | **22mm** | 37 modules : 0,59 mm par module (jamais sous 15 mm, niveau M) |
+| `--carte-logo-verso` | 36mm | 36mm | verso : 9 mm de blanc à gauche et à droite |
+| `--planche-colonnes` / `--planche-rangees` | — | **3 / 3** | nouveaux |
+| `--planche-gouttiere` | 8mm | 8mm | porte les repères de coupe |
+| `--ti-1`, `--ti-2`, `--ti-3` | 6 / 7,5 / 9 pt | inchangés | libellés / valeurs / nom |
+| `--ti-4` | 14pt | **13pt** | N° en plaque (Barlow) |
+| `--ti-denomination` | — | **7pt** | dénomination, gras (nouveau) |
+
+`--carte-marge` (2,5 mm), `--carte-fond-perdu` (1 mm), `--a4-*` et les quatre couleurs `--imp-*` ne changent pas.
+
+#### Carte (recto, portrait)
 
 ```
-┌──────────────────────────────────────────────────┐ liseré du drapeau (ciel 60 %, jaune 10 %, rouge 30 %)
-│ (logo) FENAMO-RDC        N° MBR0004127  (logo asso)│ N° en Barlow 14 pt, comme une plaque ; sans logo d'association :
-│        Carte de membre                            │ le N° glisse au bord droit, aucune case vide
-│ ┌─────┐ Nom       Héritier Mukendi Kasongo        │ Nom : 9 pt gras, 2 lignes au plus puis « … »
-│ │photo│ Qualité   Conducteur                      │ ┐ pleine largeur (les valeurs longues)
-│ │ 3:4 │ Fonction  —                               │ ┘ absente : tiret cadratin gris
-│ │     │ Antenne   Lemba                 ▓▓▓▓▓▓    │ ┐ à côté du QR, posé dans le coin bas droit
-│ └─────┘ Asbl      ALEMO                 ▓ QR ▓    │ │ sigle seul ; sans association : ligne omise
-│         Province  Kinshasa-Est          ▓▓▓▓▓▓    │ ┘ Province = coordination provinciale
-│────────────────────────────────────────  ▓▓▓▓▓▓   │
-│ Unité, Discipline et Progrès  fenamordc.cd        │
-└──────────────────────────────────────────────────┘
+┌──────────────────────────┐ liseré du drapeau (ciel 60 %, jaune 10 %, rouge 30 %), 1,25 mm + 1 mm de fond perdu
+│         ( logo )         │ logo FENAMO-RDC 10 mm, centré
+│ Fédération Nationale des │ dénomination complète, 7 pt gras, centrée,
+│ Associations des Motocy- │ lignes équilibrées (2 mesurées, 3 au plus)
+│ clistes Taximen de la RDC│
+│ ┌───────┐   ▓▓▓▓▓▓▓▓▓    │ photo 20 × 26,7 mm à gauche, QR 22 mm à droite,
+│ │ photo │   ▓▓▓ QR ▓▓    │ bas alignés
+│ │  3:4  │   ▓▓▓▓▓▓▓▓▓    │
+│ └───────┘ Scanner pour vérifier   légende 6 pt sous le QR
+│    N° [KN-E]/0000123     │ plaque : code de coordination en réserve, Barlow 13 pt
+│ Nom      Héritier Mukendi│ 9 pt gras, 2 lignes au plus
+│ Qualité  Conducteur      │ valeurs 7,5 pt ; libellés 6 pt gris (colonne de 4,2 em)
+│ Fonction —               │
+│ Antenne  Lemba           │
+│ Asbl     ALEMO           │ sigle en texte ; ligne omise sans association membre
+│ Province Kinshasa-Est    │
+└──────────────────────────┘
 ```
 
-Grille : `photo (20 mm) | informations | QR (19 mm)` ; rangées : en-tête (9 mm) | personne (Nom, Qualité, Fonction, sur toute la largeur) | lieu (Antenne, Asbl, Province, colonne du milieu) | pied. Le QR occupe « lieu » et « pied », calé en bas : il est au même endroit sur toutes les cartes, et les trois valeurs les plus longues (nom, qualité, fonction) ont toute la largeur (48 mm de valeur). Libellés en 6 pt gris (`--imp-doux`, 7,2:1), colonne fixe de 4,2 em ; valeurs en 7,5 pt ; rien sous 6 pt.
+Mesuré dans le rendu : bas du contenu à 78,8 mm (cas courant) et **82,4 mm au pire** (nom en capitales sur deux lignes), pour une limite de 83,1 mm (85,6 mm moins la zone de sécurité de 2,5 mm). Il n'y a donc **pas de place pour une ligne de plus** : ni devise, ni « Carte de membre », ni validité, ni gilet, sans retirer autre chose. La devise et l'adresse du site ont quitté le recto (point à valider).
 
-**Règles d'affichage** :
+Choix et raisons :
+- **Ordre de lecture** : qui délivre (logo, dénomination), qui porte la carte (photo), comment vérifier (QR), puis le N° et les six lignes dans l'ordre de F-27. Le policier compare d'abord le visage, puis lit le N°.
+- **N° en plaque** (le seul élément audacieux de la carte) : le code de coordination en blanc sur encre, puis `/0000123`, dans un cadre de 0,3 mm, comme l'autocollant vinyle des engins (`.plaque` de l'application). Le texte reste `KN-E/0000123` d'un seul tenant (deux `<span>` collés) : copie, recherche et lecteur d'écran lisent le bon identifiant. Largeur mesurée : 26,9 mm (`HK/0000231`) à 30,8 mm (`KN-E/0000123`) ; 13 caractères tiennent (environ 33 mm pour 49 mm utiles).
+- **QR agrandi à 22 mm** : la colonne de droite le permet ; 0,59 mm par module se lit mieux avec un téléphone d'entrée de gamme en plein soleil.
+- **Plus de logo d'association** : l'Asbl est le sigle en texte (règle d'abréviation inchangée).
+- **Tailles minimales à l'impression** : 6 pt pour les libellés et la légende du QR (rien en dessous), 7 pt gras pour la dénomination, 7,5 pt pour les valeurs, 9 pt pour le nom, 13 pt pour le N°. Encre `--imp-encre` (17,5:1), libellés `--imp-doux` (7,2:1, AAA).
+
+Règles d'affichage (inchangées, sauf le N°) :
 
 | Information | Source | Règle |
 | --- | --- | --- |
-| N° | identifiant MBR | Dans l'en-tête : « N° » en libellé gris + numéro en Barlow 14 pt. C'est ce que l'agent ou la police lit en premier ; le sortir du bloc de lignes libère 5 mm pour le reste. |
-| Nom | nom complet | Deux lignes au plus, puis ellipse (`-webkit-line-clamp`, interligne 1,2 pour que les accents d'une 3e ligne masquée ne débordent pas). En casse normale, 50 caractères (longueur maximale du champ) tiennent en deux lignes ; l'ellipse sert surtout aux noms saisis en CAPITALES. Le nom complet reste dans l'`aria-label`. |
-| Qualité | `qualite` + `genre` | Libellé accordé par le service : `MOTARD` → « Conducteur » / « Conductrice » ; `PROPRIETAIRE` → « Propriétaire » (invariable) ; `MOTARD ET PROPRIETAIRE` → « Conducteur et propriétaire » / « Conductrice et propriétaire ». Genre `FEMME` → féminin, sinon masculin (forme générique si le genre manque). |
-| Fonction | `fonction` | Une ligne, ellipse ; absente : « — » gris (jamais une ligne vide qu'on pourrait remplir à la main). |
-| Antenne | antenne | Une ligne ; absente : « — ». |
-| Asbl | association membre | **Sigle seul** (« ALEMO », sans « asbl » : le libellé le dit). Sans sigle : le service abrège le nom (suffixe « asbl » retiré ; coupe au dernier mot entier dans 22 caractères ; mots vides finaux « de, des, du, la, le, et » retirés ; puis « … » : « Motocyclistes unis de Kampemba asbl » → « Motocyclistes unis… » ; un nom de 22 caractères ou moins reste entier). Sans association : **ligne omise** et pas de logo, sans trou. |
-| Province | coordination provinciale | Une ligne ; absente : « — ». |
+| N° | identifiant F-20 (`KN-E/0000123`) | Plaque : `carte.code` dans `.carte-imp-ident-code`, `/` + `carte.numero_suite` dans `.carte-imp-ident-suite`. Pas de carte sans identifiant (« identifiant non attribué »). |
+| Nom | nom complet | Deux lignes au plus, puis ellipse ; le nom complet reste dans l'`aria-label`. |
+| Qualité | `qualite` + `genre` | Libellé accordé par le service (Conducteur, Conductrice, Propriétaire, Conducteur et propriétaire, Conductrice et propriétaire). |
+| Fonction, Antenne, Province | — | Une ligne, ellipse ; absente : « — » gris. |
+| Asbl | association membre | Sigle seul ; sans sigle, nom abrégé par le service (22 caractères, mot entier, « … ») ; sans association : ligne omise. |
 
-**Libellé « Asbl »** : consigne explicite du président pour la carte, et seulement pour la carte. Partout ailleurs (interface, documents, code), le vocabulaire officiel reste « association membre ».
+**Verso** : inchangé, le logo FENAMO-RDC seul (36 mm), centré, sans texte ni liseré (`logo-impression.webp`).
 
-**Motard et propriétaire** : une seule ligne « Conducteur et propriétaire » plutôt que deux lignes ou une abréviation. Les deux rôles comptent (le propriétaire répond de l'engin, le conducteur est celui qu'on contrôle au bord de la route) ; « et » se lit comme une phrase, sans l'ambiguïté d'une virgule ou d'un trait d'union ; « Conducteur » vient en premier, comme dans la consigne et parce que la carte est montrée par la personne qui conduit. La forme la plus longue (« Conductrice et propriétaire », 27 caractères) tient sur une ligne en pleine largeur.
+#### Planche A4 portrait, 3 × 3, 8 cartes
 
-**Verso (facultatif, case « Imprimer aussi le verso »)** : le logo de la FENAMO-RDC **seul**, centré, sur fond blanc (consigne du président). Ni texte, ni QR, ni N°, ni devise, ni liseré, ni filet : rien n'est indispensable à l'impression, la coupe se fait sur les repères de la planche, qui restent. Le verso ne dépend donc d'aucune donnée du membre ; il garde un `<article>` par carte pour deux raisons : un emplacement libre au recto reste blanc au verso (pas de logo imprimé derrière une case vide, ni de carte à couper pour rien), et l'`aria-label` « Verso de la carte de … » nomme la carte au lecteur d'écran (le logo a `alt=""`, il ne s'affiche jamais à l'écran sans ce nom).
+Page 210 × 297 mm sans marge (`@page planche`) ; trois colonnes et trois rangées de cases de 53,98 × 85,6 mm, gouttières de 8 mm, bloc centré : **marges de 16,03 mm à gauche et à droite, 12,1 mm en haut et en bas**. Repères de coupe de 0,2 mm (48 traits à 2 mm des cartes : 5 mm dans les marges, 4 mm au milieu des gouttières) : SVG `viewBox="0 0 210 297"` à reprendre tel quel de la maquette. **La 9e case (en bas à droite) reste toujours vide** : `.planche-libre` avec `data-neuvieme`, « Case non utilisée » à l'écran, blanche à l'impression. Les cases que la sélection ne remplit pas sont aussi des `.planche-libre` (« Emplacement libre »).
 
-- Taille : `--carte-logo-verso: 36mm` de diamètre. Assez grand pour que le petit texte circulaire du logo reste lisible (corps d'environ 1,7 mm), assez petit pour laisser 9 mm au-dessus et au-dessous : le décalage recto verso des imprimantes de bureau (1 à 2 mm) ne fait jamais toucher le bord de coupe.
-- Fichier : `logo-impression.webp`, 469 × 469 px, fond transparent hors du cercle (tiré de `docs/logo/logo.png`, fond noir retiré), 45 Ko. À 36 mm, cela donne environ 330 ppp ; `logo-160.webp` donnerait 110 ppp, flou à l'impression. Il n'est chargé que sur la page d'aperçu des cartes. Le PDF ne l'embarque qu'une fois pour les huit versos.
-- Encre : seul le logo s'imprime ; l'image s'imprime même sans « Graphiques d'arrière-plan ».
-- Planche : la planche du verso inverse les colonnes (`.planche--verso`, `direction: rtl`) pour qu'au retournement sur le bord long chaque logo tombe derrière sa carte (vérifié sur `cartes-impression-3.pdf` : cartes 1, 2, 3 à gauche, à droite et à gauche au recto ; à droite, à gauche et à droite au verso). Cette règle reste.
+Recto-verso : `.planche--verso` garde `direction: rtl`. Au retournement sur le bord long, la colonne 1 passe en colonne 3 et celle du milieu ne bouge pas : chaque logo tombe derrière sa carte, et la case vide du verso est en bas à gauche, derrière la 9e case du recto (vérifié sur `cartes-impression-portrait-8.pdf`). Chaque planche a donc toujours **9 enfants** (après le SVG) : 8 cartes ou cases libres, puis la 9e case.
 
-Balisage d'un verso (dans `_carte_imprimable.html` avec `verso=True`, ou un composant `_carte_verso.html` inclus par `_planche_cartes.html`) :
+Deux modes :
+- **plusieurs** (`?mode=plusieurs&m=…`, 1 à 8 membres sans doublon) : une carte par membre, dans l'ordre de la sélection ; titre « Cartes de membre », contexte « 3 cartes · 5 emplacements libres · A4 portrait, 3 × 3 », bouton « Imprimer les 3 cartes » (« Imprimer la carte » pour une seule).
+- **repete** (`?mode=repete&m=<id>`, exactement un membre) : la même carte dans les 8 cases ; titre « Carte de Héritier Mukendi Kasongo », contexte « 8 exemplaires · page complète », bouton « Imprimer les 8 exemplaires ». Mêmes conditions de délivrance.
 
-```html
-<article class="carte-imp carte-imp--verso" aria-label="Verso de la carte de {{ carte.nom }}">
-  <img class="carte-imp-verso-logo" src="{% static 'img/logo-impression.webp' %}" width="469" height="469" alt="">
-</article>
-```
+Écran étroit (zone de moins de 210 mm) : les cartes s'empilent à taille réelle, plusieurs par rangée si la place le permet, sans repères ni cases libres. Le reste de la page d'aperçu (fil, en-tête, alertes « sans photo » et « Dans la fenêtre d'impression », case « Imprimer aussi le verso », `data-ecran-seulement`) ne change pas.
 
-Règles (`maquettes/cartes-membre.css`, section 4) : `.carte-imp--verso { display: grid; grid-template: none; place-items: center; padding: 0; }`, `.carte-imp--verso::before { content: none; }`, `.carte-imp-verso-logo { display: block; width: var(--carte-logo-verso); height: var(--carte-logo-verso); object-fit: contain; }`. Règles retirées : `.carte-imp--verso .carte-imp-pied`, `.carte-imp-verifier` (et `h3`, `p`, `.carte-imp-ident`), `.carte-imp-adresse`, `.carte-imp-perdue`.
+#### Sélection commune de la liste des membres
 
-| Écran | À intégrer |
-| --- | --- |
-| **Liste des membres** (VN, PR, SU seulement) | Première colonne `td[data-role="choix"]` avec `_choix_carte.html` ; en-tête `th.col-choix` (icône `id-card` + texte `.lecteur`). Pas de « tout cocher » (une page compte 25 lignes). Ligne choisie : fond `--surface-2` et repère jaune à gauche (`:has`, sans script). Sous 576 px : « Choisir pour l'impression » sur toute la largeur, en bas de la carte. Membre dont la carte n'est pas délivrable : case désactivée, raison visible sur téléphone (`title` sur ordinateur). Puis `_selection_cartes.html` **sous** `.zone-rafraichie` (hors de la cible HTMX). |
-| **Barre de sélection** | Masquée à 0. Planchette (8 cases, pleine = choisie), « 3 cartes sur 8 » + « Une page A4 : encore 5 emplacements libres. » (`aria-live`), « Voir » (liste des membres choisis en `.puce` retirables + « Vider la sélection »), bouton principal « Imprimer les cartes (3/8) ». À 8 : cases non cochées désactivées, aide « Page complète : imprimez d'abord ces 8 cartes. » en jaune foncé, bulle `alerte` « 8 cartes au plus » si l'on touche une case désactivée. Petit composant Alpine `selectionCartes` : liste `[{mbr, nom}]` en `sessionStorage`, réappliquée aux cases après `htmx:afterSettle`, vidée après l'impression. |
-| **Aperçu** (`GET …/cartes/apercu/?m=MBR…&m=…`) | Page de la coque : `.fil` (Membres / Cartes à imprimer), `.page-tete` « Cartes de membre », contexte « 3 cartes · 5 emplacements libres · A4 portrait », actions « Modifier la sélection » (retour à la liste, sélection conservée) et « Imprimer » (`bouton--principal`, icône `printer`, `window.print()`). Alertes : `alerte--alerte` « 2 cartes sans photo » (noms + « Ajoutez la photo depuis leur fiche, puis revenez à cet aperçu. ») si besoin ; `alerte--info` « Dans la fenêtre d'impression » (A4, échelle 100 %, « Graphiques d'arrière-plan » si le liseré manque, couper le long des repères). Case « Imprimer aussi le verso » (affiche ou masque `.apercu-verso`). Puis `.apercu` > `_planche_cartes.html` (recto) et, masquée par défaut, la planche du verso. Tout ce qui n'est pas une planche porte `data-ecran-seulement`. À l'écran : feuille blanche (même en thème sombre) si la zone mesure au moins 210 mm, sinon cartes empilées à taille réelle (requête de conteneur). |
-| **Impression** | `@media print` (dans `cartes-membre.css`) : coque, en-tête, alertes, barre et bulles masquées ; aucune ombre ; `.planche { page: planche }` avec `@page planche { size: A4 portrait; margin: 0 }` (les autres pages gardent leurs marges) ; verso sur une deuxième page ; emplacements libres blancs, repères conservés ; `print-color-adjust: exact` sur la carte (le liseré s'imprime même sans « Graphiques d'arrière-plan » dans Chrome, vérifié : PDF identiques avec et sans). |
+La case de la première colonne sert maintenant aux **deux** actions. La colonne s'affiche si l'utilisateur a au moins un des deux droits (cartes : VN, PR, SU ; déplacement : validateurs dans leur périmètre) ; chaque bouton n'apparaît que pour qui a le droit correspondant. Classes renommées : `.choix-carte` → `.choix-membre-case`, `.choix-carte-texte` → `.choix-membre-texte`, `.selection-cartes*` → `.selection-membres*`, formulaire `#form-selection` ; en-tête de colonne : icône `list-checks`. Libellé sur téléphone : « Choisir ». La case n'est plus désactivée pour un membre non actif (on peut le déplacer) : la ligne porte `.sans-carte` (icône `ban` + « Sans carte ») dans la cellule d'état et `data-sans-carte` sur la case.
 
-**Ce que le serveur doit fournir** (backend) : un service `cartes.preparer(...)` qui renvoie, pour chaque membre, un dict « carte » avec ces clés (texte prêt à afficher, rien n'est calculé dans le gabarit) :
+Barre `.selection-membres` (masquée à 0) : planchette 3 × 3 (cases debout, 9e en pointillé), titre « n membre(s) choisi(s) », aide `#selection-aide` (`aria-live`), bouton « Voir » (icône seule sous 576 px), puis trois actions :
+
+| Bouton | Actif si | Sinon |
+| --- | --- | --- |
+| « Imprimer les cartes (n/8) » (`bouton--principal`, `printer`, `name="mode" value="plusieurs"`) | 1 ≤ n ≤ 8 et tous délivrables | `aria-disabled="true"` + `title` ; raison dans l'aide |
+| « Imprimer 8 exemplaires » (`copy`, `value="repete"`) | n = 1 et délivrable | inactif ; **masqué sous 992 px** quand il est inactif (la barre reste basse) |
+| « Changer d'association membre (n) » (`building-2`) | 1 ≤ n ≤ 100 | à 100, les cases non cochées se désactivent |
+
+Aide, par priorité : « Plafond atteint : 100 membres au plus par déplacement. Cartes : 8 au plus. » ; « Cartes : 1 membre choisi n'est pas actif. Retirez-le pour imprimer. » ; « Cartes : 8 au plus par page. Retirez-en 4 pour imprimer. » ; « Sa carte seule, ou 8 exemplaires sur une page A4. » (n = 1) ; « Page A4 complète : 8 cartes. » ; « Une page A4 : encore 5 emplacements libres. ». Les trois premières passent en `--alerte-fg` gras (`.est-limite`) ; la planchette prend `.est-deborde` au-delà de 8. Un bouton inactif reste focalisable (`aria-disabled`, pas `disabled`) : un appui affiche une bulle `alerte` avec la raison ; la soumission est bloquée côté client **et** refusée côté serveur (400). Puces de « Voir » : `.est-sans-carte` (bordure pointillée) pour un membre sans carte. Hauteur mesurée de la barre : 185 px à 360 px pour n ≥ 2, 237 px pour n = 1 (trois boutons) ; 137 px sur ordinateur (état sur une ligne, actions dessous). Composant Alpine : liste `[{id, nom, asso, sans_carte}]` en `sessionStorage`, plafonnée à 100, réappliquée aux cases après `htmx:afterSettle`, vidée après un déplacement réussi ou une impression.
+
+#### Modale « Changer d'association membre » (F-24 en lot)
+
+`modale_base.html`, POST + CSRF vers `membres-deplacer` (`/membres/deplacer/`), plein écran sur téléphone.
+- Tête : « Changer d'association membre », sous-titre « 5 membres choisis ».
+- « Membres à déplacer » : `.deplacer-membres` (nom, association actuelle à droite), trois lignes puis « Voir les 5 membres » (`.est-deplie`). Une fois la destination choisie, les membres qui y sont déjà passent en gris (`.est-deja`).
+- « Association membre de destination » (`fieldset`) : recherche « Nom, sigle ou antenne » (`hx-get` pendant la frappe, `delay:300ms`), aide « Seules les associations membres actives de votre périmètre sont proposées. », liste `.choix.choix--associations` (une colonne, défilante ; nom, sigle s'il diffère, « Antenne · Coordination · n membres »). Aucun résultat : `.choix-vide` « Aucune association membre ne correspond. Vérifiez l'orthographe ou cherchez par antenne. »
+- Résumé (`.destinataires`, `aria-live`) : « 4 membres passent à LITATSHA asbl. 1 membre y est déjà : inchangé. » puis « Chaque membre garde son état de validation et son N°. Une ligne d'historique est ajoutée pour chacun. Si un seul membre ne peut pas être déplacé, aucun ne l'est. »
+- Pied : « Annuler », « Déplacer les 4 membres » (le nombre suit le résumé ; « Déplacer le membre » pour un seul).
+- Erreur de champ : « Choisissez l'association membre qui reçoit les membres. » Refus du serveur (tout ou rien) : `alerte--danger` « Aucun membre n'a été déplacé. » + la cause nommée et quoi faire (ex. « Rodrigue Mbala Kiese a été supprimé depuis votre sélection. Retirez-le de la sélection, puis recommencez. ») ; la modale reste ouverte.
+- Succès : modale fermée, bulle « 4 membres déplacés » / « Rattachés à LITATSHA asbl. 1 membre y était déjà. » (d'après `{deplaces, ignores}`), sélection vidée, `.zone-rafraichie` rechargée.
+
+#### Ce que le serveur doit fournir (dict « carte »)
 
 | Clé | Contenu | Vide |
 | --- | --- | --- |
-| `numero` | identifiant MBR (« MBR0004127 ») ; remplace l'ancienne clé `identifiant` (recto seulement : le verso n'a que le logo) | jamais vide |
-| `nom` | nom complet tel qu'enregistré | jamais vide |
-| `qualite` | libellé **accordé** (tableau ci-dessus) ; remplace « Motard », « Motard, propriétaire » | `''` → « — » |
-| `fonction` | `membre.fonction` | `''` → « — » |
-| `antenne` | nom de l'antenne | `''` → « — » |
-| `asbl` | **sigle** de l'association membre, ou nom abrégé s'il n'y a pas de sigle ; remplace `association` | `''` → ligne omise |
-| `province` | nom de la coordination provinciale (antenne → coordination, sinon province du membre) ; remplace `coordination` | `''` → « — » |
-| `logo_association` | URL du logo par la vue privée | `None` → pas d'image (affiché seulement si `asbl` est rempli) |
-| `photo` | URL de la photo (vue privée, vignette) | `None` → cadre « Photo » |
-| `qr_svg` | SVG du QR, marqué sûr en Python | jamais vide (sinon aucune carte) |
+| `code` | code de coordination de l'identifiant (`KN-E`) | jamais vide (sinon pas de carte) |
+| `numero_suite` | les 7 chiffres (`0000123`) | jamais vide |
+| `numero` | identifiant complet (`KN-E/0000123`), pour l'`aria-label` | jamais vide |
+| `nom`, `qualite`, `fonction`, `antenne`, `asbl`, `province`, `photo`, `qr_svg` | inchangés (tableau ci-dessus) | idem |
 
-La clé `validite` n'est plus lue. Le reste ne change pas : 8 identifiants au plus (sinon 400), sans doublon, dans le périmètre de l'utilisateur (VN, PR, SU) ; photo et logo par une **vue privée** (la photo est dans `stockage_prive`) ; QR **généré côté serveur** par **segno** : `segno.make(f"{SITE_URL}/v/{membre.jeton_qr}/", error="m", boost_error=False).svg_inline(border=2, omitsize=True, dark="#121a26")`, marqué sûr en Python ; jamais `pk` ni l'identifiant MBR dans le QR. Avec un jeton de 22 caractères, l'adresse fait 46 octets : version 4-M, 33 modules, 37 avec la marge, soit 0,51 mm par module à 19 mm ; **ne jamais descendre sous 15 mm** (0,4 mm par module) ni sous le niveau de correction M. Impression éventuellement journalisée (F-70) par un `hx-post` au clic sur « Imprimer » (point à trancher). Tests à adapter : `test_F27_rendu_cartes.py` attend encore l'ancienne clé `identifiant` et la classe `carte-imp-asso` (retirée) : deux tests échouent tant que le service n'a pas les nouvelles clés.
+`logo_association` est **retiré**. Le QR reste produit par segno (`svg_inline(border=2, omitsize=True, dark="#121a26")`), avec le jeton seulement, jamais l'identifiant ni `pk`.
 
-**Points à trancher avec l'utilisateur** : cartes réservées aux membres délivrables au sens de F-27 (actif, identification de l'année, cotisation payée) : la maquette désactive les autres cases (« Carte indisponible : membre non actif ») ; dates de validité (case retirée de la carte, consigne du président) ; journalisation de l'impression ; numéro de gilet sur la carte (F-27 le mentionne, la consigne du président ne le cite pas : non affiché).
+Balisage du recto (`components/_carte_imprimable.html`) :
+
+```html
+<article class="carte-imp" aria-label="Carte de membre de {{ carte.nom }}, N° {{ carte.numero }}">
+  <header class="carte-imp-tete"><img class="carte-imp-logo" src="{% static 'img/logo-160.webp' %}" alt="Logo de la FENAMO-RDC"><p class="carte-imp-denomination">Fédération Nationale des Associations des Motocyclistes Taximen de la RDC</p></header>
+  <div class="carte-imp-visuels">[.carte-imp-photo ou .carte-imp-photo--vide]<div class="carte-imp-qr">{{ carte.qr_svg }}<span class="carte-imp-qr-legende">Scanner pour vérifier</span></div></div>
+  <p class="carte-imp-numero"><span class="carte-imp-libelle">N°</span><strong class="carte-imp-ident"><span class="carte-imp-ident-code">{{ carte.code }}</span><span class="carte-imp-ident-suite">/{{ carte.numero_suite }}</span></strong></p>
+  <dl class="carte-imp-infos">[Nom (dd.carte-imp-nom.carte-imp-deux), Qualité, Fonction, Antenne, Asbl si rempli, Province]</dl>
+</article>
+```
+
+Aucun espace ni retour à la ligne entre les deux `<span>` du N° (sinon « KN-E /0000123 »).
+
+**Points à valider avec l'utilisateur** : devise et adresse du site retirées du recto faute de place ; « Imprimer 8 exemplaires » masqué sur téléphone quand il est inactif ; membre non actif sélectionnable (pour le déplacer) mais bloquant l'impression tant qu'il est dans la sélection ; antenne et parking des membres déplacés (inchangés, ou repris de l'association de destination ? le cahier des charges ne le dit pas) ; journalisation de l'impression ; numéro de gilet (absent de la carte).
 
 ### 8.9 Graphique du circuit de validation (tableau de bord, instructions.md)
 

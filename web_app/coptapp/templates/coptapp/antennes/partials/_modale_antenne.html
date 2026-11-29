@@ -1,0 +1,18 @@
+{% extends "components/modale_base.html" %}
+{% load i18n design %}{% comment %}
+Ajout ou modification d'une antenne depuis la fiche de la coordination provinciale (F-11, décision du 2026-11-29). Modale commune
+(plein écran sur téléphone), POST + CSRF vers action. Contexte : form (AntenneSaisieForm : nom, type, zone, code), coordination
+(Province ou None), antenne (None à l'ajout), action. Succès : 204 + toast + événement « antennesMaj » (liste de la fiche rechargée).
+Erreur : ce fragment, 422, la saisie est conservée. La coordination est affichée, jamais modifiable.
+{% endcomment %}
+{% block repli_debut %}{% if not request|veut_fragment %}{% include "components/_repli_debut.html" %}{% endif %}{% endblock %}{% block repli_fin %}{% if not request|veut_fragment %}{% include "components/_repli_fin.html" %}{% endif %}{% endblock %}
+{% block titre %}{% if antenne %}{% translate "Modifier l'antenne" %}{% else %}{% translate "Ajouter une antenne" %}{% endif %}{% endblock %}
+{% block sous_titre %}{% if antenne %}{{ antenne.nom }}{% if coordination %} · {% endif %}{% endif %}{% if coordination %}{% blocktranslate with nom=coordination.nom %}Coordination {{ nom }}{% endblocktranslate %}{% endif %}{% endblock %}
+{% block corps %}
+{% include "components/_champ.html" with champ=form.nom %}
+{% include "components/_champ.html" with champ=form.type %}
+{% include "components/_champ.html" with champ=form.zone facultatif=True %}
+{% include "components/_champ.html" with champ=form.code facultatif=True %}
+{% if coordination %}<p class="champ-aide">{% blocktranslate with nom=coordination.nom %}L'antenne reste rattachée à la coordination {{ nom }} : elle ne change pas de coordination.{% endblocktranslate %}</p>{% endif %}
+{% endblock %}
+{% block pied %}<button type="button" class="bouton" data-ferme-modale>{% translate "Annuler" %}</button><button type="submit" class="bouton bouton--principal"><span class="roue" aria-hidden="true"></span>{% if antenne %}{% icone "check" %}<span>{% translate "Enregistrer" %}</span>{% else %}{% icone "plus" %}<span>{% translate "Ajouter l'antenne" %}</span>{% endif %}</button>{% endblock %}

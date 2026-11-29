@@ -58,6 +58,7 @@ class JournalAction(models.Model):
         PAIEMENT = 'paiement', _('Paiement')
         IMPRESSION_CARTES = 'impression_cartes', _('Impression de cartes de membre')
         CREATION = 'creation', _('Création')  # objet créé sans action propre (communiqué…) : après = valeurs posées, avant vide
+        SUPPRESSION_DEFINITIVE = 'suppression_definitive', _('Suppression définitive')  # antenne sans rattachement (F-11) : avant = état supprimé
 
     auteur = models.ForeignKey(Compte, on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
     role = models.CharField(max_length=60, blank=True)

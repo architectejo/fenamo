@@ -112,7 +112,7 @@ def test_F11_formulaire_d_antenne_porte_type_et_coordination(client, jeu):
                 {'nom': 'Territoire X', 'zone': 'Z', 'code': 'TX', 'type': 'territoire', 'coordination': autre.id})
     a = Antenne.objects.get(code='TX')
     assert a.type == 'territoire' and a.coordination_id == autre.id  # la coordination choisie n'est pas écrasée
-    client.post(reverse('add-antenne', kwargs={'id': jeu['association'].id}), {'nom': 'Commune Y', 'zone': 'Z', 'code': 'CY'})
+    client.post(reverse('add-antenne', kwargs={'id': jeu['association'].id}), {'nom': 'Commune Y', 'zone': 'Z', 'code': 'CY', 'type': 'commune'})
     assert Antenne.objects.get(code='CY').coordination_id == jeu['province'].id  # sinon celle de l'association
     client.post(reverse('add-antenne', kwargs={'id': jeu['association'].id}), {'nom': 'Z', 'code': 'ZZ', 'type': 'inconnu'})
     assert not Antenne.objects.filter(code='ZZ').exists()  # type hors liste : refusé

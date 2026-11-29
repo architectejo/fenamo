@@ -1,28 +1,32 @@
 {% extends "base.html" %}{% load i18n design %}{% comment %}
-Aperçu des cartes de membre imprimables (F-27) : maquette docs/design/maquettes/cartes-apercu.html, guide § 8.8.
-Contexte (vue cartes.apercu) : cartes (dicts, voir services.cartes._carte), nombre, emplacements_libres, plafond, sans_photo (noms).
+Aperçu des cartes de membre imprimables (F-27, carte portrait, planche A4 portrait 3 × 3, décision du 2026-11-29) :
+maquette docs/design/maquettes/cartes-apercu.html, guide § 8.8.
+Contexte (vue cartes.apercu) : cartes (dicts, voir services.cartes._carte), mode (« plusieurs » ou « repete »), nombre,
+emplacements_libres, plafond (8), sans_photo (noms).
+Deux modes : « plusieurs » (une carte par membre ; titre « Cartes de membre ») ; « repete » (la même carte dans les 8 cases ;
+titre « Carte de <nom> », « 8 exemplaires · page complète »).
 Tout ce qui n'est pas une planche porte data-ecran-seulement (masqué à l'impression, voir @media print de app.css).
 La planche verso reprend les mêmes cartes dans le même ordre, masquée tant que la case « Imprimer aussi le verso » n'est pas cochée.
 {% endcomment %}
-{% block titre %}{% translate "Cartes de membre" %} - FENAMO-RDC{% endblock %}
+{% block titre %}{% if mode == "repete" %}{% blocktranslate with nom=cartes.0.nom %}Carte de {{ nom }}{% endblocktranslate %}{% else %}{% translate "Cartes de membre" %}{% endif %} - FENAMO-RDC{% endblock %}
 {% block contenu %}
 <nav class="fil" aria-label="{% translate 'Fil d\'Ariane' %}" data-ecran-seulement><a href="{% url 'liste-membre' %}">{% translate "Membres" %}</a><span aria-hidden="true">/</span><span>{% translate "Cartes à imprimer" %}</span></nav>
 <div class="page-tete" data-ecran-seulement>
   <div class="page-tete-texte">
-    <h1 class="page-titre">{% translate "Cartes de membre" %}</h1>
-    <p class="page-contexte">{% icone "printer" %}<span><span class="chiffres">{{ nombre }}</span> {% blocktranslate count n=nombre %}carte{% plural %}cartes{% endblocktranslate %} &middot; {% if emplacements_libres %}{% blocktranslate count n=emplacements_libres %}{{ n }} emplacement libre{% plural %}{{ n }} emplacements libres{% endblocktranslate %}{% else %}{% translate "page complète" %}{% endif %}</span> &middot; {% translate "A4 portrait" %}</p>
+    <h1 class="page-titre">{% if mode == "repete" %}{% blocktranslate with nom=cartes.0.nom %}Carte de {{ nom }}{% endblocktranslate %}{% else %}{% translate "Cartes de membre" %}{% endif %}</h1>
+    <p class="page-contexte">{% icone "printer" %}<span>{% if mode == "repete" %}<span class="chiffres">{{ nombre }}</span> {% translate "exemplaires" %} &middot; {% translate "page complète" %}{% else %}<span class="chiffres">{{ nombre }}</span> {% blocktranslate count n=nombre %}carte{% plural %}cartes{% endblocktranslate %} &middot; {% if emplacements_libres %}{% blocktranslate count n=emplacements_libres %}{{ n }} emplacement libre{% plural %}{{ n }} emplacements libres{% endblocktranslate %}{% else %}{% translate "page complète" %}{% endif %}{% endif %}</span> &middot; {% translate "A4 portrait" %}, 3&nbsp;×&nbsp;3</p>
   </div>
   <div class="page-actions">
     <a class="bouton" href="{% url 'liste-membre' %}">{% icone "arrow-left" %}<span>{% translate "Modifier la sélection" %}</span></a>
-    <button class="bouton bouton--principal" type="button" data-imprimer>{% icone "printer" %}<span>{% translate "Imprimer" %}</span></button>
+    <button class="bouton bouton--principal" type="button" data-imprimer>{% icone "printer" %}<span>{% if mode == "repete" %}{% blocktranslate count n=nombre %}Imprimer l'exemplaire{% plural %}Imprimer les {{ n }} exemplaires{% endblocktranslate %}{% elif nombre == 1 %}{% translate "Imprimer la carte" %}{% else %}{% blocktranslate with n=nombre %}Imprimer les {{ n }} cartes{% endblocktranslate %}{% endif %}</span></button>
   </div>
 </div>
 <div class="apercu-consignes pile-serree" data-ecran-seulement>
   {% if sans_photo %}
-  <div class="alerte alerte--alerte" role="status">{% icone "camera" %}<div><strong class="alerte-titre">{% blocktranslate count n=sans_photo|length %}{{ n }} carte sans photo{% plural %}{{ n }} cartes sans photo{% endblocktranslate %}</strong>{{ sans_photo|join:", " }}. {% translate "Ajoutez la photo depuis leur fiche, puis revenez à cet aperçu." %}</div></div>
+  <div class="alerte alerte--alerte" role="status">{% icone "camera" %}<div><strong class="alerte-titre">{% if mode == "repete" %}{% translate "Carte sans photo" %}{% else %}{% blocktranslate count n=sans_photo|length %}{{ n }} carte sans photo{% plural %}{{ n }} cartes sans photo{% endblocktranslate %}{% endif %}</strong>{{ sans_photo|join:", " }}. {% translate "Ajoutez la photo depuis leur fiche, puis revenez à cet aperçu." %}</div></div>
   {% endif %}
-  <div class="alerte alerte--info">{% icone "info" %}<div><strong class="alerte-titre">{% translate "Dans la fenêtre d'impression" %}</strong>{% translate "Papier A4, échelle 100 % (taille réelle), marges par défaut. Si le liseré du drapeau n'apparaît pas, cochez" %}&nbsp;«&nbsp;{% translate "Graphiques d'arrière-plan" %}&nbsp;». {% translate "Coupez le long des repères." %}</div></div>
-  <label class="case"><input type="checkbox" id="verso-cartes" data-verso-bascule><span><strong>{% translate "Imprimer aussi le verso" %}</strong><span class="meta bloc">{% translate "Une deuxième page. Imprimante recto verso : retournement sur le bord long." %}</span></span></label>
+  <div class="alerte alerte--info">{% icone "info" %}<div><strong class="alerte-titre">{% translate "Dans la fenêtre d'impression" %}</strong>{% translate "Papier A4 portrait, échelle 100 % (taille réelle), marges par défaut. Si le liseré du drapeau n'apparaît pas, cochez" %}&nbsp;«&nbsp;{% translate "Graphiques d'arrière-plan" %}&nbsp;». {% translate "Coupez le long des repères : la case en bas à droite reste vide." %}</div></div>
+  <label class="case"><input type="checkbox" id="verso-cartes" data-verso-bascule><span><strong>{% translate "Imprimer aussi le verso" %}</strong><span class="meta bloc">{% translate "Une deuxième page, avec le logo de la FENAMO-RDC et sa devise derrière chaque carte. Imprimante recto verso : retournement sur le bord long." %}</span></span></label>
 </div>
 <div class="apercu">
   {% include "components/_planche_cartes.html" with cartes=cartes|emplacements:plafond %}

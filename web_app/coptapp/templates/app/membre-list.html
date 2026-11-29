@@ -45,7 +45,7 @@ Données personnelles : hx-history="false" (pas de copie de la page dans le stoc
 <div id="liste-zone" class="zone-rafraichie" tabindex="-1" hx-get="{% url 'liste-membre' %}" hx-include="#filtres-liste" hx-trigger="membresMaj from:body" hx-indicator="#liste-zone">
   {% include "coptapp/membres/partials/_liste.html" %}
 </div>
-{% if avec_cartes %}{% url 'cartes-apercu' as url_apercu %}{% include "components/_selection_cartes.html" with action=url_apercu %}{% endif %}
+{% if avec_cartes or avec_deplacement %}{% url 'cartes-apercu' as url_apercu %}{% include "components/_selection_membres.html" with action=url_apercu cartes=avec_cartes deplacer=avec_deplacement plafond=deplacement_plafond %}{% endif %}
 
 <template id="modale-filtres">
   <div class="feuille">

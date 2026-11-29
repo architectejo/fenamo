@@ -170,7 +170,7 @@ def test_F11_vue_ville_d_une_association(client, acteurs):
 
 def test_F11_vue_ajout_d_antenne_porte_la_coordination(client, acteurs):
     client.force_login(acteurs['comptes']['su'])
-    client.post(reverse('add-antenne', kwargs={'id': acteurs['association'].id}), {'nom': 'Neuve', 'zone': 'Z', 'code': 'NEU'})
+    client.post(reverse('add-antenne', kwargs={'id': acteurs['association'].id}), {'nom': 'Neuve', 'zone': 'Z', 'code': 'NEU', 'type': 'commune'})
     assert Antenne.objects.get(code='NEU').coordination_id == acteurs['province'].id
 
 

@@ -1,0 +1,22 @@
+{% extends "components/modale_base.html" %}
+{% load i18n design %}{% comment %}
+Confirmation de la suppression DÉFINITIVE d'une antenne (F-11, décision du 2026-11-29), modale commune, POST + CSRF vers action.
+Contexte : antenne, rattachements (dict {clé: nombre} non nuls : membres, engins, comptes, nominations, associations, communiques,
+ville_origine), refus (phrase claire du service, '' si la suppression est possible), action.
+Refus : pas de bouton « Supprimer », la modale explique pourquoi et quoi faire (statut 422 après un POST refusé).
+Succès : HX-Redirect vers la fiche de la coordination (toast au rechargement).
+{% endcomment %}
+{% block repli_debut %}{% if not request|veut_fragment %}{% include "components/_repli_debut.html" %}{% endif %}{% endblock %}{% block repli_fin %}{% if not request|veut_fragment %}{% include "components/_repli_fin.html" %}{% endif %}{% endblock %}
+{% block titre %}{% translate "Supprimer l'antenne" %}{% endblock %}
+{% block sous_titre %}{{ antenne.nom }}{% if antenne.coordination %} · {{ antenne.coordination.nom }}{% endif %}{% endblock %}
+{% block corps %}
+{% if refus %}
+{% translate "Rattachez d'abord ces éléments à une autre antenne, puis recommencez. Une antenne issue d'une ville héritée reste en place pour l'ancienne application mobile." as t_quoi %}
+{% include "components/_erreur.html" with niveau="danger" titre=refus texte=t_quoi %}
+{% else %}
+{% translate "Rien n'est rattaché à cette antenne. La suppression est définitive : elle ne peut pas être annulée." as t_titre %}
+{% translate "L'action est inscrite au journal." as t_texte %}
+{% include "components/_erreur.html" with niveau="alerte" titre=t_titre texte=t_texte %}
+{% endif %}
+{% endblock %}
+{% block pied %}<button type="button" class="bouton" data-ferme-modale>{% if refus %}{% translate "Fermer" %}{% else %}{% translate "Annuler" %}{% endif %}</button>{% if not refus %}<button type="submit" class="bouton bouton--danger-plein"><span class="roue" aria-hidden="true"></span>{% icone "trash-2" %}<span>{% translate "Supprimer définitivement" %}</span></button>{% endif %}{% endblock %}

@@ -29,6 +29,7 @@ from compte.services.droits import (
     antennes_du_perimetre, associations_du_compte, cible_rattachable, droits_membre, engin_pour, engins_visibles,
     membre_et_droits, membre_pour, membres_du_perimetre, peut_ecrire_referentiel, provinces_du_perimetre, villes_du_perimetre, voit_tout,
 )
+from coptapp.services import antennes as services_antennes
 from coptapp.services.geographie import antenne_depuis_ville, antenne_du_nouveau_membre, completer_antenne, rattacher_antenne, rattacher_ville
 from coptapp.services.engins import (
     CoordinationInconnue, EnginDejaEnregistre, attribuer_engin, enregistrer_engin, lister_engins,
@@ -452,29 +453,25 @@ def addAntenne(request, id):
     provinces = provinceSelector()
     
     user = request.user
-    structure = get_object_or_404(AssociationMembre, id=id)
+    structure = get_object_or_404(associations_du_compte(user), id=id)  # périmètre : association visible par le compte
     if request.method == 'POST':
         form = AntenneForm(request.POST)
         if form.is_valid():
-            antenne = form.save(commit=False)
-            antenne.structure = structure
-            antenne.coordination = antenne.coordination or structure.province  # choisie dans le formulaire, sinon celle de l'association
-            antenne.user = request.user
-            antenne.save()
-            return redirect('edit-antenne', id=antenne.id)
+            # mêmes règles et même journal que province-antenne-ajouter : tout passe par le service (périmètre, unicité, journal, purge)
+            coordination = form.cleaned_data.get('coordination') or structure.province
+            if coordination is None:
+                form.add_error('coordination', _("Choisissez la coordination de l'antenne."))
+            else:
+                try:
+                    antenne = services_antennes.creer_antenne(user, coordination, form.cleaned_data)
+                except ValidationError as erreur:
+                    for champ, textes in erreur.message_dict.items():
+                        for texte in textes:
+                            form.add_error(champ if champ in form.fields else None, texte)
+                else:
+                    return redirect('edit-antenne', id=antenne.id)
     else:
         form = AntenneForm()
-    return rendre_formulaire(request, 'antenne', locals())
-
-@referentiel_ecriture_requis
-def editAntenne(request,id):
-    antenne = get_object_or_404(Antenne, id=id)
-    structure = antenne.structure
-    form = AntenneForm(instance=antenne)
-    if request.method == 'POST':
-        form = AntenneForm(request.POST, instance=antenne)
-        if form.is_valid():
-            form.save()
     return rendre_formulaire(request, 'antenne', locals())
 
 def addFamily(request,id):
@@ -628,7 +625,7 @@ def addProvince(request):
             classe = 'alert alert-info text-center'
     return rendre_formulaire(request, 'province', locals())
 
-#Ajout d'une ville
+#Ajout d'une ville (niveau hérité : aucun gabarit ne la propose ; réservée à VN, PR, SU qui ont tout le périmètre ; l'antenne créée est la copie de la ville)
 @referentiel_ecriture_requis
 def addVille(request, id):
     #Configuration
@@ -849,14 +846,25 @@ def moto_view(request, id):
     motard = membres_du_perimetre(user).filter(id=moto.motard_id).first() if moto.motard_id else None
     return render(request, 'app/moto-view.html', locals())
 
-#Vue de la liste des villes dans la province
+#Fiche de la coordination provinciale et ses antennes (F-11)
 @geographie_lecture_requise
 def province_view(request, id):
-    """Coordination provinciale et ses villes : lecture dans le périmètre du compte (404 sinon)."""
+    """Coordination provinciale et ses ANTENNES (F-11, décision du 2026-11-29) : lecture dans le périmètre du compte (404 sinon).
+
+    Contexte : ``province``, ``antennes`` (antennes du périmètre rattachées à cette coordination, triées par nom ; chacune porte
+    ``nb_membres`` (membres non supprimés) et ``nb_associations``). Ajout, modification et suppression en modale (coptapp.views.antennes,
+    droit ``peut_ecrire_referentiel`` : VN, PR, SU) ; la liste se rafraîchit sur l'événement ``antennesMaj``.
+    Requête HTMX (hors navigation boostée) : fragment ``coptapp/antennes/partials/_liste.html`` seul."""
+    from django.db.models import Q
     user = request.user
     province = get_object_or_404(provinces_du_perimetre(user), id=id)
-    villes = villes_du_perimetre(user).filter(province=province).order_by('nom')
-    return render(request, 'app/province-view.html', locals())
+    antennes = (antennes_du_perimetre(user).filter(coordination=province)
+                .annotate(nb_membres=Count('membre', filter=~Q(membre__etat='supprime'), distinct=True),
+                          nb_associations=Count('associations', distinct=True))
+                .order_by('nom'))
+    contexte = {'province': province, 'antennes': antennes}
+    modele = 'coptapp/antennes/partials/_liste.html' if veut_fragment(request) else 'app/province-view.html'
+    return render(request, modele, contexte)
 
 #Recherche des membres ou de la moto
 #Recherche des membres ou de la moto
@@ -916,7 +924,9 @@ def membreListe(request):
       déroulantes ;
     - les droits « en général » (``peut_creer_membre``, ``peut_valider``…, voir
       `compte.services.droits.droits_membre`) à plat, ``droits`` (le même dictionnaire) et ``user`` ;
-    - sur chaque membre de ``page_obj`` : ``peut_valider`` (droit de valider CE membre, calculé sans requête).
+    - sur chaque membre de ``page_obj`` : ``peut_valider`` (droit de valider CE membre, calculé sans requête) ;
+    - sélection commune (guide § 8.8) : ``avec_cartes`` (F-27, VN, PR, SU ; ``carte_delivrable`` et ``carte_motif`` sur chaque membre),
+      ``avec_deplacement`` et ``deplacement_plafond`` (F-24 en lot, ``coptapp.services.deplacement.peut_deplacer``).
     """
     user = request.user
     resultat = lister_membres(user, request.GET, request.GET.get('page'))
@@ -940,6 +950,11 @@ def membreListe(request):
         service_cartes.annoter_eligibilite(resultat.page_obj.object_list)
         contexte['avec_cartes'] = True
         contexte['cartes_plafond'] = service_cartes.PLAFOND
+    from coptapp.services.deplacement import peut_deplacer
+    if peut_deplacer(user):  # F-24 en lot : même colonne de choix, bouton « Changer d'association membre »
+        from coptapp.services.deplacement import plafond as plafond_deplacement
+        contexte['avec_deplacement'] = True
+        contexte['deplacement_plafond'] = plafond_deplacement()
     if not veut_fragment(request):
         from coptapp.services.ajouts import cible_ajout_membre
         contexte['cible_ajout'] = cible_ajout_membre(user)  # bouton « Ajouter un membre » (page complète seulement)

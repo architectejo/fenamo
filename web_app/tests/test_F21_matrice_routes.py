@@ -38,6 +38,7 @@ def acteurs(jeu):
 def _reponse(client, acteurs, profil, methode, route, args, donnees=None):
     client.force_login(acteurs['comptes'][profil])
     url = reverse(route, kwargs=args(acteurs)) if callable(args) else reverse(route, kwargs=args)
+    donnees = donnees(acteurs) if callable(donnees) else donnees
     return getattr(client, methode)(url, donnees or {})
 
 
@@ -70,6 +71,13 @@ ROUTES = [
      S(403, p5=302, su=302, **VISIBLES)),
     ('antenne-attribution', 'post', lambda a: {'idM': a['membre'].id, 'id': a['autre_antenne'].id}, None,
      S(403, p5=302, su=302, **VISIBLES)),
+    # F-24 (2026-11-29) : déplacement en lot, POST seulement ; mêmes contrôles que structure-attribution, destination hors du compte : 404
+    ('membres-deplacer', 'get', {}, None, S(405)),
+    # F-24 (T8) : modale du déplacement en lot, GET lecture seule ; mêmes contrôles (rôle, chaque membre visible et modifiable)
+    ('membres-deplacer-choisir', 'get', {}, lambda a: {'m': [a['membre'].id]}, S(200, p1=403, p2=403, nu=403, p4=403, ed=403)),  # sans droit de déplacer : 403 avant le périmètre
+    ('membres-deplacer-choisir', 'post', {}, lambda a: {'m': [a['membre'].id]}, S(405)),
+    ('membres-deplacer', 'post', {}, lambda a: {'m': [a['membre'].id], 'association': a['association'].id}, S(302, p1=403, p2=403, nu=403, p4=403, ed=403)),  # F-24 : validateurs seulement, 403 avant le périmètre (comme choisir)
+    ('membres-deplacer', 'post', {}, lambda a: {'m': [a['membre'].id], 'association': a['autre'].id}, S(404, p5=302, su=302, p1=403, p2=403, nu=403, p4=403, ed=403)),
     ('add-family', 'get', M, None, S(200, **VISIBLES)),
     ('add-family', 'post', M, FAMILLE, S(200, **VISIBLES)),
     ('edit-family', 'post', lambda a: {'id': a['famille'].id}, FAMILLE, S(200, p1=403, **VISIBLES)),
@@ -100,8 +108,14 @@ ROUTES = [
     ('antenne-view', 'get', lambda a: {'id': a['autre_antenne'].id}, None, S(404, p5=200, su=200)),
     ('add-antenne', 'get', lambda a: {'id': a['association'].id}, None, S(403, p5=200, su=200)),
     ('edit-antenne', 'get', lambda a: {'id': a['antenne'].id}, None, S(403, p5=200, su=200)),
-    ('edit-antenne', 'post', lambda a: {'id': a['antenne'].id}, {'nom': 'Renommée'}, S(403, p5=200, su=200)),
+    # F-11 (2026-11-29) : succès hors HTMX = redirection vers la fiche (type désormais obligatoire)
+    ('edit-antenne', 'post', lambda a: {'id': a['antenne'].id}, {'nom': 'Renommée', 'type': 'commune'}, S(403, p5=302, su=302)),
     ('province-view', 'get', lambda a: {'id': a['province'].id}, None, S(200, nu=404, p4=404, ed=404)),
+    # F-11 (2026-11-29) : antennes depuis la fiche de la coordination ; GET sans effet (modale), écriture du référentiel seulement
+    ('province-antenne-ajouter', 'get', lambda a: {'id': a['province'].id}, None, S(403, p5=200, su=200)),
+    ('province-antenne-ajouter', 'post', lambda a: {'id': a['province'].id}, {'nom': 'Nouvelle antenne', 'type': 'commune'}, S(403, p5=302, su=302)),
+    ('delete-antenne', 'get', lambda a: {'id': a['antenne'].id}, None, S(403, p5=200, su=200)),
+    ('delete-antenne', 'post', lambda a: {'id': a['antenne'].id}, None, S(403, p5=302, su=302)),
     ('add-province', 'get', {}, None, S(403, p5=200, su=200)),
     ('add-province', 'post', {}, {'nom': 'Nouvelle', 'sigle': 'NV'}, S(403, p5=200, su=200)),
     ('add-ville', 'get', lambda a: {'id': a['province'].id}, None, S(403, p5=200, su=200)),

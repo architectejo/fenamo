@@ -8,10 +8,11 @@
 
   var D = window.FenamoDesign;
 
-  // Sélection des cartes (F-27) : clés de sessionStorage, durée de validité, et un SEUL endroit qui l'efface (aussi à la déconnexion)
-  var CLE_CARTES = 'fenamo.cartes', CLE_CARTES_T = 'fenamo.cartes.t', DUREE_CARTES = 30 * 60 * 1000;
-  function purgerCartes() {
-    try { sessionStorage.removeItem(CLE_CARTES); sessionStorage.removeItem(CLE_CARTES_T); } catch (e) { /* stockage refusé : rien à effacer */ }
+  // Sélection commune de la liste des membres (F-27, F-24) : clés de sessionStorage, durée de validité, et un SEUL endroit qui
+  // l'efface (aussi à la déconnexion)
+  var CLE_SELECTION = 'fenamo.cartes', CLE_SELECTION_T = 'fenamo.cartes.t', DUREE_SELECTION = 30 * 60 * 1000;
+  function purgerSelection() {
+    try { sessionStorage.removeItem(CLE_SELECTION); sessionStorage.removeItem(CLE_SELECTION_T); } catch (e) { /* stockage refusé : rien à effacer */ }
   }
   var textes = null;
   var T = function () {
@@ -74,82 +75,137 @@
       };
     });
 
-    // Sélection des cartes de membre à imprimer (F-27) : numéros MBR seuls gardés dans sessionStorage (jamais de nom), 8 au plus (une page A4).
-    // Le nom des puces est relu du DOM (data-nom des cases) ; hors de la page courante, le numéro tient lieu de nom.
-    // Les cases de la liste (input[name=m][form=form-cartes]) sont réappliquées après chaque rechargement HTMX de la liste.
-    Alpine.data('selectionCartes', function () {
-      var MAX = 8, SEL = 'input[name="m"][form="form-cartes"]';
-      var lire = function () {
+    // Sélection commune de la liste des membres (F-27 cartes, F-24 déplacement en lot ; guide § 8.8, maquette cartes-selection.html).
+    // sessionStorage ne garde que la clé, l'identifiant de carte et le drapeau « sans carte » de chaque membre (jamais de nom) ;
+    // le nom et l'association des puces sont relus du DOM (data-nom, data-asso des cases) ; hors de la page courante, l'identifiant
+    // tient lieu de nom. Les cases (input[name=m][form=form-selection]) sont réappliquées après chaque rechargement HTMX de la liste.
+    // Boutons inactifs : aria-disabled (focalisables), un appui affiche la raison dans une bulle ; le serveur refuse aussi (400).
+    Alpine.data('selectionMembres', function () {
+      var CARTES = 8, SEL = 'input[name="m"][form="form-selection"]';
+      var lire = function (max) {
         try {
           // Sélection périmée (plus de 30 minutes sans activité) ou page d'erreur d'aperçu : on repart de zéro
-          var t = parseInt(sessionStorage.getItem(CLE_CARTES_T) || '0', 10);
-          if (document.querySelector('[data-cartes-purger]') || (t && Date.now() - t > DUREE_CARTES)) { purgerCartes(); return []; }
-          var l = JSON.parse(sessionStorage.getItem(CLE_CARTES) || '[]');
-          return Array.isArray(l) ? l.filter(function (m) { return typeof m === 'string' && /^MBR\d+$/.test(m); }).slice(0, MAX).map(function (m) { return { mbr: m, nom: m }; }) : [];
+          var t = parseInt(sessionStorage.getItem(CLE_SELECTION_T) || '0', 10);
+          if (document.querySelector('[data-cartes-purger]') || (t && Date.now() - t > DUREE_SELECTION)) { purgerSelection(); return []; }
+          var l = JSON.parse(sessionStorage.getItem(CLE_SELECTION) || '[]');
+          if (!Array.isArray(l)) { return []; }
+          return l.filter(function (x) {
+            return x && /^\d+$/.test(String(x.pk)) && typeof x.mbr === 'string' && /^[A-Za-z0-9\/-]{0,30}$/.test(x.mbr);
+          }).slice(0, max).map(function (x) { return { pk: String(x.pk), mbr: x.mbr, sc: !!x.sc, nom: x.mbr || ('#' + x.pk), asso: '' }; });
         } catch (e) { return []; }
       };
+      var remplir = function (modele, n, nom) { return (modele || '').replace('{n}', n).replace('{nom}', nom || ''); };
       return {
-        choisis: [], textes: {}, sprite: '',
+        choisis: [], t: {}, sprite: '', plafond: CARTES, cartes: false, deplacer: false, urlApercu: '', urlChoisir: '', urlDeplacer: '',
         get n() { return this.choisis.length; },
-        get complet() { return this.choisis.length >= MAX; },
-        get titre() { return ((this.n > 1 ? this.textes.plus : this.textes.un) || '').replace('{n}', this.n); },
+        get sansCarte() { return this.choisis.filter(function (x) { return x.sc; }).length; },
+        get pleine() { return this.n >= this.plafond; },
+        get deborde() { return this.n > CARTES; },
+        get pleins() { return Math.min(this.n, CARTES); },
+        get titre() { return remplir(this.n > 1 ? this.t.plus : this.t.un, this.n); },
+        // Raison commune des boutons « cartes » inactifs (vide si l'impression est possible)
+        get raisonCartes() {
+          if (!this.n) { return ''; }
+          if (this.sansCarte) { return remplir(this.sansCarte > 1 ? this.t.sansCartePlus : this.t.sansCarteUn, this.sansCarte); }
+          if (this.deborde) { return remplir(this.t.deborde, this.n - CARTES); }
+          return '';
+        },
+        get raisonRepete() { return this.raisonCartes || (this.n !== 1 ? this.t.repeteUn : ''); },
+        get raisonDeplacer() { return this.n > this.plafond ? remplir(this.t.plafond, this.plafond) : ''; },
+        get limite() { return (this.deplacer && this.pleine) || (this.cartes && !!this.raisonCartes); },
         get aide() {
-          if (this.complet) { return this.textes.complet; }
-          var libres = MAX - this.n;
-          return ((libres > 1 ? this.textes.librePlus : this.textes.libreUn) || '').replace('{n}', libres);
+          var n = this.n;
+          if (this.deplacer && this.pleine) { return remplir(this.cartes ? this.t.plafondCartes : this.t.plafond, this.plafond); }
+          if (!this.cartes) { return remplir(this.t.deplacerSeul, this.plafond); }
+          if (this.raisonCartes) { return this.raisonCartes; }
+          if (n === 1) { return this.t.un1; }
+          if (n === CARTES) { return this.t.complet; }
+          return remplir(CARTES - n > 1 ? this.t.librePlus : this.t.libreUn, CARTES - n);
         },
         init: function () {
           var d = this.$root.dataset, moi = this;
           this.sprite = d.sprite || '';
-          this.textes = { un: d.tUn, plus: d.tPlus, libreUn: d.tLibreUn, librePlus: d.tLibrePlus, complet: d.tComplet, bulle: d.tBulle, detail: d.tBulleDetail, retirer: d.tRetirer };
-          this.choisis = lire();
+          this.cartes = d.cartes === '1'; this.deplacer = d.deplacer === '1';
+          this.plafond = this.deplacer ? Math.max(parseInt(d.plafond || '100', 10) || 100, 1) : CARTES;
+          this.urlApercu = this.$root.getAttribute('action'); this.urlChoisir = d.urlChoisir || ''; this.urlDeplacer = d.urlDeplacer || '';
+          this.t = {
+            un: d.tUn, plus: d.tPlus, un1: d.tUn1, libreUn: d.tLibreUn, librePlus: d.tLibrePlus, complet: d.tComplet,
+            sansCarteUn: d.tSansCarteUn, sansCartePlus: d.tSansCartePlus, deborde: d.tDeborde, repeteUn: d.tRepeteUn,
+            plafond: d.tPlafond, plafondCartes: d.tPlafondCartes, deplacerSeul: d.tDeplacerSeul, retirer: d.tRetirer, vide: d.tVide
+          };
+          this.choisis = lire(this.plafond);
           document.addEventListener('change', function (e) {
             if (e.target.matches && e.target.matches(SEL)) { moi.basculer(e.target); }
           });
           document.addEventListener('htmx:afterSettle', function () { moi.appliquer(); });
-          // Case désactivée parce que la page est pleine : un appui explique pourquoi (pas pour « carte indisponible »)
+          // Déplacement réussi (204) : la liste se rafraîchit (membresMaj) et la sélection est vidée
+          document.addEventListener('htmx:afterRequest', function (e) {
+            var cfg = e.detail.requestConfig || {}, xhr = e.detail.xhr;
+            if (moi.urlDeplacer && cfg.verb === 'post' && xhr && xhr.status === 204 && (cfg.path || '').indexOf(moi.urlDeplacer) === 0) { moi.vider(false); }
+          });
+          // Case désactivée parce que le plafond est atteint : un appui explique pourquoi
           document.addEventListener('click', function (e) {
-            var l = e.target.closest && e.target.closest('.choix-carte');
+            var l = e.target.closest && e.target.closest('.choix-membre-case');
             var c = l && l.querySelector('input');
-            if (c && c.disabled && !c.hasAttribute('data-indisponible') && moi.complet && D) {
-              D.bulle({ message: moi.textes.bulle, detail: moi.textes.detail, niveau: 'alerte' });
-            }
+            if (c && c.disabled && moi.pleine && D) { D.bulle({ message: moi.aide, niveau: 'alerte' }); }
           });
           this.appliquer();
         },
+        lireCase: function (c) {
+          return { pk: c.getAttribute('data-pk') || '', mbr: c.value || '', sc: c.hasAttribute('data-sans-carte'), nom: c.getAttribute('data-nom') || c.value, asso: c.getAttribute('data-asso') || '' };
+        },
         basculer: function (c) {
-          var reste = this.choisis.filter(function (x) { return x.mbr !== c.value; });
-          if (c.checked && reste.length < MAX) { reste.push({ mbr: c.value, nom: c.getAttribute('data-nom') || c.value }); }
+          var x = this.lireCase(c);
+          var reste = this.choisis.filter(function (y) { return y.pk !== x.pk; });
+          if (c.checked && reste.length < this.plafond) { reste.push(x); }
           this.choisis = reste;
           this.appliquer();
         },
         appliquer: function () {
-          var ids = this.choisis.map(function (x) { return x.mbr; }), complet = this.complet, bulle = this.textes.bulle || '', choisis = this.choisis;
+          var moi = this, pks = this.choisis.map(function (x) { return x.pk; }), pleine = this.pleine;
           document.querySelectorAll(SEL).forEach(function (c) {
-            var k = ids.indexOf(c.value);
-            if (k !== -1 && c.getAttribute('data-nom')) { choisis[k].nom = c.getAttribute('data-nom'); }
-            c.checked = ids.indexOf(c.value) !== -1;
-            c.disabled = !c.checked && complet;
+            var k = pks.indexOf(c.getAttribute('data-pk'));
+            if (k !== -1) { var x = moi.lireCase(c); moi.choisis[k].nom = x.nom; moi.choisis[k].asso = x.asso; moi.choisis[k].sc = x.sc; moi.choisis[k].mbr = x.mbr; }
+            c.checked = k !== -1;
+            c.disabled = !c.checked && pleine;
             var l = c.closest('label');
-            if (l) { l.title = c.disabled ? bulle : ''; }
+            if (l && !c.hasAttribute('data-sans-carte')) { l.title = c.disabled ? moi.aide : ''; }
           });
-          try { sessionStorage.setItem(CLE_CARTES, JSON.stringify(ids)); sessionStorage.setItem(CLE_CARTES_T, String(Date.now())); } catch (e) { /* stockage refusé : la sélection vit le temps de la page */ }
+          var stocke = this.choisis.map(function (x) { return { pk: x.pk, mbr: x.mbr, sc: x.sc }; });
+          try {
+            if (stocke.length) { sessionStorage.setItem(CLE_SELECTION, JSON.stringify(stocke)); sessionStorage.setItem(CLE_SELECTION_T, String(Date.now())); }
+            else { purgerSelection(); }
+          } catch (e) { /* stockage refusé : la sélection vit le temps de la page */ }
         },
-        retirer: function (mbr) { this.choisis = this.choisis.filter(function (x) { return x.mbr !== mbr; }); this.appliquer(); },
-        // « Tout désélectionner » : vide la sélection (cases, sessionStorage et horodatage), annonce « Sélection vidée », rend le focus à la première case de la liste
-        toutDeselectionner: function () {
+        retirer: function (pk) { this.choisis = this.choisis.filter(function (x) { return x.pk !== pk; }); this.appliquer(); },
+        // Vide la sélection (cases, sessionStorage, horodatage) ; « Vider la sélection » annonce et rend le focus à la première case
+        vider: function (focus) {
           this.choisis = [];
           this.appliquer();
-          purgerCartes();
-          var a = document.getElementById('selection-annonce');
-          if (a) { a.textContent = ''; setTimeout(function () { a.textContent = (document.getElementById('form-cartes') || {}).dataset.tVide || ''; }, 50); }
+          purgerSelection();
+          var a = document.getElementById('selection-annonce'), texte = this.t.vide || '';
+          if (a) { a.textContent = ''; setTimeout(function () { a.textContent = texte; }, 50); }
+          if (focus === false) { return; }
           var cible = document.querySelector(SEL + ':not([disabled])') || document.getElementById('liste-zone');
           if (cible) { if (!cible.matches('input')) { cible.setAttribute('tabindex', '-1'); } cible.focus(); }
         },
-        ouvrir: function () {
-          if (!this.n) { return; }
+        refuser: function (raison) { if (D && raison) { D.bulle({ message: raison, niveau: 'alerte' }); } },
+        // Envoi du formulaire (Entrée ou bouton d'impression) : l'adresse de l'aperçu est construite ici ; sans JavaScript, le GET
+        // natif du formulaire envoie les mêmes paramètres (m=<identifiant>…, mode)
+        envoyer: function (e) {
+          var b = e.submitter || document.activeElement, mode = b && b.value === 'repete' ? 'repete' : 'plusieurs';
+          this.imprimer(mode);
+        },
+        imprimer: function (mode) {
+          var raison = mode === 'repete' ? this.raisonRepete : this.raisonCartes;
+          if (!this.n || raison) { this.refuser(raison || this.aide); return; }
           var q = this.choisis.map(function (x) { return 'm=' + encodeURIComponent(x.mbr); }).join('&');
-          window.location.href = this.$root.getAttribute('action') + '?' + q;
+          window.location.href = this.urlApercu + '?mode=' + mode + '&' + q;
+        },
+        changerAssociation: function (e) {
+          if (!this.n || this.raisonDeplacer) { this.refuser(this.raisonDeplacer || this.aide); return; }
+          var q = this.choisis.map(function (x) { return 'm=' + encodeURIComponent(x.pk); }).join('&');
+          if (window.htmx) { htmx.ajax('GET', this.urlChoisir + '?' + q, { target: '#modale-contenu', swap: 'innerHTML', source: e && e.currentTarget }); }
         }
       };
     });
@@ -180,7 +236,7 @@
   // Page d'erreur de l'aperçu des cartes : la sélection mémorisée est effacée dès l'affichage (le composant de la liste n'y est pas chargé)
   document.addEventListener('DOMContentLoaded', function () {
     if (!document.querySelector('[data-cartes-purger]')) { return; }
-    purgerCartes();
+    purgerSelection();
   });
 
   /* ------------------------------------------------------------------ Aperçu des cartes (F-27) : impression, verso, sélection vidée après impression */
@@ -194,8 +250,72 @@
   });
   window.addEventListener('afterprint', function () {
     if (!document.querySelector('[data-verso-bloc]')) { return; }
-    purgerCartes();
+    purgerSelection();
   });
+
+  /* ------------------------------------------------------------------ Modale « Changer d'association membre » (F-24 en lot)
+   [data-deplacer] porte les textes (data-t-*) ; le résumé, le libellé du bouton et le gris des membres déjà dans la destination
+   suivent le choix ; « Voir les n membres » déplie la liste ; envoi sans destination bloqué avec le message du champ. */
+  function majDeplacer(form) {
+    var d = form && form.querySelector('[data-deplacer]');
+    if (!d) { return; }
+    var t = d.dataset, radio = form.querySelector('input[name="association"]:checked');
+    var lignes = form.querySelectorAll('.deplacer-membres li'), total = lignes.length, deja = 0;
+    lignes.forEach(function (li) {
+      var est = !!radio && li.getAttribute('data-asso') === radio.value;
+      li.classList.toggle('est-deja', est);
+      if (est) { deja += 1; }
+    });
+    var passent = total - deja, resume = form.querySelector('[data-deplacer-resume]'), bouton = form.querySelector('[data-deplacer-valider]');
+    var r = function (m, n, nom) { return (m || '').replace('{n}', n).replace('{nom}', nom || ''); };
+    if (resume) {
+      if (!radio) { resume.textContent = t.tAttente || ''; }
+      else {
+        var nom = (radio.closest('label') || {}).getAttribute ? radio.closest('label').getAttribute('data-nom-asso') : '';
+        if (!passent) { resume.textContent = t.tAucun || ''; }
+        else {
+          resume.textContent = r(passent > 1 ? t.tPassePlus : t.tPasseUn, passent, nom) + (deja ? ' ' + r(deja > 1 ? t.tDejaPlus : t.tDejaUn, deja) : '');
+        }
+      }
+    }
+    if (bouton) {
+      var n = radio ? passent : total;
+      bouton.textContent = n === 0 ? (t.tBoutonZero || '') : r(n > 1 ? t.tBoutonPlus : t.tBoutonUn, n);
+    }
+  }
+  document.addEventListener('change', function (e) {
+    if (e.target.name === 'association' && e.target.closest && e.target.closest('form') && e.target.closest('form').querySelector('[data-deplacer]')) {
+      var f = e.target.closest('form'), err = f.querySelector('[data-deplacer-erreur]');
+      if (err) { err.hidden = true; }
+      majDeplacer(f);
+    }
+  });
+  document.addEventListener('htmx:afterSettle', function (e) {
+    var f = e.detail.target && e.detail.target.closest ? e.detail.target.closest('form') : null;
+    if (f && f.querySelector('[data-deplacer]')) { majDeplacer(f); }
+    var g = e.detail.target && e.detail.target.querySelector ? e.detail.target.querySelector('[data-deplacer]') : null;
+    if (g) { majDeplacer(g.closest('form')); }
+  });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-deplacer-plus]');
+    if (!b) { return; }
+    var liste = document.getElementById(b.getAttribute('aria-controls'));
+    if (!liste) { return; }
+    var ouvert = liste.classList.toggle('est-deplie');
+    b.setAttribute('aria-expanded', ouvert ? 'true' : 'false');
+    b.hidden = ouvert;
+  });
+  // Sans destination : le message du champ, aucun envoi (le serveur refuse aussi : 404)
+  document.addEventListener('submit', function (e) {
+    var f = e.target;
+    if (!f.querySelector || !f.querySelector('[data-deplacer]')) { return; }
+    if (f.querySelector('input[name="association"]:checked')) { return; }
+    e.preventDefault(); e.stopImmediatePropagation();
+    var err = f.querySelector('[data-deplacer-erreur]');
+    if (err) { err.hidden = false; }
+    var premier = f.querySelector('input[name="association"]') || f.querySelector('#dep-q');
+    if (premier) { premier.focus(); }
+  }, true);
 
   /* ------------------------------------------------------------------ Bulles : messages Django du rendu complet */
   document.addEventListener('DOMContentLoaded', function () {
@@ -411,7 +531,7 @@
     var action = e.target && e.target.getAttribute && e.target.getAttribute('action');
     if (action && /\/deconnexion\/?$/.test(action)) {
       try { localStorage.removeItem('htmx-history-cache'); } catch (err) { /* stockage refusé : rien à effacer */ }
-      purgerCartes();
+      purgerSelection();
     }
   });
 
