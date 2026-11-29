@@ -27,7 +27,8 @@ from .api_client import ApiErreur, ApiInactif, ApiIndisponible, ApiSuspendu
 logger = logging.getLogger(__name__)
 
 SAISIE_VALIDE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")  # même motif que les routes de l'API
-FORMAT_MEMBRE = re.compile(r"^MBR\d+$")
+ANCIEN_MEMBRE = re.compile(r"^MBR\d+$")
+NOUVEAU_MEMBRE = re.compile(r"^([A-Z0-9-]{1,5})/(\d{1,7})$")  # identifiant F-20 : <code de coordination>/<7 chiffres>
 LONGUEUR_JETON_MIN = 16  # un jeton QR a 16 caractères au moins ; un numéro d'engin FENAMO est plus court
 PHOTO = re.compile(r"^data:image/webp;base64,[A-Za-z0-9+/]{1,24000}={0,2}$")
 
@@ -73,7 +74,25 @@ def normaliser(brut, par_jeton: bool = False) -> str:
     if not isinstance(brut, str):
         return ""
     texte = "".join(brut.split())[:64]
-    return texte if par_jeton or len(texte) >= LONGUEUR_JETON_MIN else texte.upper()
+    if par_jeton:
+        return texte
+    if "/" in texte:
+        # Nouvel identifiant de membre : « kn-e / 123 » -> « KN-E/0000123 » (zéros ajoutés jusqu'à 7 chiffres)
+        texte = texte.upper()
+        trouve = NOUVEAU_MEMBRE.match(texte)
+        return f"{trouve.group(1)}/{trouve.group(2).zfill(7)}" if trouve else texte
+    return texte if len(texte) >= LONGUEUR_JETON_MIN else texte.upper()
+
+
+def est_membre(valeur: str) -> bool:
+    """Vrai pour MBR+chiffres ou pour le nouvel identifiant <code>/<7 chiffres> (jamais pour un numéro d'engin « 001KN-E »)."""
+    return bool(ANCIEN_MEMBRE.match(valeur) or NOUVEAU_MEMBRE.match(valeur))
+
+
+def _chemin(objet: str, valeur: str) -> str:
+    """Chemin de l'API : verifier/membre/<code>/<numero>/ pour le nouvel identifiant, verifier/<objet>/<valeur>/ sinon."""
+    trouve = NOUVEAU_MEMBRE.match(valeur) if objet == "membre" else None
+    return f"verifier/membre/{trouve.group(1)}/{trouve.group(2)}/" if trouve else f"verifier/{objet}/{valeur}/"
 
 
 # ---------- Liste blanche des champs (§ 10.2) ----------
@@ -91,7 +110,7 @@ def _photo(valeur) -> str | None:
 
 
 def _membre(d: dict) -> dict:
-    """Membre : photo, nom, identifiant MBR, qualité, association membre, coordination, antenne, parking, état, validité."""
+    """Membre : photo, nom, identifiant (nouveau format ou ancien MBR), qualité, association membre, coordination, antenne, parking, état, validité."""
     qualite = _txt(d.get("qualite"), 60)
     nom = _txt(d.get("nom"))
     initiales = "".join(m[0] for m in nom.split()[:2]).upper()
@@ -199,7 +218,7 @@ def accueil() -> Etat:
 def _candidats(valeur: str, par_jeton: bool) -> tuple[str, ...]:
     if par_jeton:
         return ("membre", "engin")  # un jeton QR peut être celui d'un membre ou d'un engin
-    if FORMAT_MEMBRE.match(valeur):
+    if est_membre(valeur):
         return ("membre",)
     return ("engin",)
 
@@ -228,12 +247,12 @@ def verifier(valeur, ip: str, par_jeton: bool = False, jeton_captcha: str = "", 
         if not juste:
             return _epreuve(base, numero, ip, erreur=True)
 
-    if not SAISIE_VALIDE.match(valeur):
+    if not (SAISIE_VALIDE.match(valeur) or NOUVEAU_MEMBRE.match(valeur)):
         # Caractères que l'API ne peut pas porter dans une adresse : aucun numéro ne ressemble à cela
         return Etat(cas="inconnu", numero=numero, consulte_le=timezone.now(), par_jeton=par_jeton)
     for objet in _candidats(valeur, par_jeton):
         try:
-            brut = api_client.get(f"verifier/{objet}/{valeur}/").donnees
+            brut = api_client.get(_chemin(objet, valeur)).donnees
         except ApiErreur as exc:
             if exc.status == 404:
                 continue

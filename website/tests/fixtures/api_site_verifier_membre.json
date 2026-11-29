@@ -1,5 +1,5 @@
 {
-  "description": "GET /api/v1/site/verifier/membre/<identifiant MBR ou jeton QR>/ : membre trouvé (état actif ou a_renouveler), liste blanche exacte ; photo = data URI WebP base64 ou null ; validite_carte null tant que F-27 n'existe pas",
+  "description": "GET /api/v1/site/verifier/membre/<code>/<numero>/ (ex. KN-E/0000123, nouvel identifiant F-20) ou verifier/membre/<MBR ou jeton QR>/ (anciens MBR, inchangé) : donnees.identifiant = nouvel identifiant s'il est attribué, sinon MBR ; membre trouvé (état actif ou a_renouveler), liste blanche exacte ; photo = data URI WebP base64 ou null ; validite_carte null tant que F-27 n'existe pas",
   "status": 200,
   "headers": {
     "Content-Type": "application/json",
@@ -10,7 +10,7 @@
     "objet": "membre",
     "consulte_le": "2026-10-16T14:30:00+01:00",
     "donnees": {
-      "identifiant": "MBR0000123",
+      "identifiant": "KN-E/0000123",
       "nom": "Jean Mukendi",
       "qualite": "motard",
       "association": "ALP",

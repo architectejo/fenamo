@@ -112,7 +112,7 @@ class Reponse:
 
 
 def _masquer(chemin: str) -> str:
-    """Chemin sans valeur saisie ni jeton pour le journal : verifier/membre/MBR…/ -> verifier/membre/…, paiement/PAY-…/ -> paiement/…."""
+    """Chemin sans valeur saisie ni jeton pour le journal : verifier/membre/MBR…/ ou verifier/membre/KN-E/0000123/ -> verifier/membre/… (tous les segments saisis), paiement/PAY-…/ -> paiement/…."""
     morceaux = chemin.strip("/").split("/")
     if morceaux[0] == "verifier" and len(morceaux) > 2:
         return "/".join(morceaux[:2]) + "/…"

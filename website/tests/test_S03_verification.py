@@ -47,7 +47,7 @@ def test_S03_membre_actif_verdict_en_h1_et_champs_autorises(client, api):
     html = page(rep)
     assert rep.status_code == 200 and html.count("<h1") == 1
     assert re.search(r'<h1 class="verdict verdict--actif">.*Carte valide', html, re.S)
-    for attendu in ("Jean Mukendi", "MBR0000123", "Conducteur", "ALP", "Kinshasa", "Gombe", "PK-01", "Photo du membre"):
+    for attendu in ("Jean Mukendi", "KN-E/0000123", "Conducteur", "ALP", "Kinshasa", "Gombe", "PK-01", "Photo du membre"):
         assert attendu in html
     assert "no-store" in rep["Cache-Control"] and 'name="robots" content="noindex' in html
     assert appels_verification(api) == [("GET", "verifier/membre/MBR0000123/", {})]
@@ -443,3 +443,32 @@ def test_S03_aucune_valeur_saisie_n_est_journalisee(client, api, caplog):
     journal = " | ".join(r.getMessage() for r in caplog.records if r.name.startswith(("services", "pages")))
     for valeur in ("MBR9999999", "MBR8888888", "jetonsecret0123456789"):
         assert valeur not in journal
+
+
+# ---------- F-20 : nouvel identifiant de membre <code>/<7 chiffres> ----------
+
+@pytest.mark.parametrize("saisie", ["KN-E%2F0000123", "kn-e+%2F+123", "kn-e/0000123", "KN-E%2F123"])
+def test_S03_nouvel_identifiant_normalise_et_chemin_a_deux_segments(client, api, saisie):
+    rep = client.get(f"/verifier/?numero={saisie}")
+    html = page(rep)
+    assert rep.status_code == 200 and "KN-E/0000123" in html and "Jean Mukendi" in html
+    assert appels_verification(api) == [("GET", "verifier/membre/KN-E/0000123/", {})]
+
+
+def test_S03_numero_d_engin_n_est_pas_pris_pour_un_membre(client, api):
+    client.get("/verifier/?numero=001kn-e")
+    assert [a[1] for a in appels_verification(api)] == ["verifier/engin/001KN-E/"]
+
+
+def test_S03_nouvel_identifiant_hors_format_est_inconnu_sans_appel(client, api):
+    rep = client.get("/verifier/?numero=KN-E%2F12345678")
+    html = page(rep)
+    assert rep.status_code == 200 and "verdict--inconnu" in html and "Numéro inconnu" in html
+    assert "Jean Mukendi" not in html and "verdict--actif" not in html
+    assert not appels_verification(api)
+
+
+def test_S03_journal_masque_les_deux_segments(client, api, caplog):
+    from services.api_client import _masquer
+    assert _masquer("verifier/membre/KN-E/0000123/") == "verifier/membre/…"
+    assert _masquer("verifier/membre/MBR0000123/") == "verifier/membre/…"

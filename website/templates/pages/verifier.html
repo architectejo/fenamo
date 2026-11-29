@@ -53,7 +53,7 @@
     {% elif etat.cas == "exemple" %}
     <div class="alerte alerte--info" role="status" id="v-exemple">{% icone "info" %}<div><span class="alerte-titre">{% translate "Vérification indisponible (site en données d'exemple)" %}</span><p>{% translate "Le site montre des données d'exemple. La vérification des cartes et des engins ouvrira avec les données réelles de la fédération." %}</p></div></div>
     <form class="verif-suspendue espace-haut-6" aria-describedby="v-exemple">
-      <div class="champ"><label class="champ-libelle" for="v-numero-e">{% translate "Numéro de carte ou d'engin" %}</label><input class="champ-saisie champ-saisie--numero" id="v-numero-e" disabled placeholder="MBR0004127 ou 00147 KN-E"></div>
+      <div class="champ"><label class="champ-libelle" for="v-numero-e">{% translate "Numéro de carte ou d'engin" %}</label><input class="champ-saisie champ-saisie--numero" id="v-numero-e" disabled placeholder="KN-E/0000123 ou 00147 KN-E"></div>
       <button class="bouton bouton--grand bouton--bloc-mobile espace-haut-3" type="submit" disabled>{% icone "scan-qr-code" %}<span>{% translate "Vérifier" %}</span></button>
     </form>
     <div class="erreur-aide"><p class="sans-marge">{% translate "Pour une question sur une carte, adressez-vous à l'antenne du membre ou" %} <a href="{% url 'pages:contact' %}">{% translate "écrivez à la FENAMO-RDC" %}</a>.</p></div>
@@ -77,10 +77,10 @@
     <form class="qr-saisie" action="{% url 'pages:verifier' %}" method="get" role="search">
       <label class="champ-libelle" for="v-numero" data-qr-libelle="{% translate "Ou saisissez le numéro de carte ou d'engin" %}">{% translate "Saisissez le numéro de carte ou d'engin" %}</label>
       <div class="verif-saisie espace-haut-2">
-        <input class="champ-saisie champ-saisie--numero" id="v-numero" name="numero" maxlength="64" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="MBR0004127 ou 00147 KN-E" aria-describedby="v-numero-aide">
+        <input class="champ-saisie champ-saisie--numero" id="v-numero" name="numero" maxlength="64" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="KN-E/0000123 ou 00147 KN-E" aria-describedby="v-numero-aide">
         <button class="bouton bouton--principal bouton--grand" type="submit">{% icone "scan-qr-code" %}<span>{% translate "Vérifier" %}</span></button>
       </div>
-      <p class="verif-exemples" id="v-numero-aide"><span>{% translate "Carte :" %} <span class="ident">MBR</span> {% translate "et 7 chiffres" %}</span><span>{% translate "Engin : 5 chiffres et le code de coordination" %}</span></p>
+      <p class="verif-exemples" id="v-numero-aide"><span>{% blocktranslate %}Carte : <span class="ident">KN-E/0000123</span>, ou ancien <span class="ident">MBR0000001</span>{% endblocktranslate %}</span><span>{% translate "Engin : 5 chiffres et le code de coordination" %}</span></p>
     </form>
     <h2 class="espace-haut-7 h-moyen">{% translate "Ce que la vérification montre" %}</h2>
     <ul class="coches espace-haut-3">

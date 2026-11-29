@@ -1572,6 +1572,10 @@ msgid "Par sécurité, les vérifications sont suspendues pendant environ %(minu
 msgstr ""
 
 #: templates/pages/verifier.html
+msgid "Carte : <span class=\"ident\">KN-E/0000123</span>, ou ancien <span class=\"ident\">MBR0000001</span>"
+msgstr ""
+
+#: templates/pages/verifier.html
 #, python-format
 msgid "%(n)s vérifications par heure depuis une même connexion. Au-delà, une image à recopier vous est demandée."
 msgstr ""
@@ -1698,14 +1702,6 @@ msgstr ""
 
 #: templates/pages/verifier.html
 msgid "Saisissez le numéro de carte ou d'engin"
-msgstr ""
-
-#: templates/pages/verifier.html
-msgid "Carte :"
-msgstr ""
-
-#: templates/pages/verifier.html
-msgid "et 7 chiffres"
 msgstr ""
 
 #: templates/pages/verifier.html
@@ -2563,7 +2559,7 @@ msgstr ""
 msgid "Plaque"
 msgstr ""
 
-#: templates/partials/_verif_resultat.html services/verification.py:36
+#: templates/partials/_verif_resultat.html services/verification.py:37
 msgid "Propriétaire"
 msgstr ""
 
@@ -3203,19 +3199,19 @@ msgstr ""
 msgid "La référence ou l'e-mail n'est pas valide."
 msgstr ""
 
-#: services/verification.py:35
+#: services/verification.py:36
 msgid "Conducteur"
 msgstr ""
 
-#: services/verification.py:37
+#: services/verification.py:38
 msgid "Conducteur et propriétaire"
 msgstr ""
 
-#: services/verification.py:40
+#: services/verification.py:41
 msgid "Moto (deux roues)"
 msgstr ""
 
-#: services/verification.py:41
+#: services/verification.py:42
 msgid "Tricycle"
 msgstr ""
 

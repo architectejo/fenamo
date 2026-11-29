@@ -170,6 +170,11 @@ class ApiSimulee:
         if relatif.startswith("paiement/") and relatif.count("/") == 2:
             f = charger("api_site_paiement_statut.json")
             return _Reponse(f["status"], {**f["body"], "reference": relatif.split("/")[1]}, f["headers"])
+        if relatif == "verifier/membre/KN-E/0000123/":
+            f = charger("api_site_verifier_membre.json")
+            return _Reponse(f["status"], f["body"], f["headers"])
+        if relatif.startswith("verifier/membre/") and relatif.count("/") == 4:
+            return _Reponse(404, {"detail": "Introuvable."})
         if relatif.startswith("verifier/") and relatif.count("/") == 3:
             _v, objet, valeur, _vide = relatif.split("/")
             nom = {"membre": "api_site_verifier_membre", "engin": "api_site_verifier_engin"}.get(objet)
