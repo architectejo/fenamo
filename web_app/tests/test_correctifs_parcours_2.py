@@ -40,19 +40,25 @@ def test_D16_un_compte_n_est_compte_qu_une_fois(monde, acteurs_roles):
     assert V.sessions_ouvertes() == (1, 1)
 
 
-@override_settings(DEBUG=True)
 def test_D17_media_public_servi_sans_connexion_en_developpement(db, tmp_path, settings):
     import importlib
+
+    from django.urls import clear_url_caches
 
     import fenamo.urls as urls
     settings.MEDIA_ROOT = tmp_path
     (tmp_path / 'logo').mkdir()
     (tmp_path / 'logo' / 'a.png').write_bytes(b'png')
-    importlib.reload(urls)
     try:
-        with override_settings(ROOT_URLCONF='fenamo.urls'):
-            reponse = Client().get('/media/logo/a.png')
-            assert reponse.status_code == 200
-            assert Client().get('/membres/').status_code == 302  # le reste exige toujours la connexion
+        with override_settings(DEBUG=True):
+            importlib.reload(urls)
+            clear_url_caches()
+            with override_settings(ROOT_URLCONF='fenamo.urls'):
+                reponse = Client().get('/media/logo/a.png')
+                assert reponse.status_code == 200
+                assert Client().get('/membres/').status_code == 302  # le reste exige toujours la connexion
     finally:
+        # Rechargé APRÈS le retour au DEBUG des tests : les routes de développement (/media/, /admin/) ne fuient pas
+        # dans les tests suivants.
         importlib.reload(urls)
+        clear_url_caches()
