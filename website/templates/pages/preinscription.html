@@ -1,0 +1,14 @@
+{% extends "pages/_interieure.html" %}
+{% load i18n static site_tags %}
+{% block head_extra %}<meta name="referrer" content="strict-origin">{% endblock %}
+{% block fil_courant %}{% translate "Carte de membre" %}{% endblock %}
+{% block h1 %}{% translate "Se pré-enregistrer pour la carte de membre" %}{% endblock %}
+{% block chapo %}<p class="chapo">{% translate "Remplissez ce formulaire depuis votre téléphone. Vous recevez tout de suite une date et un numéro de passage au bureau de votre antenne." %}</p>
+{% include "partials/_sousnav_preinscription.html" with actif="preinscription" %}{% endblock %}
+{% block scripts %}<script src="{% static 'vendor/htmx.min.js' %}" defer></script><script src="{% static 'js/preinscription.js' %}" defer></script>{% endblock %}
+{% block corps %}
+<div class="section">
+  <div class="enveloppe grille-lecture" id="preins-zone">{% include "partials/_preins_zone.html" %}</div>
+</div>
+{% include "partials/_preins_impression.html" %}
+{% endblock %}

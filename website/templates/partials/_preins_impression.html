@@ -1,0 +1,49 @@
+{% load i18n static site_tags %}<div class="imprime-seulement" id="preins-impression"{% if etat.cas != "envoye" %} hidden{% endif %}>{% if etat.cas == "envoye" %}{% with r=etat.recu %}
+<article class="feuille-a4" aria-label="{% translate 'Convocation à imprimer' %}">
+  <header class="a4-tete">
+    <img src="{% static 'img/logo-160.webp' %}" width="160" height="160" alt="{% translate 'Logo de la FENAMO-RDC' %}">
+    <p class="a4-federation"><strong>FENAMO-RDC</strong>{% translate "Fédération nationale des associations des motocyclistes taximen de la RDC, asbl" %}</p>
+    <p class="a4-titre">{% translate "Convocation" %}<span>{% translate "Pré-enregistrement pour la carte de membre" %}</span></p>
+  </header>
+  <div class="a4-corps">
+    <div class="conv-code">
+      <div>
+        <p class="conv-code-libelle">{% translate "Code de suivi" %}</p>
+        <span class="conv-code-valeur">{{ r.code }}</span>
+        <p class="conv-code-libelle conv-aide">{% blocktranslate with adresse=r.url_suivi %}Suivi et nouvelle date : {{ adresse }}, avec ce code et votre téléphone.{% endblocktranslate %}</p>
+      </div>
+      {% if r.qr %}<div class="conv-qr">{{ r.qr }}<span>{% translate "Scannez pour suivre" %}</span></div>{% endif %}
+    </div>
+    <div class="conv-rdv">
+      <div class="conv-rdv-date">
+        <p>{% translate "Présentez-vous le" %}</p>
+        <p class="conv-rdv-jour">{{ r.rendez_vous|jour_long:"annee" }}</p>
+        <p>{% if r.antenne.horaires %}{% blocktranslate with horaires=r.antenne.horaires %}pendant les heures d'ouverture : {{ horaires }}. Les demandeurs passent dans l'ordre de leur numéro.{% endblocktranslate %}{% else %}{% translate "pendant les heures d'ouverture. Les demandeurs passent dans l'ordre de leur numéro." %}{% endif %}</p>
+      </div>
+      <div class="dossard"><span class="dossard-libelle">{% translate "N° d'ordre" %}</span><span class="dossard-numero">{{ r.ordre }}</span></div>
+    </div>
+    <dl class="conv-donnees">
+      <dt>{% translate "Demandeur" %}</dt><dd>{{ r.demandeur }}</dd>
+      <dt>{% translate "Antenne" %}</dt><dd>{{ r.antenne.nom }}{% if r.coordination %} · {% blocktranslate with nom=r.coordination %}coordination {{ nom }}{% endblocktranslate %}{% endif %}</dd>
+      {% if r.antenne.adresse_bureau %}<dt>{% translate "Bureau" %}</dt><dd>{{ r.antenne.adresse_bureau }}</dd>{% endif %}
+      <dt>{% translate "Déposé le" %}</dt><dd>{{ r.depose_le|date_fr }} {% translate "à" %} {{ r.depose_le|heure_fr }}</dd>
+    </dl>
+    {% if r.pieces %}<section>
+      <h2 class="conv-section-titre">{% translate "À apporter au bureau" %}</h2>
+      <ul class="conv-pieces">{% for p in r.pieces %}<li>{{ p.texte }}</li>{% endfor %}<li>{% translate "Cette convocation, ou votre code de suivi." %}</li></ul>
+    </section>{% endif %}
+    <section>
+      <h2 class="conv-section-titre">{% translate "Bon à savoir" %}</h2>
+      <ul class="conv-consignes">
+        <li>{% translate "Ce papier n'est pas une carte de membre. La carte est faite après la vérification de vos pièces et la validation de votre fiche." %}</li>
+        <li>{% translate "Empêché ce jour-là ? Demandez une nouvelle date en ligne (deux fois au plus). Sans nouvelle de vous, la demande est effacée." %}</li>
+      </ul>
+    </section>
+    <div class="signatures">
+      <div class="signature"><strong>{% translate "Signature du demandeur" %}</strong></div>
+      <div class="signature"><strong>{% translate "Réservé au bureau" %}</strong>{% translate "Reçu le ……/……/20…… par ………………………" %}<br>{% translate "Identifiant attribué ……………………………" %}</div>
+    </div>
+  </div>
+  <footer class="a4-pied"><p class="a4-devise">{% translate "Unité, Discipline et Progrès" %}</p><span>{% translate "Imprimé le" %} {{ r.depose_le|date_fr }} · <strong>{{ r.code }}</strong></span></footer>
+</article>
+{% endwith %}{% endif %}</div>

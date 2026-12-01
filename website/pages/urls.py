@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views, views_adhesion, views_associations, views_verification
+from . import views, views_adhesion, views_associations, views_preinscription, views_verification
 
 app_name = "pages"
 
@@ -23,6 +23,12 @@ urlpatterns = [
     path("adhesion/suivi/", views_adhesion.suivi, name="suivi"),
     path("adhesion/paiement/", views_adhesion.paiement, name="paiement"),
     path("adhesion/paiement/<slug:reference>/", views_adhesion.paiement_attente, name="paiement-attente"),
+    path("preinscription/", views_preinscription.preinscription, name="preinscription"),
+    path("preinscription/lieu/", views_preinscription.preinscription_lieu, name="preinscription-lieu"),
+    path("preinscription/antenne/", views_preinscription.preinscription_antenne, name="preinscription-antenne"),
+    path("preinscription/captcha/", views_preinscription.preinscription_captcha, name="preinscription-captcha"),
+    path("preinscription/suivi/", views_preinscription.preinscription_suivi, name="preinscription-suivi"),
+    path("preinscription/formulaire/", views_preinscription.preinscription_formulaire, name="preinscription-formulaire"),
     path("verifier/", views_verification.verifier, name="verifier"),
     path("v/<slug:jeton>/", views_verification.qr, name="verifier-qr"),
     path("mentions-legales/", views.mentions_legales, name="mentions-legales"),

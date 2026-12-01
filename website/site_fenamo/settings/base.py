@@ -101,6 +101,7 @@ CACHE_TTL = {
     "coordinations": env.int("CACHE_TTL_COORDINATIONS", default=24 * 60 * 60),
     "associations": env.int("CACHE_TTL_ASSOCIATIONS", default=60 * 60),
     "statistiques": env.int("CACHE_TTL_STATISTIQUES", default=60 * 60),
+    "preinscription": env.int("CACHE_TTL_PREINSCRIPTION", default=5 * 60),  # antennes ouvertes (S-14)
 }
 # Copie de secours conservée plus longtemps pour le mode dégradé (S-12)
 CACHE_STALE_TTL = env.int("CACHE_STALE_TTL", default=30 * 24 * 60 * 60)
@@ -169,11 +170,22 @@ SUIVI_LIMITE_IP = env.int("SUIVI_LIMITE_IP", default=20)  # consultations du sui
 PAIEMENT_LIMITE_IP = env.int("PAIEMENT_LIMITE_IP", default=10)  # demandes de paiement par fenêtre
 FORMULAIRES_LIMITE_FENETRE = env.int("FORMULAIRES_LIMITE_FENETRE", default=3600)  # secondes
 # Pièces de l'adhésion (art. 9) : PDF, JPG ou PNG ; limites alignées sur celles de l'API (5 Mo par fichier, 12 Mo en tout)
-PIECES_TAILLE_MAX = env.int("PIECES_TAILLE_MAX_MO", default=5) * 1024 * 1024
-PIECES_TOTAL_MAX = env.int("PIECES_TOTAL_MAX_MO", default=12) * 1024 * 1024
+PIECES_TAILLE_MAX = int(env.float("PIECES_TAILLE_MAX_MO", default=5) * 1024 * 1024)
+PIECES_TOTAL_MAX = int(env.float("PIECES_TOTAL_MAX_MO", default=12) * 1024 * 1024)
 # Dossier de dépôt temporaire des pièces entre les étapes : vidé à l'envoi (succès ou erreur) et par la purge des dépôts abandonnés
 DEPOTS_DIR = Path(env("DEPOTS_DIR", default=str(VAR_DIR / "depots")))
 DEPOTS_DUREE_MAX = env.int("DEPOTS_DUREE_MAX", default=3600)  # secondes : au-delà, un dépôt abandonné est effacé
 # Délai de l'envoi d'une demande d'adhésion avec ses pièces (les lectures et autres dépôts gardent API_TIMEOUT)
 API_TIMEOUT_ADHESION = env.float("API_TIMEOUT_ADHESION", default=20)
 SESSION_COOKIE_AGE = 2 * 60 * 60  # la seule session du site garde la saisie de l'adhésion : 2 h au plus
+
+# --- Pré-enregistrement des demandeurs de carte (S-14 à S-16) ---
+# Dépôts par adresse IP et par jour (comptés après un dépôt accepté par l'API) ; suivi : essais par adresse IP et par fenêtre
+PREINSCRIPTION_LIMITE_IP = env.int("PREINSCRIPTION_LIMITE_IP", default=3)
+PREINSCRIPTION_LIMITE_FENETRE = env.int("PREINSCRIPTION_LIMITE_FENETRE", default=24 * 3600)
+PREINSCRIPTION_SUIVI_LIMITE_IP = env.int("PREINSCRIPTION_SUIVI_LIMITE_IP", default=30)
+# Photo et pièce d'identité : réduites par le navigateur (~300 Ko) ; le site les relaie EN MÉMOIRE, sans fichier temporaire.
+# Mêmes plafonds que l'API : 2 Mo par fichier, 5 Mo pour tout le corps.
+PREINSCRIPTION_PIECE_MAX = int(env.float("PREINSCRIPTION_PIECE_MAX_MO", default=2) * 1024 * 1024)
+PREINSCRIPTION_CORPS_MAX = int(env.float("PREINSCRIPTION_CORPS_MAX_MO", default=5) * 1024 * 1024)
+API_TIMEOUT_PREINSCRIPTION = env.float("API_TIMEOUT_PREINSCRIPTION", default=20)

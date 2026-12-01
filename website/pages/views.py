@@ -545,12 +545,11 @@ def robots(request):
     if settings.SITE_NOINDEX or site_api.config()["statique"]:
         corps = "User-agent: *\nDisallow: /\n"
     else:
-        corps = (
-            "User-agent: *\n"
-            "Disallow: /verifier/\nDisallow: /v/\nDisallow: /adhesion/suivi/\nDisallow: /adhesion/paiement/\n"
-            "Disallow: /telecharger/\nDisallow: /_purge/\n"
-            f"Sitemap: {settings.SITE_URL}/sitemap.xml\n"
-        )
+        # Les pages sensibles existent aussi sous chaque préfixe de langue (/ln/, /sw/, /lua/, /kg/) : interdites partout
+        prefixes = ["", *(f"/{code}" for code, _nom in settings.LANGUAGES if code != settings.LANGUAGE_CODE)]
+        chemins = ["/verifier/", "/v/", "/adhesion/suivi/", "/adhesion/paiement/", "/preinscription/", "/telecharger/"]
+        lignes = ["User-agent: *", *(f"Disallow: {p}{c}" for p in prefixes for c in chemins), "Disallow: /_purge/"]
+        corps = "\n".join(lignes) + f"\nSitemap: {settings.SITE_URL}/sitemap.xml\n"
     return HttpResponse(corps, content_type="text/plain; charset=utf-8")
 
 

@@ -167,6 +167,11 @@ class ApiSimulee:
             nom = {"adhesion/": "api_site_adhesion_recue", "adhesion/suivi/": "api_site_adhesion_suivi", "paiement/": "api_site_paiement_en_attente"}[relatif]
             f = charger(nom + ".json")
             return _Reponse(f["status"], f["body"], f["headers"])
+        if relatif in ("preinscription/antennes/", "preinscription/", "preinscription/suivi/", "preinscription/annuler/", "preinscription/reporter/"):
+            nom = {"preinscription/antennes/": "antennes", "preinscription/": "programmee", "preinscription/suivi/": "suivi",
+                   "preinscription/annuler/": "annulee", "preinscription/reporter/": "suivi"}[relatif]
+            f = charger(f"api_site_preinscription_{nom}.json")
+            return _Reponse(f["status"], f["body"], f["headers"])
         if relatif.startswith("paiement/") and relatif.count("/") == 2:
             f = charger("api_site_paiement_statut.json")
             return _Reponse(f["status"], {**f["body"], "reference": relatif.split("/")[1]}, f["headers"])

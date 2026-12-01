@@ -1,0 +1,12 @@
+{
+  "description": "POST /api/v1/site/preinscription/ : 409, plus de jour libre dans l'horizon de l'antenne OU plafond de dépôts reçus par l'antenne ce jour atteint (capacité du jour) ; choisir une autre antenne ou réessayer demain",
+  "status": 409,
+  "headers": {
+    "Content-Type": "application/json",
+    "Cache-Control": "no-store"
+  },
+  "body": {
+    "statut": "complet",
+    "detail": "Plus de rendez-vous disponible dans cette antenne : choisissez-en une autre."
+  }
+}

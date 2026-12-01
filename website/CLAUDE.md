@@ -4,7 +4,7 @@ Site public servi sur `fenamordc.cd` (dev : `localhost:8001`). Référence : `do
 
 ## Principe fondamental
 
-Ce projet **n'a pas de base de données métier**. Toute donnée vient de l'API de l'application web (`/api/v1/site/`) et tout dépôt (contact, adhésion, paiement) y repart. SQLite ne sert qu'aux sessions, au cache et aux compteurs.
+Ce projet **n'a pas de base de données métier**. Toute donnée vient de l'API de l'application web (`/api/v1/site/`) et tout dépôt (contact, adhésion, paiement, pré-enregistrement) y repart. SQLite ne sert qu'aux sessions, au cache et aux compteurs.
 
 - L'API est appelée **côté serveur**, jamais depuis le navigateur. La clé du site reste dans `.env`.
 - Adresse de l'API : `http://localhost:8000/api/v1/site/` en dev, `https://app.fenamordc.cd/api/v1/site/` en production (variable `API_BASE_URL`).
@@ -35,6 +35,7 @@ Aucun appel HTTP à l'API ailleurs que dans `services/api_client.py`.
 - **Langues** : français par défaut ; lingala (`ln`), kiswahili (`sw`), tshiluba (`lua`), kikongo (`kg`) via `i18n_patterns` et fichiers `.po`. Tout texte affiché passe par `{% translate %}` / `gettext`. Repli sur le français si une traduction manque.
 - **Paiement en ligne** : visible seulement si la config de l'API l'indique activé (F-65).
 - **Formulaires** : CSRF, champ piège invisible, limite par IP ; pièces jointes vérifiées (type réel, taille) puis transmises à l'API et supprimées localement.
+- **Pré-enregistrement (S-14 à S-16)** : le site relaie aussi le pré-enregistrement d'un demandeur de carte. Photo et pièce d'identité (facultatives, compressées par le navigateur) sont relayées **en mémoire** vers l'API, **jamais écrites sur disque** (ni fichier temporaire, ni dépôt entre étapes) ; pages `noindex`, aucune donnée personnelle dans les journaux ni dans les adresses (le code de suivi du QR est dans le fragment `#`). Comme le site relaie tous les visiteurs avec une seule clé, `SITE_API_LIMITE_POST` de l'application web doit être relevé en production.
 - Texte HTML venant de l'API toujours nettoyé (liste blanche de balises).
 - **Performance** : accueil < 600 Ko, vérification < 150 Ko ; images WebP chargées à la demande ; aucun CDN.
 - **Référencement** : titre et description par page, Open Graph, `sitemap.xml`, `robots.txt`, `hreflang`.

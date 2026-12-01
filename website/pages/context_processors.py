@@ -17,6 +17,7 @@ RUBRIQUES = {
     "actualites": "actualites", "article": "actualites", "galerie": "actualites",
     "application": "application",
     "contact": "contact",
+    "preinscription": "carte", "preinscription-suivi": "carte", "preinscription-formulaire": "carte",
 }
 
 

@@ -1,0 +1,12 @@
+{
+  "description": "POST /api/v1/site/preinscription/ : 503, base momentanément occupée (verrou) après plusieurs essais ; réessayer après Retry-After",
+  "status": 503,
+  "headers": {
+    "Content-Type": "application/json",
+    "Cache-Control": "no-store",
+    "Retry-After": "5"
+  },
+  "body": {
+    "detail": "Service momentanément occupé : réessayez dans quelques secondes."
+  }
+}

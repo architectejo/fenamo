@@ -1,0 +1,58 @@
+{% extends "pages/_interieure.html" %}
+{% load i18n static site_tags %}
+{% block fil %}<li><a href="{% url 'pages:preinscription' %}">{% translate "Carte de membre" %}</a></li>{% endblock %}
+{% block fil_courant %}{% translate "Formulaire papier" %}{% endblock %}
+{% block h1 %}{% translate "Formulaire papier" %}{% endblock %}
+{% block chapo %}<p class="chapo">{% translate "Pour remplir à la main, puis l'apporter au bureau de l'antenne avec vos pièces. Le bureau vous reçoit dans l'ordre d'arrivée." %}</p>
+{% include "partials/_sousnav_preinscription.html" with actif="formulaire" %}
+<p class="boutons espace-haut-5"><button type="button" class="bouton bouton--principal bouton--grand bouton--bloc-mobile" data-imprimer>{% icone "printer" %}<span>{% translate "Imprimer le formulaire" %}</span></button></p>
+<p class="meta">{% translate "Une page A4, noir et blanc. Un cybercafé ou le bureau de l'antenne peut l'imprimer pour vous." %}</p>{% endblock %}
+{% block corps %}
+<div class="feuille-apercu">
+<article class="feuille-a4" aria-label="{% translate 'Formulaire à imprimer' %}">
+  <header class="a4-tete">
+    <img src="{% static 'img/logo-160.webp' %}" width="160" height="160" alt="{% translate 'Logo de la FENAMO-RDC' %}">
+    <p class="a4-federation"><strong>FENAMO-RDC</strong>{% translate "Fédération nationale des associations des motocyclistes taximen de la RDC, asbl" %}</p>
+    <p class="a4-titre">{% translate "Demande de carte de membre" %}<span>{% translate "À remplir en CAPITALES, une lettre par case" %}</span></p>
+  </header>
+  <div class="a4-corps">
+    <p class="fv-consigne">{% translate "Joignez à ce formulaire : une pièce d'identité en original, le jeton de résidence signé par le chef d'avenue et le chef de quartier et, pour un motard, le permis de conduire. La photo est prise au bureau." %}</p>
+    <fieldset class="fv-groupe">
+      <legend>{% translate "Où vous présenter" %}</legend>
+      <div class="fv-ligne"><span class="fv-libelle">{% translate "Coordination provinciale" %}</span><div class="trait-ecriture"></div></div>
+      <div class="fv-ligne"><span class="fv-libelle">{% translate "Antenne" %}<small>{% translate "commune ou territoire" %}</small></span><div class="trait-ecriture"></div></div>
+    </fieldset>
+    <fieldset class="fv-groupe">
+      <legend>{% translate "Identité" %}</legend>
+      <div class="fv-ligne"><span class="fv-libelle">{% translate "Nom" %}</span><span class="cases" aria-hidden="true">{% for i in cases_nom %}<i></i>{% endfor %}</span></div>
+      <div class="fv-ligne"><span class="fv-libelle">{% translate "Postnom" %}</span><span class="cases" aria-hidden="true">{% for i in cases_nom %}<i></i>{% endfor %}</span></div>
+      <div class="fv-ligne"><span class="fv-libelle">{% translate "Prénom" %}</span><span class="cases" aria-hidden="true">{% for i in cases_nom %}<i></i>{% endfor %}</span></div>
+      <div class="fv-ligne"><span class="fv-libelle">{% translate "Date de naissance" %}<small>{% translate "18 ans au moins" %}</small></span><span class="cases" aria-hidden="true"><i></i><i></i><span class="sep">/</span><i></i><i></i><span class="sep">/</span><i></i><i></i><i></i><i></i></span></div>
+      <div class="fv-ligne"><span class="fv-libelle">{% translate "Sexe" %}</span><span class="cocher"><span>{% translate "Masculin" %}</span><span>{% translate "Féminin" %}</span></span></div>
+    </fieldset>
+    <fieldset class="fv-groupe">
+      <legend>{% translate "Pour vous joindre" %}</legend>
+      <div class="fv-ligne"><span class="fv-libelle">{% translate "Téléphone" %}</span><span class="cases" aria-hidden="true"><span class="pref">+243</span><i></i><i></i><i></i><span class="sep"></span><i></i><i></i><i></i><span class="sep"></span><i></i><i></i><i></i></span></div>
+      <div class="fv-ligne"><span class="fv-libelle">{% translate "E-mail" %}<small>{% translate "facultatif" %}</small></span><div class="trait-ecriture"></div></div>
+    </fieldset>
+    <fieldset class="fv-groupe">
+      <legend>{% translate "Votre activité" %}</legend>
+      <div class="fv-ligne"><span class="fv-libelle">{% translate "Qualité" %}</span><span class="cocher"><span>{% translate "Motard" %}</span><span>{% translate "Propriétaire d'engin" %}</span><span>{% translate "Les deux" %}</span></span></div>
+      <div class="fv-ligne"><span class="fv-libelle">{% translate "Association membre" %}<small>{% translate "facultatif" %}</small></span><div class="trait-ecriture"></div></div>
+      <div class="fv-ligne"><span class="fv-libelle">{% translate "Parking" %}<small>{% translate "facultatif" %}</small></span><div class="trait-ecriture"></div></div>
+    </fieldset>
+    <p class="cocher sans-marge"><span>{% blocktranslate with adresse=confidentialite %}J'accepte que la FENAMO-RDC utilise ces informations pour préparer ma fiche de membre (confidentialité : {{ adresse }}).{% endblocktranslate %}</span></p>
+    <div class="signatures">
+      <div class="signature"><strong>{% translate "Date et signature du demandeur" %}</strong></div>
+      <fieldset class="fv-bureau fv-groupe">
+        <legend>{% translate "Réservé au bureau" %}</legend>
+        <p class="fv-bureau-ligne">{% translate "Reçu le ……/……/20…… par ………………………" %}</p>
+        <p class="fv-bureau-ligne">{% translate "Pièces vérifiées :" %} <span class="cocher cocher--ligne"><span>{% translate "identité" %}</span><span>{% translate "jeton" %}</span><span>{% translate "permis" %}</span></span></p>
+        <p class="fv-bureau-ligne">{% translate "Identifiant attribué ……………………………" %}</p>
+      </fieldset>
+    </div>
+  </div>
+  <footer class="a4-pied"><p class="a4-devise">{% translate "Unité, Discipline et Progrès" %}</p><span>{% translate "Formulaire gratuit · ne se vend pas" %}</span></footer>
+</article>
+</div>
+{% endblock %}

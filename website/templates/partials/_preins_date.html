@@ -1,0 +1,6 @@
+{% load i18n site_tags %}<div class="prochaine-date{% if not etat.antenne or not etat.antenne.prochaine_date %} prochaine-date--attente{% endif %}" id="p-antenne-date" aria-live="polite">
+  {% icone "calendar" %}
+  {% if etat.antenne and etat.antenne.prochaine_date %}<p>{% translate "Prochaine date possible" %}<strong>{{ etat.antenne.prochaine_date|jour_long }}</strong>{% if etat.antenne.adresse_bureau or etat.antenne.horaires %}<span class="meta">{{ etat.antenne.adresse_bureau }}{% if etat.antenne.adresse_bureau and etat.antenne.horaires %} · {% endif %}{{ etat.antenne.horaires }}</span>{% endif %}</p>
+  {% elif etat.antenne %}<p><strong>{% translate "Aucune date libre pour le moment." %}</strong> {% translate "Choisissez une autre antenne, ou présentez-vous au bureau." %}</p>
+  {% else %}<p><strong>{% translate "La date s'affiche quand vous choisissez l'antenne." %}</strong></p>{% endif %}
+</div>

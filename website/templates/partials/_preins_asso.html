@@ -1,0 +1,2 @@
+{% load i18n %}<select id="p-asso" name="association" aria-describedby="p-asso-aide"><option value="">{% translate "Je ne sais pas, ou aucune" %}</option>{% for a in etat.associations %}<option value="{{ a.slug }}"{% if a.slug == etat.valeurs.association %} selected{% endif %}>{{ a.nom }}{% if a.sigle %} ({{ a.sigle }}){% endif %}</option>{% endfor %}</select>
+<span class="champ-aide" id="p-asso-aide">{% translate "Les associations membres de l'antenne choisie." %}</span>

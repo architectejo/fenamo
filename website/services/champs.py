@@ -2,9 +2,11 @@
 from __future__ import annotations
 
 import re
+from datetime import date
 
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
+from django.utils.translation import gettext as _
 
 
 def telephone_rdc(brut) -> str | None:
@@ -42,3 +44,15 @@ def texte(brut, maxi: int | None = None) -> str:
     """Texte saisi : chaîne sans espace aux extrémités (jamais un objet ou une liste)."""
     valeur = brut.strip() if isinstance(brut, str) else ""
     return valeur[:maxi] if maxi else valeur
+
+
+def jour_long(jour, annee: bool = False) -> str:
+    """« jeudi 3 décembre » (avec `annee` : « jeudi 3 décembre 2026 »). Les noms viennent des fichiers .po : sans traduction,
+    le français (Django ne connaît pas les noms de jours du lingala, du tshiluba ni du kikongo)."""
+    if not isinstance(jour, date):
+        return ""
+    jours = (_("lundi"), _("mardi"), _("mercredi"), _("jeudi"), _("vendredi"), _("samedi"), _("dimanche"))
+    mois = (_("janvier"), _("février"), _("mars"), _("avril"), _("mai"), _("juin"), _("juillet"), _("août"),
+            _("septembre"), _("octobre"), _("novembre"), _("décembre"))
+    texte = f"{jours[jour.weekday()]} {'1er' if jour.day == 1 else jour.day} {mois[jour.month - 1]}"
+    return f"{texte} {jour.year}" if annee else texte

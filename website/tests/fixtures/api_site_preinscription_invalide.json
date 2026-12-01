@@ -1,0 +1,25 @@
+{
+  "description": "POST /api/v1/site/preinscription/ : 400, tous les champs en erreur d'un coup",
+  "status": 400,
+  "headers": {
+    "Content-Type": "application/json",
+    "Cache-Control": "no-cache"
+  },
+  "body": {
+    "nom": [
+      "Ce champ est obligatoire."
+    ],
+    "date_naissance": [
+      "Il faut avoir 18 ans ou plus."
+    ],
+    "telephone": [
+      "Format attendu : +243 suivi de 9 chiffres."
+    ],
+    "photo": [
+      "Format refusé : utilisez une image JPEG ou PNG."
+    ],
+    "consentement": [
+      "Le consentement au traitement des données est obligatoire."
+    ]
+  }
+}

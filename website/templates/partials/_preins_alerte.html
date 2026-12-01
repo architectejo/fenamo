@@ -1,0 +1,7 @@
+{% load i18n site_tags %}<div class="alerte alerte--{{ etat.niveau }}" role="{% if etat.cas == 'formulaire' %}alert{% else %}status{% endif %}" tabindex="-1" data-focus-apres>{% icone etat.icone %}<div>
+  <span class="alerte-titre">{% if etat.alerte %}{{ etat.alerte }}{% else %}{% blocktranslate count n=etat.nb_erreurs %}{{ n }} champ à corriger{% plural %}{{ n }} champs à corriger{% endblocktranslate %}{% endif %}</span>
+  <p>{% if etat.detail %}{{ etat.detail }}{% else %}{% translate "Rien n'est encore envoyé. Votre saisie et vos images sont gardées." %}{% endif %}</p>
+  {% if etat.globales %}<ul>{% for m in etat.globales %}<li>{{ m }}</li>{% endfor %}</ul>{% endif %}
+  {% if etat.message_verrou %}<figure class="message-su"><p>{{ etat.message_verrou }}</p><figcaption class="message-su-auteur">{% translate "Message de la FENAMO-RDC" %}</figcaption></figure>{% endif %}
+  {% if etat.action_suivi %}<p class="espace-haut-3"><a class="bouton" href="{% url 'pages:preinscription-suivi' %}">{% translate "Suivre mon pré-enregistrement" %}</a></p>{% endif %}
+</div></div>

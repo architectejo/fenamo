@@ -1,0 +1,99 @@
+{% extends "pages/_interieure.html" %}
+{% load i18n static site_tags %}
+{% block head_extra %}<meta name="referrer" content="strict-origin">{% endblock %}
+{% block fil %}<li><a href="{% url 'pages:preinscription' %}">{% translate "Carte de membre" %}</a></li>{% endblock %}
+{% block fil_courant %}{% translate "Suivre" %}{% endblock %}
+{% block h1 %}{% translate "Suivre un pré-enregistrement" %}{% endblock %}
+{% block chapo %}<p class="chapo">{% translate "Le code est sur la convocation, ou sur l'écran affiché après l'envoi." %}</p>
+{% include "partials/_sousnav_preinscription.html" with actif="suivi" %}{% endblock %}
+{% block scripts %}{% if etat.cas == "formulaire" %}<script src="{% static 'js/suivi-preinscription.js' %}" defer></script>{% endif %}{% endblock %}
+{% block corps %}
+<div class="section">
+  <div class="enveloppe colonne">
+    {% if etat.cas == "exemple" or etat.cas == "suspendu" %}
+    <div class="alerte {% if etat.cas == 'exemple' %}alerte--info{% else %}alerte--alerte{% endif %}" role="status">{% icone etat.icone %}<div><span class="alerte-titre">{{ etat.alerte }}</span><p>{{ etat.detail }}</p>{% if etat.message_verrou %}<figure class="message-su"><p>{{ etat.message_verrou }}</p><figcaption class="message-su-auteur">{% translate "Message de la FENAMO-RDC" %}</figcaption></figure>{% endif %}</div></div>
+    {% include "partials/_contacts_config.html" %}
+    {% elif etat.cas == "resultat" %}
+    {% with s=etat.suivi %}
+    <section class="suivi-etat{% if s.etat == 'annulee' or s.etat == 'expiree' %} suivi-etat--clos{% endif %}" aria-labelledby="st-titre">
+      {% if etat.alerte %}<div class="alerte alerte--{{ etat.niveau }}" role="alert" tabindex="-1" data-focus-apres>{% icone etat.icone %}<div><span class="alerte-titre">{{ etat.alerte }}</span><p>{{ etat.detail }}</p></div></div>
+      {% elif etat.fait == "report" %}<div class="alerte alerte--succes" role="status" tabindex="-1" data-focus-apres>{% icone "circle-check" %}<div><span class="alerte-titre">{% translate "Nouvelle date obtenue" %}</span><p>{% translate "L'ancienne date est libérée. Imprimez de nouveau la convocation si vous l'aviez fait." %}</p></div></div>
+      {% elif etat.fait == "annule" %}<div class="alerte alerte--succes" role="status" tabindex="-1" data-focus-apres>{% icone "circle-check" %}<div><span class="alerte-titre">{% translate "Rendez-vous annulé" %}</span><p>{% translate "Votre place est libérée." %}</p></div></div>{% endif %}
+      <p class="meta espace-haut-4">{% translate "Pré-enregistrement" %} <span class="ident">{{ s.code }}</span></p>
+      <p class="espace-haut-2"><span class="preins-etat preins-etat--{{ s.classe }}">
+        {% if s.etat == "programmee" %}{% icone "calendar" %}{% translate "Rendez-vous fixé" %}
+        {% elif s.etat == "reprogrammee" %}{% icone "calendar-clock" %}{% translate "Date changée par l'antenne" %}
+        {% elif s.etat == "confirmee" %}{% icone "circle-check" %}{% translate "Reçu au bureau" %}
+        {% elif s.etat == "absente" %}{% icone "user-x" %}{% translate "Absent au rendez-vous" %}
+        {% elif s.etat == "annulee" %}{% icone "ban" %}{% translate "Annulé" %}
+        {% else %}{% icone "hourglass" %}{% translate "Expiré" %}{% endif %}
+      </span></p>
+
+      {% if s.etat == "programmee" or s.etat == "reprogrammee" %}
+      <div class="rdv">
+        <div class="rdv-date"><span class="rdv-libelle">{% if s.etat == "reprogrammee" %}{% translate "Nouvelle date" %}{% else %}{% translate "Présentez-vous le" %}{% endif %}</span><h2 class="rdv-jour" id="st-titre">{{ s.rendez_vous|jour_long }}</h2>{% if s.antenne.nom %}<span class="rdv-lieu">{% blocktranslate with nom=s.antenne.nom %}Antenne de {{ nom }}{% endblocktranslate %}</span>{% endif %}</div>
+        {% if s.ordre %}<div class="dossard" role="img" aria-label="{% blocktranslate with n=s.ordre %}Numéro d'ordre {{ n }}{% endblocktranslate %}"><span class="dossard-libelle" aria-hidden="true">{% translate "N° d'ordre" %}</span><span class="dossard-numero" aria-hidden="true">{{ s.ordre }}</span></div>{% endif %}
+      </div>
+      {% if s.etat == "reprogrammee" %}<p>{% translate "L'antenne a changé la date de votre rendez-vous (fermeture exceptionnelle ou jour férié). Votre numéro d'ordre est gardé quand c'est possible." %}{% if s.date_initiale %} {% blocktranslate with jour=s.date_initiale|jour_long %}Date initiale : {{ jour }}.{% endblocktranslate %}{% endif %}</p>{% endif %}
+      <address class="rdv-adresse">{% if s.antenne.adresse_bureau %}<p><strong>{{ s.antenne.adresse_bureau }}</strong></p>{% endif %}{% if s.antenne.horaires %}<p class="doux">{{ s.antenne.horaires }}</p>{% endif %}</address>
+      {% if etat.confirmer == "annuler" %}
+      <form class="confirmer-action" role="group" aria-labelledby="st-conf" action="{% url 'pages:preinscription-suivi' %}" method="post">
+        {% csrf_token %}<input type="hidden" name="code" value="{{ s.code }}"><input type="hidden" name="telephone" value="{{ etat.valeurs.telephone }}">
+        <p id="st-conf"><strong>{% blocktranslate with jour=s.rendez_vous|jour_long %}Annuler le rendez-vous du {{ jour }} ?{% endblocktranslate %}</strong> {% translate "Votre place est libérée et vos informations sont effacées. Pour une carte, il faudra vous pré-enregistrer de nouveau." %}</p>
+        <div class="boutons"><button class="bouton bouton--danger bouton--bloc-mobile" type="submit" name="action" value="annuler">{% translate "Annuler le rendez-vous" %}</button><button class="bouton bouton--discret bouton--bloc-mobile" type="submit" name="action" value="voir">{% translate "Garder le rendez-vous" %}</button></div>
+      </form>
+      {% else %}
+      <form class="boutons espace-haut-5" action="{% url 'pages:preinscription-suivi' %}" method="post">
+        {% csrf_token %}<input type="hidden" name="code" value="{{ s.code }}"><input type="hidden" name="telephone" value="{{ etat.valeurs.telephone }}">
+        {% if s.reports_restants %}<button class="bouton bouton--grand bouton--bloc-mobile" type="submit" name="action" value="reporter">{% icone "calendar-clock" %}<span>{% translate "Demander une autre date" %}</span></button>{% endif %}
+        <button class="bouton bouton--danger bouton--grand bouton--bloc-mobile" type="submit" name="action" value="confirmer_annulation">{% icone "ban" %}<span>{% translate "Annuler le rendez-vous" %}</span></button>
+      </form>
+      <p class="reports espace-haut-3">{% if s.etat == "reprogrammee" %}{% translate "Ce changement ne compte pas dans vos 2 demandes d'autre date." %} {% endif %}{% if s.reports_restants %}{% blocktranslate count n=s.reports_restants %}Encore {{ n }} autre date possible. La nouvelle date est le premier jour libre de l'antenne.{% plural %}Encore {{ n }} autres dates possibles. La nouvelle date est le premier jour libre de l'antenne.{% endblocktranslate %}{% else %}{% translate "Vous avez déjà demandé deux autres dates. Pour changer encore, présentez-vous au bureau de l'antenne." %}{% endif %}</p>
+      {% endif %}
+
+      {% elif s.etat == "confirmee" %}
+      <h2 class="espace-haut-3" id="st-titre">{% translate "Votre fiche de membre est créée" %}</h2>
+      <p>{% if s.antenne.nom %}{% blocktranslate with nom=s.antenne.nom %}L'antenne de {{ nom }} vous a reçu. Votre fiche suit maintenant le circuit de validation : antenne, puis coordination, puis national. L'antenne vous appelle quand la carte est prête.{% endblocktranslate %}{% else %}{% translate "L'antenne vous a reçu. Votre fiche suit maintenant le circuit de validation : antenne, puis coordination, puis national. L'antenne vous appelle quand la carte est prête." %}{% endif %}</p>
+      <p class="meta">{% translate "Ce suivi s'arrête ici. Il sera effacé automatiquement." %}</p>
+
+      {% elif s.etat == "absente" %}
+      <h2 class="espace-haut-3" id="st-titre">{% if s.rendez_vous %}{% blocktranslate with jour=s.rendez_vous|jour_long %}Vous n'êtes pas venu le {{ jour }}{% endblocktranslate %}{% else %}{% translate "Vous n'êtes pas venu au rendez-vous" %}{% endif %}</h2>
+      {% if s.reports_restants %}
+      <p>{% blocktranslate with nom=s.antenne.nom %}Demandez une autre date : vous recevez le premier jour libre de l'antenne {{ nom }}, avec un nouveau numéro. Sans demande de votre part, le pré-enregistrement est effacé quelques semaines après la date manquée.{% endblocktranslate %}</p>
+      <form class="boutons espace-haut-5" action="{% url 'pages:preinscription-suivi' %}" method="post">
+        {% csrf_token %}<input type="hidden" name="code" value="{{ s.code }}"><input type="hidden" name="telephone" value="{{ etat.valeurs.telephone }}">
+        <button class="bouton bouton--principal bouton--grand bouton--bloc-mobile" type="submit" name="action" value="reporter">{% icone "calendar-clock" %}<span>{% translate "Demander une autre date" %}</span></button>
+      </form>
+      <p class="reports espace-haut-3">{% blocktranslate count n=s.reports_restants %}Encore {{ n }} autre date possible.{% plural %}Encore {{ n }} autres dates possibles.{% endblocktranslate %}</p>
+      {% else %}
+      <p>{% translate "Vous avez déjà demandé deux autres dates. Présentez-vous au bureau de l'antenne avec votre code et vos pièces, ou pré-enregistrez-vous de nouveau après l'effacement." %}</p>
+      {% endif %}
+
+      {% elif s.etat == "annulee" %}
+      <h2 class="espace-haut-3" id="st-titre">{% translate "Ce pré-enregistrement est annulé" %}</h2>
+      <p>{% translate "Annulé par vous ou par l'antenne. Vos informations seront effacées." %}</p>
+      <div class="boutons espace-haut-5"><a class="bouton bouton--bloc-mobile" href="{% url 'pages:preinscription' %}"><span>{% translate "Se pré-enregistrer de nouveau" %}</span></a></div>
+
+      {% else %}
+      <h2 class="espace-haut-3" id="st-titre">{% translate "Ce pré-enregistrement a expiré" %}</h2>
+      <p>{% translate "Aucune nouvelle date n'a été demandée après le rendez-vous manqué. Pour une carte, pré-enregistrez-vous de nouveau ou passez au bureau de votre antenne." %}</p>
+      <div class="boutons espace-haut-5"><a class="bouton bouton--principal bouton--bloc-mobile" href="{% url 'pages:preinscription' %}"><span>{% translate "Se pré-enregistrer de nouveau" %}</span></a></div>
+      {% endif %}
+      {% if s.mise_a_jour %}<p class="meta espace-haut-4">{% blocktranslate with jour=s.mise_a_jour|date_fr %}Dernière mise à jour : {{ jour }}.{% endblocktranslate %}</p>{% endif %}
+    </section>
+    <p class="espace-haut-5"><a class="section-lien" href="{% url 'pages:preinscription-suivi' %}">{% icone "search" %}{% translate "Suivre un autre code" %}</a></p>
+    {% endwith %}
+    {% else %}
+    <form class="formulaire" action="{% url 'pages:preinscription-suivi' %}" method="post" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="action" value="voir">
+      {% if etat.alerte %}<div class="alerte alerte--{{ etat.niveau }}" role="alert" tabindex="-1" data-focus-apres>{% icone etat.icone %}<div><span class="alerte-titre">{{ etat.alerte }}</span><p>{{ etat.detail }}</p></div></div>{% endif %}
+      <div class="champ espace-haut-4{% if etat.erreurs.code %} champ--erreur{% endif %}"><label class="champ-libelle" for="s-code">{% translate "Code de suivi" %}</label><input class="champ-saisie champ-saisie--numero" id="s-code" name="code" value="{{ etat.valeurs.code }}" maxlength="30" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="PRE-7KQ2M-9XHTP" aria-describedby="s-code-aide{% if etat.erreurs.code %} s-code-err{% endif %}"{% if etat.erreurs.code %} aria-invalid="true"{% endif %}><span class="champ-aide" id="s-code-aide">{% translate "Les tirets sont facultatifs." %}</span>{% if etat.erreurs.code %}<span class="champ-erreur" id="s-code-err">{% icone "triangle-alert" "petite" %}<span>{{ etat.erreurs.code|join:" " }}</span></span>{% endif %}</div>
+      <div class="champ espace-haut-5{% if etat.erreurs.telephone %} champ--erreur{% endif %}"><label class="champ-libelle" for="s-tel">{% translate "Téléphone donné lors de l'envoi" %}</label><div class="champ-prefixe"><span>+243</span><input class="champ-saisie" id="s-tel" name="telephone" type="tel" value="{{ etat.valeurs.telephone }}" maxlength="30" inputmode="tel" autocomplete="tel-national"{% if etat.erreurs.telephone %} aria-invalid="true" aria-describedby="s-tel-err"{% endif %}></div>{% if etat.erreurs.telephone %}<span class="champ-erreur" id="s-tel-err">{% icone "triangle-alert" "petite" %}<span>{{ etat.erreurs.telephone|join:" " }}</span></span>{% endif %}</div>
+      <div class="champ-piege" aria-hidden="true"><label for="s-site">{% translate "Ne pas remplir" %}</label><input id="s-site" name="site_web" type="text" tabindex="-1" autocomplete="off" value=""></div>
+      <div class="formulaire-pied"><button class="bouton bouton--principal bouton--grand bouton--bloc" type="submit">{% icone "search" %}<span>{% translate "Voir mon rendez-vous" %}</span></button></div>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

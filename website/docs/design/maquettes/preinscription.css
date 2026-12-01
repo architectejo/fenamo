@@ -1,0 +1,169 @@
+/* FENAMO-RDC, site public : pré-enregistrement des demandeurs de carte (S-14, S-15, S-16), décision du 2026-11-30.
+   À reporter tel quel dans static/css/site.css, nouvelle section « 22. Pré-enregistrement ».
+   Jetons seulement (tokens.css) ; aucune couleur, taille, durée ni ombre en dur. */
+
+/* ---------- 22.0 Corrections générales de site.css constatées sur ces maquettes (à reporter aussi) ----------
+   Sous 576 px, deux champs d'une .ligne-champs cumulaient le gap et la marge de .champ + .champ (40 px au lieu de 20).
+   .choix remettait à zéro la marge des utilitaires d'espacement. */
+@media (max-width: 575.98px) { .ligne-champs > .champ + .champ { margin-top: 0; } }
+.choix.espace-haut-4 { margin-top: var(--e-4); }
+.choix.espace-haut-5 { margin-top: var(--e-5); }
+
+/* ---------- 22.1 Lieu du rendez-vous : coordination puis antenne ---------- */
+.prochaine-date { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--e-1) var(--e-3); margin-top: var(--e-3); padding: var(--e-3) var(--e-4); border-left: 4px solid var(--texte); background: var(--surface-2); }
+.prochaine-date > .ic { margin-top: 2px; }
+.prochaine-date strong { display: block; font-family: var(--police-chiffres); font-weight: var(--graisse-chiffres); font-size: var(--t-5); line-height: 1.1; }
+.prochaine-date p { margin: 0; }
+.prochaine-date .meta { display: block; margin-top: var(--e-1); }
+.prochaine-date--attente { border-left-color: var(--trait-fort); color: var(--texte-doux); }
+.prochaine-date--attente strong { font-family: var(--police-texte); font-weight: var(--graisse-normale); font-size: var(--t-3); }
+
+/* ---------- 22.2 Photo et pièce d'identité, réduites dans le navigateur ---------- */
+.ajout { padding: var(--e-4); border: 1px solid var(--trait); border-radius: var(--r-champ); }
+.ajout + .ajout { margin-top: var(--e-3); }
+.ajout-titre { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--e-2); margin: 0 0 var(--e-1); font-weight: var(--graisse-forte); }
+.ajout-aide { margin: 0 0 var(--e-3); font-size: var(--t-2); color: var(--texte-doux); }
+.compression { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--e-2) var(--e-3); align-items: start; }
+.compression-apercu { display: grid; place-items: center; width: 3.5rem; aspect-ratio: 3 / 4; overflow: hidden; border: 1.5px solid var(--texte); border-radius: var(--r-plaque); background: var(--surface-creuse); color: var(--texte-doux); }
+.compression-apercu--piece { aspect-ratio: 4 / 3; width: 4.5rem; }
+.compression-apercu svg { width: 100%; height: 100%; }
+.compression-nom { display: block; overflow: hidden; font-weight: var(--graisse-forte); line-height: 1.3; white-space: nowrap; text-overflow: ellipsis; }
+.compression-etat { display: flex; align-items: flex-start; gap: var(--e-1); margin-top: var(--e-1); font-size: var(--t-2); }
+.compression-etat .ic { flex: none; width: 16px; height: 16px; margin-top: 2px; }
+.compression-tailles { display: flex; flex-wrap: wrap; gap: 0 var(--e-4); margin: var(--e-1) 0 0; font-size: var(--t-2); color: var(--texte-doux); }
+.compression-tailles b { font-family: var(--police-chiffres); font-weight: var(--graisse-chiffres); font-size: var(--t-4); color: var(--texte); }
+.compression-tailles .avant b { color: var(--texte-doux); }
+.compression-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--e-2); }
+.compression--fait .compression-etat { color: var(--succes-fg); font-weight: var(--graisse-forte); }
+.compression--en-cours .compression-etat { color: var(--texte); }
+.compression--en-cours .compression-etat .ic { animation: tourne 900ms linear infinite; }
+.compression--erreur .compression-apercu { border-color: var(--rouge); }
+.compression--erreur .compression-etat { color: var(--danger-fg); font-weight: var(--graisse-forte); }
+.compression--brut .compression-etat { color: var(--alerte-fg); font-weight: var(--graisse-forte); }
+@keyframes tourne { to { transform: rotate(1turn); } }
+@media (min-width: 576px) { .compression { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; } .compression-actions { grid-column: auto; } }
+
+/* ---------- 22.3 Envoi en cours (3G) ---------- */
+.envoi { display: grid; gap: var(--e-2); margin-top: var(--e-4); }
+.envoi p { margin: 0; font-size: var(--t-2); }
+
+/* ---------- 22.4 Rendez-vous obtenu : date + numéro d'ordre en dossard (l'élément fort du lot) ---------- */
+.rdv { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--e-4); align-items: stretch; margin: var(--e-4) 0; padding: var(--e-4) 0; border-block: 1px solid var(--trait); }
+.rdv-date { display: grid; align-content: center; gap: var(--e-1); }
+.rdv-libelle { font-size: var(--t-2); color: var(--texte-doux); }
+.rdv-jour { font-family: var(--police-chiffres); font-weight: var(--graisse-chiffres); font-size: var(--t-6); line-height: 1; }
+.rdv-lieu { font-weight: var(--graisse-forte); }
+/* Dossard : le numéro du gilet. Fond encre fixe dans les deux thèmes, bande jaune en tête. */
+.dossard { display: grid; align-content: center; justify-items: center; min-width: 6.5rem; padding: var(--e-2) var(--e-3) var(--e-3); border-top: 6px solid var(--jaune); border-radius: var(--r-plaque); background: var(--encre); color: var(--sur-encre-fort); text-align: center; }
+:root[data-theme="sombre"] .dossard { box-shadow: 0 0 0 1px var(--trait-fort); }
+.dossard-libelle { font-size: var(--t-1); color: var(--sur-encre-doux); }
+.dossard-numero { font-family: var(--police-chiffres); font-weight: var(--graisse-chiffres); font-size: var(--t-8); line-height: .95; letter-spacing: .02em; }
+.rdv-adresse { margin: 0; font-style: normal; }
+.rdv-adresse p { margin: 0 0 var(--e-1); }
+.code-garde { margin: var(--e-3) 0 0; padding-left: var(--e-3); border-left: 4px solid var(--jaune); font-size: var(--t-2); }
+
+/* ---------- 22.5 Suivi (S-16) ---------- */
+.preins-etat { display: inline-flex; align-items: center; gap: var(--e-2); padding: var(--e-1) var(--e-3); border-radius: var(--r-plaque); font-weight: var(--graisse-forte); font-size: var(--t-2); }
+.preins-etat .ic { width: 18px; height: 18px; }
+.preins-etat--programme { background: var(--info-bg); color: var(--info-fg); }
+.preins-etat--reprogramme { background: var(--alerte-bg); color: var(--alerte-fg); }
+.preins-etat--confirme { background: var(--succes-bg); color: var(--succes-fg); }
+.preins-etat--absent { background: var(--danger-bg); color: var(--danger-fg); }
+.preins-etat--annule, .preins-etat--expire { border: 1.5px dashed var(--trait-fort); color: var(--texte); }
+.suivi-etat--clos .rdv-jour { text-decoration: line-through; text-decoration-thickness: 2px; color: var(--texte-doux); }
+.suivi-etat--clos .dossard { background: var(--surface-creuse); color: var(--texte-doux); border-top-color: var(--trait-fort); }
+.suivi-etat--clos .dossard-libelle { color: var(--texte-doux); }
+.confirmer-action { margin-top: var(--e-5); padding: var(--e-4); border: 2px solid var(--texte); border-radius: var(--r-champ); }
+.confirmer-action p { margin: 0 0 var(--e-3); }
+.bouton--danger { --b-fond: var(--surface); --b-texte: var(--danger-fg); --b-bord: var(--rouge); }
+.bouton--danger:hover { --b-fond: var(--danger-bg); }
+.reports { font-size: var(--t-2); color: var(--texte-doux); }
+
+/* ---------- 22.6 Documents A4 imprimables (S-15) : convocation et formulaire vierge ----------
+   À l'écran, la feuille est montrée en aperçu (papier blanc dans les deux thèmes) ; à l'impression, elle seule sort. */
+@page { size: A4 portrait; margin: 0; }
+.feuille-apercu { padding: var(--e-5) var(--e-3); background: var(--surface-creuse); overflow-x: auto; }
+.feuille-a4 { box-sizing: border-box; width: var(--a4-largeur); min-height: var(--a4-hauteur); margin: 0 auto; padding: var(--a4-marge); background: var(--imp-papier); color: var(--imp-encre); font-family: var(--police-texte); font-size: var(--ta-2); line-height: 1.35; box-shadow: var(--o-2); display: flex; flex-direction: column; }
+.feuille-a4 h1, .feuille-a4 h2, .feuille-a4 h3 { color: var(--imp-encre); }
+.a4-tete { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4mm; align-items: center; padding-bottom: 4mm; border-bottom: 1.5pt solid var(--imp-encre); }
+.a4-tete img { width: 20mm; height: 20mm; }
+.a4-federation { margin: 0; font-size: var(--ta-1); line-height: 1.3; }
+.a4-federation strong { display: block; font-family: var(--police-chiffres); font-weight: var(--graisse-chiffres); font-size: var(--ta-4); letter-spacing: .02em; }
+.a4-titre { margin: 0; font-size: var(--ta-4); line-height: 1.15; text-align: right; }
+.a4-titre span { display: block; font-size: var(--ta-1); font-weight: var(--graisse-normale); color: var(--imp-doux); }
+.a4-corps { flex: 1; display: flex; flex-direction: column; gap: 5mm; padding: 5mm 0; }
+.a4-pied { display: flex; justify-content: space-between; gap: 4mm; padding-top: 3mm; border-top: .75pt solid var(--imp-trait); font-size: var(--ta-1); color: var(--imp-doux); }
+.a4-pied strong { color: var(--imp-encre); }
+
+/* Convocation */
+.conv-code { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5mm; align-items: center; }
+.conv-code-libelle { margin: 0; font-size: var(--ta-2); color: var(--imp-doux); }
+.conv-code-valeur { display: inline-block; margin-top: 1mm; padding: 1mm 3mm; border: 1.5pt solid var(--imp-encre); border-radius: var(--r-plaque); font-family: var(--police-chiffres); font-weight: var(--graisse-chiffres); font-size: var(--ta-5); letter-spacing: .04em; white-space: nowrap; }
+.conv-aide { margin-top: 2mm; }
+.conv-repere { font-weight: var(--graisse-normale); }
+.conv-qr { display: grid; justify-items: center; gap: 1mm; font-size: var(--ta-1); color: var(--imp-doux); text-align: center; }
+.conv-qr svg { width: var(--qr-convocation); height: var(--qr-convocation); color: var(--imp-encre); }
+.conv-rdv { display: grid; grid-template-columns: minmax(0, 1fr) 38mm; border: 1.5pt solid var(--imp-encre); border-radius: var(--r-plaque); }
+.conv-rdv-date { padding: 4mm 5mm; }
+.conv-rdv-date p { margin: 0; }
+.conv-rdv-date .conv-rdv-jour { margin: 1mm 0 2mm; font-family: var(--police-chiffres); font-weight: var(--graisse-chiffres); font-size: var(--ta-5); line-height: 1.05; }
+.conv-rdv .dossard { min-width: 0; border-radius: 0; border-top-width: 3mm; }
+.conv-rdv .dossard-libelle { font-size: var(--ta-1); }
+.conv-rdv .dossard-numero { font-size: var(--ta-6); }
+.conv-donnees { display: grid; grid-template-columns: 38mm minmax(0, 1fr); margin: 0; border-top: .75pt solid var(--imp-trait); }
+.conv-donnees dt, .conv-donnees dd { margin: 0; padding: 2mm 0; border-bottom: .75pt solid var(--imp-trait); }
+.conv-donnees dt { color: var(--imp-doux); }
+.conv-donnees dd { font-size: var(--ta-3); font-weight: var(--graisse-forte); }
+.conv-section-titre { margin: 0 0 2mm; font-size: var(--ta-3); }
+.conv-pieces { margin: 0; padding: 0; list-style: none; display: grid; gap: 1.5mm; }
+.conv-pieces li { display: grid; grid-template-columns: 5mm minmax(0, 1fr); gap: 2mm; align-items: start; }
+.conv-pieces li::before { content: ""; width: 4mm; height: 4mm; margin-top: .5mm; border: 1pt solid var(--imp-encre); }
+.conv-consignes { margin: 0; padding-left: 5mm; }
+.conv-consignes li + li { margin-top: 1mm; }
+.signatures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6mm; margin-top: auto; }
+.signature { min-height: 26mm; padding: 2mm 3mm; border: .75pt solid var(--imp-trait); border-radius: var(--r-plaque); font-size: var(--ta-2); line-height: 2; color: var(--imp-doux); }
+.signature strong { display: block; font-size: var(--ta-2); color: var(--imp-encre); }
+.a4-devise { margin: 0; font-family: var(--police-chiffres); font-weight: var(--graisse-chiffres); font-size: var(--ta-3); letter-spacing: .02em; }
+
+/* Formulaire vierge : une case par lettre, en capitales */
+.fv-consigne { margin: 0; padding: 2mm 3mm; border-left: 1.5mm solid var(--imp-encre); background: var(--imp-papier); }
+.fv-groupe { margin: 0; padding: 0; border: 0; min-width: 0; }
+.fv-groupe legend { padding: 0; margin-bottom: 2mm; font-size: var(--ta-3); font-weight: var(--graisse-forte); }
+.fv-ligne { display: grid; grid-template-columns: 34mm minmax(0, 1fr); gap: 3mm; align-items: center; min-height: calc(var(--case-ecriture) + 2mm); }
+.fv-ligne + .fv-ligne { margin-top: 1.5mm; }
+.fv-libelle { font-size: var(--ta-2); line-height: 1.2; }
+.fv-libelle small { display: block; font-size: var(--ta-1); color: var(--imp-doux); }
+.cases { display: flex; flex-wrap: wrap; align-items: center; gap: 0; }
+.cases i { width: var(--case-ecriture); height: var(--case-ecriture); border: .75pt solid var(--imp-encre); margin-left: -.75pt; }
+.cases i:first-child { margin-left: 0; }
+.cases .sep { padding: 0 1.5mm; font-family: var(--police-chiffres); font-weight: var(--graisse-chiffres); font-size: var(--ta-3); }
+.cases .pref { margin-right: 2mm; font-family: var(--police-chiffres); font-weight: var(--graisse-chiffres); font-size: var(--ta-3); }
+.trait-ecriture { height: var(--case-ecriture); border-bottom: .75pt solid var(--imp-encre); }
+.cocher { display: flex; flex-wrap: wrap; gap: 2mm 6mm; }
+.cocher span { display: inline-flex; align-items: center; gap: 2mm; }
+.cocher span::before { content: ""; flex: none; width: 4.5mm; height: 4.5mm; border: .75pt solid var(--imp-encre); }
+.fv-bureau { padding: 3mm; border: 1.5pt solid var(--imp-encre); border-radius: var(--r-plaque); }
+.fv-bureau legend { padding: 0 2mm; }
+.fv-bureau-ligne { margin: 0; }
+.fv-bureau-ligne + .fv-bureau-ligne { margin-top: 2.5mm; }
+.cocher--ligne { display: inline-flex; margin-left: 2mm; }
+.fv-bureau .fv-ligne { grid-template-columns: 30mm minmax(0, 1fr) 24mm minmax(0, 1fr); }
+
+/* La convocation est incluse dans la page de succès et ne sort qu'à l'impression (données jamais stockées ni redemandées). */
+.imprime-seulement { display: none; }
+
+@media (max-width: 575.98px) { .rdv { grid-template-columns: minmax(0, 1fr) auto; } .dossard { min-width: 5.5rem; } }
+
+@media print {
+  html, body { background: var(--imp-papier) !important; }
+  .aller-contenu, .site-tete, .menu-site, .site-pied, .page-tete, .bandeau-degrade, [data-ecran-seulement] { display: none !important; }
+  main, .section, .enveloppe { margin: 0 !important; padding: 0 !important; max-width: none !important; }
+  .feuille-apercu { padding: 0; background: none; overflow: visible; }
+  body:has(.imprime-seulement:not([hidden])) main > :not(.imprime-seulement) { display: none !important; }
+  .imprime-seulement:not([hidden]) { display: block !important; }
+  .feuille-a4 { width: var(--a4-largeur); height: var(--a4-hauteur); min-height: 0; margin: 0; box-shadow: none; break-after: page; }
+  .dossard { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  :root[data-theme="sombre"] .feuille-a4 { --texte: var(--imp-encre); }
+}
+@media (prefers-reduced-motion: reduce) { .compression--en-cours .compression-etat .ic { animation: none; } }
+.suivi-etat h2 + p, .suivi-etat h2 + div > p:first-child { margin-top: var(--e-3); }

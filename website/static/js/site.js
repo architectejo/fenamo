@@ -191,7 +191,7 @@
 
   /* ---------- Délégation des événements ---------- */
   document.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-theme-basculer], [data-menu-site], [data-langue], .tuile, [data-visionneuse], [data-visionneuse-fermer], [data-visionneuse-precedent], [data-visionneuse-suivant], [data-copier-lien], [data-carte-charger], .lecteur-video-lien');
+    var t = e.target.closest('[data-theme-basculer], [data-menu-site], [data-langue], .tuile, [data-visionneuse], [data-visionneuse-fermer], [data-visionneuse-precedent], [data-visionneuse-suivant], [data-copier-lien], [data-imprimer], [data-carte-charger], .lecteur-video-lien');
     if (!t) {
       if (!e.target.closest('.langue')) { fermerLangues(); }
       return;
@@ -205,6 +205,7 @@
     else if (t.hasAttribute('data-visionneuse-precedent')) { afficherDansVisionneuse(vis.index - 1); }
     else if (t.hasAttribute('data-visionneuse-suivant')) { afficherDansVisionneuse(vis.index + 1); }
     else if (t.hasAttribute('data-copier-lien')) { copierLien(t); }
+    else if (t.hasAttribute('data-imprimer')) { window.print(); }
     else if (t.hasAttribute('data-carte-charger')) { chargerCarte(t); }
     else if (t.classList.contains('lecteur-video-lien')) { var zone = t.closest('[data-video-embed]'); if (zone && chargerVideo(zone)) { e.preventDefault(); } }
   });

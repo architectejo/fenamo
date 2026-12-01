@@ -1,0 +1,12 @@
+{
+  "description": "POST preinscription/ (plafond global horaire) ou suivi, annuler, reporter (10 essais par heure et par couple code + téléphone, 30 échecs par heure et par code) : 429 avec Retry-After (secondes)",
+  "status": 429,
+  "headers": {
+    "Content-Type": "application/json",
+    "Cache-Control": "no-store",
+    "Retry-After": "1800"
+  },
+  "body": {
+    "detail": "Trop de consultations : réessayez plus tard."
+  }
+}

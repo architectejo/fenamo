@@ -118,6 +118,8 @@ def _masquer(chemin: str) -> str:
         return "/".join(morceaux[:2]) + "/…"
     if morceaux[0] == "paiement" and len(morceaux) > 1:
         return "paiement/…"
+    if morceaux[0] == "preinscription" and len(morceaux) > 1 and morceaux[1] in ("suivi", "annuler", "reporter"):
+        return "preinscription/…"  # code de suivi et téléphone voyagent dans le corps : le journal n'en garde ni le message d'erreur ni la valeur
     return chemin
 
 

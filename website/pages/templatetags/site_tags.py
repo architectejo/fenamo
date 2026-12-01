@@ -98,6 +98,14 @@ def date_fr(valeur):
 
 
 @register.filter
+def jour_long(valeur, annee=""):
+    """« jeudi 3 décembre » ({{ d|jour_long:"annee" }} : avec l'année) ; noms traduits par les fichiers .po."""
+    from services import champs
+
+    return champs.jour_long(valeur, annee=bool(annee))
+
+
+@register.filter
 def date_iso(valeur):
     if isinstance(valeur, datetime):
         if timezone.is_aware(valeur):

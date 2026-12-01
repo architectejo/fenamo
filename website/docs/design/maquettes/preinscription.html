@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f4f2ed">
+<title>Se pré-enregistrer pour la carte de membre · FENAMO-RDC</title>
+<meta name="description" content="">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../../../static/img/favicon.png" type="image/png">
+<script src="../../../static/js/theme.js"></script>
+<script src="maquettes-theme.js"></script>
+<link rel="preload" href="../../../static/fonts/atkinson-hyperlegible-next-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../../static/fonts/barlow-condensed-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../static/css/tokens.css">
+<link rel="stylesheet" href="../../../static/css/site.css">
+<link rel="stylesheet" href="preinscription.css">
+</head>
+<body>
+<a class="aller-contenu" href="#contenu">Aller au contenu</a>
+<header class="site-tete">
+  <div class="enveloppe site-tete-rangee">
+    <a class="site-marque" href="accueil.html">
+      <img src="../../../static/img/logo-160.webp" width="48" height="48" alt="Logo de la FENAMO-RDC">
+      <span class="site-marque-nom">FENAMO-RDC</span>
+    </a>
+    <nav class="site-nav" aria-label="Menu principal"><a href="a-propos.html">La FENAMO-RDC</a><a href="associations.html" aria-current="page">Associations membres</a><a href="actualites.html">Actualités</a><a href="application.html">Application mobile</a><a href="contact.html">Contact</a></nav>
+    <div class="langue masque-etroit">
+      <button type="button" class="langue-bouton" data-langue aria-expanded="false" aria-controls="langues-tete" aria-label="Langue : français. Changer de langue"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-globe"></use></svg><span class="chiffres">FR</span><svg class="ic ic--petite" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-chevron-down"></use></svg></button>
+      <ul class="langue-liste" id="langues-tete" hidden><li><a class="langue-choix" href="#" hreflang="fr" lang="fr" aria-current="true"><span class="langue-code">FR</span><span><span class="langue-nom">Français</span></span><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-check"></use></svg></a></li><li><a class="langue-choix" href="?langue=ln" hreflang="ln" lang="ln"><span class="langue-code">LN</span><span><span class="langue-nom">Lingála</span><span class="langue-fr" lang="fr">lingala</span></span><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-check"></use></svg></a></li><li><a class="langue-choix" href="?langue=sw" hreflang="sw" lang="sw"><span class="langue-code">SW</span><span><span class="langue-nom">Kiswahili</span><span class="langue-fr" lang="fr">kiswahili</span></span><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-check"></use></svg></a></li><li><a class="langue-choix" href="?langue=lua" hreflang="lua" lang="lua"><span class="langue-code">LUA</span><span><span class="langue-nom">Cilubà</span><span class="langue-fr" lang="fr">tshiluba</span></span><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-check"></use></svg></a></li><li><a class="langue-choix" href="?langue=kg" hreflang="kg" lang="kg"><span class="langue-code">KG</span><span><span class="langue-nom">Kikongo</span><span class="langue-fr" lang="fr">kikongo</span></span><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-check"></use></svg></a></li></ul>
+    </div>
+    <a class="bouton bouton--principal bouton--verifier" href="verifier.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-scan-qr-code"></use></svg><span>Vérifier</span></a>
+    <button type="button" class="bouton-icone masque-large" data-menu-site aria-controls="menu-site" aria-expanded="false" aria-label="Ouvrir le menu" data-libelle-ouvrir="Ouvrir le menu" data-libelle-fermer="Fermer le menu"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-menu"></use></svg></button>
+  </div>
+</header>
+<div class="menu-site" id="menu-site" hidden>
+  <nav class="enveloppe menu-site-corps" aria-label="Menu principal">
+    <div class="menu-rubrique"><span>La FENAMO-RDC</span><ul><li><a href="a-propos.html">Présentation</a></li><li><a href="comite.html">Comité exécutif</a></li><li><a href="coordinations.html">Coordinations</a></li><li><a href="documents.html">Documents</a></li></ul></div><div class="menu-rubrique"><span>Associations membres</span><ul><li><a href="associations.html">Annuaire</a></li><li><a href="adhesion.html">Adhérer à la fédération</a></li><li><a href="suivi.html">Suivre une demande</a></li><li><a href="preinscription.html" aria-current="page">Carte de membre&nbsp;: se pré-enregistrer</a></li></ul></div><div class="menu-rubrique"><span>Actualités</span><ul><li><a href="actualites.html">Actualités et communiqués</a></li><li><a href="galerie.html">Galerie</a></li></ul></div><div class="menu-rubrique"><a href="application.html">Application mobile</a></div><div class="menu-rubrique"><a href="contact.html">Contact</a></div>
+    <p class="menu-site-titre" id="titre-langues-menu">Langue du site</p>
+    <div class="langue langue--plat" role="group" aria-labelledby="titre-langues-menu"><ul class="langue-liste" id="langues-menu"><li><a class="langue-choix" href="#" hreflang="fr" lang="fr" aria-current="true"><span class="langue-code">FR</span><span><span class="langue-nom">Français</span></span><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-check"></use></svg></a></li><li><a class="langue-choix" href="?langue=ln" hreflang="ln" lang="ln"><span class="langue-code">LN</span><span><span class="langue-nom">Lingála</span><span class="langue-fr" lang="fr">lingala</span></span><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-check"></use></svg></a></li><li><a class="langue-choix" href="?langue=sw" hreflang="sw" lang="sw"><span class="langue-code">SW</span><span><span class="langue-nom">Kiswahili</span><span class="langue-fr" lang="fr">kiswahili</span></span><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-check"></use></svg></a></li><li><a class="langue-choix" href="?langue=lua" hreflang="lua" lang="lua"><span class="langue-code">LUA</span><span><span class="langue-nom">Cilubà</span><span class="langue-fr" lang="fr">tshiluba</span></span><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-check"></use></svg></a></li><li><a class="langue-choix" href="?langue=kg" hreflang="kg" lang="kg"><span class="langue-code">KG</span><span><span class="langue-nom">Kikongo</span><span class="langue-fr" lang="fr">kikongo</span></span><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-check"></use></svg></a></li></ul></div>
+    <div class="menu-site-pied">
+      <a class="bouton bouton--grand bouton--bloc" href="https://app.fenamordc.cd/"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-log-in"></use></svg><span>Espace des utilisateurs</span></a>
+      <button type="button" class="bouton bouton--discret bouton--bloc" data-theme-basculer><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-moon"></use></svg><span>Thème sombre</span></button>
+    </div>
+  </nav>
+</div>
+<main id="contenu" tabindex="-1">
+<header class="page-tete">
+  <div class="enveloppe">
+    <nav aria-label="Fil d'Ariane"><ol class="fil"><li><a href="accueil.html">Accueil</a></li><li><a href="associations.html">Associations membres</a></li><li aria-current="page">Carte de membre</li></ol></nav>
+    <h1 class="page-titre">Se pré-enregistrer pour la carte de membre</h1>
+    <p class="chapo">Remplissez ce formulaire depuis votre téléphone. Vous recevez tout de suite une date et un numéro de passage au bureau de votre antenne.</p>
+    <ul class="sous-nav"><li><a href="preinscription.html" aria-current="page">Se pré-enregistrer</a></li><li><a href="preinscription-suivi.html">Suivre un pré-enregistrement</a></li><li><a href="preinscription-formulaire.html">Formulaire papier</a></li></ul>
+  </div>
+</header>
+<div class="section">
+  <div class="enveloppe grille-lecture">
+    <div>
+      <!-- Mode exemple, verrou F-07 ou API injoignable (S-12) -->
+      <div data-demo-si="cas=exemple|verrou|panne">
+        <div class="alerte alerte--info" role="status" data-demo-si="cas=exemple"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-info"></use></svg><div><span class="alerte-titre">Pré-enregistrement pas encore ouvert</span><p>Le site montre des données d'exemple. Pour votre carte, présentez-vous au bureau de votre antenne avec vos pièces.</p></div></div>
+        <div class="alerte alerte--alerte" role="status" data-demo-si="cas=verrou"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-lock"></use></svg><div><span class="alerte-titre">Pré-enregistrement suspendu</span><p>La FENAMO-RDC a suspendu ses services en ligne pour une maintenance. Les rendez-vous déjà donnés restent valables.</p></div></div>
+        <div class="alerte alerte--alerte" role="status" data-demo-si="cas=panne"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-wifi-off"></use></svg><div><span class="alerte-titre">Service momentanément indisponible</span><p>Le formulaire ne peut pas être envoyé pour l'instant. Réessayez dans quelques minutes&nbsp;: rien n'a été enregistré.</p></div></div>
+        <p class="boutons espace-haut-5" data-demo-si="cas=panne"><a class="bouton bouton--principal bouton--grand bouton--bloc-mobile" href="preinscription.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-refresh-cw"></use></svg><span>Réessayer</span></a></p>
+        <p class="boutons espace-haut-5" data-demo-si="cas=exemple|verrou"><a class="bouton bouton--grand bouton--bloc-mobile" href="coordinations.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-map-pin"></use></svg><span>Trouver mon antenne</span></a></p>
+      </div>
+
+      <!-- Rendez-vous obtenu (201) -->
+      <section class="formulaire accuse" aria-labelledby="p-ok" data-demo-si="etat=programme cas=">
+        <div class="alerte alerte--succes" role="status" tabindex="-1"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-circle-check"></use></svg><div><span class="alerte-titre" id="p-ok">Pré-enregistrement reçu</span><p>Votre rendez-vous est fixé. Imprimez la convocation ou notez le code.</p></div></div>
+        <div class="rdv">
+          <div class="rdv-date">
+            <span class="rdv-libelle">Présentez-vous le</span>
+            <span class="rdv-jour">jeudi 3&nbsp;décembre</span>
+            <span class="rdv-lieu">Antenne de Lemba</span>
+          </div>
+          <div class="dossard" role="img" aria-label="Numéro d'ordre 14"><span class="dossard-libelle" aria-hidden="true">N° d'ordre</span><span class="dossard-numero" aria-hidden="true">14</span></div>
+        </div>
+        <p class="sans-marge">Code de suivi</p>
+        <div class="reference"><span class="reference-valeur">PRE-7KQ2M-9XHTP</span><button type="button" class="bouton" data-copier-lien="PRE-7KQ2M-9XHTP" data-copier-fait="Code copié"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-copy"></use></svg><span data-libelle>Copier le code</span></button></div>
+        <p class="code-garde">Gardez ce code&nbsp;: il ne s'affichera plus. Avec votre téléphone, il sert à suivre le rendez-vous ou à demander une autre date.</p>
+        <div class="boutons espace-haut-5"><button type="button" class="bouton bouton--principal bouton--grand bouton--bloc-mobile" data-imprimer><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-printer"></use></svg><span>Imprimer la convocation</span></button><a class="bouton bouton--grand bouton--bloc-mobile" href="preinscription-suivi.html?cas=programme"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-search"></use></svg><span>Suivre mon rendez-vous</span></a></div>
+        <h2 class="h-moyen espace-haut-7">Le bureau</h2>
+        <address class="rdv-adresse espace-haut-3">
+          <p><strong>27, avenue de l'Université, quartier Salongo, Lemba</strong></p>
+          <p>En face du marché Righini</p>
+          <p class="doux">Du lundi au vendredi, de 8&nbsp;h&nbsp;00 à 15&nbsp;h&nbsp;00</p>
+        </address>
+        <h2 class="h-moyen espace-haut-6">À apporter</h2>
+        <ul class="coches espace-haut-3">
+          <li><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-id-card"></use></svg><span>Une pièce d'identité en original&nbsp;: carte d'électeur, passeport ou permis de conduire.</span></li>
+          <li><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-file-text"></use></svg><span>Le jeton de résidence signé par le chef d'avenue et le chef de quartier.</span></li>
+          <li><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-motorbike"></use></svg><span>Pour un motard&nbsp;: le permis de conduire.</span></li>
+          <li><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-qr-code"></use></svg><span>La convocation, ou votre code de suivi.</span></li>
+        </ul>
+        <p class="meta espace-haut-5">Ce n'est pas encore une carte de membre. L'antenne crée votre fiche au bureau, après la vérification des pièces.</p>
+      </section>
+
+      <form class="formulaire" action="#" method="post" enctype="multipart/form-data" novalidate data-demo-si="etat=|erreur|envoi|fermee|complet|doublon|limite cas=">
+        <!-- Réponses refusées par l'API : alerte en tête, saisie et photos gardées -->
+        <div class="alerte alerte--danger" role="alert" data-demo-si="etat=erreur"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-triangle-alert"></use></svg><div><span class="alerte-titre">4 champs à corriger</span><p>Rien n'est encore envoyé. Votre saisie et vos photos sont gardées.</p></div></div>
+        <div class="alerte alerte--alerte" role="alert" data-demo-si="etat=fermee"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-calendar"></use></svg><div><span class="alerte-titre">L'antenne de Lemba ne reçoit plus de pré-enregistrements</span><p>Elle vient de fermer l'accueil en ligne. Choisissez une autre antenne de la coordination, ou présentez-vous au bureau. Votre saisie est gardée.</p></div></div>
+        <div class="alerte alerte--alerte" role="alert" data-demo-si="etat=complet"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-calendar"></use></svg><div><span class="alerte-titre">Plus de date libre à Lemba</span><p>Les 60 prochains jours sont complets. Choisissez une autre antenne&nbsp;: Limete reçoit dès le mardi 1<sup>er</sup>&nbsp;décembre. Votre saisie est gardée.</p></div></div>
+        <div class="alerte alerte--danger" role="alert" data-demo-si="etat=doublon"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-search-x"></use></svg><div><span class="alerte-titre">Un pré-enregistrement est déjà en cours</span><p>Ces informations ou ce téléphone ont déjà un rendez-vous. Retrouvez-le avec votre code de suivi, ou annulez-le avant d'en faire un autre. Code perdu&nbsp;: présentez-vous au bureau avec votre pièce d'identité.</p><p class="espace-haut-3"><a class="bouton" href="preinscription-suivi.html">Suivre mon pré-enregistrement</a></p></div></div>
+        <div class="alerte alerte--alerte" role="alert" data-demo-si="etat=limite"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-hourglass"></use></svg><div><span class="alerte-titre">3 pré-enregistrements envoyés aujourd'hui depuis cette connexion</span><p>C'est le maximum par jour. Réessayez demain, ou présentez-vous au bureau de l'antenne.</p></div></div>
+
+        <p class="doux" data-demo-si="etat=|envoi">Tous les champs sont obligatoires, sauf mention contraire.</p>
+
+        <h2 class="groupe-champs">Où vous présenter</h2>
+        <div class="champ"><label class="champ-libelle" for="p-coord">Coordination provinciale</label><select id="p-coord" name="coordination"><option>Haut-Katanga (HK)</option><option selected>Kinshasa-Est (KN-E)</option><option>Kinshasa-Ouest (KN-O)</option><option disabled>Kongo-Central (KOC) · aucune antenne ouverte</option><option>Tshopo (TP)</option></select></div>
+        <div class="champ espace-haut-5"><label class="champ-libelle" for="p-antenne">Antenne</label>
+          <select id="p-antenne" name="antenne" aria-describedby="p-antenne-aide p-antenne-date"><option value="" data-demo-si="antenne=choisir">Choisissez votre antenne</option><option selected>Lemba</option><option>Limete</option><option>Matete</option><option>N'djili</option></select>
+          <span class="champ-aide" id="p-antenne-aide">Celle de la commune ou du territoire où vous travaillez. Seules les antennes qui reçoivent en ligne sont proposées.</span>
+          <div class="prochaine-date" id="p-antenne-date" aria-live="polite" data-demo-si="antenne=">
+            <svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-calendar"></use></svg>
+            <p>Prochaine date possible<strong>jeudi 3&nbsp;décembre</strong><span class="meta">27, avenue de l'Université, Salongo, Lemba · du lundi au vendredi, 8&nbsp;h&nbsp;00 à 15&nbsp;h&nbsp;00</span></p>
+          </div>
+          <div class="prochaine-date prochaine-date--attente" data-demo-si="antenne=choisir">
+            <svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-calendar"></use></svg>
+            <p><strong>La date s'affiche quand vous choisissez l'antenne.</strong></p>
+          </div>
+        </div>
+
+        <h2 class="groupe-champs">Identité</h2>
+        <p class="petit doux">Comme sur votre pièce d'identité.</p>
+        <div class="ligne-champs espace-haut-4">
+          <div class="champ"><label class="champ-libelle" for="p-nom">Nom</label><input class="champ-saisie" id="p-nom" name="nom" autocomplete="family-name" autocapitalize="characters" value="Ilunga"></div>
+          <div class="champ"><label class="champ-libelle" for="p-postnom">Postnom</label><input class="champ-saisie" id="p-postnom" name="postnom" autocapitalize="characters" value="Mbuyi"></div>
+        </div>
+        <div class="ligne-champs">
+          <div class="champ"><label class="champ-libelle" for="p-prenom">Prénom</label><input class="champ-saisie" id="p-prenom" name="prenom" autocomplete="given-name" value="Patience"></div>
+          <div class="champ" data-demo-erreur="naissance"><label class="champ-libelle" for="p-naissance">Date de naissance</label><input class="champ-saisie" id="p-naissance" name="date_naissance" inputmode="numeric" autocomplete="bday" placeholder="JJ/MM/AAAA" value="12/04/1996" aria-describedby="p-naissance-aide p-naissance-err"><span class="champ-aide" id="p-naissance-aide">JJ/MM/AAAA. Il faut avoir 18 ans.</span><span class="champ-erreur" id="p-naissance-err" data-demo-si="etat=erreur"><svg class="ic ic--petite" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-triangle-alert"></use></svg>Il faut avoir 18 ans révolus. Vérifiez l'année&nbsp;: 12/04/2010 donne 16&nbsp;ans.</span></div>
+        </div>
+        <fieldset class="choix espace-haut-5">
+          <legend>Sexe</legend>
+          <label><input type="radio" name="genre" value="M"><span>Masculin</span><span class="choix-coche" aria-hidden="true"></span></label>
+          <label><input type="radio" name="genre" value="F" checked><span>Féminin</span><span class="choix-coche" aria-hidden="true"></span></label>
+        </fieldset>
+
+        <h2 class="groupe-champs">Pour vous joindre</h2>
+        <div class="champ" data-demo-erreur="telephone"><label class="champ-libelle" for="p-tel">Téléphone</label><div class="champ-prefixe"><span>+243</span><input class="champ-saisie" id="p-tel" name="telephone" inputmode="tel" autocomplete="tel-national" value="897 214 563" aria-describedby="p-tel-aide p-tel-err"></div><span class="champ-aide" id="p-tel-aide">9 chiffres. Il vous sera demandé pour suivre le rendez-vous.</span><span class="champ-erreur" id="p-tel-err" data-demo-si="etat=erreur"><svg class="ic ic--petite" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-triangle-alert"></use></svg>Saisissez 9 chiffres après +243, par exemple 897 214 563.</span></div>
+        <div class="champ espace-haut-5"><label class="champ-libelle" for="p-mail">E-mail <span class="facultatif doux">(facultatif)</span></label><input class="champ-saisie" id="p-mail" name="email" type="email" autocomplete="email" aria-describedby="p-mail-aide"><span class="champ-aide" id="p-mail-aide">Pour recevoir le code et un rappel. Aucun SMS n'est envoyé.</span></div>
+
+        <h2 class="groupe-champs">Votre activité</h2>
+        <fieldset class="choix">
+          <legend>Qualité</legend>
+          <label><input type="radio" name="qualite" value="motard" checked><span>Motard<span class="choix-sous">je conduis un engin</span></span><span class="choix-coche" aria-hidden="true"></span></label>
+          <label><input type="radio" name="qualite" value="proprietaire"><span>Propriétaire<span class="choix-sous">j'ai un engin</span></span><span class="choix-coche" aria-hidden="true"></span></label>
+          <label><input type="radio" name="qualite" value="les_deux"><span>Les deux<span class="choix-sous">je conduis mon engin</span></span><span class="choix-coche" aria-hidden="true"></span></label>
+        </fieldset>
+        <div class="champ espace-haut-5"><label class="champ-libelle" for="p-asso">Association membre <span class="facultatif doux">(facultatif)</span></label><select id="p-asso" name="association" aria-describedby="p-asso-aide"><option value="">Je ne sais pas, ou aucune</option><option>ALEMO asbl · Association des motards de Lemba</option><option selected>LITATSHA asbl</option><option>AMOTSHA asbl</option></select><span class="champ-aide" id="p-asso-aide">Les associations membres de l'antenne choisie.</span></div>
+        <div class="champ espace-haut-5"><label class="champ-libelle" for="p-parking">Parking <span class="facultatif doux">(facultatif)</span></label><input class="champ-saisie" id="p-parking" name="parking" value="Rond-point Ngaba" aria-describedby="p-parking-aide"><span class="champ-aide" id="p-parking-aide">Là où vous attendez les clients, en quelques mots.</span></div>
+
+        <h2 class="groupe-champs">Photo et pièce d'identité <span class="facultatif doux">(facultatif)</span></h2>
+        <p class="petit doux">Gagnez du temps au bureau. Les photos sont réduites sur ce téléphone avant l'envoi&nbsp;; leur date et leur position sont retirées. Sans photo, le bureau la prend sur place.</p>
+        <div class="ajout espace-haut-4">
+          <p class="ajout-titre">Photo de face</p>
+          <p class="ajout-aide">Visage visible, sans casque ni lunettes de soleil, sur un mur clair.</p>
+          <!-- Photo réduite -->
+          <div class="compression compression--fait" data-demo-si="fichiers=|en-cours">
+            <span class="compression-apercu" aria-hidden="true"><svg viewBox="0 0 30 40"><rect width="30" height="40" fill="currentColor" opacity=".18"/><circle cx="15" cy="15" r="7" fill="currentColor" opacity=".55"/><path d="M3 40c1-9 6-13 12-13s11 4 12 13z" fill="currentColor" opacity=".55"/></svg></span>
+            <div><span class="compression-nom">IMG_20261130_091245.jpg</span><span class="compression-etat"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-circle-check"></use></svg>Photo réduite, prête à partir</span><p class="compression-tailles"><span class="avant">Avant <b>3,8&nbsp;Mo</b></span><span>Après <b>286&nbsp;Ko</b></span></p></div>
+            <div class="compression-actions"><label class="bouton">Remplacer<input class="lecteur" type="file" accept="image/jpeg,image/png" capture="user"></label><button type="button" class="bouton bouton--discret" aria-label="Retirer la photo">Retirer</button></div>
+          </div>
+          <!-- Navigateur sans réduction possible, fichier sous 2 Mo -->
+          <div class="compression compression--brut" data-demo-si="fichiers=brut">
+            <span class="compression-apercu" aria-hidden="true"><svg viewBox="0 0 30 40"><rect width="30" height="40" fill="currentColor" opacity=".18"/><circle cx="15" cy="15" r="7" fill="currentColor" opacity=".55"/><path d="M3 40c1-9 6-13 12-13s11 4 12 13z" fill="currentColor" opacity=".55"/></svg></span>
+            <div><span class="compression-nom">photo-patience.jpg</span><span class="compression-etat"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-triangle-alert"></use></svg>Ce navigateur ne sait pas réduire la photo. Elle partira telle quelle&nbsp;: l'envoi sera plus long.</span><p class="compression-tailles"><span>Taille <b>1,4&nbsp;Mo</b></span></p></div>
+            <div class="compression-actions"><button type="button" class="bouton bouton--discret" aria-label="Retirer la photo">Retirer</button></div>
+          </div>
+          <!-- Refusée -->
+          <div class="compression compression--erreur" data-demo-si="fichiers=erreur">
+            <span class="compression-apercu" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-image"></use></svg></span>
+            <div><span class="compression-nom">photo-patience.heic</span><span class="compression-etat" id="p-photo-err"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-triangle-alert"></use></svg>Format non accepté. Choisissez une photo JPG ou PNG, ou laissez vide&nbsp;: le bureau la prendra.</span></div>
+            <div class="compression-actions"><label class="bouton bouton--principal">Choisir une autre photo<input class="lecteur" type="file" accept="image/jpeg,image/png" aria-describedby="p-photo-err"></label></div>
+          </div>
+        </div>
+        <div class="ajout">
+          <p class="ajout-titre">Pièce d'identité</p>
+          <p class="ajout-aide">Carte d'électeur, passeport ou permis, recto, à plat et bien éclairé. Apportez quand même l'original.</p>
+          <label class="depot-fichier" data-demo-si="fichiers="><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-camera"></use></svg><span>Photographier ou choisir la pièce<span class="meta">JPG ou PNG. Réduite à 300&nbsp;Ko environ avant l'envoi.</span></span><input type="file" name="piece_identite" accept="image/jpeg,image/png" capture="environment"></label>
+          <div class="compression compression--en-cours" data-demo-si="fichiers=en-cours|brut|erreur" aria-live="polite">
+            <span class="compression-apercu compression-apercu--piece" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-id-card"></use></svg></span>
+            <div><span class="compression-nom">IMG_20261130_091530.jpg</span><span class="compression-etat"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-loader-circle"></use></svg>Réduction de la photo…</span><p class="compression-tailles"><span>Avant <b>4,6&nbsp;Mo</b></span></p></div>
+            <div class="compression-actions"><button type="button" class="bouton bouton--discret">Annuler</button></div>
+          </div>
+        </div>
+        <p class="meta espace-haut-3" data-demo-si="fichiers=">À envoyer avec le formulaire&nbsp;: <strong>286&nbsp;Ko</strong>.</p>
+
+        <h2 class="groupe-champs">Envoi</h2>
+        <div class="champ" data-demo-erreur="consentement">
+          <label class="case case--cadre"><input type="checkbox" name="consentement" aria-describedby="p-consent-err"><span>J'accepte que la <span class="insecable">FENAMO-RDC</span> utilise ces informations pour préparer ma fiche de membre. Elles sont effacées si je ne viens pas au rendez-vous. <a href="mentions-legales.html#confidentialite">Confidentialité</a></span></label>
+          <span class="champ-erreur" id="p-consent-err" data-demo-si="etat=erreur"><svg class="ic ic--petite" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-triangle-alert"></use></svg>Cochez la case&nbsp;: sans votre accord, le pré-enregistrement ne part pas.</span>
+        </div>
+        <div class="champ espace-haut-5" data-demo-erreur="captcha">
+          <span class="champ-libelle" id="p-captcha-titre">Caractères de l'image</span>
+          <div class="captcha-ligne">
+            <svg class="captcha-image" viewBox="0 0 192 64" role="img" aria-labelledby="p-captcha-titre"><path d="M6 44 C40 18, 70 58, 110 30 S170 22, 188 40" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".55"/><path d="M4 22 C46 34, 96 8, 140 36 S176 50, 190 18" fill="none" stroke="currentColor" stroke-width="1" opacity=".4"/><g fill="currentColor" font-family="Barlow Condensed, sans-serif" font-weight="600" font-size="34"><text x="14" y="44" transform="rotate(-8 24 40)">W</text><text x="42" y="46" transform="rotate(6 52 40)">4</text><text x="70" y="42" transform="rotate(-4 80 38)">R</text><text x="100" y="47" transform="rotate(9 110 40)">T</text><text x="126" y="43" transform="rotate(-10 136 38)">8</text><text x="154" y="46" transform="rotate(5 164 40)">N</text></g></svg>
+            <button class="bouton" type="button"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-refresh-cw"></use></svg><span>Autre image</span></button>
+          </div>
+          <input class="champ-saisie champ-saisie--numero" id="p-captcha" name="captcha" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-labelledby="p-captcha-titre" aria-describedby="p-captcha-aide p-captcha-err">
+          <span class="champ-aide" id="p-captcha-aide">6 caractères, sans tenir compte des majuscules.</span>
+          <span class="champ-erreur" id="p-captcha-err" data-demo-si="etat=erreur"><svg class="ic ic--petite" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-triangle-alert"></use></svg>Les caractères ne correspondent pas. Recopiez ceux de la nouvelle image.</span>
+        </div>
+        <div class="champ-piege" aria-hidden="true"><label for="p-site">Ne pas remplir</label><input id="p-site" name="site_web" tabindex="-1" autocomplete="off"></div>
+        <input type="hidden" name="ouvert_le" value="2026-11-30T09:31:02+01:00">
+        <div class="formulaire-pied">
+          <button class="bouton bouton--principal bouton--grand bouton--bloc" type="submit" data-demo-si="etat=|erreur|fermee|complet|doublon|limite"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-calendar"></use></svg><span>Obtenir un rendez-vous</span></button>
+          <button class="bouton bouton--principal bouton--grand bouton--bloc" type="submit" aria-busy="true" disabled data-demo-si="etat=envoi"><svg class="ic roue" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-loader-circle"></use></svg><span>Envoi en cours</span></button>
+        </div>
+        <div class="envoi" aria-live="polite" data-demo-si="etat=envoi">
+          <progress class="progres" max="598" value="412" aria-label="Envoi du formulaire : 412 Ko sur 598 Ko"></progress>
+          <p><strong>412&nbsp;Ko sur 598&nbsp;Ko</strong>. Ne fermez pas la page&nbsp;: en 3G, comptez une demi-minute.</p>
+        </div>
+      </form>
+    </div>
+
+    <aside class="encart" aria-labelledby="pr-avant" data-ecran-seulement data-demo-si="etat=|erreur|envoi|fermee|complet|doublon|limite cas=">
+      <h2 class="h-moyen" id="pr-avant">Comment ça se passe</h2>
+      <ol class="etapes-liste espace-haut-4">
+        <li><span><strong>Vous remplissez ce formulaire.</strong>Cinq minutes, depuis le téléphone.</span></li>
+        <li><span><strong>Vous recevez une date et un numéro.</strong>Le premier jour libre de votre antenne, dès demain.</span></li>
+        <li><span><strong>Vous passez au bureau avec vos pièces.</strong>L'antenne vérifie et crée votre fiche de membre.</span></li>
+      </ol>
+      <h2 class="h-moyen espace-haut-7">À apporter au bureau</h2>
+      <ul class="coches espace-haut-3">
+        <li><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-id-card"></use></svg><span>Une pièce d'identité en original.</span></li>
+        <li><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-file-text"></use></svg><span>Le jeton de résidence signé par le chef d'avenue et le chef de quartier.</span></li>
+        <li><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-motorbike"></use></svg><span>Pour un motard&nbsp;: le permis de conduire.</span></li>
+      </ul>
+      <p class="petit espace-haut-5">Pas de téléphone à portée&nbsp;? <a href="preinscription-formulaire.html">Imprimez le formulaire papier</a> et apportez-le au bureau.</p>
+      <p class="petit">Déjà pré-enregistré&nbsp;? <a href="preinscription-suivi.html">Suivre mon rendez-vous</a></p>
+    </aside>
+  </div>
+</div>
+<div class="imprime-seulement" data-demo-si="etat=programme cas=">
+<article class="feuille-a4" aria-label="Convocation à imprimer">
+  <header class="a4-tete">
+    <img src="../../../static/img/logo-160.webp" width="160" height="160" alt="Logo de la FENAMO-RDC">
+    <p class="a4-federation"><strong>FENAMO-RDC</strong>Fédération nationale des associations des motocyclistes taximen de la RDC, asbl</p>
+    <h1 class="a4-titre">Convocation<span>Pré-enregistrement pour la carte de membre</span></h1>
+  </header>
+  <div class="a4-corps">
+    <div class="conv-code">
+      <div>
+        <p class="conv-code-libelle">Code de suivi</p>
+        <span class="conv-code-valeur">PRE-7KQ2M-9XHTP</span>
+        <p class="conv-code-libelle conv-aide">Suivi et nouvelle date&nbsp;: fenamordc.cd/preinscription/suivi/, avec ce code et votre téléphone.</p>
+      </div>
+      <div class="conv-qr">
+        <svg viewBox="0 0 21 21" role="img" aria-label="QR code du lien de suivi"><path fill="currentColor" d="M0 0h7v7H0zM1 1v5h5V1zM2 2h3v3H2zM14 0h7v7h-7zm1 1v5h5V1zm1 1h3v3h-3zM0 14h7v7H0zm1 1v5h5v-5zm1 1h3v3H2zM9 0h2v2H9zm0 3h1v3H9zm2 1h2v2h-2zM8 8h3v1H8zm4 0h2v2h-2zm3 1h3v1h-3zm-6 2h2v2H9zm3 1h1v3h-1zm2 0h3v1h-3zm4 1h2v2h-2zM8 15h2v1H8zm3 1h3v2h-3zm4 1h2v4h-2zm3 2h3v2h-3zM9 18h1v3H9z"/></svg>
+        <span>Scannez pour suivre</span>
+      </div>
+    </div>
+    <div class="conv-rdv">
+      <div class="conv-rdv-date">
+        <p>Présentez-vous le</p>
+        <p class="conv-rdv-jour">jeudi 3&nbsp;décembre&nbsp;2026</p>
+        <p>pendant les heures d'ouverture, du lundi au vendredi de 8&nbsp;h&nbsp;00 à 15&nbsp;h&nbsp;00. Les demandeurs passent dans l'ordre de leur numéro.</p>
+      </div>
+      <div class="dossard"><span class="dossard-libelle">N° d'ordre</span><span class="dossard-numero">14</span></div>
+    </div>
+    <dl class="conv-donnees">
+      <dt>Demandeur</dt><dd>ILUNGA MBUYI Patience</dd>
+      <dt>Antenne</dt><dd>Lemba · coordination Kinshasa-Est (KN-E)</dd>
+      <dt>Bureau</dt><dd>27, avenue de l'Université, quartier Salongo, Lemba<br><span class="conv-repere">En face du marché Righini</span></dd>
+      <dt>Déposé le</dt><dd>30/11/2026 à 09&nbsp;h&nbsp;42 sur fenamordc.cd</dd>
+    </dl>
+    <section>
+      <h2 class="conv-section-titre">À apporter au bureau</h2>
+      <ul class="conv-pieces">
+        <li>Une pièce d'identité en original&nbsp;: carte d'électeur, passeport ou permis de conduire.</li>
+        <li>Le jeton de résidence signé par le chef d'avenue et le chef de quartier.</li>
+        <li>Pour un motard&nbsp;: le permis de conduire.</li>
+        <li>Cette convocation, ou votre code de suivi.</li>
+      </ul>
+    </section>
+    <section>
+      <h2 class="conv-section-titre">Bon à savoir</h2>
+      <ul class="conv-consignes">
+        <li>Ce papier n'est pas une carte de membre. La carte est faite après la vérification de vos pièces et la validation de votre fiche.</li>
+        <li>Empêché ce jour-là&nbsp;? Demandez une nouvelle date en ligne (deux fois au plus). Sans nouvelle de vous, la demande est effacée 30 jours après la date.</li>
+      </ul>
+    </section>
+    <div class="signatures">
+      <div class="signature"><strong>Signature du demandeur</strong></div>
+      <div class="signature"><strong>Réservé au bureau</strong>Reçu le ……/……/20…… par ………………………<br>Identifiant attribué ……………………………</div>
+    </div>
+  </div>
+  <footer class="a4-pied"><p class="a4-devise">Unité, Discipline et Progrès</p><span>Imprimé le 30/11/2026 · <strong>PRE-7KQ2M-9XHTP</strong></span></footer>
+</article>
+
+</div>
+</main>
+<footer class="site-pied">
+  <span class="gilet gilet--pied" aria-hidden="true"></span>
+  <div class="enveloppe">
+    <div class="pied-devise">
+      <p>Unité, Discipline et Progrès<span>Devise de la FENAMO-RDC, article 5 de la charte</span></p>
+    </div>
+    <div class="pied-colonnes">
+      <div>
+        <h2 class="pied-titre">Siège national</h2>
+        <address class="pied-adresse">
+          <p>04, avenue Kasa-Vubu, quartier Mariano<br>Commune de Ngiri-Ngiri, Kinshasa</p>
+          <p><a href="tel:+243812345678">+243 812 345 678</a><br><a href="tel:+243998765432">+243 998 765 432</a><br><a href="mailto:contact@fenamordc.cd">contact@fenamordc.cd</a></p>
+        </address>
+      </div>
+      <div>
+        <h2 class="pied-titre">La fédération</h2>
+        <ul class="pied-liste">
+          <li><a href="a-propos.html">Présentation</a></li>
+          <li><a href="comite.html">Comité exécutif</a></li>
+          <li><a href="coordinations.html">Coordinations</a></li>
+          <li><a href="documents.html">Documents</a></li>
+          <li><a href="adhesion.html">Adhérer à la fédération</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="pied-titre">Nous suivre</h2>
+        <ul class="pied-liste">
+          <li><a href="#">Facebook</a></li>
+          <li><a href="#">WhatsApp</a></li>
+          <li><a href="#">YouTube</a></li>
+          <li><a href="application.html">Application mobile</a></li>
+          <li><a href="https://app.fenamordc.cd/"><svg class="ic ic--petite" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-log-in"></use></svg>Espace des utilisateurs</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="pied-titre">Partenaires</h2>
+        <ul class="partenaires">
+          <li>Ministère des Transports et Voies de communication</li>
+          <li>Police de circulation routière</li>
+        </ul>
+      </div>
+    </div>
+    <div class="pied-bas">
+      <ul>
+        <li><a href="mentions-legales.html">Mentions légales</a></li>
+        <li><a href="mentions-legales.html#confidentialite">Confidentialité</a></li>
+        <li><span>© 2026 FENAMO-RDC asbl</span></li>
+      </ul>
+      <button type="button" class="pied-theme" data-theme-basculer><svg class="ic i-lune" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-moon"></use></svg><svg class="ic i-soleil" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-sun"></use></svg><span>Changer de thème</span></button>
+    </div>
+  </div>
+</footer>
+<script src="../../../static/js/site.js" defer></script>
+<script src="maquettes.js" defer></script>
+<script src="maquettes-preinscription.js" defer></script>
+</body>
+</html>

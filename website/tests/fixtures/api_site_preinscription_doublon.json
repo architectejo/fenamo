@@ -1,0 +1,12 @@
+{
+  "description": "POST /api/v1/site/preinscription/ : 409, un pré-enregistrement actif existe déjà pour la même IDENTITÉ (nom, date de naissance et téléphone identiques). Un téléphone déjà utilisé avec une autre identité est accepté ; le message ne dit jamais « téléphone »",
+  "status": 409,
+  "headers": {
+    "Content-Type": "application/json",
+    "Cache-Control": "no-store"
+  },
+  "body": {
+    "statut": "doublon",
+    "detail": "Un pré-enregistrement existe déjà avec ces informations : utilisez votre code de suivi."
+  }
+}

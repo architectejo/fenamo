@@ -1,0 +1,34 @@
+{
+  "description": "GET /api/v1/site/preinscription/antennes/ : antennes dont l'accueil est ouvert ; prochaine_date null = complet ; jamais de capacité",
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json",
+    "Cache-Control": "no-cache"
+  },
+  "body": [
+    {
+      "code": "AN1",
+      "nom": "Antenne fictive de Lubumbashi",
+      "type": "commune",
+      "coordination": {
+        "code": "KZ",
+        "nom": "Coordination fictive"
+      },
+      "adresse_bureau": "12 avenue fictive, commune fictive",
+      "horaires": "Lundi à vendredi, 8 h à 15 h",
+      "prochaine_date": "2026-12-07"
+    },
+    {
+      "code": "AN3",
+      "nom": "Antenne fictive complète",
+      "type": "territoire",
+      "coordination": {
+        "code": "KZ",
+        "nom": "Coordination fictive"
+      },
+      "adresse_bureau": "3 route fictive",
+      "horaires": "Lundi à vendredi, 8 h à 14 h",
+      "prochaine_date": null
+    }
+  ]
+}

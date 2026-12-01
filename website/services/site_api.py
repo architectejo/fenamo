@@ -105,7 +105,7 @@ def _instant(valeur) -> datetime | None:
         return None
 
 
-def _jour(valeur) -> date | None:
+def jour(valeur) -> date | None:
     if not isinstance(valeur, str):
         return None
     try:
@@ -164,7 +164,7 @@ def _document(d) -> dict | None:
     titre = _texte(d.get("titre"), 200)
     if not url or not titre:
         return None
-    return {"titre": titre, "type": _texte(d.get("type"), 40), "url": url, "taille": _entier(d.get("taille")), "date": _jour(d.get("date"))}
+    return {"titre": titre, "type": _texte(d.get("type"), 40), "url": url, "taille": _entier(d.get("taille")), "date": jour(d.get("date"))}
 
 
 def _application(d) -> dict | None:
@@ -174,7 +174,7 @@ def _application(d) -> dict | None:
     url = url_http(d.get("url"))
     if not version or not url:
         return None
-    return {"version": version, "url": url, "taille": _entier(d.get("taille")), "date": _jour(d.get("date")), "notice": _texte(d.get("notice"), 2000)}
+    return {"version": version, "url": url, "taille": _entier(d.get("taille")), "date": jour(d.get("date")), "notice": _texte(d.get("notice"), 2000)}
 
 
 def _frais(d) -> dict | None:
@@ -190,7 +190,7 @@ def _frais(d) -> dict | None:
         "adhesion": adhesion,
         "total": enregistrement + adhesion,
         "devise": "FC",  # CDC § 9 : montants en francs congolais, écrits « FC »
-        "date_effet": _jour(d.get("date_effet")),
+        "date_effet": jour(d.get("date_effet")),
     }
 
 
@@ -356,7 +356,7 @@ def _element_galerie(d) -> dict | None:
         "image": image,
         "video": video,
         "legende": _texte(d.get("legende"), 300),
-        "date": _jour(d.get("date")),
+        "date": jour(d.get("date")),
         "article": _texte(d.get("article"), 200) or None,
     }
 
@@ -397,7 +397,7 @@ def comite() -> dict | None:
             }
         )
     membres.sort(key=lambda m: m["ordre"])  # ordre fixé par les éditeurs (F-63)
-    return {"mandat": {"debut": _jour(mandat.get("debut")), "fin": _jour(mandat.get("fin"))}, "membres": membres}
+    return {"mandat": {"debut": jour(mandat.get("debut")), "fin": jour(mandat.get("fin"))}, "membres": membres}
 
 
 def coordinations() -> list | None:
@@ -483,7 +483,7 @@ def _association(d, detail: bool = False) -> dict | None:
 
 
 def associations(q: str | None = None, coordination: str | None = None, qualite: str | None = None,
-                 page: int = 1, taille: int = 20) -> dict | None:
+                 page: int = 1, taille: int = 20, antenne: str | None = None) -> dict | None:
     """Annuaire paginé {total, page, pages, resultats} ; None si l'API est absente sans copie.
 
     Cache d'une heure (§ 6.1) pour la liste et ses filtres ; une recherche libre n'est pas mise en cache (ses mots
@@ -497,6 +497,8 @@ def associations(q: str | None = None, coordination: str | None = None, qualite:
         params["coordination"] = coordination[:20]
     if qualite in QUALITES:
         params["qualite"] = qualite
+    if antenne:
+        params["antenne"] = antenne[:20]  # pré-enregistrement (S-14) : associations actives d'une antenne
     brut = _lire("associations/", params=params, ttl=None if "q" in params else "associations")
     if not isinstance(brut, dict):
         return None

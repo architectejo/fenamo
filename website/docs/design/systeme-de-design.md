@@ -333,3 +333,93 @@ Recherche pendant la frappe (`hx-get`, `delay:300ms`, `hx-push-url`) ; coordinat
 - Corrigé à la vérification visuelle : noms de fichiers coupés lettre à lettre à côté du bouton (bouton passé dessous sur téléphone) ; icône d'état seule sur sa ligne ; « à 10 h 42 » séparé de la date ; sigles longs coupés dans la case du logo ; « Page 1 sur 21 » sur trois lignes (bouton masqué retiré sur téléphone, règle générale) ; roue d'attente pleine ; double filet sous « Montant » ; montants coupés entre les milliers (insécables) ; « F92 F92/18.204 » répété.
 - Ornement retiré : qualité « Fondateur » en négatif (hiérarchie inutile entre associations membres).
 - Ce qui peut encore faire « modèle » : l'encart de droite des frais se répète sur l'adhésion et le paiement ; acceptable, c'est la même information.
+
+---
+
+## 12. Pré-enregistrement des demandeurs de carte (S-14, S-15, S-16, décision du 2026-11-30)
+
+Maquettes : `preinscription.html` (formulaire, états, rendez-vous obtenu), `preinscription-convocation.html` (aperçu de la convocation A4), `preinscription-formulaire.html` (formulaire papier A4), `preinscription-suivi.html` (suivi). Règles : `maquettes/preinscription.css`, à reporter **tel quel** dans `site.css` comme section « 22. Pré-enregistrement » (jetons seulement). Simulation : `maquettes-preinscription.js` (ne pas intégrer, sauf la règle `[data-imprimer]` → `window.print()`, à ajouter dans `site.js`). Paramètres : voir `index.html`.
+
+Captures (`captures/`) : `preinscription-360`, `-1280`, `-sombre-360`, `-erreur-360` (avec photo refusée), `-envoi-360`, `-complet-360`, `-doublon-360`, `-antenne-fermee-360`, `-sans-antenne-360` (photo non réduite), `-indisponible-360`, `-rendez-vous-360`, `-rendez-vous-1280`, `-rendez-vous-sombre-360` ; impression A4 `preinscription-convocation-impression.png` et `.pdf`, `preinscription-formulaire-impression.png` et `.pdf` (une page chacun), `preinscription-convocation-1280`, `preinscription-formulaire-360` ; suivi `preinscription-suivi-360`, `-programme-360`, `-programme-1280`, `-programme-sombre-360`, `-annuler-360`, `-nouvelle-date-360`, `-reprogramme-360`, `-confirme-360`, `-absent-360`, `-absent-sans-report-360`, `-annule-360`, `-expire-360`, `-introuvable-360`.
+
+### 12.1 Jetons, icônes et corrections générales
+
+- **Jetons ajoutés** dans `tokens.css` (copie identique dans les deux projets), section « Impression : documents A4 » : `--a4-marge` (14 mm), `--ta-1` à `--ta-6` (8, 10, 12, 16, 26, 54 pt), `--case-ecriture` (6,5 mm, une lettre manuscrite), `--qr-convocation` (30 mm). Couleurs d'impression : `--imp-*` (inchangées).
+- **Icônes ajoutées au sprite du site** (copiées de l'application, Lucide) : `printer`, `calendar-clock`, `ban`, `user-x`.
+- **Deux défauts de `site.css` corrigés** (bloc 22.0, à reporter aussi, ils touchent toutes les pages) : sous 576 px, deux champs d'une `.ligne-champs` cumulaient le `gap` et la marge `.champ + .champ` (40 px au lieu de 20, visible aussi sur l'adhésion) ; `.choix` annulait les utilitaires `.espace-haut-*`.
+
+### 12.2 L'élément fort : le dossard
+
+Le numéro d'ordre est imprimé comme le **numéro d'un gilet** : plaque encre, chiffre Barlow géant (`--t-8` à l'écran, `--ta-6` sur papier), bande jaune de 6 px en tête (`.dossard`). C'est ce que le demandeur retient (« jeudi, numéro 14 ») et ce que l'agent appelle au bureau ; le même objet existe en petit dans l'application (`.ordre`). Fond encre fixe dans les deux thèmes (filet en sombre). Tout le reste reprend les composants existants.
+
+### 12.3 Formulaire `/preinscription/` (S-14)
+
+Un seul écran, une colonne (40 rem) ; encart à droite sur ordinateur (« Comment ça se passe » en `.etapes-liste` de 3 étapes réelles, pièces à apporter, liens vers le formulaire papier et le suivi), sous le formulaire sur téléphone ; l'encart disparaît après l'envoi.
+
+Groupes (`.groupe-champs`), dans cet ordre :
+
+1. **Où vous présenter** : coordination provinciale (`<select>` ; une coordination sans antenne ouverte est `disabled` avec « · aucune antenne ouverte »), puis antenne (rechargée par `hx-get` au changement ; seules les antennes ouvertes de l'API). Sous l'antenne, `.prochaine-date` (`aria-live="polite"`) : « Prochaine date possible », la date en Barlow, adresse et horaires du bureau en `.meta`. Avant le choix : `.prochaine-date--attente`.
+2. **Identité** : nom, postnom (côte à côte dès 576 px), prénom, date de naissance (texte `inputmode="numeric"` JJ/MM/AAAA : un sélecteur de date oblige à faire défiler des dizaines d'années sur un petit téléphone), sexe en `.choix`. Le cahier dit « genre » : libellé « Sexe », comme le formulaire F-20.
+3. **Pour vous joindre** : téléphone en `.champ-prefixe` +243 (« Il vous sera demandé pour suivre le rendez-vous »), e-mail facultatif (« Aucun SMS n'est envoyé »).
+4. **Votre activité** : qualité en `.choix` à 3 tuiles (Motard, Propriétaire, Les deux), association membre facultative (`<select>` filtré par l'antenne, première option « Je ne sais pas, ou aucune »), parking en texte libre facultatif.
+5. **Photo et pièce d'identité (facultatif)** : deux `.ajout`. Avant le choix : `.depot-fichier` (« Photographier ou choisir la pièce », attribut `capture`). Après : `.compression`.
+
+| État | Classe | Ce qui s'affiche |
+| --- | --- | --- |
+| Réduction en cours | `.compression--en-cours` | roue `loader-circle`, « Réduction de la photo… », taille d'origine, « Annuler » |
+| Réduite | `.compression--fait` | vignette 3:4, nom tronqué (ellipse), « Photo réduite, prête à partir », **Avant 3,8 Mo · Après 286 Ko**, « Remplacer », « Retirer » |
+| Non réduite (navigateur incapable, fichier ≤ 2 Mo) | `.compression--brut` | « Ce navigateur ne sait pas réduire la photo. Elle partira telle quelle : l'envoi sera plus long. » |
+| Refusée | `.compression--erreur` | message qui dit quoi faire (format, plus de 2 Mo non réductible) + « Choisir une autre photo » |
+
+   Phrase de confiance au-dessus : la photo est réduite sur le téléphone, sa date et sa position sont retirées (vrai : le ré-encodage par `canvas` ne garde pas l'EXIF). Sous les ajouts : « À envoyer avec le formulaire : 286 Ko ». « Obtenir un rendez-vous » attend la fin des réductions.
+6. **Envoi** : consentement en `.case--cadre` (lien vers `/confidentialite/`), captcha (`.captcha-ligne`, comme S-03), champ piège `site_web`, horodatage `ouvert_le` caché, bouton « Obtenir un rendez-vous ».
+
+**Envoi en 3G** (`?etat=envoi`) : bouton `aria-busy` « Envoi en cours » (icône `svg.ic.roue`) + `<progress>` du corps envoyé (`htmx:xhr:progress` ou `xhr.upload.onprogress`) : « 412 Ko sur 598 Ko. Ne fermez pas la page : en 3G, comptez une demi-minute. »
+
+**Réponses refusées** (alerte en tête, `role="alert"` ; saisie **et photos réduites gardées** dans la page) :
+
+| API | Alerte |
+| --- | --- |
+| 400 | « 4 champs à corriger » + message sous chaque champ (`aria-invalid`, `aria-describedby`) ; âge : « Il faut avoir 18 ans révolus. Vérifiez l'année : 12/04/2010 donne 16 ans. » |
+| 403 `preinscription_fermee` | « L'antenne de Lemba ne reçoit plus de pré-enregistrements » : choisir une autre antenne ou passer au bureau |
+| 409 `complet` | « Plus de date libre à Lemba » (60 jours) + une antenne voisine et sa `prochaine_date` (lue dans la liste des antennes, jamais une capacité) |
+| 409 `doublon` | « Un pré-enregistrement est déjà en cours » + « Suivre mon pré-enregistrement » ; code perdu : passer au bureau avec la pièce d'identité |
+| 429 | « 3 pré-enregistrements envoyés aujourd'hui depuis cette connexion » |
+| Mode exemple, verrou F-07, API injoignable | `?cas=exemple`, `verrou`, `panne` : alerte à la place du formulaire (même règle que l'adhésion, S-12) |
+
+**Rendez-vous obtenu** (201, `?etat=programme`) : alerte succès « Pré-enregistrement reçu » (focus), `.rdv` (date en Barlow + `.dossard`), code en `.reference` + « Copier le code » (`data-copier-lien`, « Code copié »), `.code-garde` (le code ne s'affichera plus), boutons « Imprimer la convocation » (principal, `data-imprimer`) et « Suivre mon rendez-vous », adresse et horaires du bureau, pièces à apporter en `.coches`, rappel « Ce n'est pas encore une carte de membre ». Aucune donnée personnelle n'est réaffichée à l'écran.
+
+**Poids mesuré** (maquette, qui contient tous les états) : HTML 9,3 Ko compressé + `site.css` 15,4 + `tokens.css` 4,7 + règles du lot 3,7 + `site.js` 4,6 + sprite 3,4 + logo 10,2 + favicon 9,2 + 3 polices 47,1 ≈ **108 Ko** transférés, hors captcha. Budget du script de réduction : 6 Ko au plus, sans bibliothèque, soit moins de 120 Ko au total.
+
+### 12.4 Convocation et formulaire papier (S-15)
+
+- **Convocation** : la feuille `article.feuille-a4` est incluse **dans le fragment de succès**, dans `div.imprime-seulement` (enfant direct de `<main>`), cachée à l'écran ; à l'impression, elle seule sort (`@page` A4 portrait, marge 0 ; la feuille porte sa marge de 14 mm). Elle est remplie avec les données qui viennent d'être envoyées (jamais stockées par le site, jamais redemandées à l'API). Contenu : en-tête (logo 20 mm, FENAMO-RDC, dénomination, « Convocation »), code de suivi en plaque (`--ta-5`) et adresse du suivi en clair, **QR du lien de suivi** (SVG généré par le site, 30 mm, `…/preinscription/suivi/?code=PRE-…`, jamais le téléphone), bloc date + dossard, demandeur (NOM POSTNOM Prénom, **sans date de naissance**), antenne et coordination, bureau, date de dépôt, pièces à apporter avec cases, « Bon à savoir » (pas une carte ; autre date ; effacement), zones « Signature du demandeur » et « Réservé au bureau », pied avec la devise. `preinscription-convocation.html` n'est qu'un aperçu de revue.
+- **Formulaire papier** `/preinscription/formulaire/` : page du site avec « Imprimer le formulaire » + aperçu de la feuille (défile horizontalement sur téléphone) ; une page A4 : consigne des pièces, une case par lettre pour nom, postnom, prénom (22 cases), date et téléphone +243 en cases, cases à cocher (sexe, qualité, consentement), lignes pour coordination, antenne, e-mail, association, parking, signature, cadre « Réservé au bureau » (date, agent, pièces vérifiées, identifiant attribué). Pas de photo à coller : elle est prise au bureau.
+
+### 12.5 Suivi `/preinscription/suivi/` (S-16)
+
+Formulaire code (`.champ-saisie--numero`, tirets facultatifs) + téléphone (+243), POST + CSRF + piège, `noindex`. Résultat en `.suivi-etat`, **sans aucune donnée personnelle** : code, `.preins-etat`, date et dossard, antenne, adresse, horaires, actions.
+
+| État API | Badge `.preins-etat--…` | Contenu, actions |
+| --- | --- | --- |
+| `programme` | `programme` (info, `calendar`) « Rendez-vous fixé » | `.rdv`, adresse ; « Demander une autre date » ; « Annuler le rendez-vous » (`.bouton--danger`) puis confirmation **dans la page** (`.confirmer-action`, pas de modale sur le site) : « Annuler le rendez-vous » / « Garder le rendez-vous » ; « Autres dates possibles : 2 au plus » |
+| `reprogramme` | `reprogramme` (jaune, `calendar-clock`) « Date changée par l'antenne » | nouvelle date et ordre, raison générique (fermeture ou jour férié), « ne compte pas dans vos 2 demandes » |
+| `confirme` | `confirme` (vert) « Reçu au bureau » | « Votre fiche de membre est créée », le circuit en une phrase, effacement du suivi dans 30 jours |
+| `absent` | `absent` (rouge, `user-x`) | « Demander une autre date » (principal) + date d'effacement ; `reports_restants = 0` : passer au bureau |
+| `annule`, `expire` | tirets (`ban`, `hourglass`), `.suivi-etat--clos` | « Se pré-enregistrer de nouveau » |
+| 404 | alerte « Aucun pré-enregistrement ne correspond » (même texte pour code inconnu et téléphone faux) | rappel du format |
+| 429 | alerte « Trop d'essais pour ce code » | réessayer dans une heure ; code perdu : bureau |
+
+Accusés : « Nouvelle date obtenue » (alerte succès au-dessus du nouveau rendez-vous), « Rendez-vous annulé ».
+
+### 12.6 Navigation et écriture
+
+- Menu « Associations membres » : entrée « Carte de membre : se pré-enregistrer » ; sous-navigation : Se pré-enregistrer · Suivre un pré-enregistrement · Formulaire papier. **À valider** : rubrique propre, ou lien depuis l'accueil.
+- Verbes : « Obtenir un rendez-vous » → « Pré-enregistrement reçu » ; « Demander une autre date » → « Nouvelle date obtenue » ; « Annuler le rendez-vous » → « Rendez-vous annulé » ; « Copier le code » → « Code copié ».
+- Pièces à apporter (liste figée, **à valider par la FENAMO**) : pièce d'identité en original (carte d'électeur, passeport ou permis), jeton de résidence signé par le chef d'avenue et le chef de quartier, permis de conduire pour un motard, convocation ou code.
+
+### 12.7 Autocritique
+
+- Corrigé à la vérification visuelle : espace double entre deux champs sur téléphone (défaut général, § 12.1) ; « Sexe » collé à l'aide du champ précédent ; nom de fichier coupé lettre à lettre (ellipse) ; « FENAMO-RDC » coupé au trait d'union dans le consentement ; roue invisible dans « Envoi en cours » ; encart « Comment ça se passe » répété après l'envoi ; signatures collées au pied de la feuille A4 ; titres d'état du suivi collés au paragraphe.
+- Ornement retiré : la taille d'origine barrée, moins lisible que « Avant / Après ». Écartée : une barre de progression de la réduction (elle dure moins d'une seconde ; la roue suffit).
+- Ce qui peut encore faire « modèle » : les deux cadres `.ajout` dans le cadre du formulaire. Gardés : ils séparent deux fichiers indépendants.

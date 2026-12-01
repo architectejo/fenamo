@@ -1,0 +1,23 @@
+{
+  "description": "POST preinscription/annuler/ : 200, état annulee, plus aucun report",
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json",
+    "Cache-Control": "no-store"
+  },
+  "body": {
+    "code": "PRE-ABCDE-FGHJK",
+    "etat": "annulee",
+    "rendez_vous": "2026-12-07",
+    "ordre": 3,
+    "date_initiale": null,
+    "antenne": {
+      "code": "AN1",
+      "nom": "Antenne fictive de Lubumbashi",
+      "adresse_bureau": "12 avenue fictive, commune fictive",
+      "horaires": "Lundi à vendredi, 8 h à 15 h"
+    },
+    "reports_restants": 0,
+    "mise_a_jour": "2026-12-04T10:15:00+01:00"
+  }
+}

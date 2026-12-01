@@ -1,0 +1,11 @@
+{
+  "description": "POST preinscription/suivi|annuler|reporter/ : 404 strictement identique (code inconnu ou téléphone différent)",
+  "status": 404,
+  "headers": {
+    "Content-Type": "application/json",
+    "Cache-Control": "no-store"
+  },
+  "body": {
+    "detail": "Introuvable."
+  }
+}

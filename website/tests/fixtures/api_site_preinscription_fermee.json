@@ -1,0 +1,12 @@
+{
+  "description": "POST /api/v1/site/preinscription/ : 403, accueil fermé (ou antenne sans accueil)",
+  "status": 403,
+  "headers": {
+    "Content-Type": "application/json",
+    "Cache-Control": "no-store"
+  },
+  "body": {
+    "statut": "preinscription_fermee",
+    "detail": "Le pré-enregistrement est fermé pour cette antenne."
+  }
+}

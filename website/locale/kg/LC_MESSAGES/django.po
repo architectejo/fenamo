@@ -62,7 +62,7 @@ msgstr ""
 msgid "L'erreur est signalée à l'équipe technique. Réessayez dans quelques minutes."
 msgstr ""
 
-#: templates/pages/500.html templates/pages/indisponible.html templates/pages/service_suspendu.html templates/pages/verifier.html templates/partials/_adhesion_formulaire.html templates/partials/_annuaire_resultats.html templates/partials/_resultats.html
+#: templates/pages/500.html templates/pages/indisponible.html templates/pages/service_suspendu.html templates/pages/verifier.html templates/partials/_adhesion_formulaire.html templates/partials/_annuaire_resultats.html templates/partials/_preins_zone.html templates/partials/_resultats.html
 msgid "Réessayer"
 msgstr ""
 
@@ -357,6 +357,22 @@ msgid "Aucune actualité n'a encore été publiée."
 msgstr ""
 
 #: templates/pages/accueil.html
+msgid "Vous voulez votre carte de membre ?"
+msgstr ""
+
+#: templates/pages/accueil.html
+msgid "Pré-enregistrez-vous depuis votre téléphone : vous recevez une date et un numéro de passage au bureau de votre antenne, où l'on crée votre fiche."
+msgstr ""
+
+#: templates/pages/accueil.html templates/partials/_menu.html templates/partials/_sousnav_preinscription.html
+msgid "Se pré-enregistrer"
+msgstr ""
+
+#: templates/pages/accueil.html templates/partials/_preins_zone.html
+msgid "Suivre mon rendez-vous"
+msgstr ""
+
+#: templates/pages/accueil.html
 msgid "Votre association veut rejoindre la fédération"
 msgstr ""
 
@@ -404,7 +420,7 @@ msgstr ""
 msgid "Version"
 msgstr ""
 
-#: templates/pages/accueil.html templates/pages/application.html
+#: templates/pages/accueil.html templates/pages/application.html pages/views_preinscription.py:44
 msgid "Taille"
 msgstr ""
 
@@ -685,7 +701,7 @@ msgstr ""
 msgid "Qualité (article 8)"
 msgstr ""
 
-#: templates/pages/association.html templates/pages/associations.html templates/partials/_adhesion_formulaire.html
+#: templates/pages/association.html templates/pages/associations.html templates/pages/preinscription_formulaire.html templates/partials/_adhesion_formulaire.html templates/partials/_preins_zone.html
 msgid "Coordination provinciale"
 msgstr ""
 
@@ -1006,7 +1022,7 @@ msgstr ""
 msgid "Le président national est le représentant légal de la fédération (article 23). Les membres du comité sont élus par l'assemblée générale pour un mandat de cinq ans renouvelable (article 20)."
 msgstr ""
 
-#: templates/pages/confidentialite.html templates/pages/contact.html templates/partials/_adhesion_formulaire.html templates/partials/_contact_formulaire.html templates/partials/_pied.html pages/views.py:414
+#: templates/pages/confidentialite.html templates/pages/contact.html templates/partials/_adhesion_formulaire.html templates/partials/_contact_formulaire.html templates/partials/_pied.html templates/partials/_preins_zone.html pages/views.py:414
 msgid "Confidentialité"
 msgstr ""
 
@@ -1070,6 +1086,42 @@ msgstr ""
 msgid ": la référence de la demande, l'adresse e-mail du demandeur et le numéro mobile money qui paie, seulement quand le paiement en ligne est ouvert. Ces informations sont transmises à l'application de gestion, qui les confie à l'opérateur de paiement pour demander la confirmation sur votre téléphone. Le site ne garde ni le numéro ni le résultat : il demande l'état du paiement à l'application de gestion. La FENAMO-RDC ne vous demande jamais votre code secret."
 msgstr ""
 
+#: templates/pages/confidentialite.html templates/partials/_preins_impression.html
+msgid "Pré-enregistrement pour la carte de membre"
+msgstr ""
+
+#: templates/pages/confidentialite.html
+msgid "À valider par la FENAMO"
+msgstr ""
+
+#: templates/pages/confidentialite.html
+msgid "Ce paragraphe décrit le fonctionnement prévu du pré-enregistrement. Les durées de conservation et les destinataires sont à fixer et à valider par la FENAMO-RDC avant l'ouverture du service."
+msgstr ""
+
+#: templates/pages/confidentialite.html
+msgid "Le formulaire de pré-enregistrement collecte : votre nom, postnom et prénom, votre date de naissance, votre sexe, votre numéro de téléphone, votre adresse e-mail (facultative), votre qualité (motard, propriétaire ou les deux), votre association membre et votre parking (facultatifs), l'antenne où vous voulez être reçu, et votre consentement. Vous pouvez aussi joindre une photo et une photo de votre pièce d'identité (facultatives)."
+msgstr ""
+
+#: templates/pages/confidentialite.html
+msgid "Ces informations servent seulement à vous donner une date de rendez-vous au bureau de l'antenne et à préparer votre fiche de membre, qui n'est créée qu'à votre passage au bureau, après la vérification de vos pièces. Elles sont transmises à l'application de gestion de la FENAMO-RDC, qui est seule à les conserver ; seuls les agents de l'antenne concernée et ceux qui la supervisent peuvent les consulter."
+msgstr ""
+
+#: templates/pages/confidentialite.html
+msgid "Vos photos sont réduites dans votre navigateur avant l'envoi ; si votre navigateur ne sait pas le faire, elles partent telles quelles, plus lourdes. Dans tous les cas, l'application de gestion retire la date et la position de l'image avant de la ranger. Le site les transmet à l'application de gestion sans jamais les enregistrer sur son serveur : aucun fichier n'est écrit, ni conservé. Elles sont rangées dans un espace privé de l'application de gestion, qui n'est jamais accessible depuis Internet."
+msgstr ""
+
+#: templates/pages/confidentialite.html
+msgid "La convocation que vous imprimez est fabriquée par le serveur du site, à partir de ce que vous venez d'envoyer, au moment où il vous répond : il ne la garde pas et ne la redemande pas à l'application de gestion. Son QR code ne contient que l'adresse de suivi et votre code, jamais votre téléphone ni votre nom. Le code est écrit après le signe « # » de l'adresse : votre navigateur ne l'envoie jamais au serveur, donc il n'apparaît dans aucun journal du serveur."
+msgstr ""
+
+#: templates/pages/confidentialite.html
+msgid "Pour suivre, reporter ou annuler votre rendez-vous, vous donnez votre code de suivi et votre téléphone. Votre téléphone n'est jamais dans l'adresse de la page ; le code n'y est que dans la partie qui suit « # », que le navigateur ne transmet pas au serveur. Ni l'un ni l'autre n'est journalisé. La page de suivi n'affiche aucune donnée personnelle. Pour limiter les abus, le site compte les envois faits depuis une même connexion (3 par jour) en ne gardant qu'une empreinte brouillée de l'adresse de la connexion ; une image à recopier est demandée avant chaque envoi."
+msgstr ""
+
+#: templates/pages/confidentialite.html
+msgid "Si vous ne venez pas au rendez-vous, ou si vous l'annulez, vos informations sont effacées automatiquement après un délai fixé par la FENAMO-RDC. Vous pouvez demander leur effacement plus tôt en contactant la FENAMO-RDC."
+msgstr ""
+
 #: templates/pages/confidentialite.html
 msgid "Ce que montre la vérification"
 msgstr ""
@@ -1130,6 +1182,10 @@ msgstr ""
 msgid "Sur cette page"
 msgstr ""
 
+#: templates/pages/confidentialite.html templates/pages/preinscription_suivi.html
+msgid "Pré-enregistrement"
+msgstr ""
+
 #: templates/pages/confidentialite.html
 msgid "Cookies et stockage"
 msgstr ""
@@ -1142,11 +1198,11 @@ msgstr ""
 msgid "Siège national"
 msgstr ""
 
-#: templates/pages/contact.html templates/partials/_adhesion_formulaire.html templates/partials/_contact_formulaire.html
+#: templates/pages/contact.html templates/pages/preinscription_formulaire.html templates/partials/_adhesion_formulaire.html templates/partials/_contact_formulaire.html templates/partials/_preins_zone.html
 msgid "Téléphone"
 msgstr ""
 
-#: templates/pages/contact.html templates/partials/_adhesion_formulaire.html
+#: templates/pages/contact.html templates/pages/preinscription_formulaire.html templates/partials/_adhesion_formulaire.html templates/partials/_preins_zone.html
 msgid "E-mail"
 msgstr ""
 
@@ -1406,7 +1462,7 @@ msgstr ""
 msgid "Par mobile money, depuis le téléphone qui paie."
 msgstr ""
 
-#: templates/pages/paiement.html templates/pages/service_suspendu.html templates/pages/suivi.html templates/partials/_adhesion_formulaire.html
+#: templates/pages/paiement.html templates/pages/preinscription_suivi.html templates/pages/service_suspendu.html templates/pages/suivi.html templates/partials/_adhesion_formulaire.html templates/partials/_preins_alerte.html
 msgid "Message de la FENAMO-RDC"
 msgstr ""
 
@@ -1466,6 +1522,397 @@ msgstr ""
 msgid "Le résultat vient de la FENAMO-RDC, qui reçoit la confirmation de l'opérateur : jamais de votre navigateur."
 msgstr ""
 
+#: templates/pages/preinscription.html templates/pages/preinscription_formulaire.html templates/pages/preinscription_suivi.html templates/partials/_menu.html templates/partials/_sousnav_preinscription.html templates/partials/_tete.html
+msgid "Carte de membre"
+msgstr ""
+
+#: templates/pages/preinscription.html pages/views_preinscription.py:77
+msgid "Se pré-enregistrer pour la carte de membre"
+msgstr ""
+
+#: templates/pages/preinscription.html
+msgid "Remplissez ce formulaire depuis votre téléphone. Vous recevez tout de suite une date et un numéro de passage au bureau de votre antenne."
+msgstr ""
+
+#: templates/pages/preinscription_formulaire.html
+#, python-format
+msgid "J'accepte que la FENAMO-RDC utilise ces informations pour préparer ma fiche de membre (confidentialité : %(adresse)s)."
+msgstr ""
+
+#: templates/pages/preinscription_formulaire.html templates/partials/_menu.html templates/partials/_sousnav_preinscription.html
+msgid "Formulaire papier"
+msgstr ""
+
+#: templates/pages/preinscription_formulaire.html
+msgid "Pour remplir à la main, puis l'apporter au bureau de l'antenne avec vos pièces. Le bureau vous reçoit dans l'ordre d'arrivée."
+msgstr ""
+
+#: templates/pages/preinscription_formulaire.html
+msgid "Imprimer le formulaire"
+msgstr ""
+
+#: templates/pages/preinscription_formulaire.html
+msgid "Une page A4, noir et blanc. Un cybercafé ou le bureau de l'antenne peut l'imprimer pour vous."
+msgstr ""
+
+#: templates/pages/preinscription_formulaire.html
+msgid "Formulaire à imprimer"
+msgstr ""
+
+#: templates/pages/preinscription_formulaire.html templates/partials/_preins_impression.html templates/partials/_tete.html
+msgid "Logo de la FENAMO-RDC"
+msgstr ""
+
+#: templates/pages/preinscription_formulaire.html templates/partials/_preins_impression.html
+msgid "Fédération nationale des associations des motocyclistes taximen de la RDC, asbl"
+msgstr ""
+
+#: templates/pages/preinscription_formulaire.html
+msgid "Demande de carte de membre"
+msgstr ""
+
+#: templates/pages/preinscription_formulaire.html
+msgid "À remplir en CAPITALES, une lettre par case"
+msgstr ""
+
+#: templates/pages/preinscription_formulaire.html
+msgid "Joignez à ce formulaire : une pièce d'identité en original, le jeton de résidence signé par le chef d'avenue et le chef de quartier et, pour un motard, le permis de conduire. La photo est prise au bureau."
+msgstr ""
+
+#: templates/pages/preinscription_formulaire.html templates/partials/_preins_zone.html
+msgid "Où vous présenter"
+msgstr ""
+
+#: templates/pages/preinscription_formulaire.html templates/partials/_adhesion_antennes.html templates/partials/_preins_antenne.html templates/partials/_preins_impression.html templates/partials/_verif_resultat.html
+msgid "Antenne"
+msgstr ""
+
+#: templates/pages/preinscription_formulaire.html
+msgid "commune ou territoire"
+msgstr ""
+
+#: templates/pages/preinscription_formulaire.html templates/partials/_adhesion_formulaire.html templates/partials/_preins_zone.html
+msgid "Identité"
+msgstr ""
+
+#: templates/pages/preinscription_formulaire.html templates/partials/_preins_zone.html
+msgid "Nom"
+msgstr ""
+
+#: templates/pages/preinscription_formulaire.html templates/partials/_preins_zone.html
+msgid "Postnom"
+msgstr ""
+
+#: templates/pages/preinscription_formulaire.html templates/partials/_preins_zone.html
+msgid "Prénom"
+msgstr ""
+
+#: templates/pages/preinscription_formulaire.html templates/partials/_preins_zone.html
+msgid "Date de naissance"
+msgstr ""
+
+#: templates/pages/preinscription_formulaire.html
+msgid "18 ans au moins"
+msgstr ""
+
+#: templates/pages/preinscription_formulaire.html templates/partials/_preins_zone.html
+msgid "Sexe"
+msgstr ""
+
+#: templates/pages/preinscription_formulaire.html templates/partials/_preins_zone.html
+msgid "Masculin"
+msgstr ""
+
+#: templates/pages/preinscription_formulaire.html templates/partials/_preins_zone.html
+msgid "Féminin"
+msgstr ""
+
+#: templates/pages/preinscription_formulaire.html templates/partials/_preins_zone.html
+msgid "Pour vous joindre"
+msgstr ""
+
+#: templates/pages/preinscription_formulaire.html templates/partials/_preins_zone.html
+msgid "facultatif"
+msgstr ""
+
+#: templates/pages/preinscription_formulaire.html templates/partials/_preins_zone.html
+msgid "Votre activité"
+msgstr ""
+
+#: templates/pages/preinscription_formulaire.html templates/partials/_preins_zone.html templates/partials/_verif_resultat.html
+msgid "Qualité"
+msgstr ""
+
+#: templates/pages/preinscription_formulaire.html templates/partials/_preins_zone.html
+msgid "Motard"
+msgstr ""
+
+#: templates/pages/preinscription_formulaire.html
+msgid "Propriétaire d'engin"
+msgstr ""
+
+#: templates/pages/preinscription_formulaire.html templates/partials/_preins_zone.html
+msgid "Les deux"
+msgstr ""
+
+#: templates/pages/preinscription_formulaire.html templates/partials/_preins_zone.html templates/partials/_verif_resultat.html
+msgid "Association membre"
+msgstr ""
+
+#: templates/pages/preinscription_formulaire.html templates/partials/_preins_zone.html templates/partials/_verif_resultat.html
+msgid "Parking"
+msgstr ""
+
+#: templates/pages/preinscription_formulaire.html
+msgid "Date et signature du demandeur"
+msgstr ""
+
+#: templates/pages/preinscription_formulaire.html templates/partials/_preins_impression.html
+msgid "Réservé au bureau"
+msgstr ""
+
+#: templates/pages/preinscription_formulaire.html templates/partials/_preins_impression.html
+msgid "Reçu le ……/……/20…… par ………………………"
+msgstr ""
+
+#: templates/pages/preinscription_formulaire.html
+msgid "Pièces vérifiées :"
+msgstr ""
+
+#: templates/pages/preinscription_formulaire.html
+msgid "identité"
+msgstr ""
+
+#: templates/pages/preinscription_formulaire.html
+msgid "jeton"
+msgstr ""
+
+#: templates/pages/preinscription_formulaire.html
+msgid "permis"
+msgstr ""
+
+#: templates/pages/preinscription_formulaire.html templates/partials/_preins_impression.html
+msgid "Identifiant attribué ……………………………"
+msgstr ""
+
+#: templates/pages/preinscription_formulaire.html templates/partials/_preins_impression.html
+msgid "Unité, Discipline et Progrès"
+msgstr ""
+
+#: templates/pages/preinscription_formulaire.html
+msgid "Formulaire gratuit · ne se vend pas"
+msgstr ""
+
+#: templates/pages/preinscription_suivi.html templates/partials/_preins_zone.html
+#, python-format
+msgid "Antenne de %(nom)s"
+msgstr ""
+
+#: templates/pages/preinscription_suivi.html templates/partials/_preins_zone.html
+#, python-format
+msgid "Numéro d'ordre %(n)s"
+msgstr ""
+
+#: templates/pages/preinscription_suivi.html
+#, python-format
+msgid "Date initiale : %(jour)s."
+msgstr ""
+
+#: templates/pages/preinscription_suivi.html
+#, python-format
+msgid "Annuler le rendez-vous du %(jour)s ?"
+msgstr ""
+
+#: templates/pages/preinscription_suivi.html
+#, python-format
+msgid "Encore %(n)s autre date possible. La nouvelle date est le premier jour libre de l'antenne."
+msgid_plural "Encore %(n)s autres dates possibles. La nouvelle date est le premier jour libre de l'antenne."
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/pages/preinscription_suivi.html
+#, python-format
+msgid "L'antenne de %(nom)s vous a reçu. Votre fiche suit maintenant le circuit de validation : antenne, puis coordination, puis national. L'antenne vous appelle quand la carte est prête."
+msgstr ""
+
+#: templates/pages/preinscription_suivi.html
+#, python-format
+msgid "Vous n'êtes pas venu le %(jour)s"
+msgstr ""
+
+#: templates/pages/preinscription_suivi.html
+#, python-format
+msgid "Demandez une autre date : vous recevez le premier jour libre de l'antenne %(nom)s, avec un nouveau numéro. Sans demande de votre part, le pré-enregistrement est effacé quelques semaines après la date manquée."
+msgstr ""
+
+#: templates/pages/preinscription_suivi.html
+#, python-format
+msgid "Encore %(n)s autre date possible."
+msgid_plural "Encore %(n)s autres dates possibles."
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/pages/preinscription_suivi.html templates/pages/suivi.html
+#, python-format
+msgid "Dernière mise à jour : %(jour)s."
+msgstr ""
+
+#: templates/pages/preinscription_suivi.html
+msgid "Suivre"
+msgstr ""
+
+#: templates/pages/preinscription_suivi.html templates/partials/_menu.html templates/partials/_sousnav_preinscription.html pages/views_preinscription.py:137
+msgid "Suivre un pré-enregistrement"
+msgstr ""
+
+#: templates/pages/preinscription_suivi.html
+msgid "Le code est sur la convocation, ou sur l'écran affiché après l'envoi."
+msgstr ""
+
+#: templates/pages/preinscription_suivi.html
+msgid "Nouvelle date obtenue"
+msgstr ""
+
+#: templates/pages/preinscription_suivi.html
+msgid "L'ancienne date est libérée. Imprimez de nouveau la convocation si vous l'aviez fait."
+msgstr ""
+
+#: templates/pages/preinscription_suivi.html
+msgid "Rendez-vous annulé"
+msgstr ""
+
+#: templates/pages/preinscription_suivi.html
+msgid "Votre place est libérée."
+msgstr ""
+
+#: templates/pages/preinscription_suivi.html
+msgid "Rendez-vous fixé"
+msgstr ""
+
+#: templates/pages/preinscription_suivi.html
+msgid "Date changée par l'antenne"
+msgstr ""
+
+#: templates/pages/preinscription_suivi.html
+msgid "Reçu au bureau"
+msgstr ""
+
+#: templates/pages/preinscription_suivi.html
+msgid "Absent au rendez-vous"
+msgstr ""
+
+#: templates/pages/preinscription_suivi.html
+msgid "Annulé"
+msgstr ""
+
+#: templates/pages/preinscription_suivi.html
+msgid "Expiré"
+msgstr ""
+
+#: templates/pages/preinscription_suivi.html
+msgid "Nouvelle date"
+msgstr ""
+
+#: templates/pages/preinscription_suivi.html templates/partials/_preins_impression.html templates/partials/_preins_zone.html
+msgid "Présentez-vous le"
+msgstr ""
+
+#: templates/pages/preinscription_suivi.html templates/partials/_preins_impression.html templates/partials/_preins_zone.html
+msgid "N° d'ordre"
+msgstr ""
+
+#: templates/pages/preinscription_suivi.html
+msgid "L'antenne a changé la date de votre rendez-vous (fermeture exceptionnelle ou jour férié). Votre numéro d'ordre est gardé quand c'est possible."
+msgstr ""
+
+#: templates/pages/preinscription_suivi.html
+msgid "Votre place est libérée et vos informations sont effacées. Pour une carte, il faudra vous pré-enregistrer de nouveau."
+msgstr ""
+
+#: templates/pages/preinscription_suivi.html
+msgid "Annuler le rendez-vous"
+msgstr ""
+
+#: templates/pages/preinscription_suivi.html
+msgid "Garder le rendez-vous"
+msgstr ""
+
+#: templates/pages/preinscription_suivi.html
+msgid "Demander une autre date"
+msgstr ""
+
+#: templates/pages/preinscription_suivi.html
+msgid "Ce changement ne compte pas dans vos 2 demandes d'autre date."
+msgstr ""
+
+#: templates/pages/preinscription_suivi.html
+msgid "Vous avez déjà demandé deux autres dates. Pour changer encore, présentez-vous au bureau de l'antenne."
+msgstr ""
+
+#: templates/pages/preinscription_suivi.html
+msgid "Votre fiche de membre est créée"
+msgstr ""
+
+#: templates/pages/preinscription_suivi.html
+msgid "L'antenne vous a reçu. Votre fiche suit maintenant le circuit de validation : antenne, puis coordination, puis national. L'antenne vous appelle quand la carte est prête."
+msgstr ""
+
+#: templates/pages/preinscription_suivi.html
+msgid "Ce suivi s'arrête ici. Il sera effacé automatiquement."
+msgstr ""
+
+#: templates/pages/preinscription_suivi.html
+msgid "Vous n'êtes pas venu au rendez-vous"
+msgstr ""
+
+#: templates/pages/preinscription_suivi.html
+msgid "Vous avez déjà demandé deux autres dates. Présentez-vous au bureau de l'antenne avec votre code et vos pièces, ou pré-enregistrez-vous de nouveau après l'effacement."
+msgstr ""
+
+#: templates/pages/preinscription_suivi.html
+msgid "Ce pré-enregistrement est annulé"
+msgstr ""
+
+#: templates/pages/preinscription_suivi.html
+msgid "Annulé par vous ou par l'antenne. Vos informations seront effacées."
+msgstr ""
+
+#: templates/pages/preinscription_suivi.html
+msgid "Se pré-enregistrer de nouveau"
+msgstr ""
+
+#: templates/pages/preinscription_suivi.html
+msgid "Ce pré-enregistrement a expiré"
+msgstr ""
+
+#: templates/pages/preinscription_suivi.html
+msgid "Aucune nouvelle date n'a été demandée après le rendez-vous manqué. Pour une carte, pré-enregistrez-vous de nouveau ou passez au bureau de votre antenne."
+msgstr ""
+
+#: templates/pages/preinscription_suivi.html
+msgid "Suivre un autre code"
+msgstr ""
+
+#: templates/pages/preinscription_suivi.html templates/partials/_preins_impression.html templates/partials/_preins_zone.html
+msgid "Code de suivi"
+msgstr ""
+
+#: templates/pages/preinscription_suivi.html
+msgid "Les tirets sont facultatifs."
+msgstr ""
+
+#: templates/pages/preinscription_suivi.html
+msgid "Téléphone donné lors de l'envoi"
+msgstr ""
+
+#: templates/pages/preinscription_suivi.html templates/pages/suivi.html templates/partials/_adhesion_formulaire.html templates/partials/_contact_formulaire.html templates/partials/_preins_zone.html
+msgid "Ne pas remplir"
+msgstr ""
+
+#: templates/pages/preinscription_suivi.html
+msgid "Voir mon rendez-vous"
+msgstr ""
+
 #: templates/pages/service_suspendu.html
 msgid "Service suspendu"
 msgstr ""
@@ -1474,7 +1921,7 @@ msgstr ""
 msgid "La plateforme de la FENAMO-RDC est fermée pour un moment. La vérification des cartes et les formulaires reprendront à sa réouverture. Le reste du site reste disponible."
 msgstr ""
 
-#: templates/pages/service_suspendu.html templates/pages/verifier.html pages/views.py:395 services/adhesion.py:290 services/adhesion.py:298 services/adhesion.py:653 services/contact.py:116 services/contact.py:194 services/paiement.py:64 services/suivi.py:222 services/suivi.py:62
+#: templates/pages/service_suspendu.html templates/pages/verifier.html pages/views.py:395 services/adhesion.py:290 services/adhesion.py:298 services/adhesion.py:653 services/contact.py:116 services/contact.py:194 services/paiement.py:64 services/preinscription.py:860 services/preinscription.py:173 services/preinscription.py:675 services/preinscription.py:714 services/preinscription.py:579 services/suivi.py:222 services/suivi.py:62
 msgid "Service momentanément indisponible"
 msgstr ""
 
@@ -1497,11 +1944,6 @@ msgstr ""
 #: templates/pages/suivi.html
 #, python-format
 msgid "Motif donné par %(niveau)s"
-msgstr ""
-
-#: templates/pages/suivi.html
-#, python-format
-msgid "Dernière mise à jour : %(jour)s."
 msgstr ""
 
 #: templates/pages/suivi.html
@@ -1553,10 +1995,6 @@ msgstr ""
 msgid "Suivre une autre demande"
 msgstr ""
 
-#: templates/pages/suivi.html templates/partials/_adhesion_formulaire.html templates/partials/_contact_formulaire.html
-msgid "Ne pas remplir"
-msgstr ""
-
 #: templates/pages/suivi.html
 msgid "Voir l'état de la demande"
 msgstr ""
@@ -1596,15 +2034,15 @@ msgstr ""
 msgid "Pour continuer, recopiez les caractères de l'image. C'est une protection contre les robots."
 msgstr ""
 
-#: templates/pages/verifier.html
+#: templates/pages/verifier.html templates/partials/_preins_zone.html
 msgid "Caractères de l'image"
 msgstr ""
 
-#: templates/pages/verifier.html
+#: templates/pages/verifier.html templates/partials/_preins_captcha.html
 msgid "Autre image"
 msgstr ""
 
-#: templates/pages/verifier.html
+#: templates/pages/verifier.html templates/partials/_preins_zone.html
 msgid "6 caractères, sans tenir compte des majuscules."
 msgstr ""
 
@@ -1748,15 +2186,11 @@ msgstr ""
 msgid "Lampe"
 msgstr ""
 
-#: templates/pages/verifier.html
+#: templates/pages/verifier.html pages/views_preinscription.py:44
 msgid "Annuler"
 msgstr ""
 
-#: templates/partials/_adhesion_antennes.html templates/partials/_verif_resultat.html
-msgid "Antenne"
-msgstr ""
-
-#: templates/partials/_adhesion_antennes.html templates/partials/_adhesion_formulaire.html
+#: templates/partials/_adhesion_antennes.html templates/partials/_adhesion_formulaire.html templates/partials/_preins_zone.html
 msgid "Choisir…"
 msgstr ""
 
@@ -1886,10 +2320,6 @@ msgstr ""
 
 #: templates/partials/_adhesion_formulaire.html
 msgid "Tous les champs sont obligatoires."
-msgstr ""
-
-#: templates/partials/_adhesion_formulaire.html
-msgid "Identité"
 msgstr ""
 
 #: templates/partials/_adhesion_formulaire.html
@@ -2025,7 +2455,7 @@ msgstr ""
 msgid "Envoyé"
 msgstr ""
 
-#: templates/partials/_adhesion_piece.html
+#: templates/partials/_adhesion_piece.html pages/views_preinscription.py:44
 msgid "Retirer"
 msgstr ""
 
@@ -2368,7 +2798,7 @@ msgstr ""
 msgid "Réessayer le paiement"
 msgstr ""
 
-#: templates/partials/_paiement_etat.html services/adhesion.py:283 services/paiement.py:59 services/suivi.py:57
+#: templates/partials/_paiement_etat.html services/adhesion.py:283 services/paiement.py:59 services/preinscription.py:714 services/suivi.py:57
 msgid "Formulaire indisponible"
 msgstr ""
 
@@ -2411,6 +2841,320 @@ msgstr ""
 #: templates/partials/_portrait.html
 #, python-format
 msgid "Photo de %(nom)s"
+msgstr ""
+
+#: templates/partials/_preins_alerte.html
+#, python-format
+msgid "%(n)s champ à corriger"
+msgid_plural "%(n)s champs à corriger"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/partials/_preins_alerte.html
+msgid "Rien n'est encore envoyé. Votre saisie et vos images sont gardées."
+msgstr ""
+
+#: templates/partials/_preins_alerte.html
+msgid "Suivre mon pré-enregistrement"
+msgstr ""
+
+#: templates/partials/_preins_antenne.html
+msgid "Choisissez votre antenne"
+msgstr ""
+
+#: templates/partials/_preins_antenne.html
+msgid "Celle de la commune ou du territoire où vous travaillez. Seules les antennes qui reçoivent en ligne sont proposées."
+msgstr ""
+
+#: templates/partials/_preins_asso.html
+msgid "Je ne sais pas, ou aucune"
+msgstr ""
+
+#: templates/partials/_preins_asso.html
+msgid "Les associations membres de l'antenne choisie."
+msgstr ""
+
+#: templates/partials/_preins_date.html
+msgid "Prochaine date possible"
+msgstr ""
+
+#: templates/partials/_preins_date.html
+msgid "Aucune date libre pour le moment."
+msgstr ""
+
+#: templates/partials/_preins_date.html
+msgid "Choisissez une autre antenne, ou présentez-vous au bureau."
+msgstr ""
+
+#: templates/partials/_preins_date.html
+msgid "La date s'affiche quand vous choisissez l'antenne."
+msgstr ""
+
+#: templates/partials/_preins_impression.html
+#, python-format
+msgid "Suivi et nouvelle date : %(adresse)s, avec ce code et votre téléphone."
+msgstr ""
+
+#: templates/partials/_preins_impression.html
+#, python-format
+msgid "pendant les heures d'ouverture : %(horaires)s. Les demandeurs passent dans l'ordre de leur numéro."
+msgstr ""
+
+#: templates/partials/_preins_impression.html
+#, python-format
+msgid "coordination %(nom)s"
+msgstr ""
+
+#: templates/partials/_preins_impression.html
+msgid "Convocation à imprimer"
+msgstr ""
+
+#: templates/partials/_preins_impression.html
+msgid "Convocation"
+msgstr ""
+
+#: templates/partials/_preins_impression.html
+msgid "Scannez pour suivre"
+msgstr ""
+
+#: templates/partials/_preins_impression.html
+msgid "pendant les heures d'ouverture. Les demandeurs passent dans l'ordre de leur numéro."
+msgstr ""
+
+#: templates/partials/_preins_impression.html
+msgid "Demandeur"
+msgstr ""
+
+#: templates/partials/_preins_impression.html
+msgid "Bureau"
+msgstr ""
+
+#: templates/partials/_preins_impression.html
+msgid "Déposé le"
+msgstr ""
+
+#: templates/partials/_preins_impression.html
+msgid "à"
+msgstr ""
+
+#: templates/partials/_preins_impression.html templates/partials/_preins_zone.html
+msgid "À apporter au bureau"
+msgstr ""
+
+#: templates/partials/_preins_impression.html
+msgid "Cette convocation, ou votre code de suivi."
+msgstr ""
+
+#: templates/partials/_preins_impression.html
+msgid "Bon à savoir"
+msgstr ""
+
+#: templates/partials/_preins_impression.html
+msgid "Ce papier n'est pas une carte de membre. La carte est faite après la vérification de vos pièces et la validation de votre fiche."
+msgstr ""
+
+#: templates/partials/_preins_impression.html
+msgid "Empêché ce jour-là ? Demandez une nouvelle date en ligne (deux fois au plus). Sans nouvelle de vous, la demande est effacée."
+msgstr ""
+
+#: templates/partials/_preins_impression.html
+msgid "Signature du demandeur"
+msgstr ""
+
+#: templates/partials/_preins_impression.html
+msgid "Imprimé le"
+msgstr ""
+
+#: templates/partials/_preins_zone.html
+msgid "Pré-enregistrement reçu"
+msgstr ""
+
+#: templates/partials/_preins_zone.html
+msgid "Votre rendez-vous est fixé. Imprimez la convocation ou notez le code."
+msgstr ""
+
+#: templates/partials/_preins_zone.html
+msgid "Code copié"
+msgstr ""
+
+#: templates/partials/_preins_zone.html
+msgid "Copier le code"
+msgstr ""
+
+#: templates/partials/_preins_zone.html
+msgid "Gardez ce code : il ne s'affichera plus. Avec votre téléphone, il sert à suivre le rendez-vous ou à demander une autre date."
+msgstr ""
+
+#: templates/partials/_preins_zone.html
+msgid "Imprimer la convocation"
+msgstr ""
+
+#: templates/partials/_preins_zone.html
+msgid "Le bureau"
+msgstr ""
+
+#: templates/partials/_preins_zone.html
+msgid "À apporter"
+msgstr ""
+
+#: templates/partials/_preins_zone.html
+msgid "Ce n'est pas encore une carte de membre. L'antenne crée votre fiche au bureau, après la vérification des pièces."
+msgstr ""
+
+#: templates/partials/_preins_zone.html
+msgid "Trouver mon antenne"
+msgstr ""
+
+#: templates/partials/_preins_zone.html
+msgid "Tous les champs sont obligatoires, sauf mention contraire."
+msgstr ""
+
+#: templates/partials/_preins_zone.html
+msgid "aucune antenne ouverte"
+msgstr ""
+
+#: templates/partials/_preins_zone.html
+msgid "Comme sur votre pièce d'identité."
+msgstr ""
+
+#: templates/partials/_preins_zone.html
+msgid "JJ/MM/AAAA"
+msgstr ""
+
+#: templates/partials/_preins_zone.html
+msgid "JJ/MM/AAAA. Il faut avoir 18 ans."
+msgstr ""
+
+#: templates/partials/_preins_zone.html
+msgid "9 chiffres. Il vous sera demandé pour suivre le rendez-vous."
+msgstr ""
+
+#: templates/partials/_preins_zone.html
+msgid "Pour recevoir le code et un rappel. Aucun SMS n'est envoyé."
+msgstr ""
+
+#: templates/partials/_preins_zone.html
+msgid "je conduis un engin"
+msgstr ""
+
+#: templates/partials/_preins_zone.html templates/partials/_verif_resultat.html services/verification.py:37
+msgid "Propriétaire"
+msgstr ""
+
+#: templates/partials/_preins_zone.html
+msgid "j'ai un engin"
+msgstr ""
+
+#: templates/partials/_preins_zone.html
+msgid "je conduis mon engin"
+msgstr ""
+
+#: templates/partials/_preins_zone.html
+msgid "Là où vous attendez les clients, en quelques mots."
+msgstr ""
+
+#: templates/partials/_preins_zone.html
+msgid "Photo et pièce d'identité"
+msgstr ""
+
+#: templates/partials/_preins_zone.html
+msgid "Gagnez du temps au bureau. Les images sont réduites sur ce téléphone avant l'envoi ; leur date et leur position sont retirées. Sans photo, le bureau la prend sur place."
+msgstr ""
+
+#: templates/partials/_preins_zone.html
+msgid "Photo de face"
+msgstr ""
+
+#: templates/partials/_preins_zone.html
+msgid "Visage visible, sans casque ni lunettes de soleil, sur un mur clair."
+msgstr ""
+
+#: templates/partials/_preins_zone.html
+msgid "Photographier ou choisir la photo"
+msgstr ""
+
+#: templates/partials/_preins_zone.html
+msgid "JPG ou PNG. Réduite à 300 Ko environ avant l'envoi."
+msgstr ""
+
+#: templates/partials/_preins_zone.html
+msgid "Pièce d'identité"
+msgstr ""
+
+#: templates/partials/_preins_zone.html
+msgid "Carte d'électeur, passeport ou permis, recto, à plat et bien éclairé. Apportez quand même l'original."
+msgstr ""
+
+#: templates/partials/_preins_zone.html
+msgid "Photographier ou choisir la pièce"
+msgstr ""
+
+#: templates/partials/_preins_zone.html
+msgid "Envoi"
+msgstr ""
+
+#: templates/partials/_preins_zone.html
+msgid "J'accepte que la FENAMO-RDC utilise ces informations pour préparer ma fiche de membre. Elles sont effacées si je ne viens pas au rendez-vous."
+msgstr ""
+
+#: templates/partials/_preins_zone.html
+msgid "Obtenir un rendez-vous"
+msgstr ""
+
+#: templates/partials/_preins_zone.html
+msgid "Comment ça se passe"
+msgstr ""
+
+#: templates/partials/_preins_zone.html
+msgid "Vous remplissez ce formulaire."
+msgstr ""
+
+#: templates/partials/_preins_zone.html
+msgid "Cinq minutes, depuis le téléphone."
+msgstr ""
+
+#: templates/partials/_preins_zone.html
+msgid "Vous recevez une date et un numéro."
+msgstr ""
+
+#: templates/partials/_preins_zone.html
+msgid "Le premier jour libre de votre antenne, dès demain."
+msgstr ""
+
+#: templates/partials/_preins_zone.html
+msgid "Vous passez au bureau avec vos pièces."
+msgstr ""
+
+#: templates/partials/_preins_zone.html
+msgid "L'antenne vérifie et crée votre fiche de membre."
+msgstr ""
+
+#: templates/partials/_preins_zone.html
+msgid "Une pièce d'identité en original."
+msgstr ""
+
+#: templates/partials/_preins_zone.html
+msgid "Le jeton de résidence signé par le chef d'avenue et le chef de quartier."
+msgstr ""
+
+#: templates/partials/_preins_zone.html
+msgid "Pour un motard : le permis de conduire."
+msgstr ""
+
+#: templates/partials/_preins_zone.html
+msgid "Pas de téléphone à portée ?"
+msgstr ""
+
+#: templates/partials/_preins_zone.html
+msgid "Imprimez le formulaire papier"
+msgstr ""
+
+#: templates/partials/_preins_zone.html
+msgid "et apportez-le au bureau."
+msgstr ""
+
+#: templates/partials/_preins_zone.html
+msgid "Déjà pré-enregistré ?"
 msgstr ""
 
 #: templates/partials/_resultats.html
@@ -2459,10 +3203,6 @@ msgstr ""
 #: templates/partials/_tete.html
 #, python-format
 msgid "Langue : %(nom)s. Changer de langue"
-msgstr ""
-
-#: templates/partials/_tete.html
-msgid "Logo de la FENAMO-RDC"
 msgstr ""
 
 #: templates/partials/_tete.html
@@ -2524,18 +3264,6 @@ msgid "Identifiant"
 msgstr ""
 
 #: templates/partials/_verif_resultat.html
-msgid "Qualité"
-msgstr ""
-
-#: templates/partials/_verif_resultat.html
-msgid "Association membre"
-msgstr ""
-
-#: templates/partials/_verif_resultat.html
-msgid "Parking"
-msgstr ""
-
-#: templates/partials/_verif_resultat.html
 msgid "Carte valide jusqu'au"
 msgstr ""
 
@@ -2557,10 +3285,6 @@ msgstr ""
 
 #: templates/partials/_verif_resultat.html
 msgid "Plaque"
-msgstr ""
-
-#: templates/partials/_verif_resultat.html services/verification.py:37
-msgid "Propriétaire"
 msgstr ""
 
 #: templates/partials/_verif_resultat.html
@@ -2655,23 +3379,23 @@ msgstr ""
 msgid "Élément suivant"
 msgstr ""
 
-#: pages/templatetags/site_tags.py:204
+#: pages/templatetags/site_tags.py:212
 msgid "Fondateur"
 msgstr ""
 
-#: pages/templatetags/site_tags.py:205
+#: pages/templatetags/site_tags.py:213
 msgid "Co-fondateur"
 msgstr ""
 
-#: pages/templatetags/site_tags.py:206
+#: pages/templatetags/site_tags.py:214
 msgid "Effectif"
 msgstr ""
 
-#: pages/templatetags/site_tags.py:207
+#: pages/templatetags/site_tags.py:215
 msgid "Sympathisant"
 msgstr ""
 
-#: pages/templatetags/site_tags.py:208 pages/views_associations.py:26
+#: pages/templatetags/site_tags.py:216 pages/views_associations.py:26
 msgid "D'honneur"
 msgstr ""
 
@@ -2795,11 +3519,88 @@ msgstr ""
 msgid "Association membre de la FENAMO-RDC : sigle, numéro d'acte, qualité, coordination provinciale et ville du siège."
 msgstr ""
 
+#: pages/views_preinscription.py:78
+msgid "Pré-enregistrement des demandeurs de carte de membre de la FENAMO-RDC : une date et un numéro de passage au bureau de votre antenne."
+msgstr ""
+
+#: pages/views_preinscription.py:138
+msgid "État d'un pré-enregistrement pour la carte de membre de la FENAMO-RDC, à partir de son code de suivi et du téléphone donné lors de l'envoi."
+msgstr ""
+
+#: pages/views_preinscription.py:150
+msgid "Formulaire papier de demande de carte"
+msgstr ""
+
+#: pages/views_preinscription.py:151
+msgid "Formulaire de demande de carte de membre de la FENAMO-RDC à imprimer, remplir à la main et apporter au bureau de l'antenne."
+msgstr ""
+
+#: pages/views_preinscription.py:41
+msgid "Réduction de l'image…"
+msgstr ""
+
+#: pages/views_preinscription.py:41
+msgid "Image réduite, prête à partir"
+msgstr ""
+
+#: pages/views_preinscription.py:41
+msgid "Ce navigateur ne sait pas réduire l'image. Elle partira telle quelle : l'envoi sera plus long."
+msgstr ""
+
+#: pages/views_preinscription.py:42 services/preinscription.py:410
+msgid "Format non accepté. Choisissez une image JPG ou PNG, ou laissez vide : le bureau la prendra."
+msgstr ""
+
+#: pages/views_preinscription.py:43
+msgid "Cette image dépasse 2 Mo et ce navigateur ne sait pas la réduire. Choisissez-en une plus légère, ou laissez vide : le bureau la prendra."
+msgstr ""
+
+#: pages/views_preinscription.py:44
+msgid "Avant"
+msgstr ""
+
+#: pages/views_preinscription.py:44
+msgid "Après"
+msgstr ""
+
+#: pages/views_preinscription.py:44
+msgid "Remplacer"
+msgstr ""
+
+#: pages/views_preinscription.py:45
+msgid "Choisir une autre image"
+msgstr ""
+
+#: pages/views_preinscription.py:46
+msgid "À envoyer avec le formulaire : %s."
+msgstr ""
+
+#: pages/views_preinscription.py:46
+msgid "Envoi en cours"
+msgstr ""
+
+#: pages/views_preinscription.py:47
+#, python-format
+msgid "%(a)s sur %(b)s. Ne fermez pas la page : en 3G, comptez une demi-minute."
+msgstr ""
+
+#: pages/views_preinscription.py:48
+msgid "Connexion impossible. Vérifiez votre réseau : votre saisie et vos images sont gardées, vous pouvez renvoyer."
+msgstr ""
+
+#: pages/views_preinscription.py:49
+msgid "Ko"
+msgstr ""
+
+#: pages/views_preinscription.py:49
+msgid "Mo"
+msgstr ""
+
 #: pages/views_verification.py:38 pages/views_verification.py:45
 msgid "Vérification d'une carte de membre ou d'un engin de la FENAMO-RDC."
 msgstr ""
 
-#: services/adhesion.py:358
+#: services/adhesion.py:358 services/preinscription.py:341
 msgid "Ce champ est obligatoire."
 msgstr ""
 
@@ -2851,7 +3652,7 @@ msgstr ""
 msgid "Cette pièce est obligatoire."
 msgstr ""
 
-#: services/adhesion.py:526 services/contact.py:164
+#: services/adhesion.py:526 services/contact.py:164 services/preinscription.py:547
 msgid "Le formulaire est resté ouvert trop longtemps"
 msgstr ""
 
@@ -2887,7 +3688,7 @@ msgstr ""
 msgid "Choisissez le type d'acte : récépissé F92 ou arrêté."
 msgstr ""
 
-#: services/adhesion.py:368 services/paiement.py:123 services/suivi.py:159
+#: services/adhesion.py:368 services/paiement.py:123 services/preinscription.py:366 services/suivi.py:159
 msgid "Adresse e-mail invalide."
 msgstr ""
 
@@ -2933,7 +3734,7 @@ msgstr ""
 msgid "Réessayez dans %(minutes)s minutes. Votre saisie est conservée."
 msgstr ""
 
-#: services/adhesion.py:364 services/contact.py:135
+#: services/adhesion.py:364 services/contact.py:135 services/preinscription.py:347
 #, python-format
 msgid "Ce champ est trop long (%(maxi)s caractères au plus)."
 msgstr ""
@@ -2945,6 +3746,82 @@ msgstr ""
 #: services/captcha.py:218
 #, python-format
 msgid "Image de %(n)s caractères à recopier"
+msgstr ""
+
+#: services/champs.py:54
+msgid "lundi"
+msgstr ""
+
+#: services/champs.py:54
+msgid "mardi"
+msgstr ""
+
+#: services/champs.py:54
+msgid "mercredi"
+msgstr ""
+
+#: services/champs.py:54
+msgid "jeudi"
+msgstr ""
+
+#: services/champs.py:54
+msgid "vendredi"
+msgstr ""
+
+#: services/champs.py:54
+msgid "samedi"
+msgstr ""
+
+#: services/champs.py:54
+msgid "dimanche"
+msgstr ""
+
+#: services/champs.py:55
+msgid "janvier"
+msgstr ""
+
+#: services/champs.py:55
+msgid "février"
+msgstr ""
+
+#: services/champs.py:55
+msgid "mars"
+msgstr ""
+
+#: services/champs.py:55
+msgid "avril"
+msgstr ""
+
+#: services/champs.py:55
+msgid "mai"
+msgstr ""
+
+#: services/champs.py:55
+msgid "juin"
+msgstr ""
+
+#: services/champs.py:55
+msgid "juillet"
+msgstr ""
+
+#: services/champs.py:55
+msgid "août"
+msgstr ""
+
+#: services/champs.py:56
+msgid "septembre"
+msgstr ""
+
+#: services/champs.py:56
+msgid "octobre"
+msgstr ""
+
+#: services/champs.py:56
+msgid "novembre"
+msgstr ""
+
+#: services/champs.py:56
+msgid "décembre"
 msgstr ""
 
 #: services/contact.py:117
@@ -3094,6 +3971,282 @@ msgstr ""
 msgid "La demande de paiement n'a pas pu être validée. Vérifiez les champs."
 msgstr ""
 
+#: services/preinscription.py:845
+msgid "Aucun pré-enregistrement ne correspond"
+msgstr ""
+
+#: services/preinscription.py:846
+msgid "Vérifiez le code (PRE- puis deux groupes de 5 caractères, sans 0, O, 1 ni I) et le téléphone donné lors de l'envoi."
+msgstr ""
+
+#: services/preinscription.py:852
+msgid "Trop d'essais pour ce code"
+msgstr ""
+
+#: services/preinscription.py:861
+msgid "Le suivi ne répond pas pour le moment. Réessayez dans quelques minutes."
+msgstr ""
+
+#: services/preinscription.py:480
+msgid "Une pièce d'identité en cours de validité"
+msgstr ""
+
+#: services/preinscription.py:481
+msgid "Le jeton de résidence signé par le chef d'avenue et de quartier"
+msgstr ""
+
+#: services/preinscription.py:482
+msgid "Une photo d'identité récente"
+msgstr ""
+
+#: services/preinscription.py:483
+msgid "Le permis de conduire (pour un motard)"
+msgstr ""
+
+#: services/preinscription.py:490
+msgid "Votre pré-enregistrement est enregistré. Conservez votre code de suivi : avec votre numéro de téléphone, il vous permet de consulter, reporter ou annuler votre rendez-vous."
+msgstr ""
+
+#: services/preinscription.py:638
+msgid "Les prochaines semaines sont complètes. Choisissez une autre antenne, ou présentez-vous au bureau. Votre saisie est gardée."
+msgstr ""
+
+#: services/preinscription.py:854
+msgid "Code perdu : présentez-vous au bureau de l'antenne avec votre pièce d'identité."
+msgstr ""
+
+#: services/preinscription.py:165
+msgid "Pré-enregistrement suspendu"
+msgstr ""
+
+#: services/preinscription.py:166
+msgid "La FENAMO-RDC a suspendu ses services en ligne pour une maintenance. Les rendez-vous déjà donnés restent valables."
+msgstr ""
+
+#: services/preinscription.py:174
+msgid "Le formulaire ne peut pas être envoyé pour l'instant. Réessayez dans quelques minutes : rien n'a été enregistré."
+msgstr ""
+
+#: services/preinscription.py:269
+msgid "Trop d'images demandées depuis votre connexion"
+msgstr ""
+
+#: services/preinscription.py:349
+msgid "Choisissez le sexe indiqué sur votre pièce d'identité."
+msgstr ""
+
+#: services/preinscription.py:364 services/preinscription.py:771
+msgid "Saisissez 9 chiffres après +243, par exemple 897 214 563."
+msgstr ""
+
+#: services/preinscription.py:368
+msgid "Choisissez votre qualité : motard, propriétaire ou les deux."
+msgstr ""
+
+#: services/preinscription.py:370
+msgid "Cette coordination ne reçoit pas de pré-enregistrement en ligne."
+msgstr ""
+
+#: services/preinscription.py:372
+msgid "Choisissez votre antenne."
+msgstr ""
+
+#: services/preinscription.py:380
+msgid "Association non reconnue. Laissez ce champ vide si vous ne savez pas."
+msgstr ""
+
+#: services/preinscription.py:382
+msgid "Cochez la case : sans votre accord, le pré-enregistrement ne part pas."
+msgstr ""
+
+#: services/preinscription.py:598
+msgid "C'est le maximum par jour. Réessayez demain, ou présentez-vous au bureau de l'antenne."
+msgstr ""
+
+#: services/preinscription.py:676
+msgid "Rien n'a été enregistré. Réessayez dans quelques minutes."
+msgstr ""
+
+#: services/preinscription.py:768
+msgid "Code invalide : PRE- puis deux groupes de 5 caractères, sans 0, O, 1 ni I."
+msgstr ""
+
+#: services/preinscription.py:853
+msgid "Réessayez un peu plus tard. "
+msgstr ""
+
+#: services/preinscription.py:155
+msgid "Pré-enregistrement pas encore ouvert"
+msgstr ""
+
+#: services/preinscription.py:156
+msgid "Le site montre des données d'exemple. Pour votre carte, présentez-vous au bureau de votre antenne avec vos pièces."
+msgstr ""
+
+#: services/preinscription.py:270
+#, python-format
+msgid "Patientez %(minutes)s minutes avant de réessayer, ou présentez-vous au bureau de votre antenne."
+msgstr ""
+
+#: services/preinscription.py:354
+msgid "Date non reconnue. Écrivez-la ainsi : 12/04/1996."
+msgstr ""
+
+#: services/preinscription.py:376
+msgid "Cette antenne ne reçoit plus de pré-enregistrements en ligne. Choisissez-en une autre."
+msgstr ""
+
+#: services/preinscription.py:405
+msgid "Ce fichier dépasse 2 Mo. Choisissez une autre image, ou laissez vide : le bureau la prendra."
+msgstr ""
+
+#: services/preinscription.py:451
+msgid "QR code du lien de suivi"
+msgstr ""
+
+#: services/preinscription.py:528 services/preinscription.py:663
+msgid "Envoi trop volumineux"
+msgstr ""
+
+#: services/preinscription.py:529
+msgid "Les images dépassent 5 Mo en tout. Retirez-les ou choisissez-en de plus légères : le bureau peut prendre la photo."
+msgstr ""
+
+#: services/preinscription.py:548
+msgid "Votre saisie est gardée. Recopiez les caractères de l'image puis envoyez de nouveau."
+msgstr ""
+
+#: services/preinscription.py:597
+#, python-format
+msgid "%(n)s pré-enregistrements envoyés aujourd'hui depuis cette connexion"
+msgstr ""
+
+#: services/preinscription.py:611
+msgid "Réponse inattendue du service"
+msgstr ""
+
+#: services/preinscription.py:612
+msgid "Nous n'avons pas pu confirmer votre rendez-vous. Avant de renvoyer, vérifiez avec votre téléphone dans « Suivre mon pré-enregistrement », ou passez au bureau."
+msgstr ""
+
+#: services/preinscription.py:628
+msgid "Elle vient de fermer l'accueil en ligne. Choisissez une autre antenne de la coordination, ou présentez-vous au bureau. Votre saisie est gardée."
+msgstr ""
+
+#: services/preinscription.py:633
+msgid "Un pré-enregistrement est déjà en cours"
+msgstr ""
+
+#: services/preinscription.py:634
+msgid "Un pré-enregistrement est peut-être déjà en cours pour vous. Retrouvez-le avec votre code de suivi, ou annulez-le avant d'en faire un autre. Code perdu : présentez-vous au bureau avec votre pièce d'identité."
+msgstr ""
+
+#: services/preinscription.py:640
+#, python-format
+msgid "Les prochaines semaines sont complètes. Choisissez une autre antenne : %(nom)s reçoit dès le %(jour)s. Votre saisie est gardée."
+msgstr ""
+
+#: services/preinscription.py:659
+msgid "Le pré-enregistrement n'a pas pu être validé. Vérifiez les champs et réessayez."
+msgstr ""
+
+#: services/preinscription.py:664
+msgid "Les images dépassent la taille admise. Retirez-les : le bureau peut prendre la photo."
+msgstr ""
+
+#: services/preinscription.py:670
+msgid "Trop de pré-enregistrements en ce moment"
+msgstr ""
+
+#: services/preinscription.py:715
+msgid "Le site montre des données d'exemple : le suivi des pré-enregistrements n'est pas encore ouvert. Présentez-vous au bureau de votre antenne."
+msgstr ""
+
+#: services/preinscription.py:716
+msgid "Le service est suspendu pour le moment. Les rendez-vous déjà donnés restent valables."
+msgstr ""
+
+#: services/preinscription.py:819
+msgid "Le code ou le téléphone n'est pas valide."
+msgstr ""
+
+#: services/preinscription.py:853
+#, python-format
+msgid "Réessayez dans %(minutes)s minutes. "
+msgstr ""
+
+#: services/preinscription.py:358
+msgid "Cette date est dans le futur. Vérifiez l'année."
+msgstr ""
+
+#: services/preinscription.py:378
+msgid "Choisissez une antenne de cette coordination."
+msgstr ""
+
+#: services/preinscription.py:580
+msgid "Rien n'a été enregistré. Votre saisie et vos images sont gardées : réessayez dans quelques minutes."
+msgstr ""
+
+#: services/preinscription.py:627
+msgid "Cette antenne ne reçoit plus de pré-enregistrements"
+msgstr ""
+
+#: services/preinscription.py:644 services/preinscription.py:826
+msgid "Plus de date libre dans cette antenne"
+msgstr ""
+
+#: services/preinscription.py:671
+msgid "Réessayez un peu plus tard. Votre saisie est gardée."
+msgstr ""
+
+#: services/preinscription.py:824
+msgid "Ce pré-enregistrement ne peut plus être modifié"
+msgstr ""
+
+#: services/preinscription.py:824
+msgid "Il est déjà confirmé, annulé ou expiré."
+msgstr ""
+
+#: services/preinscription.py:825
+msgid "Plus d'autre date possible"
+msgstr ""
+
+#: services/preinscription.py:825
+msgid "Vous avez déjà demandé deux autres dates. Présentez-vous au bureau de l'antenne avec votre code et vos pièces."
+msgstr ""
+
+#: services/preinscription.py:826
+msgid "Les prochaines semaines sont complètes. Présentez-vous au bureau de l'antenne."
+msgstr ""
+
+#: services/preinscription.py:557
+msgid "Les caractères ne correspondent pas. Recopiez ceux de la nouvelle image."
+msgstr ""
+
+#: services/preinscription.py:627
+#, python-format
+msgid "L'antenne de %(nom)s ne reçoit plus de pré-enregistrements"
+msgstr ""
+
+#: services/preinscription.py:644
+#, python-format
+msgid "Plus de date libre à %(nom)s"
+msgstr ""
+
+#: services/preinscription.py:671
+#, python-format
+msgid "Réessayez dans %(minutes)s minutes. Votre saisie est gardée."
+msgstr ""
+
+#: services/preinscription.py:360
+#, python-format
+msgid "Il faut avoir %(n)s ans révolus. Vérifiez l'année : %(date)s donne %(age)s ans."
+msgstr ""
+
+#: services/preinscription.py:362
+msgid "Vérifiez l'année de naissance."
+msgstr ""
+
 #: services/suivi.py:115
 msgid "La coordination vérifie les pièces de l'article 9. Vous recevrez sa décision par e-mail."
 msgstr ""
@@ -3215,22 +4368,22 @@ msgstr ""
 msgid "Tricycle"
 msgstr ""
 
-#: site_fenamo/settings/base.py:111
+#: site_fenamo/settings/base.py:112
 msgid "Français"
 msgstr ""
 
-#: site_fenamo/settings/base.py:112
+#: site_fenamo/settings/base.py:113
 msgid "Lingala"
 msgstr ""
 
-#: site_fenamo/settings/base.py:113
+#: site_fenamo/settings/base.py:114
 msgid "Kiswahili"
 msgstr ""
 
-#: site_fenamo/settings/base.py:114
+#: site_fenamo/settings/base.py:115
 msgid "Tshiluba"
 msgstr ""
 
-#: site_fenamo/settings/base.py:115
+#: site_fenamo/settings/base.py:116
 msgid "Kikongo"
 msgstr ""

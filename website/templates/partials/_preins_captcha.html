@@ -1,0 +1,2 @@
+{% load i18n site_tags %}{% if etat.captcha %}{{ etat.captcha.image }}<input type="hidden" name="captcha_jeton" value="{{ etat.captcha.jeton }}">
+<button class="bouton" type="button" hx-get="{% url 'pages:preinscription-captcha' %}" hx-target="#p-captcha-zone" hx-swap="innerHTML">{% icone "refresh-cw" %}<span>{% translate "Autre image" %}</span></button>{% endif %}

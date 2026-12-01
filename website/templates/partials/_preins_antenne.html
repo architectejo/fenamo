@@ -1,0 +1,8 @@
+{% load i18n site_tags %}<label class="champ-libelle" for="p-antenne">{% translate "Antenne" %}</label>
+<select id="p-antenne" name="antenne" aria-describedby="p-antenne-aide p-antenne-date{% if etat.erreurs.antenne %} p-antenne-err{% endif %}"{% if etat.erreurs.antenne %} aria-invalid="true"{% endif %} hx-get="{% url 'pages:preinscription-antenne' %}" hx-trigger="change" hx-target="#p-antenne-date" hx-swap="outerHTML" hx-include="this">
+  <option value="">{% translate "Choisissez votre antenne" %}</option>
+  {% for a in etat.antennes %}<option value="{{ a.code }}"{% if a.code == etat.valeurs.antenne %} selected{% endif %}>{{ a.nom }}{% if not etat.valeurs.coordination and a.coordination %} ({{ a.coordination.code }}){% endif %}</option>{% endfor %}
+</select>
+<span class="champ-aide" id="p-antenne-aide">{% translate "Celle de la commune ou du territoire où vous travaillez. Seules les antennes qui reçoivent en ligne sont proposées." %}</span>
+{% if etat.erreurs.antenne %}<span class="champ-erreur" id="p-antenne-err">{% icone "triangle-alert" "petite" %}<span>{{ etat.erreurs.antenne|join:" " }}</span></span>{% endif %}
+{% include "partials/_preins_date.html" %}

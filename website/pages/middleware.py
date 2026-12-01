@@ -3,7 +3,7 @@ import re
 
 from django.conf import settings
 from django.core.files.uploadhandler import MemoryFileUploadHandler
-from django.http import HttpResponseRedirect
+from django.http import HttpResponse, HttpResponseRedirect
 
 from services import api_client, langues
 
@@ -60,8 +60,19 @@ class PermissionsPolicyMiddleware:
         return reponse
 
 
+REFUS_IMMEDIAT_FACTEUR = 4  # corps annoncé > 4 x le plafond : refusé sans lecture (413)
+
+
+class MemoireSeuleParPlafond(MemoryFileUploadHandler):
+    """Gestionnaire d'upload en mémoire dont le plafond est `PREINSCRIPTION_CORPS_MAX` (et non les 2,5 Mo de Django) :
+    jamais de fichier temporaire. Au-delà du plafond, le fichier n'est pas retenu (la vue répond « trop volumineux »)."""
+
+    def handle_raw_input(self, input_data, META, content_length, boundary, encoding=None):
+        self.activated = content_length is not None and content_length <= settings.PREINSCRIPTION_CORPS_MAX
+
+
 class UploadEnMemoireVerificationMiddleware:
-    """Sur /verifier/ et /v/<jeton>/, n'accepte que le gestionnaire d'upload en mémoire (S-13).
+    """Sur /verifier/, /v/<jeton>/ (S-13) et /preinscription/ (S-14), n'accepte que des gestionnaires d'upload en mémoire.
 
     Ces pages ne reçoivent jamais de fichier : le QR est décodé dans le navigateur. Par défaut, au-delà de 2,5 Mo,
     Django écrirait l'upload dans un fichier temporaire du disque, y compris pour le contrôle CSRF. Avec le seul
@@ -70,6 +81,8 @@ class UploadEnMemoireVerificationMiddleware:
     """
 
     RE_CHEMIN = re.compile(r"^/(?:(?:ln|sw|lua|kg)/)?(?:verifier|v/[^/]+)/?$")
+    # S-14 : le dépôt du pré-enregistrement reçoit deux images réduites (~300 Ko), relayées en mémoire vers l'API
+    RE_PREINSCRIPTION = re.compile(r"^/(?:(?:ln|sw|lua|kg)/)?preinscription/?$")
 
     def __init__(self, get_response):
         self.get_response = get_response
@@ -77,4 +90,14 @@ class UploadEnMemoireVerificationMiddleware:
     def __call__(self, request):
         if request.method == "POST" and self.RE_CHEMIN.match(request.path_info):
             request.upload_handlers = [MemoryFileUploadHandler(request)]
+        elif request.method == "POST" and self.RE_PREINSCRIPTION.match(request.path_info):
+            # Un corps annoncé bien au-delà du plafond n'est même pas lu (aucun navigateur du site n'en envoie un tel : les images
+            # sont réduites). Entre le plafond et ce seuil, la vue répond avec un message utile et la saisie gardée.
+            try:
+                annonce = int(request.META.get("CONTENT_LENGTH") or 0)
+            except ValueError:
+                annonce = 0
+            if annonce > REFUS_IMMEDIAT_FACTEUR * settings.PREINSCRIPTION_CORPS_MAX:
+                return HttpResponse(status=413, content=b"", headers={"Cache-Control": "no-store", "Connection": "close"})
+            request.upload_handlers = [MemoireSeuleParPlafond(request)]
         return self.get_response(request)

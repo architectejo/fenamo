@@ -1,0 +1,142 @@
+{% load i18n site_tags %}{% if etat.cas == "envoye" %}{% with r=etat.recu %}
+<div>
+  <section class="formulaire accuse" aria-labelledby="p-ok">
+    <div class="alerte alerte--succes" role="status" tabindex="-1" data-focus-apres>{% icone "circle-check" %}<div><span class="alerte-titre" id="p-ok">{% translate "Pré-enregistrement reçu" %}</span><p>{% translate "Votre rendez-vous est fixé. Imprimez la convocation ou notez le code." %}</p></div></div>
+    <div class="rdv">
+      <div class="rdv-date">
+        <span class="rdv-libelle">{% translate "Présentez-vous le" %}</span>
+        <span class="rdv-jour">{{ r.rendez_vous|jour_long }}</span>
+        <span class="rdv-lieu">{% blocktranslate with nom=r.antenne.nom %}Antenne de {{ nom }}{% endblocktranslate %}</span>
+      </div>
+      <div class="dossard" role="img" aria-label="{% blocktranslate with n=r.ordre %}Numéro d'ordre {{ n }}{% endblocktranslate %}"><span class="dossard-libelle" aria-hidden="true">{% translate "N° d'ordre" %}</span><span class="dossard-numero" aria-hidden="true">{{ r.ordre }}</span></div>
+    </div>
+    <p class="sans-marge">{% translate "Code de suivi" %}</p>
+    <div class="reference"><span class="reference-valeur">{{ r.code }}</span><button type="button" class="bouton" data-copier-lien="{{ r.code }}" data-copier-fait="{% translate 'Code copié' %}">{% icone "copy" %}<span data-libelle>{% translate "Copier le code" %}</span></button></div>
+    <p class="code-garde">{% translate "Gardez ce code : il ne s'affichera plus. Avec votre téléphone, il sert à suivre le rendez-vous ou à demander une autre date." %}</p>
+    <div class="boutons espace-haut-5"><button type="button" class="bouton bouton--principal bouton--grand bouton--bloc-mobile" data-imprimer>{% icone "printer" %}<span>{% translate "Imprimer la convocation" %}</span></button><a class="bouton bouton--grand bouton--bloc-mobile" href="{% url 'pages:preinscription-suivi' %}#code={{ r.code }}">{% icone "search" %}<span>{% translate "Suivre mon rendez-vous" %}</span></a></div>
+    <h2 class="h-moyen espace-haut-7">{% translate "Le bureau" %}</h2>
+    <address class="rdv-adresse espace-haut-3">
+      {% if r.antenne.adresse_bureau %}<p><strong>{{ r.antenne.adresse_bureau }}</strong></p>{% endif %}
+      {% if r.antenne.horaires %}<p class="doux">{{ r.antenne.horaires }}</p>{% endif %}
+    </address>
+    {% if r.pieces %}<h2 class="h-moyen espace-haut-6">{% translate "À apporter" %}</h2>
+    <ul class="coches espace-haut-3">{% for p in r.pieces %}<li>{% icone p.icone %}<span>{{ p.texte }}</span></li>{% endfor %}</ul>{% endif %}
+    <p class="meta espace-haut-5">{% translate "Ce n'est pas encore une carte de membre. L'antenne crée votre fiche au bureau, après la vérification des pièces." %}</p>
+  </section>
+</div>
+{% endwith %}
+{% elif etat.cas != "formulaire" %}
+<div>
+  {% include "partials/_preins_alerte.html" %}
+  {% if etat.cas == "indisponible" %}<p class="boutons espace-haut-5"><a class="bouton bouton--principal bouton--grand bouton--bloc-mobile" href="{% url 'pages:preinscription' %}">{% icone "refresh-cw" %}<span>{% translate "Réessayer" %}</span></a></p>{% endif %}
+  {% if etat.cas == "exemple" or etat.cas == "suspendu" or etat.cas == "bloque" %}<p class="boutons espace-haut-5"><a class="bouton bouton--grand bouton--bloc-mobile" href="{% url 'pages:coordinations' %}">{% icone "map-pin" %}<span>{% translate "Trouver mon antenne" %}</span></a></p>{% endif %}
+  {% include "partials/_contacts_config.html" %}
+</div>
+{% else %}
+<div>
+<form class="formulaire" id="preins-formulaire" action="{% url 'pages:preinscription' %}" method="post" enctype="multipart/form-data" novalidate data-textes="{{ textes_js }}">
+  {% csrf_token %}
+  <input type="hidden" name="ouverture" value="{{ etat.jeton }}">
+  {% if etat.alerte or etat.erreurs or etat.globales %}{% include "partials/_preins_alerte.html" %}{% endif %}
+  <p class="doux">{% translate "Tous les champs sont obligatoires, sauf mention contraire." %}</p>
+
+  <h2 class="groupe-champs">{% translate "Où vous présenter" %}</h2>
+  <div class="champ{% if etat.erreurs.coordination %} champ--erreur{% endif %}"><label class="champ-libelle" for="p-coord">{% translate "Coordination provinciale" %}</label>
+    <select id="p-coord" name="coordination" hx-get="{% url 'pages:preinscription-lieu' %}" hx-trigger="change" hx-target="#p-antenne-zone" hx-swap="innerHTML" hx-include="this"{% if etat.erreurs.coordination %} aria-invalid="true" aria-describedby="p-coord-err"{% endif %}>
+      <option value="">{% translate "Choisir…" %}</option>
+      {% for c in etat.coordinations %}<option value="{{ c.code }}"{% if c.fermee %} disabled{% endif %}{% if c.code == etat.valeurs.coordination %} selected{% endif %}>{{ c.nom }} ({{ c.code }}){% if c.fermee %} · {% translate "aucune antenne ouverte" %}{% endif %}</option>{% endfor %}
+    </select>
+    {% if etat.erreurs.coordination %}<span class="champ-erreur" id="p-coord-err">{% icone "triangle-alert" "petite" %}<span>{{ etat.erreurs.coordination|join:" " }}</span></span>{% endif %}
+  </div>
+  <div class="champ espace-haut-5{% if etat.erreurs.antenne %} champ--erreur{% endif %}" id="p-antenne-zone">{% include "partials/_preins_antenne.html" %}</div>
+
+  <h2 class="groupe-champs">{% translate "Identité" %}</h2>
+  <p class="petit doux">{% translate "Comme sur votre pièce d'identité." %}</p>
+  <div class="ligne-champs espace-haut-4">
+    {% with e=etat.erreurs.nom %}<div class="champ{% if e %} champ--erreur{% endif %}"><label class="champ-libelle" for="p-nom">{% translate "Nom" %}</label><input class="champ-saisie" id="p-nom" name="nom" maxlength="40" autocomplete="family-name" autocapitalize="characters" value="{{ etat.valeurs.nom }}"{% if e %} aria-invalid="true" aria-describedby="p-nom-err"{% endif %}>{% if e %}<span class="champ-erreur" id="p-nom-err">{% icone "triangle-alert" "petite" %}<span>{{ e|join:" " }}</span></span>{% endif %}</div>{% endwith %}
+    {% with e=etat.erreurs.postnom %}<div class="champ{% if e %} champ--erreur{% endif %}"><label class="champ-libelle" for="p-postnom">{% translate "Postnom" %} <span class="facultatif doux">({% translate "facultatif" %})</span></label><input class="champ-saisie" id="p-postnom" name="postnom" maxlength="40" autocapitalize="characters" value="{{ etat.valeurs.postnom }}"{% if e %} aria-invalid="true" aria-describedby="p-postnom-err"{% endif %}>{% if e %}<span class="champ-erreur" id="p-postnom-err">{% icone "triangle-alert" "petite" %}<span>{{ e|join:" " }}</span></span>{% endif %}</div>{% endwith %}
+  </div>
+  <div class="ligne-champs">
+    {% with e=etat.erreurs.prenom %}<div class="champ{% if e %} champ--erreur{% endif %}"><label class="champ-libelle" for="p-prenom">{% translate "Prénom" %}</label><input class="champ-saisie" id="p-prenom" name="prenom" maxlength="40" autocomplete="given-name" value="{{ etat.valeurs.prenom }}"{% if e %} aria-invalid="true" aria-describedby="p-prenom-err"{% endif %}>{% if e %}<span class="champ-erreur" id="p-prenom-err">{% icone "triangle-alert" "petite" %}<span>{{ e|join:" " }}</span></span>{% endif %}</div>{% endwith %}
+    {% with e=etat.erreurs.date_naissance %}<div class="champ{% if e %} champ--erreur{% endif %}"><label class="champ-libelle" for="p-naissance">{% translate "Date de naissance" %}</label><input class="champ-saisie" id="p-naissance" name="date_naissance" maxlength="12" inputmode="numeric" autocomplete="bday" placeholder="{% translate 'JJ/MM/AAAA' %}" value="{{ etat.valeurs.date_naissance }}" aria-describedby="p-naissance-aide{% if e %} p-naissance-err{% endif %}"{% if e %} aria-invalid="true"{% endif %}><span class="champ-aide" id="p-naissance-aide">{% translate "JJ/MM/AAAA. Il faut avoir 18 ans." %}</span>{% if e %}<span class="champ-erreur" id="p-naissance-err">{% icone "triangle-alert" "petite" %}<span>{{ e|join:" " }}</span></span>{% endif %}</div>{% endwith %}
+  </div>
+  <div class="champ espace-haut-5{% if etat.erreurs.genre %} champ--erreur{% endif %}">
+    <fieldset class="choix">
+      <legend>{% translate "Sexe" %}</legend>
+      <label><input type="radio" name="genre" value="M"{% if etat.valeurs.genre == "M" or etat.valeurs.genre == "homme" %} checked{% endif %}><span>{% translate "Masculin" %}</span><span class="choix-coche" aria-hidden="true"></span></label>
+      <label><input type="radio" name="genre" value="F"{% if etat.valeurs.genre == "F" or etat.valeurs.genre == "femme" %} checked{% endif %}><span>{% translate "Féminin" %}</span><span class="choix-coche" aria-hidden="true"></span></label>
+    </fieldset>
+    {% if etat.erreurs.genre %}<span class="champ-erreur" role="alert">{% icone "triangle-alert" "petite" %}<span>{{ etat.erreurs.genre|join:" " }}</span></span>{% endif %}
+  </div>
+
+  <h2 class="groupe-champs">{% translate "Pour vous joindre" %}</h2>
+  {% with e=etat.erreurs.telephone %}<div class="champ{% if e %} champ--erreur{% endif %}"><label class="champ-libelle" for="p-tel">{% translate "Téléphone" %}</label><div class="champ-prefixe"><span>+243</span><input class="champ-saisie" id="p-tel" name="telephone" type="tel" maxlength="30" inputmode="tel" autocomplete="tel-national" value="{{ etat.valeurs.telephone }}" aria-describedby="p-tel-aide{% if e %} p-tel-err{% endif %}"{% if e %} aria-invalid="true"{% endif %}></div><span class="champ-aide" id="p-tel-aide">{% translate "9 chiffres. Il vous sera demandé pour suivre le rendez-vous." %}</span>{% if e %}<span class="champ-erreur" id="p-tel-err">{% icone "triangle-alert" "petite" %}<span>{{ e|join:" " }}</span></span>{% endif %}</div>{% endwith %}
+  {% with e=etat.erreurs.mail %}<div class="champ espace-haut-5{% if e %} champ--erreur{% endif %}"><label class="champ-libelle" for="p-mail">{% translate "E-mail" %} <span class="facultatif doux">({% translate "facultatif" %})</span></label><input class="champ-saisie" id="p-mail" name="mail" type="email" maxlength="100" autocomplete="email" inputmode="email" value="{{ etat.valeurs.mail }}" aria-describedby="p-mail-aide{% if e %} p-mail-err{% endif %}"{% if e %} aria-invalid="true"{% endif %}><span class="champ-aide" id="p-mail-aide">{% translate "Pour recevoir le code et un rappel. Aucun SMS n'est envoyé." %}</span>{% if e %}<span class="champ-erreur" id="p-mail-err">{% icone "triangle-alert" "petite" %}<span>{{ e|join:" " }}</span></span>{% endif %}</div>{% endwith %}
+
+  <h2 class="groupe-champs">{% translate "Votre activité" %}</h2>
+  <div class="champ{% if etat.erreurs.qualite %} champ--erreur{% endif %}">
+    <fieldset class="choix">
+      <legend>{% translate "Qualité" %}</legend>
+      <label><input type="radio" name="qualite" value="motard"{% if etat.valeurs.qualite == "motard" %} checked{% endif %}><span>{% translate "Motard" %}<span class="choix-sous">{% translate "je conduis un engin" %}</span></span><span class="choix-coche" aria-hidden="true"></span></label>
+      <label><input type="radio" name="qualite" value="proprietaire"{% if etat.valeurs.qualite == "proprietaire" %} checked{% endif %}><span>{% translate "Propriétaire" %}<span class="choix-sous">{% translate "j'ai un engin" %}</span></span><span class="choix-coche" aria-hidden="true"></span></label>
+      <label><input type="radio" name="qualite" value="les_deux"{% if etat.valeurs.qualite == "les_deux" %} checked{% endif %}><span>{% translate "Les deux" %}<span class="choix-sous">{% translate "je conduis mon engin" %}</span></span><span class="choix-coche" aria-hidden="true"></span></label>
+    </fieldset>
+    {% if etat.erreurs.qualite %}<span class="champ-erreur" role="alert">{% icone "triangle-alert" "petite" %}<span>{{ etat.erreurs.qualite|join:" " }}</span></span>{% endif %}
+  </div>
+  <div class="champ espace-haut-5"><label class="champ-libelle" for="p-asso">{% translate "Association membre" %} <span class="facultatif doux">({% translate "facultatif" %})</span></label><div id="p-asso-zone">{% include "partials/_preins_asso.html" %}</div>{% if etat.erreurs.association %}<span class="champ-erreur">{% icone "triangle-alert" "petite" %}<span>{{ etat.erreurs.association|join:" " }}</span></span>{% endif %}</div>
+  <div class="champ espace-haut-5{% if etat.erreurs.parking %} champ--erreur{% endif %}"><label class="champ-libelle" for="p-parking">{% translate "Parking" %} <span class="facultatif doux">({% translate "facultatif" %})</span></label><input class="champ-saisie" id="p-parking" name="parking" maxlength="100" value="{{ etat.valeurs.parking }}" aria-describedby="p-parking-aide"><span class="champ-aide" id="p-parking-aide">{% translate "Là où vous attendez les clients, en quelques mots." %}</span>{% if etat.erreurs.parking %}<span class="champ-erreur">{% icone "triangle-alert" "petite" %}<span>{{ etat.erreurs.parking|join:" " }}</span></span>{% endif %}</div>
+
+  <h2 class="groupe-champs">{% translate "Photo et pièce d'identité" %} <span class="facultatif doux">({% translate "facultatif" %})</span></h2>
+  <p class="petit doux">{% translate "Gagnez du temps au bureau. Les images sont réduites sur ce téléphone avant l'envoi ; leur date et leur position sont retirées. Sans photo, le bureau la prend sur place." %}</p>
+  <div class="ajout espace-haut-4" data-ajout="photo">
+    <p class="ajout-titre">{% translate "Photo de face" %}</p>
+    <p class="ajout-aide">{% translate "Visage visible, sans casque ni lunettes de soleil, sur un mur clair." %}</p>
+    {% if etat.erreurs.photo %}<div class="compression compression--erreur" data-err><span class="compression-apercu" aria-hidden="true">{% icone "image" %}</span><div><span class="compression-etat" id="p-photo-err">{% icone "triangle-alert" %}{{ etat.erreurs.photo|join:" " }}</span></div></div>{% endif %}
+    <div data-etat></div>
+    <label class="depot-fichier" data-depot>{% icone "camera" %}<span>{% translate "Photographier ou choisir la photo" %}<span class="meta">{% translate "JPG ou PNG. Réduite à 300 Ko environ avant l'envoi." %}</span></span><input type="file" name="photo" accept="image/jpeg,image/png"{% if etat.erreurs.photo %} aria-describedby="p-photo-err"{% endif %}></label>
+  </div>
+  <div class="ajout" data-ajout="piece_identite">
+    <p class="ajout-titre">{% translate "Pièce d'identité" %}</p>
+    <p class="ajout-aide">{% translate "Carte d'électeur, passeport ou permis, recto, à plat et bien éclairé. Apportez quand même l'original." %}</p>
+    {% if etat.erreurs.piece_identite %}<div class="compression compression--erreur" data-err><span class="compression-apercu compression-apercu--piece" aria-hidden="true">{% icone "id-card" %}</span><div><span class="compression-etat" id="p-piece-err">{% icone "triangle-alert" %}{{ etat.erreurs.piece_identite|join:" " }}</span></div></div>{% endif %}
+    <div data-etat></div>
+    <label class="depot-fichier" data-depot>{% icone "camera" %}<span>{% translate "Photographier ou choisir la pièce" %}<span class="meta">{% translate "JPG ou PNG. Réduite à 300 Ko environ avant l'envoi." %}</span></span><input type="file" name="piece_identite" accept="image/jpeg,image/png"{% if etat.erreurs.piece_identite %} aria-describedby="p-piece-err"{% endif %}></label>
+  </div>
+  <p class="meta espace-haut-3" data-total hidden></p>
+
+  <h2 class="groupe-champs">{% translate "Envoi" %}</h2>
+  <div class="champ{% if etat.erreurs.consentement %} champ--erreur{% endif %}">
+    <label class="case case--cadre"><input type="checkbox" name="consentement" value="oui"{% if etat.valeurs.consentement %} checked{% endif %}{% if etat.erreurs.consentement %} aria-invalid="true" aria-describedby="p-consent-err"{% endif %}><span>{% translate "J'accepte que la FENAMO-RDC utilise ces informations pour préparer ma fiche de membre. Elles sont effacées si je ne viens pas au rendez-vous." %} <a href="{% url 'pages:confidentialite' %}#preinscription" target="_blank" rel="noopener">{% translate "Confidentialité" %}</a></span></label>
+    {% if etat.erreurs.consentement %}<span class="champ-erreur" id="p-consent-err">{% icone "triangle-alert" "petite" %}<span>{{ etat.erreurs.consentement|join:" " }}</span></span>{% endif %}
+  </div>
+  <div class="champ espace-haut-5{% if etat.erreurs.captcha %} champ--erreur{% endif %}">
+    <span class="champ-libelle" id="p-captcha-titre">{% translate "Caractères de l'image" %}</span>
+    <div class="captcha-ligne" id="p-captcha-zone">{% include "partials/_preins_captcha.html" %}</div>
+    <input class="champ-saisie champ-saisie--numero" id="p-captcha" name="captcha" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-labelledby="p-captcha-titre" aria-describedby="p-captcha-aide{% if etat.erreurs.captcha %} p-captcha-err{% endif %}"{% if etat.erreurs.captcha %} aria-invalid="true"{% endif %}>
+    <span class="champ-aide" id="p-captcha-aide">{% translate "6 caractères, sans tenir compte des majuscules." %}</span>
+    {% if etat.erreurs.captcha %}<span class="champ-erreur" id="p-captcha-err">{% icone "triangle-alert" "petite" %}<span>{{ etat.erreurs.captcha|join:" " }}</span></span>{% endif %}
+  </div>
+  <div class="champ-piege" aria-hidden="true"><label for="p-site">{% translate "Ne pas remplir" %}</label><input id="p-site" name="site_web" tabindex="-1" autocomplete="off" value=""></div>
+  <div class="formulaire-pied">
+    <button class="bouton bouton--principal bouton--grand bouton--bloc" type="submit" data-envoi>{% icone "calendar" %}<span>{% translate "Obtenir un rendez-vous" %}</span></button>
+  </div>
+  <div class="envoi" aria-live="polite" data-progres hidden><progress class="progres" max="100" value="0"></progress><p></p></div>
+</form>
+</div>
+<aside class="encart" aria-labelledby="pr-avant" data-ecran-seulement>
+  <h2 class="h-moyen" id="pr-avant">{% translate "Comment ça se passe" %}</h2>
+  <ol class="etapes-liste espace-haut-4">
+    <li><span><strong>{% translate "Vous remplissez ce formulaire." %}</strong>{% translate "Cinq minutes, depuis le téléphone." %}</span></li>
+    <li><span><strong>{% translate "Vous recevez une date et un numéro." %}</strong>{% translate "Le premier jour libre de votre antenne, dès demain." %}</span></li>
+    <li><span><strong>{% translate "Vous passez au bureau avec vos pièces." %}</strong>{% translate "L'antenne vérifie et crée votre fiche de membre." %}</span></li>
+  </ol>
+  <h2 class="h-moyen espace-haut-7">{% translate "À apporter au bureau" %}</h2>
+  <ul class="coches espace-haut-3">
+    <li>{% icone "id-card" %}<span>{% translate "Une pièce d'identité en original." %}</span></li>
+    <li>{% icone "file-text" %}<span>{% translate "Le jeton de résidence signé par le chef d'avenue et le chef de quartier." %}</span></li>
+    <li>{% icone "motorbike" %}<span>{% translate "Pour un motard : le permis de conduire." %}</span></li>
+  </ul>
+  <p class="petit espace-haut-5">{% translate "Pas de téléphone à portée ?" %} <a href="{% url 'pages:preinscription-formulaire' %}">{% translate "Imprimez le formulaire papier" %}</a> {% translate "et apportez-le au bureau." %}</p>
+  <p class="petit">{% translate "Déjà pré-enregistré ?" %} <a href="{% url 'pages:preinscription-suivi' %}">{% translate "Suivre mon rendez-vous" %}</a></p>
+</aside>
+{% endif %}

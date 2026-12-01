@@ -51,6 +51,21 @@
   </div>
 </section>
 
+<section class="section" aria-labelledby="carte-titre">
+  <div class="enveloppe">
+    <div class="appel">
+      <div>
+        <h2 id="carte-titre">{% translate "Vous voulez votre carte de membre ?" %}</h2>
+        <p class="espace-haut-4">{% translate "Pré-enregistrez-vous depuis votre téléphone : vous recevez une date et un numéro de passage au bureau de votre antenne, où l'on crée votre fiche." %}</p>
+        <div class="boutons espace-haut-6">
+          <a class="bouton bouton--principal bouton--grand bouton--bloc-mobile" href="{% url 'pages:preinscription' %}">{% translate "Se pré-enregistrer" %}</a>
+          <a class="bouton bouton--grand bouton--bloc-mobile" href="{% url 'pages:preinscription-suivi' %}">{% translate "Suivre mon rendez-vous" %}</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="section section--calme" aria-labelledby="adhesion-titre">
   <div class="enveloppe">
     <div class="appel">

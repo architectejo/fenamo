@@ -1,0 +1,34 @@
+{
+  "description": "POST /api/v1/site/preinscription/ : 201, rendez-vous donné ; aucun écho des données personnelles (le champ piège rempli donne la même forme). pieces_a_apporter = CODES stables que le site traduit ; pieces_a_apporter_libelles = les mêmes pièces en français (compatibilité) ; detail_code = code stable de l'accusé",
+  "status": 201,
+  "headers": {
+    "Content-Type": "application/json",
+    "Cache-Control": "no-store"
+  },
+  "body": {
+    "statut": "programmee",
+    "code": "PRE-ABCDE-FGHJK",
+    "rendez_vous": "2026-12-07",
+    "ordre": 3,
+    "antenne": {
+      "code": "AN1",
+      "nom": "Antenne fictive de Lubumbashi",
+      "adresse_bureau": "12 avenue fictive, commune fictive",
+      "horaires": "Lundi à vendredi, 8 h à 15 h"
+    },
+    "pieces_a_apporter": [
+      "piece_identite",
+      "jeton_residence",
+      "photo",
+      "permis"
+    ],
+    "pieces_a_apporter_libelles": [
+      "Une pièce d'identité en cours de validité",
+      "Le jeton de résidence signé par le chef d'avenue et de quartier",
+      "Une photo d'identité récente",
+      "Le permis de conduire (pour un motard)"
+    ],
+    "detail": "Votre pré-enregistrement est enregistré. Conservez votre code de suivi : avec votre numéro de téléphone, il vous permet de consulter, reporter ou annuler votre rendez-vous.",
+    "detail_code": "preinscription_enregistree"
+  }
+}

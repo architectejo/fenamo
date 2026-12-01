@@ -102,7 +102,7 @@ def _txt(valeur, maxi: int = 200) -> str:
 
 
 def _date(valeur) -> date | None:
-    return site_api._jour(valeur)
+    return site_api.jour(valeur)
 
 
 def _photo(valeur) -> str | None:
