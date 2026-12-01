@@ -186,7 +186,17 @@ def associations(request):
         code = request.GET.get('coordination', '').strip().upper()
         if 'coordination' in request.GET and not re.fullmatch(r'[A-Z0-9]{1,5}', code):
             raise ParametreInvalide('coordination', 'Code de coordination invalide.')
+        antenne = request.GET.get('antenne', '').strip()
+        if 'antenne' in request.GET and not re.fullmatch(r'[A-Za-z0-9_-]{1,20}', antenne):
+            raise ParametreInvalide('antenne', "Code d'antenne invalide.")
         jeu = _associations_publiques()
+        if antenne:
+            # Même périmètre que la modale de confirmation au bureau (F-20d) : associations de l'antenne et de sa coordination.
+            cible = Antenne.objects.filter(code=antenne).first()
+            condition = Q(antenne=cible) if cible else Q(pk__in=[])
+            if cible and cible.coordination_id:
+                condition |= Q(province_id=cible.coordination_id)
+            jeu = jeu.filter(condition)
         if q:
             jeu = jeu.filter(Q(nom__icontains=q) | Q(sigle__icontains=q))
         if qualite:

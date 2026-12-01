@@ -1,0 +1,55 @@
+{% load i18n design %}{% comment %}
+Zone « Rendez-vous du jour » : puces de filtre, résumé, liste (cartes sous 576 px), pagination, états vides. Une seule source pour la page et le fragment.
+Contexte : antenne, jour, etat, q, page_obj, lignes (signal_doublon, doublon_hors_perimetre, doublon_identifiant, doublon_lien, telephone_partage), compteurs, filtres, ferie, ferie_ensuite, suivant_avec.
+Les champs cachés servent à rafraîchir la zone (événement rdvMaj) sans perdre filtre, page ni recherche.
+{% endcomment %}
+<input type="hidden" id="rdv-etat" name="etat" value="{{ etat }}"><input type="hidden" id="rdv-page" name="page" value="{{ page_obj.number }}">
+<div class="defile-horizontal u-mb-4" role="group" aria-label="{% translate 'Filtrer les rendez-vous' %}">
+  {% for code, libelle, nombre in filtres %}<a class="puce" href="{% url 'rendez-vous-jour' antenne.pk %}?jour={{ jour|date:'Y-m-d' }}&amp;etat={{ code }}{% if q %}&amp;q={{ q|urlencode }}{% endif %}"{% if etat == code %} aria-current="page"{% endif %} hx-get="{% url 'rendez-vous-jour' antenne.pk %}?jour={{ jour|date:'Y-m-d' }}&amp;etat={{ code }}{% if q %}&amp;q={{ q|urlencode }}{% endif %}" hx-target="#rdv-resultats" hx-push-url="true">{{ libelle }} <span class="nombre">{{ nombre }}</span></a>{% endfor %}
+</div>
+{% if page_obj.paginator.count %}
+<p class="resume-liste"><span>{% if q %}{% blocktranslate count counter=page_obj.paginator.count %}1 résultat pour « {{ q }} »{% plural %}{{ counter }} résultats pour « {{ q }} »{% endblocktranslate %}{% else %}{% translate "Dans l'ordre de passage · pièces reçues en ligne en vert" %}{% endif %}</span><span>{% blocktranslate with debut=page_obj.start_index fin=page_obj.end_index total=page_obj.paginator.count %}{{ debut }} à {{ fin }} sur {{ total }}{% endblocktranslate %}</span></p>
+<div class="liste-enveloppe">
+  <table class="liste rendez-vous">
+    <caption class="lecteur">{% blocktranslate with jour=jour|date:"l d/m/Y" nom=antenne.nom %}Rendez-vous du {{ jour }} à l'antenne de {{ nom }}{% endblocktranslate %}</caption>
+    <thead><tr><th scope="col">{% translate "Demandeur" %}</th><th scope="col">{% translate "Téléphone" %}</th><th scope="col">{% translate "Reçues en ligne" %}</th><th scope="col">{% translate "État" %}</th><th scope="col"><span class="lecteur">{% translate "Actions" %}</span></th></tr></thead>
+    <tbody>{% for pre in lignes %}
+      <tr{% if pre.etat != 'programmee' %} class="est-traite"{% endif %}>
+        <td data-role="titre"><div class="rdv-personne"><span class="ordre" aria-label="{% blocktranslate with n=pre.ordre %}Numéro d'ordre {{ n }}{% endblocktranslate %}">{{ pre.ordre }}</span><div><strong class="bloc">{{ pre.nom_complet }}</strong><span class="meta"><span class="code-pre">{{ pre.code_suivi }}</span> · {{ pre.get_qualite_display }}{% if pre.rendez_vous_initial and pre.rendez_vous_initial != pre.rendez_vous %} · {% blocktranslate with d=pre.rendez_vous_initial|date:"d/m" %}venu du {{ d }}{% endblocktranslate %}{% endif %}{% if pre.etat == 'annulee' or pre.etat == 'expiree' %}{% if pre.motif %} · {% translate "motif" %}&nbsp;: {{ pre.motif|truncatechars:60 }}{% endif %}{% endif %}</span>{% if pre.signal_doublon %}<span class="signal-doublon">{% icone "triangle-alert" %}{% if pre.doublon_hors_perimetre %}{% translate "Membre existant dans une autre antenne" %}{% else %}{% translate "Doublon possible" %}{% if pre.doublon_identifiant %}&nbsp;: {% if pre.doublon_lien %}<a class="ident" href="{{ pre.doublon_lien }}">{{ pre.doublon_identifiant }}</a>{% else %}<span class="ident">{{ pre.doublon_identifiant }}</span>{% endif %}{% endif %}{% endif %}</span>{% endif %}{% if pre.telephone_partage %}<span class="signal-doublon">{% icone "triangle-alert" %}{% translate "Téléphone partagé avec un autre pré-enregistrement" %}</span>{% endif %}</div></div></td>
+        <td data-libelle="{% translate 'Téléphone' %}"><a href="tel:{{ pre.telephone }}" class="chiffres insecable">{{ pre.telephone|telephone_fr }}</a></td>
+        <td data-libelle="{% translate 'Reçues en ligne' %}"><span class="recues">{% if pre.photo %}<a class="recue recue--oui" href="{% url 'fichier' 'preinscription' pre.pk 'photo' %}" target="_blank" rel="noopener" title="{% translate 'Agrandir' %}">{% icone "check" %}{% translate "Photo" %}<span class="lecteur"> · {% translate "Agrandir" %}</span></a>{% else %}<span class="recue recue--non">{% translate "Photo" %}</span>{% endif %}{% if pre.piece_identite %}<a class="recue recue--oui" href="{% url 'fichier' 'preinscription' pre.pk 'piece_identite' %}" target="_blank" rel="noopener" title="{% translate 'Agrandir' %}">{% icone "check" %}{% translate "Pièce" %}<span class="lecteur"> · {% translate "Agrandir" %}</span></a>{% else %}<span class="recue recue--non">{% translate "Pièce" %}</span>{% endif %}</span></td>
+        <td data-libelle="{% translate 'État' %}">{% if pre.etat == 'programmee' %}<span class="etat etat-rdv--programme">{% icone "calendar" %}{% translate "À accueillir" %}</span>{% elif pre.etat == 'confirmee' %}<span class="etat etat-rdv--confirme">{% icone "circle-check" %}{% translate "Confirmé" %}</span>{% elif pre.etat == 'absente' %}<span class="etat etat-rdv--absent">{% icone "user-x" %}{% translate "Absent" %}</span>{% elif pre.etat == 'annulee' %}<span class="etat etat-rdv--annule">{% icone "ban" %}{% translate "Annulé" %}</span>{% else %}<span class="etat etat-rdv--expire">{% icone "ban" %}{% translate "Expiré" %}</span>{% endif %}</td>
+        <td data-role="actions">{% if pre.etat == 'programmee' %}
+          <div class="actions-rdv">
+            <button class="bouton bouton--principal bouton--petit" type="button" hx-get="{% url 'rendez-vous-confirmer' pre.pk %}" hx-target="#modale-contenu" hx-swap="innerHTML" hx-disabled-elt="this">{% icone "user-check" %}<span>{% translate "Confirmer" %}</span></button>
+            <div class="menu-actions"><button class="bouton bouton--petit" type="button" aria-haspopup="menu" aria-expanded="false" data-menu-actions aria-label="{% blocktranslate with nom=pre.nom_complet %}Autres actions pour {{ nom }}{% endblocktranslate %}">{% icone "ellipsis" %}<span class="lecteur">{% translate "Autres" %}</span></button>
+              <ul class="menu-actions-liste" role="menu" hidden>
+                <li><button type="button" role="menuitem" hx-get="{% url 'rendez-vous-absent' pre.pk %}" hx-target="#modale-contenu" hx-swap="innerHTML" hx-disabled-elt="this">{% icone "user-x" %}{% translate "Absent" %}</button></li>
+                <li><button type="button" role="menuitem" hx-get="{% url 'rendez-vous-reporter' pre.pk %}" hx-target="#modale-contenu" hx-swap="innerHTML" hx-disabled-elt="this">{% icone "calendar-clock" %}{% translate "Reporter" %}</button></li>
+                <li><button type="button" role="menuitem" class="danger" hx-get="{% url 'rendez-vous-annuler' pre.pk %}" hx-target="#modale-contenu" hx-swap="innerHTML" hx-disabled-elt="this">{% icone "ban" %}{% translate "Annuler" %}</button></li>
+              </ul></div>
+          </div>
+        {% elif pre.etat == 'absente' %}<button class="bouton bouton--petit" type="button" hx-get="{% url 'rendez-vous-reporter' pre.pk %}" hx-target="#modale-contenu" hx-swap="innerHTML" hx-disabled-elt="this">{% icone "calendar-clock" %}<span>{% translate "Reporter" %}</span></button>
+        {% elif pre.etat == 'confirmee' and pre.membre_id %}<a class="bouton bouton--petit bouton--discret" href="{% url 'membre-view' pre.membre_id %}">{% icone "user" %}<span>{% translate "Fiche" %} <span class="ident">{{ pre.membre.identifiant|default:pre.membre.identifiant_mbr }}</span></span></a>{% endif %}</td>
+      </tr>{% endfor %}</tbody>
+  </table>
+</div>
+{% include "components/_pagination.html" with page_obj=page_obj cible="#rdv-resultats" %}
+{% elif q %}
+{% translate "Aucun résultat" as t_titre %}{% translate "Aucun rendez-vous de ce jour ne correspond à votre recherche. Essayez les 4 derniers chiffres du téléphone ou une partie du code." as t_texte %}
+{% include "components/_etat_vide.html" with icone="search" titre=t_titre texte=t_texte %}
+{% elif ferie %}
+<div class="vide"><span class="vide-icone">{% icone "flag" %}</span>
+  <h2>{% if ferie.antenne_id %}{% blocktranslate with nom=ferie.libelle %}Antenne fermée : {{ nom }}{% endblocktranslate %}{% else %}{% blocktranslate with nom=ferie.libelle %}Jour férié : {{ nom }}{% endblocktranslate %}{% endif %}</h2>
+  <p>{% if ferie.antenne_id %}{% blocktranslate with jour=jour|date:"l d/m" %}L'antenne est fermée le {{ jour }}.{% endblocktranslate %}{% else %}{% blocktranslate with jour=jour|date:"l d/m" %}Toutes les antennes sont fermées le {{ jour }}.{% endblocktranslate %}{% endif %}{% if ferie_ensuite %} {% blocktranslate with jour=ferie_ensuite|date:"l d/m" %}Les rendez-vous de ce jour sont passés au {{ jour }}.{% endblocktranslate %}{% endif %}</p>
+</div>
+{% elif etat != 'tous' and compteurs.tous %}
+{% translate "Aucun rendez-vous dans ce filtre" as t_titre %}{% translate "Choisissez « Tous » pour voir l'ensemble du jour." as t_texte %}
+{% include "components/_etat_vide.html" with icone="calendar" titre=t_titre texte=t_texte %}
+{% else %}
+<div class="vide"><span class="vide-icone">{% icone "calendar" %}</span>
+  <h2>{% translate "Aucun rendez-vous ce jour" %}</h2>
+  <p>{% blocktranslate with jour=jour|date:"l d/m" %}Personne n'a reçu de rendez-vous pour le {{ jour }}. Les demandeurs sans rendez-vous sont reçus normalement, avec « Enregistrer un membre ».{% endblocktranslate %}</p>
+  {% if suivant_avec %}<a class="bouton" href="{% url 'rendez-vous-jour' antenne.pk %}?jour={{ suivant_avec|date:'Y-m-d' }}" hx-boost="false">{% translate "Jour suivant avec des rendez-vous" %}</a>{% endif %}
+</div>
+{% endif %}

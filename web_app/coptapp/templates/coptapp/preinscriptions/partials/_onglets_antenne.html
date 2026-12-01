@@ -1,0 +1,5 @@
+{% load i18n %}{# Onglets de la fiche d'une antenne : membres actifs / pré-enregistrements (liens : chaque onglet est une page). Paramètres : antenne, actif. #}
+<div class="onglets" role="tablist" aria-label="{% translate 'Sections de la fiche de l’antenne' %}">
+  <a class="onglet" role="tab" href="{% url 'antenne-view' antenne.pk %}" aria-selected="{% if actif == 'membres' %}true{% else %}false{% endif %}">{% translate "Membres actifs" %}</a>
+  <a class="onglet" role="tab" href="{% url 'antenne-accueil' antenne.pk %}" aria-selected="{% if actif == 'preinscriptions' %}true{% else %}false{% endif %}">{% translate "Pré-enregistrements" %}</a>
+</div>

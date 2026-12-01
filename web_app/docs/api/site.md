@@ -29,7 +29,7 @@ Livrés : lectures du lot 2a, dépôt de contact, annuaire des associations, vé
 | `comite/` | | Comité exécutif national |
 | `coordinations/` | | Coordinations avec code, et leurs antennes avec code ; non paginé |
 | `statistiques/` | | Agrégats seulement |
-| `associations/` | `q` (2 à 100 caractères : nom ou sigle), `coordination` (code), `qualite` (art. 8), `page`, `taille` | Annuaire public des associations membres |
+| `associations/` | `q` (2 à 100 caractères : nom ou sigle), `coordination` (code), `antenne` (code), `qualite` (art. 8), `page`, `taille` | Annuaire public des associations membres |
 | `associations/<slug>/` | | Fiche d'une association ; recherche par slug uniquement |
 
 ### `config/`
@@ -191,6 +191,67 @@ Consultation (F-62, SU et ED seulement ; 403 pour les autres, redirection vers l
 
 - `contact` : `GET /contenu-site/messages/`. Contexte : `contacts` (= `page_obj`, 20 par page, `?page=`, plus récent d'abord), `page_obj`, `nb_a_traiter`. Éléments : `nom`, `mail`, `phone`, `raison` (objet), `description` (message), `traiter`, `cree_le`, `traite_par`, `traite_le`.
 - `contact-view` : `GET /contenu-site/messages/<id>/` (lecture, ne modifie rien) ; `POST` (CSRF) marque « traité » : idempotent, journal F-70 `modification` (`avant` `{traiter: false}`, `après` `{traiter: true}`), auteur et date conservés. Contexte : `contact`.
+
+## Pré-enregistrement des demandeurs de carte (F-17, F-20b à F-20e ; S-14 à S-16)
+
+Le pré-enregistrement n'est **pas** un membre : aucun identifiant F-20 n'est consommé. Le membre n'est créé (état « saisi ») qu'à la confirmation au bureau. Fixtures : `website/tests/fixtures/api_site_preinscription_{antennes,programmee,reprogrammee,invalide,doublon,complet,fermee,limite,occupe,suivi,suivi_introuvable,annulee}.json`.
+
+Ordre des contrôles : verrou F-07 (503) puis clé (401) puis débit par clé (429) puis méthode (405 `Allow`) puis données réelles (403 `inactif`, **mode exemple : rien n'est créé**) puis corps (413, 400) puis accueil fermé (403 `preinscription_fermee`) puis champs (400) puis **doublon d'identité** (409 `doublon`) puis **plafond de dépôts de l'antenne** (409 `complet`) puis agenda plein (409 `complet`) puis plafond global horaire (429) ; base occupée : 503 avec `Retry-After`. C'est l'ordre du code (`api/views_preinscription.py` et `services.preinscriptions.recevoir_preinscription`). `Cache-Control: no-store` partout sauf `GET preinscription/antennes/` (`no-cache` : le site la garde 5 minutes). Aucun cookie.
+
+### `GET preinscription/antennes/`
+
+Antennes dont l'accueil est ouvert (F-17), triées par nom : `[{code, nom, type, coordination{code, nom} | null, adresse_bureau, horaires, prochaine_date}]`. `type` : `commune`, `territoire` ou `null`. `prochaine_date` (`AAAA-MM-JJ`, au plus tôt J+1) vaut `null` quand l'horizon est plein : le site affiche « complet ». **La capacité n'est jamais donnée.** Fixture : `antennes`.
+
+### `GET associations/?antenne=<code>`
+
+Paramètre ajouté (compatible) : associations actives **de l'antenne de ce code et de sa coordination** (même périmètre que la modale de confirmation au bureau) (`[A-Za-z0-9_-]{1,20}`, sinon 400 `{"antenne": [...]}`). Le formulaire envoie ensuite le **slug** de l'association choisie.
+
+### `POST preinscription/` (S-14)
+
+Multipart (ou formulaire encodé), **5 Mo au plus** pour tout le corps (`API_PREINSCRIPTION_CORPS_MAX_MO`, 5 par défaut ; 413 sinon, contrôlé avant la lecture) : deux pièces compressées par le navigateur (environ 300 Ko), 2 Mo au plus chacune (`PREINSCRIPTION_PIECE_MAX_MO`).
+
+| Champ | Règle |
+| --- | --- |
+| `nom`, `prenom` | obligatoires, 40 caractères au plus ; `postnom` facultatif |
+| `genre` | `homme` ou `femme` |
+| `date_naissance` | `AAAA-MM-JJ`, 18 ans ou plus |
+| `telephone` | obligatoire, `+243` et 9 chiffres (`0812345678`, `243…`, séparateurs tolérés) |
+| `mail` | facultatif |
+| `qualite` | `motard`, `proprietaire` ou `les_deux` |
+| `coordination` | code (facultatif ; s'il est donné, l'antenne doit lui appartenir) |
+| `antenne` | **obligatoire**, code d'une antenne ouverte |
+| `association` | facultatif, **slug** de l'association (`associations/?antenne=`) |
+| `parking` | facultatif, texte libre, 100 caractères au plus |
+| `photo`, `piece_identite` | facultatifs, fichiers JPEG ou PNG (type réel vérifié, EXIF et GPS retirés, recompression, stockage privé) |
+| `consentement` | `true` obligatoire |
+| `ouvert_le` | obligatoire, horodatage Unix de l'affichage du formulaire (règles du contact : 3 s au moins, 24 h au plus) |
+| `site_web` | **champ piège** : rempli, faux 201 de même forme (code fictif, rien d'enregistré) |
+
+Réponses :
+
+- **201** `{statut: "programmee", code: "PRE-XXXXX-XXXXX", rendez_vous, ordre, antenne{code, nom, adresse_bureau, horaires}, pieces_a_apporter[], pieces_a_apporter_libelles[], detail, detail_code}` : `pieces_a_apporter` donne des **codes stables** que le site traduit (`piece_identite`, `jeton_residence`, `photo`, plus `permis` pour un motard) ; `pieces_a_apporter_libelles` donne les mêmes pièces, dans le même ordre, en français (compatibilité, ajouté) ; `detail` reste le texte français de l'accusé et `detail_code` (ajouté) son code stable `preinscription_enregistree`. Aucun écho des données personnelles (`programmee`). Le rendez-vous est au premier jour ouvrable libre à partir de J+1, par ordre d'arrivée.
+- **400** `{"champ": ["message"]}`, tous les champs d'un coup, y compris `photo` / `piece_identite` refusées (le dépôt entier est refusé, rien n'est écrit) et `non_field_errors` (corps illisible, envoi trop rapide) (`invalide`).
+- **403** `{"statut": "preinscription_fermee", "detail"}` : accueil fermé ou non configuré ; prime sur les erreurs de champ (`fermee`).
+- **409** `{"statut": "doublon"}` : un pré-enregistrement actif existe pour la **même identité** (nom, date de naissance et téléphone identiques) ; le message ne parle jamais du téléphone (`doublon`). `{"statut": "complet"}` : aucun jour libre dans l'horizon, **ou** l'antenne a déjà reçu ce jour autant de dépôts que sa capacité du jour (plafond par antenne, quel que soit l'état des dépôts) ; choisir une autre antenne ou réessayer demain (`complet`). Un téléphone déjà utilisé avec une **autre identité** est **accepté** et seulement signalé à l'agent ; un doublon avec un **membre** déjà inscrit est accepté sans le révéler (signalé à l'agent dans l'application, avec l'identifiant seulement si le membre est dans son périmètre).
+- **413** `{"detail": "Requête trop volumineuse."}`.
+- **429** : filet global horaire (`PREINSCRIPTION_DEPOTS_PAR_HEURE`, 600 par défaut ; le premier verrou est le plafond par antenne), `Retry-After` jusqu'à l'heure pleine (`limite`).
+- **503** `{"detail"}` avec `Retry-After: 5` : base momentanément occupée après quatre essais (`occupe`).
+
+La limite de 3 dépôts par jour et par IP et le captcha restent au site (qui voit les adresses).
+
+### `POST preinscription/suivi/`, `preinscription/annuler/`, `preinscription/reporter/` (S-16)
+
+Corps JSON ou formulaire, 2 000 octets au plus : `{code, telephone}`. Le code est toléré en minuscules, avec espaces ou sans tirets ; le téléphone est normalisé.
+
+- **200** `{code, etat, rendez_vous, ordre, date_initiale, antenne{code, nom, adresse_bureau, horaires}, reports_restants, mise_a_jour}` (même corps pour les trois). `etat` : `programmee`, `reprogrammee`, `confirmee`, `absente`, `annulee`, `expiree`. `reprogrammee` : le rendez-vous est toujours programmé mais l'antenne en a changé la date (fermeture, jour férié, report au bureau) sans demande du demandeur ; le site l'affiche comme un rendez-vous programmé en précisant le changement. `date_initiale` (ajouté, compatible v1) : date du premier rendez-vous donné quand la date a changé depuis (report demandé ou reprogrammation), sinon `null` ; un report demandé par le demandeur garde `etat` = `programmee` avec `date_initiale` renseignée. Fixtures : `api_site_preinscription_suivi.json`, `api_site_preinscription_reprogrammee.json`. `annuler/` renvoie `annulee` ; `reporter/` renvoie le nouveau rendez-vous (placé après l'ancien, en fin de file du jour) et décompte un report (2 au plus) (`suivi`, `annulee`).
+- **404** `{"detail": "Introuvable."}` **strictement identique** pour un code inconnu et pour un téléphone qui ne concorde pas (`suivi_introuvable`).
+- **409** `{"statut": "non_modifiable"}` (déjà confirmé, annulé, expiré), `{"statut": "reports_epuises"}`, ou `{"statut": "complet"}` (report sans jour libre). 
+- **429** : 10 essais par heure et par **couple (code, téléphone)**, et 30 **échecs 404** par heure et par code (suivi, annulation et report confondus), lus **avant** la recherche ; empreintes seulement dans le cache `limites` ; `Retry-After` (`limite`). Les essais d'un autre couple ne sont pas bloqués par ceux d'un tiers.
+- **400** `{"code": [...], "telephone": [...]}` : champ absent ou trop long.
+
+**Jamais exposés** (dans aucune réponse) : nom, postnom, prénom, date de naissance, genre, téléphone, e-mail, association, parking, pièces, identifiants internes, empreinte de doublon, capacité de l'antenne. Le code et le téléphone voyagent dans le corps, jamais dans l'adresse : le journal des requêtes n'en contient donc aucun (`fenamo/journal.py` n'a pas besoin de masque pour ces chemins).
+
+Réglages `.env` : `API_PREINSCRIPTION_CORPS_MAX_MO`, `PREINSCRIPTION_PIECE_MAX_MO`, `PREINSCRIPTION_DEPOTS_PAR_HEURE`, `PREINSCRIPTION_REPORTS_MAX`.
 
 ## Clés du site
 

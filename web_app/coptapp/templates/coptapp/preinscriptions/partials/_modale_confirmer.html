@@ -1,0 +1,82 @@
+{% extends "coptapp/preinscriptions/partials/_modale.html" %}
+{% load i18n design %}{% comment %}
+Confirmer et créer la fiche membre (F-20d), maquette rendez-vous-confirmer.html : le formulaire F-20 prérempli d'après le pré-enregistrement.
+Contexte : pre, form (ConfirmationPreinscriptionForm), action, doublon (Membre aux mêmes nom, naissance, téléphone ou None), doublon_visible (le membre est dans le
+périmètre de l'agent : sinon seul « membre existant dans une autre antenne » est montré), erreur_doublon (Membre refusé par le service, ou None), erreur_doublon_visible, parking_site, association_site, taille_photo, taille_piece, multipart=True, large=True. Libellé « Sexe » (jamais « genre »).
+Écriture : services.preinscriptions.confirmer_preinscription (identifiant attribué à l'enregistrement, état « saisi », circuit § 4.4 inchangé).
+{% endcomment %}
+{% block titre %}{% translate "Confirmer et créer la fiche membre" %}{% endblock %}
+{% block sous_titre %}{% blocktranslate with n=pre.ordre %}Pré-enregistrement n° {{ n }}{% endblocktranslate %}{% endblock %}
+{% block corps %}
+<div class="rappel-rdv"><span class="ordre ordre--grand">{{ pre.ordre }}</span><div><strong>{% blocktranslate with quand=pre.recue_le|date_heure_fr %}Reçu en ligne le {{ quand }}{% endblocktranslate %}</strong><span class="meta"><span class="code-pre">{{ pre.code_suivi }}</span> · {% blocktranslate with jour=pre.rendez_vous|date:"l d/m" nom=pre.antenne.nom %}rendez-vous du {{ jour }} · antenne de {{ nom }}{% endblocktranslate %}</span></div></div>
+{% if erreur_doublon %}
+{% if erreur_doublon_visible %}
+<div class="alerte alerte--danger" role="alert">{% icone "circle-alert" %}<div><strong class="alerte-titre">{% translate "Un membre identique existe déjà." %}</strong> {{ erreur_doublon.nom }}{% if erreur_doublon.identifiant %}, <span class="ident">{{ erreur_doublon.identifiant }}</span>{% endif %}. {% translate "Si c'est la même personne, ne créez pas de fiche : annulez le pré-enregistrement avec le motif « Déjà membre ». Sinon, cochez la case ci-dessous pour créer la fiche quand même." %}</div></div>
+{% else %}
+<div class="alerte alerte--danger" role="alert">{% icone "circle-alert" %}<div><strong class="alerte-titre">{% translate "Un membre identique existe déjà." %}</strong> {% translate "Il appartient à une autre antenne." %} {% translate "Si c'est la même personne, ne créez pas de fiche : annulez le pré-enregistrement avec le motif « Déjà membre ». Sinon, cochez la case ci-dessous pour créer la fiche quand même." %}</div></div>
+{% endif %}
+<label class="case"><input type="checkbox" name="ignorer_doublon" value="1"{% if form.ignorer_doublon.value %} checked{% endif %}>{% translate "Ce n'est pas la même personne : créer la fiche quand même." %}</label>
+{% elif doublon %}
+{% if doublon_visible %}
+<div class="alerte alerte--alerte">{% icone "triangle-alert" %}<div><strong class="alerte-titre">{% translate "Doublon possible avec un membre." %}</strong> <strong>{{ doublon.nom }}</strong>{% if doublon.date_naissance %}, {% blocktranslate with d=doublon.date_naissance|date:"d/m/Y" %}né le {{ d }}{% endblocktranslate %}{% endif %}, {% translate "même téléphone, existe déjà" %}{% if doublon.identifiant %}&nbsp;: <span class="ident">{{ doublon.identifiant }}</span>{% endif %}{% if doublon.antenne %} ({{ doublon.get_etat_display|default:doublon.etat }}, {% blocktranslate with nom=doublon.antenne.nom %}antenne de {{ nom }}{% endblocktranslate %}){% endif %}. {% translate "Si c'est la même personne, ne créez pas de fiche : annulez le pré-enregistrement avec le motif « Déjà membre »." %}</div></div>
+{% else %}
+<div class="alerte alerte--alerte">{% icone "triangle-alert" %}<div><strong class="alerte-titre">{% translate "Doublon possible avec un membre." %}</strong> {% translate "Membre existant dans une autre antenne." %} {% translate "Si c'est la même personne, ne créez pas de fiche : annulez le pré-enregistrement avec le motif « Déjà membre »." %}</div></div>
+{% endif %}
+{% endif %}
+{% if form.non_field_errors %}{% for e in form.non_field_errors %}{% include "components/_erreur.html" with niveau="danger" titre=e %}{% endfor %}{% endif %}
+<div class="u-mt-4" x-data="{ nom: '', long: 0, maj() { const v = n => ($root.querySelector('[name=' + n + ']') || {}).value || ''; this.nom = [v('nom'), v('postnom'), v('prenom')].map(s => s.trim()).filter(Boolean).join(' '); this.long = this.nom.length; } }" x-init="maj()" @input="maj()">
+  <h3 class="section-titre">{% translate "Identité" %} <span class="meta">{% translate "à vérifier sur la pièce d'identité" %}</span></h3>
+  <div class="formulaire">
+    <div class="formulaire-ligne">
+      {% include "components/_champ.html" with champ=form.nom %}
+      {% include "components/_champ.html" with champ=form.postnom facultatif=True %}
+    </div>
+    <div class="formulaire-ligne">
+      {% include "components/_champ.html" with champ=form.prenom %}
+      {% include "components/_champ.html" with champ=form.date_naissance %}
+    </div>
+    <p class="meta">{% translate "Nom sur la fiche" %}&nbsp;: <strong class="texte-plein" x-text="nom"></strong> · <span class="chiffres" x-text="long"></span> {% translate "caractères sur 50." %}</p>
+    <fieldset class="champ{% if form.sexe.errors %} champ--erreur{% endif %}"><legend class="champ-libelle">{% translate "Sexe" %}</legend>
+      <div class="choix">{% for valeur, libelle in form.sexe.field.choices %}<label><input type="radio" name="sexe" value="{{ valeur }}"{% if form.sexe.value == valeur %} checked{% endif %}>{{ libelle }}<span class="coche">{% icone "check" %}</span></label>{% endfor %}</div>
+      {% for e in form.sexe.errors %}<p class="champ-erreur" role="alert">{% icone "circle-alert" %}{{ e }}</p>{% endfor %}
+    </fieldset>
+    {% include "components/_champ.html" with champ=form.telephone prefixe="+243" %}
+    <fieldset class="champ{% if form.qualite_motard.errors %} champ--erreur{% endif %}"><legend class="champ-libelle">{% translate "Qualité" %}</legend>
+      <div class="choix">
+        <label><input type="checkbox" name="qualite_motard" value="on"{% if form.qualite_motard.value %} checked{% endif %}>{% icone "motorbike" %}<span>{% translate "Motard" %}<span class="choix-sous">{% translate "conduit un engin" %}</span></span><span class="coche">{% icone "check" %}</span></label>
+        <label><input type="checkbox" name="qualite_proprietaire" value="on"{% if form.qualite_proprietaire.value %} checked{% endif %}>{% icone "key-round" %}<span>{% translate "Propriétaire" %}<span class="choix-sous">{% translate "possède un engin" %}</span></span><span class="coche">{% icone "check" %}</span></label>
+      </div>
+      {% for e in form.qualite_motard.errors %}<p class="champ-erreur" role="alert">{% icone "circle-alert" %}{{ e }}</p>{% endfor %}
+    </fieldset>
+  </div>
+</div>
+<h3 class="section-titre u-mt-5">{% translate "Rattachement" %}</h3>
+<div class="formulaire">
+  <dl class="definitions"><div><dt>{% translate "Antenne" %}</dt><dd>{{ pre.antenne.nom }}{% if pre.antenne.coordination %} <span class="doux">({{ pre.antenne.coordination.nom }}{% if pre.antenne.coordination.code %}, {{ pre.antenne.coordination.code }}{% endif %})</span>{% endif %}</dd></div></dl>
+  <div>
+    {% include "components/_champ.html" with champ=form.association facultatif=True %}
+    {% if association_site %}<span class="donnee-site">{% translate "Choisie en ligne" %}&nbsp;: <q>{{ association_site }}</q></span>{% endif %}
+  </div>
+  <div>
+    {% include "components/_champ.html" with champ=form.code_parking facultatif=True %}
+    {% if parking_site %}<span class="donnee-site">{% translate "Écrit en ligne" %}&nbsp;: <q>{{ parking_site }}</q></span>{% endif %}
+  </div>
+</div>
+<h3 class="section-titre u-mt-5">{% translate "Pièces" %}</h3>
+<div class="formulaire">
+  <div class="piece-recue"><span class="piece-recue-vignette">{% if pre.photo %}<img src="{% url 'fichier' 'preinscription' pre.pk 'photo' %}?vignette=1" alt="" width="56" height="75" loading="lazy">{% else %}{% icone "camera" "ic--grande" %}{% endif %}</span><div><strong>{% translate "Photo de face" %}</strong><span class="meta bloc">{% if pre.photo %}{% translate "Reçue en ligne" %}{% if taille_photo %} · {{ taille_photo }}{% endif %} · {% translate "métadonnées retirées" %}{% else %}{% translate "Pas envoyée en ligne" %}{% endif %}</span></div>
+    <div class="piece-recue-actions">{% if pre.photo %}<a class="bouton bouton--petit" href="{% url 'fichier' 'preinscription' pre.pk 'photo' %}" target="_blank" rel="noopener">{% icone "eye" %}<span>{% translate "Agrandir" %}</span></a>{% endif %}<label class="bouton bouton--petit{% if not pre.photo %} bouton--principal{% endif %}">{% icone "camera" %}<span>{% if pre.photo %}{% translate "Reprendre" %}{% else %}{% translate "Photographier" %}{% endif %}</span><input class="lecteur" type="file" name="photo" accept="image/jpeg,image/png" capture="user"></label></div></div>
+  {% for e in form.photo.errors %}<p class="champ-erreur" role="alert">{% icone "circle-alert" %}{{ e }}</p>{% endfor %}
+  <div class="piece-recue"><span class="piece-recue-vignette piece-recue-vignette--piece">{% icone "id-card" "ic--grande" %}</span><div><strong>{% translate "Pièce d'identité" %}</strong><span class="meta bloc">{% if pre.piece_identite %}{% translate "Reçue en ligne" %}{% if taille_piece %} · {{ taille_piece }}{% endif %} · {% translate "métadonnées retirées" %}{% else %}{% translate "Pas envoyée en ligne" %}{% endif %}</span></div>
+    <div class="piece-recue-actions">{% if pre.piece_identite %}<a class="bouton bouton--petit" href="{% url 'fichier' 'preinscription' pre.pk 'piece_identite' %}" target="_blank" rel="noopener">{% icone "eye" %}<span>{% translate "Agrandir" %}</span></a>{% endif %}<label class="bouton bouton--petit{% if not pre.piece_identite %} bouton--principal{% endif %}">{% icone "camera" %}<span>{% if pre.piece_identite %}{% translate "Reprendre" %}{% else %}{% translate "Photographier" %}{% endif %}</span><input class="lecteur" type="file" name="piece_identite" accept="image/jpeg,image/png,application/pdf" capture="environment"></label></div></div>
+  {% for e in form.piece_identite.errors %}<p class="champ-erreur" role="alert">{% icone "circle-alert" %}{{ e }}</p>{% endfor %}
+  <div class="piece-recue"><span class="piece-recue-vignette piece-recue-vignette--piece">{% icone "file-text" "ic--grande" %}</span><div><strong>{% translate "Jeton de résidence" %}</strong><span class="meta bloc">{% translate "Signé par le chef d'avenue et le chef de quartier : à vérifier sur l'original" %}</span></div></div>
+  {% include "components/_champ.html" with champ=form.permis facultatif=True %}
+  <div class="champ{% if form.originaux_vus.errors %} champ--erreur{% endif %}">
+    <label class="case"><input type="checkbox" name="originaux_vus" value="on"{% if form.originaux_vus.value %} checked{% endif %}{% if form.originaux_vus.errors %} aria-invalid="true"{% endif %}>{{ form.originaux_vus.label }}</label>
+    {% for e in form.originaux_vus.errors %}<p class="champ-erreur" role="alert">{% icone "circle-alert" %}{{ e }}</p>{% endfor %}
+  </div>
+  <div class="alerte alerte--info">{% icone "info" %}<div><strong class="alerte-titre">{% translate "L'identifiant est attribué à l'enregistrement." %}</strong> {% translate "La fiche part à l'état « saisi » et suit le circuit habituel : validation d'antenne, puis coordination, puis national." %}</div></div>
+</div>
+{% endblock %}
+{% block pied %}<button type="button" class="bouton" data-ferme-modale>{% translate "Retour" %}</button><button type="submit" class="bouton bouton--principal"><span class="roue" aria-hidden="true"></span><span>{% translate "Créer la fiche membre" %}</span></button>{% endblock %}

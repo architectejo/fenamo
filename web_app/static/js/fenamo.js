@@ -415,6 +415,41 @@
     if (e.persisted) { document.querySelectorAll('button[aria-busy=true]').forEach(function (b) { b.disabled = false; b.removeAttribute('aria-busy'); }); }
   });
 
+  /* ------------------------------------------------------------------ Rendez-vous du jour (F-20d) : menu « Autres actions » et envoi automatique
+   [data-menu-actions] ouvre la liste qui le suit (.menu-actions-liste) ; un clic ailleurs, Échap ou le choix d'une action la ferme.
+   [data-auto-envoi] : le formulaire part dès que le champ change (choix d'un autre jour). [data-imprimer] : voir plus haut (window.print). */
+  function fermerMenusActions(sauf) {
+    document.querySelectorAll('.menu-actions-liste:not([hidden])').forEach(function (l) {
+      if (l === sauf) { return; }
+      l.hidden = true;
+      var b = l.previousElementSibling;
+      if (b) { b.setAttribute('aria-expanded', 'false'); }
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-menu-actions]') : null;
+    if (b) {
+      var liste = b.nextElementSibling;
+      fermerMenusActions(liste);
+      if (liste) { liste.hidden = !liste.hidden; b.setAttribute('aria-expanded', String(!liste.hidden)); }
+      if (liste && !liste.hidden) { var premier = liste.querySelector('button, a'); if (premier) { premier.focus(); } }
+      return;
+    }
+    fermerMenusActions(null);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') { return; }
+    var ouvert = document.querySelector('.menu-actions-liste:not([hidden])');
+    if (!ouvert) { return; }
+    var bouton = ouvert.previousElementSibling;
+    fermerMenusActions(null);
+    if (bouton) { bouton.focus(); }
+  });
+  document.addEventListener('change', function (e) {
+    var c = e.target.closest ? e.target.closest('[data-auto-envoi]') : null;
+    if (c && c.form && c.value) { c.form.requestSubmit(); }
+  });
+
   /* ------------------------------------------------------------------ Filtres repliables : [data-deplier="#zone"] */
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-deplier]');

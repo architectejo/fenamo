@@ -1,0 +1,69 @@
+{% load i18n design %}{% comment %}
+Panneaux de l'accueil d'une antenne (F-17) : état et réglages, fermetures exceptionnelles, remplissage. Une seule source pour la page et le fragment.
+Contexte : antenne, config (None si jamais réglé), peut_regler (VA et au-dessus ; l'AT lit), prochaine_date, jours, remplissage, nb_gardes, fermetures,
+prochain_ferie, modifie_par_nom. La capacité n'est JAMAIS envoyée au site : information interne.
+{% endcomment %}
+<div class="grille grille--principale">
+  <div class="pile">
+    <section class="panneau" aria-labelledby="acc-titre">
+      <div class="panneau-tete accueil-tete"><h2 id="acc-titre">{% translate "Accueil des pré-enregistrements" %}</h2>
+        {% if config and config.actif %}<span class="etat etat--actif">{% icone "circle-check" %}{% translate "Ouvert" %}</span>{% else %}<span class="etat etat--supprime">{% icone "circle-dashed" %}{% translate "Fermé" %}</span>{% endif %}
+      </div>
+      <div class="panneau-corps pile">
+        {% if config and config.actif %}
+          <p class="doux">{% translate "Le site fenamordc.cd propose cette antenne." %} {% if prochaine_date %}{% translate "Prochaine date donnée" %}&nbsp;: <strong class="texte-plein">{{ prochaine_date|date:"l d/m/Y" }}</strong>.{% else %}{% translate "Aucune date libre : l'agenda est complet." %}{% endif %}</p>
+        {% else %}
+          <p class="doux">{% translate "Le site ne propose pas cette antenne." %}{% if nb_gardes %} {% blocktranslate count counter=nb_gardes %}Le rendez-vous déjà donné est gardé.{% plural %}Les {{ counter }} rendez-vous déjà donnés sont gardés.{% endblocktranslate %}{% endif %}</p>
+        {% endif %}
+        {% if config %}
+        <dl class="definitions">
+          <div><dt>{% translate "Capacité" %}</dt><dd>{% blocktranslate count counter=config.capacite_jour %}<span class="chiffres">{{ counter }}</span> demandeur par jour{% plural %}<span class="chiffres">{{ counter }}</span> demandeurs par jour{% endblocktranslate %}</dd></div>
+          <div class="pleine"><dt>{% translate "Jours d'ouverture" %}</dt><dd><ul class="jours" aria-label="{% translate 'Jours d’ouverture' %}">{% for j in jours %}<li class="{% if j.ouvert %}ouvert{% else %}ferme{% endif %}"><span aria-hidden="true">{{ j.lettre }}</span><span class="lecteur">{{ j.nom }} : {% if j.ouvert %}{% translate "ouvert" %}{% else %}{% translate "fermé" %}{% endif %}</span></li>{% endfor %}</ul></dd></div>
+          <div><dt>{% translate "Premier rendez-vous" %}</dt><dd>{% blocktranslate count counter=config.delai_min_jours %}{{ counter }} jour ouvrable après le dépôt{% plural %}{{ counter }} jours ouvrables après le dépôt{% endblocktranslate %}</dd></div>
+          <div><dt>{% translate "Horizon" %}</dt><dd>{% blocktranslate with n=config.horizon_jours %}{{ n }} jours{% endblocktranslate %}</dd></div>
+          <div class="pleine"><dt>{% translate "Adresse du bureau" %} <span class="doux">({% translate "publique" %})</span></dt><dd>{{ config.adresse_bureau|default:"—"|linebreaksbr }}</dd></div>
+          <div class="pleine"><dt>{% translate "Horaires" %} <span class="doux">({% translate "publics" %})</span></dt><dd>{{ config.horaires|default:"—" }}</dd></div>
+        </dl>
+        {% else %}
+        <p class="doux">{% translate "L'accueil n'a pas encore été réglé pour cette antenne." %}</p>
+        {% endif %}
+        {% if peut_regler %}
+        <div class="page-actions">
+          <button class="bouton bouton--principal" type="button" hx-get="{% url 'antenne-accueil-regler' antenne.pk %}" hx-target="#modale-contenu" hx-swap="innerHTML" hx-disabled-elt="this">{% icone "sliders-horizontal" %}<span>{% translate "Régler l'accueil" %}</span></button>
+          {% if config and config.actif %}
+          <button class="bouton" type="button" hx-get="{% url 'antenne-accueil-fermer' antenne.pk %}" hx-target="#modale-contenu" hx-swap="innerHTML" hx-disabled-elt="this">{% icone "lock" %}<span>{% translate "Fermer l'accueil" %}</span></button>
+          {% elif config %}
+          <button class="bouton" type="button" hx-post="{% url 'antenne-accueil-ouvrir' antenne.pk %}" hx-swap="none" hx-disabled-elt="this">{% icone "lock-open" %}<span>{% translate "Ouvrir l'accueil" %}</span></button>
+          {% endif %}
+        </div>
+        {% else %}
+        <p class="lecture-seule">{% icone "lock" %}<span>{% translate "Lecture seule. Le validateur d'antenne règle l'accueil." %}</span></p>
+        {% endif %}
+        {% if config and config.modifie_le %}<p class="meta">{% blocktranslate with quand=config.modifie_le|date_heure_fr %}Modifié le {{ quand }}{% endblocktranslate %}{% if modifie_par_nom %} {% blocktranslate with par=modifie_par_nom %}par {{ par }}{% endblocktranslate %}{% endif %}.</p>{% endif %}
+      </div>
+    </section>
+    <section class="panneau" aria-labelledby="ferm-titre">
+      <div class="panneau-tete"><h2 id="ferm-titre">{% translate "Fermetures exceptionnelles" %}</h2>{% if peut_regler %}<button class="bouton bouton--petit pousse" type="button" hx-get="{% url 'antenne-fermeture-ajouter' antenne.pk %}" hx-target="#modale-contenu" hx-swap="innerHTML" hx-disabled-elt="this">{% icone "plus" %}<span>{% translate "Ajouter une fermeture" %}</span></button>{% endif %}</div>
+      <div class="panneau-corps">
+        {% if fermetures %}
+        <ul class="fermetures">
+          {% for f in fermetures %}<li><span class="date-plaque"><b>{{ f.date|date:"d" }}</b><span>{{ f.date|date:"M" }}</span></span><span>{{ f.libelle }}<span class="meta bloc">{% if f.cree_par %}{% blocktranslate with nom=f.cree_par.get_full_name|default:f.cree_par.username %}Ajoutée par {{ nom }}{% endblocktranslate %}{% endif %}</span></span>{% if peut_regler %}<button class="bouton-icone" type="button" aria-label="{% blocktranslate with d=f.date|date:'d/m/Y' %}Retirer la fermeture du {{ d }}{% endblocktranslate %}" hx-get="{% url 'antenne-fermeture-retirer' antenne.pk f.pk %}" hx-target="#modale-contenu" hx-swap="innerHTML" hx-disabled-elt="this">{% icone "trash-2" %}</button>{% else %}<span></span>{% endif %}</li>{% endfor %}
+        </ul>
+        {% else %}<p class="doux">{% translate "Aucune fermeture exceptionnelle à venir." %}</p>{% endif %}
+        {% if prochain_ferie %}<p class="meta u-mt-2">{% blocktranslate with nom=prochain_ferie.libelle jour=prochain_ferie.date|date:"l d/m" %}Les jours fériés nationaux s'ajoutent à ces fermetures (prochain&nbsp;: {{ nom }}, {{ jour }}).{% endblocktranslate %}</p>{% endif %}
+      </div>
+    </section>
+  </div>
+  <div class="pile">
+    <section class="panneau" aria-labelledby="remp-titre">
+      <div class="panneau-tete"><h2 id="remp-titre">{% translate "Remplissage des 10 prochains jours ouvrables" %}</h2></div>
+      <div class="panneau-corps">
+        {% if remplissage.lignes %}
+        <ul class="remplissage">{% for l in remplissage.lignes %}<li{% if l.ferme %} class="ferme-ce-jour"{% endif %}><span class="remplissage-jour">{{ l.jour|date:"D d/m" }}</span><span class="remplissage-barre part-{{ l.part }}{% if l.complet %} complet{% endif %}" aria-hidden="true"></span><span class="remplissage-nombre{% if l.ferme %} doux{% endif %}">{% if l.ferme %}{% translate "fermé" %}{% else %}{{ l.n }} / {{ l.capacite }}{% endif %}</span></li>{% endfor %}</ul>
+        <p class="meta u-mt-2">{% blocktranslate with n=remplissage.total places=remplissage.places %}Rendez-vous donnés sur la capacité du jour. Sur l'horizon&nbsp;: {{ n }} rendez-vous pour {{ places }} places.{% endblocktranslate %}</p>
+        {% else %}<p class="doux">{% translate "Réglez l'accueil pour suivre le remplissage." %}</p>{% endif %}
+      </div>
+      <div class="panneau-pied"><a class="bouton bouton--discret bouton--petit" href="{% url 'rendez-vous-jour' antenne.pk %}">{% icone "calendar-clock" %}<span>{% translate "Voir les rendez-vous du jour" %}</span></a></div>
+    </section>
+  </div>
+</div>

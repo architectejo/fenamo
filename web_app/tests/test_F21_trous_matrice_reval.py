@@ -49,11 +49,15 @@ TROUS_CONNUS = {
     'demandes-adhesion', 'demande-adhesion', 'demande-adhesion-piece', 'demande-adhesion-valider', 'demande-adhesion-renvoyer', 'tarifs', 'tarif-fixer', 'paiement-en-ligne', 'paiement-en-ligne-changer',
     'engin-liste', 'communique-lu', 'communique-compteur', 'donnees-reelles', 'donnees-reelles-etat', 'renvoyer-membre', 'valider-tous', 'verrou-application', 'verrou-verrouiller', 'verrou-deverrouiller', 'journal', 'utilisateurs', 'utilisateurs-nommer', 'utilisateurs-membres-nommables', 'utilisateurs-externe', 'utilisateurs-reinitialiser',
     'utilisateurs-desactiver', 'utilisateurs-reactiver', 'utilisateurs-role', 'utilisateurs-renouveler',
+    # pré-enregistrements (F-17, F-17b, F-20d) : comptes sans nomination = aucun rôle d'accueil (403) ; matrice par rôle plus bas (AT, VA, VP, VN, VI, ED)
+    'antenne-accueil', 'antenne-accueil-regler', 'antenne-accueil-fermer', 'antenne-accueil-ouvrir', 'antenne-fermeture-ajouter', 'antenne-fermeture-retirer',
+    'jours-feries', 'jour-ferie-ajouter', 'jour-ferie-retirer', 'rendez-vous', 'rendez-vous-jour', 'rendez-vous-imprimer', 'rendez-vous-confirmer',
+    'rendez-vous-absent', 'rendez-vous-reporter', 'rendez-vous-annuler', 'rendez-vous-annuler-plage',
     # hors périmètre de cette matrice (test dédié) : API, mob
     'sante', 'racine', 'home-mob', 'session', 'register', 'data', 'attribut-str', 'attribut-ville', 'photo-mob', 'deconnexion-mob',
     # API du site public : sans connexion (@login_not_required) mais PROTÉGÉE PAR LA CLÉ DU SITE, pas par une session ; matrice dédiée
     # (clé absente, fausse, bonne, méthodes) dans test_api_site_lot2a.py
-    'site-config', 'site-articles', 'site-article', 'site-galerie', 'site-comite', 'site-coordinations', 'site-statistiques', 'site-contact', 'site-inconnu', 'site-associations', 'site-association', 'site-verifier-membre', 'site-verifier-membre-identifiant', 'site-verifier-engin', 'site-adhesion', 'site-adhesion-suivi', 'site-paiement', 'site-paiement-statut', 'paiement-flexpaie-rappel',
+    'site-config', 'site-articles', 'site-article', 'site-galerie', 'site-comite', 'site-coordinations', 'site-statistiques', 'site-contact', 'site-inconnu', 'site-associations', 'site-association', 'site-verifier-membre', 'site-verifier-membre-identifiant', 'site-verifier-engin', 'site-adhesion', 'site-adhesion-suivi', 'site-paiement', 'site-paiement-statut', 'paiement-flexpaie-rappel', 'site-preinscription', 'site-preinscription-antennes', 'site-preinscription-suivi', 'site-preinscription-annuler', 'site-preinscription-reporter',
 }
 
 
@@ -67,7 +71,7 @@ def test_F21_trous_de_matrice_listes_et_couverts():
 ROUTES_PUBLIQUES_ATTENDUES = {
     'application', 'sante', 'racine', 'home-mob', 'session', 'register', 'data', 'attribut-str', 'attribut-ville', 'photo-mob', 'deconnexion-mob',
     # API du site public : pas de session, clé du site obligatoire (contrôlée par test_api_site_lot2a.py) ; décision validée
-    'site-config', 'site-articles', 'site-article', 'site-galerie', 'site-comite', 'site-coordinations', 'site-statistiques', 'site-contact', 'site-inconnu', 'site-associations', 'site-association', 'site-verifier-membre', 'site-verifier-membre-identifiant', 'site-verifier-engin', 'site-adhesion', 'site-adhesion-suivi', 'site-paiement', 'site-paiement-statut', 'paiement-flexpaie-rappel',
+    'site-config', 'site-articles', 'site-article', 'site-galerie', 'site-comite', 'site-coordinations', 'site-statistiques', 'site-contact', 'site-inconnu', 'site-associations', 'site-association', 'site-verifier-membre', 'site-verifier-membre-identifiant', 'site-verifier-engin', 'site-adhesion', 'site-adhesion-suivi', 'site-paiement', 'site-paiement-statut', 'paiement-flexpaie-rappel', 'site-preinscription', 'site-preinscription-antennes', 'site-preinscription-suivi', 'site-preinscription-annuler', 'site-preinscription-reporter',
 }
 
 
@@ -131,6 +135,8 @@ def test_F21_aucune_route_ne_modifie_de_donnees_en_get(client, acteurs, profil):
 PROVINCE = lambda a: {'id': a['province'].id}                               # noqa: E731
 ASSO = lambda a: {'id': a['association'].id}                                # noqa: E731
 VISIBLES = dict(nu=404, p4=404, ed=404)
+ANT = lambda a: {'id': a['antenne'].id}                                     # noqa: E731
+PRE = lambda a: {'id': a['preinscription'].id}                              # noqa: E731
 
 COMPLEMENT = [
     # (route, méthode, arguments, données, attendus par profil)
@@ -197,6 +203,31 @@ COMPLEMENT = [
     ('utilisateurs-renouveler', 'get', lambda a: {'id': a['comptes']['p1'].id}, None, S(403, su=200)),
     ('utilisateurs-desactiver', 'post', lambda a: {'id': a['comptes']['p1'].id}, {'motif': 'Test'}, S(403, su=204)),
     ('view-user', 'get', M, None, S(302)),
+    # pré-enregistrements : sans nomination, aucun rôle d'accueil (403) ; le SU voit tout
+    ('antenne-accueil', 'get', ANT, None, S(403, su=200)),
+    ('antenne-accueil-regler', 'get', ANT, None, S(403, su=200)),
+    ('antenne-accueil-regler', 'post', ANT, {'actif': '0', 'capacite_jour': '30', 'jours': ['0', '1'], 'delai_min_jours': '1', 'horizon_jours': '60'}, S(403, su=302)),
+    ('antenne-accueil-fermer', 'get', ANT, None, S(403, su=200)),
+    ('antenne-accueil-fermer', 'post', ANT, {}, S(403, su=302)),
+    ('antenne-accueil-ouvrir', 'get', ANT, None, S(405)),
+    ('antenne-fermeture-ajouter', 'get', ANT, None, S(403, su=200)),
+    ('antenne-fermeture-ajouter', 'post', ANT, {}, S(403, su=422)),
+    ('antenne-fermeture-retirer', 'get', lambda a: {'id': a['antenne'].id, 'fid': a['ferme'].id}, None, S(403, su=200)),
+    ('jours-feries', 'get', {}, None, S(403, su=200)),
+    ('jour-ferie-ajouter', 'get', {}, None, S(403, su=200)),
+    ('jour-ferie-ajouter', 'post', {}, {}, S(403, su=422)),
+    ('jour-ferie-retirer', 'get', lambda a: {'id': a['ferie'].id}, None, S(403, su=200)),
+    ('rendez-vous', 'get', {}, None, S(403, su=200)),
+    ('rendez-vous-jour', 'get', ANT, None, S(403, su=200)),
+    ('rendez-vous-imprimer', 'get', ANT, None, S(403, su=200)),
+    ('rendez-vous-confirmer', 'get', PRE, None, S(403, su=200)),
+    ('rendez-vous-confirmer', 'post', PRE, {}, S(403, su=422)),
+    ('rendez-vous-absent', 'get', PRE, None, S(403, su=200)),
+    ('rendez-vous-reporter', 'get', PRE, None, S(403, su=200)),
+    ('rendez-vous-annuler-plage', 'get', ANT, None, S(403, su=200)),
+    ('rendez-vous-annuler-plage', 'post', ANT, {}, S(403, su=422)),
+    ('rendez-vous-annuler', 'get', PRE, None, S(403, su=200)),
+    ('rendez-vous-annuler', 'post', PRE, {}, S(403, su=422)),
     # comptes : super-utilisateur seulement
     ('add-user', 'get', {}, None, S(403, su=200)),
     ('add-user', 'post', {}, {}, S(403, su=200)),
@@ -233,7 +264,7 @@ def test_F21_complement_couvre_chaque_trou_de_l_application_web():
     couverts = {r[0] for r in COMPLEMENT}
     a_couvrir = TROUS_CONNUS - {'sante', 'racine', 'home-mob', 'session', 'register', 'data', 'attribut-str',
                                 'attribut-ville', 'photo-mob', 'deconnexion-mob',
-                                'site-config', 'site-articles', 'site-article', 'site-galerie', 'site-comite', 'site-coordinations', 'site-statistiques', 'site-contact', 'site-inconnu', 'site-associations', 'site-association', 'site-verifier-membre', 'site-verifier-membre-identifiant', 'site-verifier-engin', 'site-adhesion', 'site-adhesion-suivi', 'site-paiement', 'site-paiement-statut', 'paiement-flexpaie-rappel'}  # API : clé du site, test dédié
+                                'site-config', 'site-articles', 'site-article', 'site-galerie', 'site-comite', 'site-coordinations', 'site-statistiques', 'site-contact', 'site-inconnu', 'site-associations', 'site-association', 'site-verifier-membre', 'site-verifier-membre-identifiant', 'site-verifier-engin', 'site-adhesion', 'site-adhesion-suivi', 'site-paiement', 'site-paiement-statut', 'paiement-flexpaie-rappel', 'site-preinscription', 'site-preinscription-antennes', 'site-preinscription-suivi', 'site-preinscription-annuler', 'site-preinscription-reporter'}  # API : clé du site, test dédié
     assert a_couvrir <= couverts, sorted(a_couvrir - couverts)
 
 

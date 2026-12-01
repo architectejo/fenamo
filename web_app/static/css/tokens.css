@@ -172,6 +172,18 @@
   --imp-encre: #121a26;          /* 17,5:1 sur blanc */
   --imp-doux: #4f5868;           /* 7,2:1 sur blanc (AAA) */
   --imp-trait: #8a8371;          /* repères de coupe, cadres vides (3,8:1) */
+
+  /* ---------- Impression : documents A4 portrait (pré-enregistrement, décision du 2026-11-30) ----------
+     Convocation et formulaire vierge du site (S-15), liste du jour de l'antenne (F-20d). Couleurs : --imp-*. */
+  --a4-marge: 14mm;              /* marge de la feuille (imprimantes de bureau : 5 mm non imprimables au moins) */
+  --ta-1: 8pt;                   /* mentions, pied de page, aide sous une case */
+  --ta-2: 10pt;                  /* texte courant, libellés */
+  --ta-3: 12pt;                  /* valeurs, nom du demandeur */
+  --ta-4: 16pt;                  /* titre du document */
+  --ta-5: 26pt;                  /* code de suivi, date du rendez-vous (Barlow) */
+  --ta-6: 54pt;                  /* numéro d'ordre en dossard (Barlow) */
+  --case-ecriture: 6.5mm;        /* case d'une lettre écrite à la main en capitales */
+  --qr-convocation: 30mm;        /* QR du lien de suivi : lisible par un téléphone d'entrée de gamme à 25 cm */
 }
 
 /* ---------- Thème sombre ---------- */

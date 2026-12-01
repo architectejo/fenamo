@@ -1,0 +1,2 @@
+{% load i18n %}{# Rappel du demandeur en tête de modale. Paramètre : pre. #}
+<div class="rappel-rdv"><span class="ordre">{{ pre.ordre }}</span><div><strong>{{ pre.nom_complet }}</strong><span class="meta"><span class="code-pre">{{ pre.code_suivi }}</span> · {% blocktranslate with jour=pre.rendez_vous|date:"l d/m" %}rendez-vous du {{ jour }}{% endblocktranslate %}</span></div></div>

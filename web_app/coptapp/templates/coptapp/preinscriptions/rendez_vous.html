@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load i18n design %}{% comment %}
+« Rendez-vous du jour » (F-20d), maquette rendez-vous-du-jour.html. AT et VA de l'antenne (VP, VN, PR, SU dans leur périmètre).
+Contexte : voir views.preinscriptions.rendez_vous_jour. #rdv-resultats (puces, résumé, liste, pagination) est la zone rafraîchie : recherche, filtres,
+pagination et événement rdvMaj (après une action de modale). Les actions s'ouvrent dans la modale commune.
+{% endcomment %}
+{% block titre %}{% translate "Rendez-vous du jour" %} · {{ antenne.nom|nom_antenne }} - FENAMO-RDC{% endblock %}
+{% block contenu %}
+<div class="page-tete">
+  <div class="page-tete-texte">
+    <h1 class="page-titre">{% translate "Rendez-vous du jour" %}</h1>
+    <p class="page-contexte">{% icone "map-pin" %}<span>{% if antenne.coordination %}{% blocktranslate with nom=antenne.nom coord=antenne.coordination.nom %}Antenne de {{ nom }} · coordination {{ coord }}{% endblocktranslate %}{% else %}{{ antenne.nom }}{% endif %}</span></p>
+  </div>
+  <div class="page-actions"><a class="bouton" href="{% url 'rendez-vous-imprimer' antenne.pk %}?jour={{ jour|date:'Y-m-d' }}" hx-boost="false">{% icone "printer" %}<span>{% translate "Imprimer la liste du jour" %}</span></a>{% if peut_annuler_plage %}<button class="bouton" type="button" hx-get="{% url 'rendez-vous-annuler-plage' antenne.pk %}" hx-target="#modale-contenu" hx-swap="innerHTML" hx-disabled-elt="this">{% icone "ban" %}<span>{% translate "Annuler une plage horaire" %}</span></button>{% endif %}</div>
+</div>
+<form class="jour-nav" method="get" action="{% url 'rendez-vous-jour' antenne.pk %}" hx-boost="false">
+  <span class="jour-nav-titre">{{ jour|date:"l d/m/Y" }}</span>
+  <a class="bouton-icone" href="?jour={{ precedent|date:'Y-m-d' }}" aria-label="{% blocktranslate with d=precedent|date:'l d/m' %}Jour précédent : {{ d }}{% endblocktranslate %}">{% icone "chevron-left" %}</a>
+  <label class="lecteur" for="jour">{% translate "Autre jour" %}</label><input class="champ-saisie" id="jour" name="jour" type="date" value="{{ jour|date:'Y-m-d' }}" data-auto-envoi>
+  <a class="bouton-icone" href="?jour={{ suivant|date:'Y-m-d' }}" aria-label="{% blocktranslate with d=suivant|date:'l d/m' %}Jour suivant : {{ d }}{% endblocktranslate %}">{% icone "chevron-right" %}</a>
+</form>
+<div class="filtres">
+  <div class="recherche">{% icone "search" %}<label class="lecteur" for="q-rdv">{% translate "Rechercher par code, téléphone ou nom" %}</label><input id="q-rdv" name="q" type="search" value="{{ q }}" placeholder="{% translate 'Code, téléphone ou nom' %}" autocomplete="off" hx-get="{% url 'rendez-vous-jour' antenne.pk %}" hx-trigger="input changed delay:300ms, search" hx-include="#rdv-etat, #rdv-jour" hx-target="#rdv-resultats" hx-push-url="true" hx-indicator="#rdv-resultats"></div>
+</div>
+<input type="hidden" id="rdv-jour" name="jour" value="{{ jour|date:'Y-m-d' }}">
+<div id="rdv-resultats" class="zone-rafraichie" tabindex="-1" hx-get="{% url 'rendez-vous-jour' antenne.pk %}" hx-include="#rdv-etat, #rdv-jour, #rdv-page, #q-rdv" hx-trigger="rdvMaj from:body" hx-swap="innerHTML">
+  {% include "coptapp/preinscriptions/partials/_rendez_vous_resultats.html" %}
+</div>
+{% endblock %}

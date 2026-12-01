@@ -11,7 +11,7 @@ from django.urls import path
 from coptapp.views import *
 from coptapp.views.mobile import definir_mot_de_passe_mobile
 from coptapp.views.fichiers import fichier_par_nom, fichier_prive
-from coptapp.views import antennes as vues_antennes, cartes, deplacement as vues_deplacement, communiques, demandes_adhesion, tarifs as vues_tarifs
+from coptapp.views import preinscriptions as vues_pre, antennes as vues_antennes, cartes, deplacement as vues_deplacement, communiques, demandes_adhesion, tarifs as vues_tarifs
 from coptapp.views.guide import guide as vue_guide
 from coptapp.views.tableau_bord import circuit_graphique, circuit_serie, tableau_bord
 from virtrine.views_donnees_reelles import donnees_reelles, donnees_reelles_etat
@@ -55,6 +55,25 @@ urlpatterns = [
     path('antennes/<int:id>/', antenneView, name="antenne-view"),
     path('antennes/<int:id>/modifier/', vues_antennes.modifier, name="edit-antenne"),  # F-11 : GET modale, POST (coordination non modifiable)
     path('antennes/<int:id>/supprimer/', vues_antennes.supprimer, name="delete-antenne"),  # F-11 : GET confirmation, POST suppression définitive
+
+    # Pré-enregistrements des demandeurs de carte (F-17, F-17b, F-20d) : GET sans effet ; écriture en POST + CSRF ; AT en lecture seule
+    path('antennes/<int:id>/preinscriptions/', vues_pre.antenne_accueil, name="antenne-accueil"),  # F-17 : bloc de la fiche d'une antenne
+    path('antennes/<int:id>/preinscriptions/regler/', vues_pre.accueil_regler, name="antenne-accueil-regler"),  # GET modale, POST ; VA et au-dessus
+    path('antennes/<int:id>/preinscriptions/fermer/', vues_pre.accueil_fermer, name="antenne-accueil-fermer"),  # GET modale, POST
+    path('antennes/<int:id>/preinscriptions/ouvrir/', vues_pre.accueil_ouvrir, name="antenne-accueil-ouvrir"),  # POST seulement
+    path('antennes/<int:id>/fermetures/ajouter/', vues_pre.fermeture_ajouter, name="antenne-fermeture-ajouter"),  # GET modale, POST
+    path('antennes/<int:id>/fermetures/<int:fid>/retirer/', vues_pre.fermeture_retirer, name="antenne-fermeture-retirer"),  # GET confirmation, POST
+    path('reglages/jours-feries/', vues_pre.jours_feries, name="jours-feries"),  # F-17b : VN, PR, SU
+    path('reglages/jours-feries/ajouter/', vues_pre.ferie_ajouter, name="jour-ferie-ajouter"),  # GET modale, POST
+    path('reglages/jours-feries/<int:id>/retirer/', vues_pre.ferie_retirer, name="jour-ferie-retirer"),  # GET confirmation, POST
+    path('rendez-vous/', vues_pre.rendez_vous, name="rendez-vous"),  # F-20d : entrée du menu (AT, VA)
+    path('antennes/<int:id>/rendez-vous/', vues_pre.rendez_vous_jour, name="rendez-vous-jour"),  # liste du jour, ?jour= ?etat= ?q= ?page=
+    path('antennes/<int:id>/rendez-vous/imprimer/', vues_pre.rendez_vous_imprimer, name="rendez-vous-imprimer"),  # liste A4
+    path('antennes/<int:id>/rendez-vous/annuler-plage/', vues_pre.rendez_vous_annuler_plage, name="rendez-vous-annuler-plage"),  # GET modale, POST ; VA et au-dessus
+    path('rendez-vous/<int:id>/confirmer/', vues_pre.rendez_vous_confirmer, name="rendez-vous-confirmer"),  # GET formulaire F-20 prérempli, POST
+    path('rendez-vous/<int:id>/absent/', vues_pre.rendez_vous_absent, name="rendez-vous-absent"),  # GET modale, POST
+    path('rendez-vous/<int:id>/reporter/', vues_pre.rendez_vous_reporter, name="rendez-vous-reporter"),  # GET modale, POST
+    path('rendez-vous/<int:id>/annuler/', vues_pre.rendez_vous_annuler, name="rendez-vous-annuler"),  # GET modale, POST (motif obligatoire)
 
     # Membres
     path('membres/', membreListe, name="liste-membre"),

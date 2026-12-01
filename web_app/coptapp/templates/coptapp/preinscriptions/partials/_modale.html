@@ -1,0 +1,8 @@
+{% extends "components/modale_base.html" %}
+{% load i18n design %}{% comment %}
+Base des modales des pré-enregistrements : modale commune + repli en page complète quand la modale est ouverte hors HTMX.
+Le bouton de fermeture du pied s'appelle « Retour », jamais « Annuler » (ambiguïté avec l'action « Annuler le pré-enregistrement »).
+Les fragments héritent et remplissent titre, sous_titre, corps, pied. Variables : action, erreur.
+{% endcomment %}
+{% block repli_debut %}{% if not request|veut_fragment %}{% include "components/_repli_debut.html" %}{% endif %}{% endblock %}
+{% block repli_fin %}{% if not request|veut_fragment %}{% include "components/_repli_fin.html" %}{% endif %}{% endblock %}

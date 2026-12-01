@@ -1,0 +1,9 @@
+{% extends "coptapp/preinscriptions/partials/_modale.html" %}
+{% load i18n design %}{% comment %}Retirer un jour férié national (F-17b) : confirmation avant suppression. Contexte : ferie, action.{% endcomment %}
+{% block titre %}{% translate "Retirer le jour férié" %}{% endblock %}
+{% block sous_titre %}{{ ferie.libelle }}, {{ ferie.date|date:"l d/m/Y" }}{% endblock %}
+{% block corps %}
+<p>{% blocktranslate with jour=ferie.date|date:"l" %}Les antennes ouvertes le {{ jour }} pourront de nouveau donner des rendez-vous ce jour-là.{% endblocktranslate %}</p>
+<div class="alerte alerte--info">{% icone "info" %}<div><strong class="alerte-titre">{% translate "Les rendez-vous déjà déplacés ne reviennent pas." %}</strong> {% translate "Ils gardent la date reçue." %}</div></div>
+{% endblock %}
+{% block pied %}<button type="button" class="bouton" data-ferme-modale>{% translate "Retour" %}</button><button type="submit" class="bouton bouton--danger-plein"><span class="roue" aria-hidden="true"></span><span>{% translate "Retirer le jour férié" %}</span></button>{% endblock %}

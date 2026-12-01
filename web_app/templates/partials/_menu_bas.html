@@ -4,7 +4,8 @@
 <nav class="bas" aria-label="{% translate 'Navigation rapide' %}">
   <a href="{% url 'tableau-bord' %}" hx-boost="true" hx-target="#contenu" hx-select="#contenu" hx-swap="outerHTML show:window:top"{% if nom == 'tableau-bord' %} aria-current="page"{% endif %}>{% icone "house" %}<span>{% translate "Accueil" %}</span></a>
   {% if fn_droits.voit_membres %}<a href="{% url 'liste-membre' %}" data-prefixe="/membres/" hx-boost="true" hx-target="#contenu" hx-select="#contenu" hx-swap="outerHTML show:window:top"{% if nom == 'liste-membre' or nom == 'membre-view' %} aria-current="page"{% endif %}>{% icone "users" %}<span>{% translate "Membres" %}</span></a>{% endif %}
-  <a href="{% url 'notifys' %}" hx-boost="false">{% icone "bell" %}<span>{% translate "Notifications" %}</span>{% if fn_notifs_total %}<span class="compteur-pastille">{{ fn_notifs_total }}</span>{% endif %}</a>
+  {% if fn_droits.voit_rendez_vous %}<a href="{% url 'rendez-vous' %}" data-prefixe="/rendez-vous/" hx-boost="true" hx-target="#contenu" hx-select="#contenu" hx-swap="outerHTML show:window:top"{% if nom == 'rendez-vous' or nom == 'rendez-vous-jour' or nom == 'rendez-vous-imprimer' %} aria-current="page"{% endif %}>{% icone "calendar-clock" %}<span>{% translate "Rendez-vous" %}</span>{% if nb_rdv_menu %}<span class="compteur-pastille">{{ nb_rdv_menu }}</span>{% endif %}</a>
+  {% else %}  <a href="{% url 'notifys' %}" hx-boost="false">{% icone "bell" %}<span>{% translate "Notifications" %}</span>{% if fn_notifs_total %}<span class="compteur-pastille">{{ fn_notifs_total }}</span>{% endif %}</a>{% endif %}
   <button type="button" data-menu-ouvrir aria-expanded="false" aria-controls="menu">{% icone "menu" %}<span>{% translate "Menu" %}</span></button>
 </nav>
 {% endwith %}

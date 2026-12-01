@@ -1,0 +1,15 @@
+{% extends "coptapp/preinscriptions/partials/_modale.html" %}
+{% load i18n design %}{% comment %}
+Ajouter une fermeture (F-17). Contexte : antenne, action, aujourdhui, valeurs (date, libelle), erreurs (date, libelle), alerte.
+L'alerte (rendez-vous touchés) est calculée par le serveur dès la saisie de la date : hx-get sur la date, cible #alerte-fermeture.
+{% endcomment %}
+{% block titre %}{% translate "Ajouter une fermeture" %}{% endblock %}
+{% block sous_titre %}{{ antenne.nom }}{% endblock %}
+{% block corps %}
+<div class="formulaire-ligne">
+  <div class="champ{% if erreurs.date %} champ--erreur{% endif %}"><label class="champ-libelle" for="f-date">{% translate "Date" %}</label><input class="champ-saisie" id="f-date" name="date" type="date" min="{{ aujourdhui|date:'Y-m-d' }}" value="{{ valeurs.date }}"{% if erreurs.date %} aria-invalid="true" aria-describedby="f-date-err"{% endif %} hx-get="{% url 'antenne-fermeture-ajouter' antenne.pk %}" hx-trigger="change" hx-target="#alerte-fermeture" hx-swap="innerHTML">{% if erreurs.date %}<p class="champ-erreur" id="f-date-err" role="alert">{% icone "circle-alert" %}{{ erreurs.date }}</p>{% endif %}</div>
+  <div class="champ{% if erreurs.libelle %} champ--erreur{% endif %}"><label class="champ-libelle" for="f-libelle">{% translate "Motif" %}</label><input class="champ-saisie" id="f-libelle" name="libelle" type="text" maxlength="120" value="{{ valeurs.libelle }}" aria-describedby="f-libelle-aide{% if erreurs.libelle %} f-libelle-err{% endif %}"{% if erreurs.libelle %} aria-invalid="true"{% endif %}><p class="champ-aide" id="f-libelle-aide">{% translate "Visible par les agents seulement." %}</p>{% if erreurs.libelle %}<p class="champ-erreur" id="f-libelle-err" role="alert">{% icone "circle-alert" %}{{ erreurs.libelle }}</p>{% endif %}</div>
+</div>
+<div id="alerte-fermeture" aria-live="polite">{% include "coptapp/preinscriptions/partials/_alerte_fermeture.html" %}</div>
+{% endblock %}
+{% block pied %}<button type="button" class="bouton" data-ferme-modale>{% translate "Retour" %}</button><button type="submit" class="bouton bouton--principal"><span class="roue" aria-hidden="true"></span><span>{% translate "Ajouter la fermeture" %}</span></button>{% endblock %}

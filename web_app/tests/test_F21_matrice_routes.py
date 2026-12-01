@@ -8,7 +8,11 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
 
 from compte.models import Compte
-from coptapp.models import AssociationMembre, Antenne, Membre
+from datetime import date
+
+from django.utils import timezone
+
+from coptapp.models import AssociationMembre, Antenne, JourFerme, Membre, Preinscription
 from tests.test_plan_url import hachage_rapide, jeu  # noqa: F401
 
 PROFILS = ('nu', 'p1', 'p2', 'p3', 'p4', 'p5', 'su', 'ed')
@@ -31,7 +35,14 @@ def acteurs(jeu):
     Membre.objects.filter(pk=jeu['membre'].pk).update(etat='valide_antenne', user=comptes['p1'])
     jeu['membre'].refresh_from_db()
     autre = AssociationMembre.objects.create(nom='Autre association', sigle='AB', num_justice='F-0002')
-    return {**jeu, 'comptes': comptes, 'autre': autre,
+    # Pré-enregistrements (F-17, F-17b, F-20d) : un rendez-vous, une fermeture d'antenne et un jour férié dans l'antenne du jeu
+    pre = Preinscription.objects.create(
+        antenne=jeu['antenne'], nom='Kabeya', postnom='Tshibanda', prenom='Josué', genre='homme', date_naissance=date(1990, 5, 17),
+        telephone='+243812004551', qualite='motard', rendez_vous=date(2030, 1, 7), ordre=1, empreinte_doublon='x' * 64,
+        consentement_le=timezone.now())
+    ferme = JourFerme.objects.create(date=date(2030, 3, 4), antenne=jeu['antenne'], libelle='Formation')
+    ferie = JourFerme.objects.get_or_create(date=date(2030, 12, 25), antenne=None, defaults={'libelle': 'Noël'})[0]  # peut être préchargé
+    return {**jeu, 'comptes': comptes, 'autre': autre, 'preinscription': pre, 'ferme': ferme, 'ferie': ferie,
             'autre_antenne': Antenne.objects.create(nom='Antenne B', structure=autre)}
 
 

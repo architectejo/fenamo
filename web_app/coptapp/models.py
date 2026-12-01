@@ -1,4 +1,5 @@
 from django.core.exceptions import ValidationError
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
@@ -327,6 +328,10 @@ class MembreQuerySet(models.QuerySet):
         return total
 
 
+ORIGINES_MEMBRE_CHOICES = [('interne', _("Saisi dans l'application")), ('mobile', _('Inscription mobile')),
+                           ('preinscription_site', _('Pré-enregistrement du site'))]
+
+
 #Démande du client
 class Membre(models.Model):
     idf = models.CharField(max_length=50, null=True, blank=True)
@@ -392,6 +397,11 @@ class Membre(models.Model):
     is_validate2 = models.BooleanField(default=False)
     is_validate3 = models.BooleanField(default=False)
     is_membre = models.BooleanField(default=True)
+    # Provenance de la fiche (F-20d, décision du 2026-11-30) : saisie dans l'application, inscription mobile ou pré-enregistrement du site
+    # confirmé au bureau. Additif : ``mobapp`` ne lit pas ce champ. Les membres déjà présents avant le lot (y compris ceux inscrits
+    # par ``mobapp``) gardent ``origine='interne'`` : aucune reprise de données n'a réécrit ce champ ; seules les fiches créées depuis le lot
+    # portent une origine fiable (``mobile`` posé par ``mobapp.register``, ``preinscription_site`` par la confirmation au bureau).
+    origine = models.CharField(max_length=20, choices=ORIGINES_MEMBRE_CHOICES, default='interne')
     mise_a_jour = models.DateField(auto_now=True, null=True, blank=True)
     updated = models.DateTimeField(auto_now_add=True, null=True, blank=True)
 
@@ -675,3 +685,129 @@ class Notification(models.Model):
 class Error(models.Model):
     user = models.ForeignKey(Compte, on_delete=models.CASCADE, null=True, blank=True)
     error404 = models.BooleanField(default=False, null=True, blank=True)
+
+
+
+# ---------------------------------------------------------------- pré-enregistrement des demandeurs de carte (F-17, F-17b, F-20b à F-20e)
+
+JOURS_SEMAINE_PAR_DEFAUT = '0,1,2,3,4'  # lundi (0) à vendredi (4) ; le dimanche (6) n'est jamais ouvert
+ETATS_PREINSCRIPTION_CHOICES = [
+    ('programmee', _('Programmée')), ('confirmee', _('Confirmée au bureau')), ('absente', _('Absente')),
+    ('annulee', _('Annulée')), ('expiree', _('Expirée')),
+]
+QUALITES_PREINSCRIPTION_CHOICES = [('motard', _('Motard')), ('proprietaire', _('Propriétaire')), ('les_deux', _('Motard et propriétaire'))]
+GENRES_PREINSCRIPTION_CHOICES = [('homme', _('Homme')), ('femme', _('Femme'))]
+
+
+def generer_code_suivi_preinscription():
+    """Code de suivi ``PRE-XXXXX-XXXXX`` : 10 caractères (sans 0, O, 1, I) tirés avec ``secrets`` (jamais un compteur)."""
+    tirage = ''.join(secrets.choice(ALPHABET_REFERENCE) for _i in range(10))
+    return f'PRE-{tirage[:5]}-{tirage[5:]}'
+
+
+class ConfigPreinscriptionAntenne(models.Model):
+    """Accueil des pré-enregistrements d'une antenne (F-17). La ligne sert aussi de VERROU de programmation (``select_for_update``)."""
+
+    class Meta:
+        verbose_name = _("accueil des pré-enregistrements d'une antenne")
+        verbose_name_plural = _("accueils des pré-enregistrements des antennes")
+
+    antenne = models.OneToOneField(Antenne, on_delete=models.CASCADE, related_name='config_preinscription')
+    actif = models.BooleanField(default=False, verbose_name=_('pré-enregistrement ouvert'))
+    capacite_jour = models.PositiveIntegerField(default=50, validators=[MinValueValidator(1), MaxValueValidator(2000)],
+                                                verbose_name=_('capacité par jour'))
+    # Jours d'ouverture : numéros de jour de la semaine (lundi = 0 … samedi = 5), séparés par des virgules ; jamais le dimanche (6).
+    jours_ouverts = models.CharField(max_length=20, default=JOURS_SEMAINE_PAR_DEFAUT)
+    delai_min_jours = models.PositiveSmallIntegerField(default=1, validators=[MinValueValidator(1), MaxValueValidator(30)],
+                                                       verbose_name=_('délai minimal (jours ouvrables)'))
+    horizon_jours = models.PositiveSmallIntegerField(default=60, validators=[MinValueValidator(1), MaxValueValidator(180)],
+                                                     verbose_name=_('horizon de programmation (jours)'))
+    adresse_bureau = models.CharField(max_length=255, blank=True, default='')
+    horaires = models.CharField(max_length=120, blank=True, default='')
+    modifie_par = models.ForeignKey(Compte, on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
+    modifie_le = models.DateTimeField(auto_now=True, null=True, blank=True)
+
+    def __str__(self):
+        return f'accueil {self.antenne}'
+
+    @property
+    def jours_ouverts_liste(self):
+        """Ensemble des numéros de jour ouverts (0 à 5)."""
+        return {int(j) for j in self.jours_ouverts.split(',') if j.strip().isdigit() and 0 <= int(j) <= 5}
+
+
+class JourFerme(models.Model):
+    """Jour sans rendez-vous : férié national (``antenne`` vide, F-17b) ou fermeture exceptionnelle d'une antenne (F-17)."""
+
+    class Meta:
+        verbose_name = _('jour fermé')
+        verbose_name_plural = _('jours fermés')
+        ordering = ['date', 'antenne_id']
+        constraints = [
+            models.UniqueConstraint(fields=['date', 'antenne'], name='jourferme_date_antenne_unique'),
+            # Un seul férié national par date (les NULL sont distincts en SQL) : appliqué par la base sous SQLite ; sous MySQL par le service.
+            models.UniqueConstraint(fields=['date'], condition=models.Q(antenne__isnull=True), name='jourferme_national_date_unique'),
+        ]
+
+    date = models.DateField(db_index=True)
+    antenne = models.ForeignKey(Antenne, on_delete=models.CASCADE, null=True, blank=True, related_name='jours_fermes')
+    libelle = models.CharField(max_length=120)
+    cree_par = models.ForeignKey(Compte, on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
+    cree_le = models.DateTimeField(default=timezone.now)
+
+    def __str__(self):
+        return f'{self.date} {self.libelle}'
+
+
+class Preinscription(models.Model):
+    """Pré-enregistrement d'un demandeur de carte venu du site (F-20b à F-20e). Ce n'est PAS un membre : aucun identifiant F-20,
+    aucun effet sur les effectifs, le circuit § 4.4 ou ``mobapp``. Le membre n'est créé qu'à la confirmation au bureau."""
+
+    class Meta:
+        verbose_name = _('pré-enregistrement')
+        verbose_name_plural = _('pré-enregistrements')
+        ordering = ['rendez_vous', 'ordre']
+        constraints = [models.UniqueConstraint(fields=['antenne', 'rendez_vous', 'ordre'], name='preinscription_antenne_jour_ordre_unique')]
+        indexes = [models.Index(fields=['antenne', 'rendez_vous', 'etat'], name='preinscription_agenda_idx'),
+                   models.Index(fields=['etat', 'cloturee_le'], name='preinscription_purge_idx')]
+
+    code_suivi = models.CharField(max_length=16, unique=True, default=generer_code_suivi_preinscription, editable=False)
+    antenne = models.ForeignKey(Antenne, on_delete=models.RESTRICT, related_name='preinscriptions')
+    association = models.ForeignKey(AssociationMembre, on_delete=models.SET_NULL, null=True, blank=True, related_name='+',
+                                    verbose_name=_('association membre'))
+    nom = models.CharField(max_length=40)
+    postnom = models.CharField(max_length=40, blank=True, default='')
+    prenom = models.CharField(max_length=40)
+    genre = models.CharField(max_length=10, choices=GENRES_PREINSCRIPTION_CHOICES)
+    date_naissance = models.DateField()
+    telephone = models.CharField(max_length=13, db_index=True)  # forme normalisée : +243 et 9 chiffres
+    mail = models.EmailField(max_length=100, blank=True, default='')
+    qualite = models.CharField(max_length=15, choices=QUALITES_PREINSCRIPTION_CHOICES)
+    parking_libre = models.CharField(max_length=100, blank=True, default='')
+    # Pièces facultatives : stockage PRIVÉ (jamais /media/), traitées comme F-22 (type réel, EXIF retiré, recompression).
+    photo = models.ImageField(upload_to='./preinscription/', null=True, blank=True, validators=[valider_image], storage=stockage_prive)
+    piece_identite = models.FileField(upload_to='./preinscription/', null=True, blank=True, validators=[valider_piece], storage=stockage_prive)
+    etat = models.CharField(max_length=10, choices=ETATS_PREINSCRIPTION_CHOICES, default='programmee', db_index=True)
+    rendez_vous = models.DateField(db_index=True)
+    # Date du premier rendez-vous donné, posée au premier report ou à la première reprogrammation (null tant que la date n'a jamais changé).
+    rendez_vous_initial = models.DateField(null=True, blank=True)
+    ordre = models.PositiveIntegerField()
+    recue_le = models.DateTimeField(default=timezone.now, db_index=True)
+    nb_reports = models.PositiveSmallIntegerField(default=0)
+    empreinte_doublon = models.CharField(max_length=64, db_index=True)
+    # Un membre aux mêmes nom, naissance et téléphone existait au dépôt : signalé à l'agent, jamais révélé au demandeur.
+    doublon_membre = models.BooleanField(default=False)
+    consentement_le = models.DateTimeField()
+    membre = models.OneToOneField(Membre, on_delete=models.SET_NULL, null=True, blank=True, related_name='preinscription')
+    traitee_par = models.ForeignKey(Compte, on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
+    traitee_le = models.DateTimeField(null=True, blank=True)
+    motif = models.TextField(blank=True, default='')
+    cloturee_le = models.DateTimeField(null=True, blank=True)
+    mise_a_jour = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return self.code_suivi
+
+    @property
+    def nom_complet(self):
+        return ' '.join(v for v in (self.nom, self.postnom, self.prenom) if v)

@@ -619,6 +619,76 @@ Téléphone (360)                         Ordinateur (≥ 992)
 
 **Décidé** : convertisseur markdown-it-py (`html=False`) + mdit-py-plugins, voir `docs/decisions.md` (convertisseur Markdown du guide). **À trancher avec l'utilisateur** : adresse `/aide/guide/` ; écarts de l'application relevés par les captures (§ 9).
 
+### 8.11 Pré-enregistrements : accueil des antennes, jours fériés, rendez-vous du jour (F-17, F-17b, F-20b à F-20e, décision du 2026-11-30)
+
+Maquettes : `maquettes/antenne-accueil.html` (F-17, dans la fiche d'une antenne), `maquettes/jours-feries.html` (F-17b), `maquettes/rendez-vous-du-jour.html` (F-20d), `maquettes/rendez-vous-confirmer.html` (modale « Confirmer », formulaire F-20 prérempli), `maquettes/rendez-vous-liste-imprimable.html` (liste du jour A4). Règles : `maquettes/preinscriptions.css`, à reporter dans `app.css` comme section « 16 octies. Pré-enregistrements » (avec les deux utilitaires de fin de fichier, `.u-mt-4` et `.masque-mobile-texte`, absents d'`app.css`). Simulation : `maquettes-preinscriptions.js` (ne pas intégrer ; le menu « Autres » et `[data-imprimer]` sont à reprendre dans `fenamo.js`). Paramètres : voir `index.html`. Le site public (S-14 à S-16) est décrit dans `website/docs/design/systeme-de-design.md` § 12.
+
+**Jetons ajoutés** à `tokens.css` (les deux copies, section « Impression : documents A4 ») : `--a4-marge`, `--ta-1` à `--ta-6` (8 à 54 pt), `--case-ecriture`, `--qr-convocation`. La liste du jour utilise `--ta-1` à `--ta-5` et `--imp-*`.
+
+Captures (`captures/`) : `preinscriptions-antenne-accueil-{360,1280}.png`, `preinscriptions-antenne-accueil-lecture-ferme-360.png` (AT, accueil fermé), `preinscriptions-modale-accueil-{360,1280}.png`, `preinscriptions-modale-fermeture-360.png` ; `jours-feries-{360,1280}.png`, `jours-feries-modale-ajouter-360.png` ; `rendez-vous-du-jour-{360,1280}.png`, `rendez-vous-du-jour-sombre-1280.png`, `rendez-vous-du-jour-menu-1280.png`, `rendez-vous-du-jour-vide-360.png`, `rendez-vous-modale-{absent,reporter}-360.png`, `rendez-vous-modale-annuler-erreur-360.png`, `rendez-vous-modale-annuler-1280.png`, `rendez-vous-confirmer-{360,1280}.png` ; `rendez-vous-liste-1280.png`, `rendez-vous-liste-impression.png` et `.pdf` (A4, 2 pages, en-tête de tableau répété, « Page n sur N » en pied).
+
+#### Le numéro d'ordre : `.ordre`
+
+Le dossard du site en petit (44 px, 64 px en `.ordre--grand`) : plaque encre, chiffre Barlow, bande jaune de 4 px. Il ouvre chaque ligne du jour, la modale de confirmation et les rappels des modales. C'est le seul élément nouveau ; le reste reprend `.liste`, `.etat`, `.puce`, `.panneau`, `.definitions`, `.feuille`.
+
+#### Fiche d'une antenne : onglet « Pré-enregistrements » (F-17)
+
+| Zone | Contenu |
+| --- | --- |
+| Panneau « Accueil des pré-enregistrements » | État en `.etat` (« Ouvert » `etat--actif` ; « Fermé » `etat--supprime`, avec qui et quand, et « les N rendez-vous déjà donnés sont gardés ») ; prochaine date donnée ; `.definitions` : capacité, jours d'ouverture en `.jours` (L M M J V S D, plaques pleines = ouvert, tiretées = fermé, `aria-label` en toutes lettres), premier rendez-vous (jours ouvrables), horizon, **adresse et horaires marqués « (publics) »** (ils partent sur le site et la convocation) ; actions « Régler l'accueil » (principal), « Fermer l'accueil » ou « Ouvrir l'accueil » ; date et auteur de la dernière modification |
+| Panneau « Fermetures exceptionnelles » | `.fermetures` : `.date-plaque` (jour + mois), motif, auteur, nombre de rendez-vous reprogrammés ; « Ajouter une fermeture » ; corbeille par ligne ; rappel du prochain jour férié |
+| Panneau « Remplissage des 10 prochains jours ouvrables » | `.remplissage` : jour, barre (`.part-NN` existant, encre si complet, hachures si fermé), « 14 / 40 » ; total sur l'horizon ; lien vers les rendez-vous du jour. Information interne : la capacité n'est **jamais** envoyée au site |
+| Agent de terrain | Même écran sans aucun bouton (`?role=at`) + `.lecture-seule` « Le validateur d'antenne règle l'accueil » |
+
+Modales (POST + CSRF, journal F-70) :
+
+- **Régler l'accueil** : Ouvert / Fermé en `.choix` ; capacité en `.champ-suffixe` « demandeurs » (1 à 2 000) ; si la capacité baisse, alerte jaune calculée par le serveur (« Capacité baissée de 40 à 30. Les rendez-vous déjà donnés restent à leur date… ») ; jours en `.jours-choix` (7 cases-boutons, **dimanche `disabled`**, samedi possible) ; premier rendez-vous et horizon en `.champ-suffixe` ; adresse (`textarea`) et horaires, avec l'aide « Affichée sur le site ». « Enregistrer l'accueil » → bulle « Accueil enregistré ».
+- **Ajouter une fermeture** : date, motif (visible des agents seulement), alerte jaune **calculée dès la saisie de la date** (`hx-get` sur la date) : « 14 rendez-vous sont fixés ce jour-là. Ils passent au premier jour ouvert suivant, dans le même ordre… » ; « Ajouter la fermeture » → « Fermeture ajoutée » + « 14 rendez-vous du jeudi 03/12 reprogrammés à partir du vendredi 04/12. »
+- **Fermer l'accueil** : conséquences (le site ne propose plus l'antenne ; rendez-vous gardés) → « Accueil fermé ». La réouverture se fait sans modale (bouton POST) → « Accueil ouvert ».
+
+#### Jours fériés (F-17b, VN, PR, SU)
+
+Menu « Réglages » → « Jours fériés ». Alerte info permanente tant que la liste n'est pas validée : « Liste préchargée, à faire valider par la FENAMO-RDC. » Onglets « À venir » / « Passés ». `.liste` : `.date-plaque`, nom du jour férié, jour de la semaine (« dimanche : aucun effet » quand c'est le cas), origine (« Préchargé » ou « Ajouté par … le … »), nombre de rendez-vous déjà fixés ce jour-là (toutes antennes), « Retirer ». Modale **Ajouter un jour férié** : date, nom (« tel qu'il figure dans le décret »), alerte calculée « 86 rendez-vous dans 9 antennes… » → « Jour férié ajouté » + « 86 rendez-vous reprogrammés dans 9 antennes. » Modale **Retirer** : « Les rendez-vous déjà déplacés ne reviennent pas » (`bouton--danger-plein`) → « Jour férié retiré ».
+
+#### Rendez-vous du jour (F-20d, AT et VA de l'antenne)
+
+Entrée de menu « Rendez-vous » (avec le nombre à accueillir) et dans la barre basse du téléphone (à la place de « Notifications » pour AT et VA). Page :
+
+1. `.page-tete` « Rendez-vous du jour », antenne et coordination ; « Imprimer la liste du jour ».
+2. `.jour-nav` : date en Barlow, jour précédent, `input type="date"`, jour suivant (sur téléphone : la date sur sa ligne, les flèches autour du champ).
+3. Recherche (`hx-get`, `delay:300ms`) par code (avec ou sans `PRE-`), téléphone (9 chiffres ou fin du numéro) ou nom.
+4. Puces-liens : À accueillir · Confirmés · Absents · Annulés · Tous (avec nombres) ; résumé « Dans l'ordre de passage », « 1 à 10 sur 38 ».
+5. `.liste.rendez-vous`, triée par numéro d'ordre, **20 par page** (la maquette en montre 10) : `.ordre` + nom (lien vers le détail) + `PRE-…` en `.code-pre` + qualité ; signal **`.signal-doublon`** « Doublon possible : KN-E/0000812 » (seulement pour l'agent, jamais au site) ; téléphone (`tel:`) ; « Reçues en ligne » en `.recue--oui` / `.recue--non` (Photo, Pièce) ; état ; actions.
+
+| État | Badge | Actions |
+| --- | --- | --- |
+| À accueillir (`programme`) | `etat-rdv--programme` (`calendar`) | **Confirmer** (principal) + `…` (menu « Autres » : Absent, Reporter, Annuler en rouge) |
+| Reprogrammé | `etat-rdv--reprogramme` (`calendar-clock`), « venu du 27/11 (fermeture) » sous le nom | idem |
+| Confirmé | `etat-rdv--confirme` | lien « Fiche KN-E/0004126 » |
+| Absent | `etat-rdv--absent` (`user-x`) | Reporter |
+| Annulé, expiré | tirets | aucune ; motif sous le nom |
+
+Sous 576 px, chaque ligne devient une carte (règles `.liste` existantes) : l'état passe en ligne « État » (pas dans le coin : il écrasait le nom), « Confirmer » prend la largeur, `…` à côté. Ligne traitée : texte en `--texte-doux`. États vides : « Aucun rendez-vous ce jour » (+ « Jour suivant avec des rendez-vous ») ; jour férié (`?etat=ferie`) avec son nom.
+
+Modales :
+
+- **Marquer absent** : rappel (`.rappel-rdv` : ordre, nom, code, date) ; « pourra demander une autre date (2 fois au plus) ; sinon expire le … » ; « Marquer absent » → « Demandeur marqué absent ». Le soir, la commande `cloturer_rendez_vous` fait la même chose pour les rendez-vous non confirmés.
+- **Reporter** : `.nouvelle-date` calculée par le serveur (premier jour libre, nouveau numéro, raison : « les 01/12 et 02/12 sont complets »), consigne de dire la date de vive voix si aucun e-mail ; bouton qui porte la date (« Reporter au 03/12 ») → « Rendez-vous reporté » + « … : jeudi 03/12, n° 15. »
+- **Annuler** : motif **obligatoire** (`<select>` : Déjà membre, Pré-enregistrement en double, À la demande du demandeur, Pièces fausses ou d'une autre personne, Autre motif) + précision facultative ; erreur « Choisissez un motif : il est gardé dans le journal. » ; « le demandeur voit « Annulé » sans le motif » ; `bouton--danger-plein` « Annuler le pré-enregistrement » → « Pré-enregistrement annulé ». Pour éviter l'ambiguïté avec l'action, le bouton de fermeture de ces modales s'appelle **« Retour »**, jamais « Annuler ».
+- **Confirmer et créer la fiche membre** (`feuille--large`, plein écran sur téléphone) : rappel (`.ordre--grand`, heure de réception en ligne, code, date) ; **alerte doublon** jaune si l'empreinte correspond à un membre (nom, naissance, « même téléphone », identifiant en lien vers la fiche, antenne, et la conduite à tenir : annuler avec « Déjà membre ») ; **Identité** « à vérifier sur la pièce d'identité » : nom, postnom, prénom, date de naissance préremplis et modifiables, ligne « Nom sur la fiche : Mukendi Kasongo Héritier · 24 caractères sur 50 » (concaténation dans `Membre.nom`, 50 caractères), sexe, téléphone, qualité (Conducteur / Propriétaire, cases) ; **Rattachement** : antenne fixe, association membre préremplie, parking choisi dans la liste de l'antenne, avec sous chaque champ `.donnee-site` « Écrit en ligne : « rond point ngaba » » (le texte libre du demandeur n'est jamais recopié tel quel) ; **Pièces** (F-22) : `.piece-recue` pour la photo reçue (vignette, « Reçue en ligne · 286 Ko · métadonnées retirées », Agrandir, Reprendre), la pièce d'identité (reçue ou « Pas envoyée en ligne » + Photographier), le jeton de résidence, le numéro de permis (motard) ; case « J'ai vu les originaux… » ; alerte info « L'identifiant est attribué à l'enregistrement… état « saisi » ». Focus initial sur « Nom » (`autofocus`), pas sur le lien de l'alerte. « Créer la fiche membre » → bulle « Fiche membre créée » + « KN-E/0004127 · Mukendi Kasongo Héritier, état « saisi ». » ; la ligne passe à « Confirmé » avec le lien vers la fiche. Erreur de doublon F-20 au serveur : la modale reste ouverte, alerte rouge en tête.
+
+#### Liste du jour imprimable
+
+Page `…/rendez-vous/<date>/imprimer/` dans la coque (masquée à l'impression), `@page liste-jour` A4 portrait, marges 12 × 10 mm, « Page n sur N » en pied (boîte de marge, Chrome ≥ 131 ; ailleurs le pied HTML suffit). En-tête : logo 14 mm, « Rendez-vous du jour », antenne et coordination, date en Barlow et nombre de rendez-vous. Tableau (en-tête répété sur chaque page, lignes insécables) : N°, code, NOM Postnom Prénom + qualité, téléphone, reçu en ligne, cases **Arrivé** et **Confirmé**, Observations (« Doublon possible : voir l'écran », « Absent », « Annulé », « Reprogrammé du 27/11 »). Pied : imprimée le … par …, « Document interne : données personnelles, à détruire en fin de journée ». Toute la journée, sans pagination de l'écran.
+
+#### Points à faire valider
+
+- Un **report fait au bureau** compte-t-il dans les 2 reports du demandeur ? (maquette : non.)
+- Retirer un jour férié ne ramène pas les rendez-vous déjà déplacés (maquette) ; une fermeture d'antenne retirée non plus.
+- Nom de l'onglet de la fiche antenne (« Pré-enregistrements ») et place de « Jours fériés » dans un groupe « Réglages ».
+- Liste des jours fériés préchargés (dates du calendrier légal, à faire valider par la FENAMO) ; samedis ouverts par antenne.
+- Autocritique : corrigé à la vérification visuelle : noms écrasés sur trois lignes par l'état dans le coin des cartes (état passé en ligne) ; téléphone et pièces coupés sur deux lignes à 1 280 px ; « Confirmer » et « Autres » empilés ; jours d'ouverture sur deux lignes dans la modale à 360 px (grille de 7) ; intitulé de menu sur deux lignes (« Rendez-vous ») ; bouton de l'état vide qui débordait à 360 px ; jour de la semaine répété dans les jours fériés. **Ornement retiré** : le bloc de quatre compteurs du jour (Prévus, Confirmés…), qui répétait les nombres des puces. Ce qui peut encore faire « modèle » : la succession de trois panneaux blancs de la fiche antenne ; acceptable, chacun a une action différente.
+
 ## 9. Autocritique après captures
 
 - Corrigé à la vérification visuelle : fond du menu interrompu sur les pages longues ; marque coupée en deux lignes dans la barre haute à 360 px ; icône de contexte isolée sur sa ligne ; pagination repliée à 360 px ; formulaire de modale étiré sur toute la hauteur ; focus initial de la modale sur « Fermer » au lieu du premier champ ; en-tête de tableau collant qui masquait la première ligne ; QR code qui chevauchait le texte de la carte ; cellules à deux valeurs mal alignées en mode carte.

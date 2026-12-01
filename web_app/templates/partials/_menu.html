@@ -10,6 +10,8 @@
   <div class="menu-defile" hx-boost="true" hx-target="#contenu" hx-select="#contenu" hx-swap="outerHTML show:window:top">
     <a class="menu-lien" href="{% url 'tableau-bord' %}"{% if nom == 'tableau-bord' %} aria-current="page"{% endif %}>{% icone "layout-dashboard" %}<span>{% translate "Tableau de bord" %}</span></a>
 
+    {% if fn_droits.voit_rendez_vous %}<a class="menu-lien" href="{% url 'rendez-vous' %}" data-prefixe="/rendez-vous/"{% if nom == 'rendez-vous' or nom == 'rendez-vous-jour' or nom == 'rendez-vous-imprimer' %} aria-current="page"{% endif %}>{% icone "calendar-clock" %}<span>{% translate "Rendez-vous" %}</span>{% if nb_rdv_menu %}<span class="nombre">{{ nb_rdv_menu }}</span>{% endif %}</a>{% endif %}
+
     {% if fn_droits.voit_membres or fn_droits.voit_demandes %}<p class="menu-groupe">{% translate "Dossiers" %}</p>{% endif %}{# éditeur : aucun dossier, pas d'intertitre vide #}
     {% if fn_droits.voit_membres %}<a class="menu-lien" href="{% url 'liste-membre' %}" data-prefixe="/membres/"{% if nom == 'liste-membre' or nom == 'membre-view' %} aria-current="page"{% endif %}>{% icone "users" %}<span>{% translate "Membres" %}</span></a>{% endif %}
     {% if fn_droits.voit_membres %}<a class="menu-lien" href="{% url 'engin-liste' %}" data-prefixe="/engins/"{% if nom == 'engin-liste' %} aria-current="page"{% endif %}>{% icone "motorbike" %}<span>{% translate "Engins" %}</span></a>{% endif %}
@@ -34,6 +36,11 @@
     {% if fn_droits.est_editeur %}<a class="menu-lien" href="{% url 'contact' %}" data-prefixe="/contenu-site/messages/"{% if nom == 'contact' or nom == 'contact-view' %} aria-current="page"{% endif %}>{% icone "mail" %}<span>{% translate "Messages reçus" %}</span>{% if nb_a_traiter_menu %}<span class="nombre">{{ nb_a_traiter_menu }}</span>{% endif %}</a>{% endif %}
 
     {% if fn_droits.est_su %}<a class="menu-lien" href="{% url 'paiement-en-ligne' %}" data-prefixe="/contenu-site/paiement-en-ligne/"{% if nom == 'paiement-en-ligne' %} aria-current="page"{% endif %}>{% icone "wallet" %}<span>{% translate "Paiement en ligne" %}</span></a>{% endif %}
+
+    {% if fn_droits.peut_gerer_feries %}
+    <p class="menu-groupe">{% translate "Réglages" %}</p>
+    <a class="menu-lien" href="{% url 'jours-feries' %}" data-prefixe="/reglages/jours-feries/"{% if nom == 'jours-feries' %} aria-current="page"{% endif %}>{% icone "flag" %}<span>{% translate "Jours fériés" %}</span></a>
+    {% endif %}
 
     {% if fn_droits.est_su or fn_droits.peut_fixer_tarifs %}
     <p class="menu-groupe">{% translate "Administration" %}</p>

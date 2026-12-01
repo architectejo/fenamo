@@ -1,0 +1,18 @@
+{% extends "coptapp/preinscriptions/partials/_modale.html" %}
+{% load i18n design %}{% comment %}
+Reporter le rendez-vous (F-20d). Contexte : pre, action, proposition ({date, ordre, complets} calculée par le serveur, None si l'horizon est plein), courriel, erreur.
+Le report fait au bureau ne consomme pas les reports du demandeur.
+{% endcomment %}
+{% block titre %}{% translate "Reporter le rendez-vous" %}{% endblock %}
+{% block corps %}
+{% include "coptapp/preinscriptions/partials/_rappel.html" %}
+{% if proposition %}
+<div class="nouvelle-date u-mt-4"><div><span class="meta">{% translate "Premier jour libre" %}</span><b>{{ proposition.date|date:"l d/m/Y" }}</b>{% if proposition.complets %}<span class="meta">{% blocktranslate with jours=proposition.complets|length %}{{ jours }} jour(s) complet(s) avant cette date.{% endblocktranslate %}</span>{% endif %}</div><span class="ordre">{{ proposition.ordre }}</span></div>
+<p class="u-mt-4">{% if courriel %}{% translate "Le demandeur voit la nouvelle date dans son suivi et reçoit un e-mail." %}{% else %}{% translate "Le demandeur voit la nouvelle date dans son suivi. Il n'a pas donné d'e-mail : dites-lui la date et le numéro de vive voix." %}{% endif %}</p>
+<p class="meta">{% blocktranslate with n=2 %}Ce report fait au bureau ne compte pas dans les {{ n }} dates que le demandeur peut demander.{% endblocktranslate %}</p>
+{% else %}
+{% translate "Aucun jour libre." as t_titre %}{% translate "L'agenda de l'antenne est complet sur tout l'horizon. Le demandeur peut choisir une autre antenne." as t_texte %}
+{% include "components/_erreur.html" with niveau="alerte" titre=t_titre texte=t_texte %}
+{% endif %}
+{% endblock %}
+{% block pied %}<button type="button" class="bouton" data-ferme-modale>{% translate "Retour" %}</button>{% if proposition %}<button type="submit" class="bouton bouton--principal"><span class="roue" aria-hidden="true"></span><span>{% blocktranslate with d=proposition.date|date:"d/m" %}Reporter au {{ d }}{% endblocktranslate %}</span></button>{% endif %}{% endblock %}

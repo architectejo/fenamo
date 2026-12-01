@@ -224,6 +224,17 @@ DEMANDES_ABANDONNEES_CONSERVATION_MOIS = env.int('DEMANDES_ABANDONNEES_CONSERVAT
 # Alerte d'abus de la vérification publique : au-delà de ce nombre de réponses « inconnu » dans l'heure, une alerte est journalisée et notifiée (0 = pas d'alerte).
 VERIFICATION_ALERTE_INCONNU_PAR_HEURE = env.int('VERIFICATION_ALERTE_INCONNU_PAR_HEURE', default=100)
 
+# Pré-enregistrement des demandeurs de carte (F-17, F-20b à F-20e). Durées PROPOSÉES, à fixer par la FENAMO.
+PREINSCRIPTION_PIECE_MAX_MO = env.float('PREINSCRIPTION_PIECE_MAX_MO', default=2)
+API_PREINSCRIPTION_CORPS_MAX_MO = env.float('API_PREINSCRIPTION_CORPS_MAX_MO', default=5)
+PREINSCRIPTION_DEPOTS_PAR_HEURE = env.int('PREINSCRIPTION_DEPOTS_PAR_HEURE', default=600)  # filet global ; le premier verrou est le plafond par antenne (capacité du jour)
+PREINSCRIPTION_DEPOTS_JOUR_FACTEUR = env.int('PREINSCRIPTION_DEPOTS_JOUR_FACTEUR', default=5)  # dépôts reçus par antenne et par jour = capacité du jour x ce facteur
+PREINSCRIPTION_REPORTS_MAX = env.int('PREINSCRIPTION_REPORTS_MAX', default=2)
+PREINSCRIPTION_EXPIRATION_JOURS = env.int('PREINSCRIPTION_EXPIRATION_JOURS', default=30)
+PREINSCRIPTION_CONSERVATION_CLOTURE_JOURS = env.int('PREINSCRIPTION_CONSERVATION_CLOTURE_JOURS', default=90)
+PREINSCRIPTION_CONSERVATION_CONFIRMEE_JOURS = env.int('PREINSCRIPTION_CONSERVATION_CONFIRMEE_JOURS', default=30)
+PREINSCRIPTION_CLOTURE_HEURE = env.int('PREINSCRIPTION_CLOTURE_HEURE', default=20)
+
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # Caches : `default` reste en mémoire locale (comportement de Django) ; `limites` sert à la limite de débit de l'API du site et doit

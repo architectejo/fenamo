@@ -67,6 +67,8 @@ def compteurs_menu(request):
         donnees['nb_a_traiter_menu'] = messages_a_traiter()
     from coptapp.services.demandes_adhesion import a_traiter
     donnees['nb_demandes_menu'] = a_traiter(user)  # demandes d'adhésion à traiter à mon niveau (0 hors VP, VN, PR, SU)
+    from coptapp.services.accueil_ecrans import nombre_a_accueillir
+    donnees['nb_rdv_menu'] = nombre_a_accueillir(user)  # rendez-vous d'aujourd'hui à accueillir (AT et VA seulement, F-20d)
     return donnees
 
 

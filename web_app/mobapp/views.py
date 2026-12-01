@@ -114,6 +114,9 @@ def register(request):
             with transaction.atomic():
                 membre = form.save(commit=False)
                 membre.password = make_password(form.cleaned_data['password1'])
+                # Seules les inscriptions faites depuis le lot F-20d portent origine='mobile' : les membres déjà présents restent 'interne'
+                # (aucune reprise de données n'a réécrit ce champ).
+                membre.origine = 'mobile'
                 membre.save()
                 membre.idf = 'MBR' + str(membre.id).zfill(7)
                 membre.save(update_fields=['idf'])

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load i18n design %}{% comment %}Choix de l'antenne pour « Rendez-vous du jour » (comptes qui voient plusieurs antennes : VP, VN, PR, SU). Contexte : page_obj (antennes), q.{% endcomment %}
+{% block titre %}{% translate "Rendez-vous" %} - FENAMO-RDC{% endblock %}
+{% block contenu %}
+<div class="page-tete"><div class="page-tete-texte"><h1 class="page-titre">{% translate "Rendez-vous" %}</h1><p class="page-contexte">{% icone "map-pin" %}<span>{% translate "Choisissez l'antenne dont vous voulez voir les rendez-vous du jour." %}</span></p></div></div>
+<form class="filtres" method="get" action="{% url 'rendez-vous' %}" role="search" hx-boost="false"><div class="recherche">{% icone "search" %}<label class="lecteur" for="q-antenne">{% translate "Rechercher une antenne" %}</label><input id="q-antenne" name="q" type="search" value="{{ q }}" placeholder="{% translate 'Nom de l’antenne' %}" autocomplete="off"></div></form>
+{% if page_obj.object_list %}
+<div class="liste-enveloppe"><table class="liste">
+  <caption class="lecteur">{% translate "Antennes" %}</caption>
+  <thead><tr><th scope="col">{% translate "Antenne" %}</th><th scope="col">{% translate "Coordination" %}</th></tr></thead>
+  <tbody>{% for a in page_obj %}<tr><td data-role="titre"><a class="lien-ligne" href="{% url 'rendez-vous-jour' a.pk %}">{{ a.nom|nom_antenne }}</a></td><td data-libelle="{% translate 'Coordination' %}">{{ a.coordination.nom|default:"—" }}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% include "components/_pagination.html" with page_obj=page_obj %}
+{% else %}
+{% translate "Aucune antenne" as t_titre %}{% translate "Aucune antenne de votre périmètre ne correspond à cette recherche." as t_texte %}
+{% include "components/_etat_vide.html" with icone="search" titre=t_titre texte=t_texte %}
+{% endif %}
+{% endblock %}

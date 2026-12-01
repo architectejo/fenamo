@@ -1,0 +1,9 @@
+{% extends "coptapp/preinscriptions/partials/_modale.html" %}
+{% load i18n design %}{% comment %}Marquer absent (F-20d). Contexte : pre, action, expiration (date), reports_max, erreur.{% endcomment %}
+{% block titre %}{% translate "Marquer absent" %}{% endblock %}
+{% block corps %}
+{% include "coptapp/preinscriptions/partials/_rappel.html" %}
+<p>{% blocktranslate with n=reports_max exp=expiration|date:"d/m/Y" %}Le demandeur pourra demander une autre date depuis le suivi ({{ n }} fois au plus). Sans demande, le pré-enregistrement expire le {{ exp }}.{% endblocktranslate %}</p>
+<p class="meta">{% translate "Le soir, les rendez-vous non confirmés passent seuls à « absent » : ce bouton sert si la personne est partie." %}</p>
+{% endblock %}
+{% block pied %}<button type="button" class="bouton" data-ferme-modale>{% translate "Retour" %}</button><button type="submit" class="bouton bouton--principal"><span class="roue" aria-hidden="true"></span><span>{% translate "Marquer absent" %}</span></button>{% endblock %}

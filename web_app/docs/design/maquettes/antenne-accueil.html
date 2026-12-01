@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="fr" data-sprite="../../../static/img/icons.svg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f4f2ed">
+<title>Antenne de Lemba · Accueil des pré-enregistrements · FENAMO-RDC</title>
+<link rel="icon" href="../../../static/img/favicon.png" type="image/png">
+<script src="../../../static/js/theme.js"></script>
+<script src="maquettes-theme.js"></script>
+<link rel="preload" href="../../../static/fonts/atkinson-hyperlegible-next-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../../static/fonts/barlow-condensed-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../static/css/tokens.css">
+<link rel="stylesheet" href="../../../static/css/app.css">
+<link rel="stylesheet" href="preinscriptions.css">
+</head>
+<body>
+<a class="aller-contenu" href="#contenu">Aller au contenu</a>
+<div class="chargement" aria-hidden="true"></div>
+<div class="coque">
+  <nav class="menu" id="menu" aria-label="Menu principal">
+    <div class="menu-tete">
+      <img src="../../../static/img/logo-160.webp" width="44" height="44" alt="">
+      <div><div class="menu-nom">FENAMO-RDC</div><div class="menu-devise">Unité, Discipline et Progrès</div></div>
+      <button type="button" class="bouton-icone menu-fermer pousse" data-menu-fermer aria-label="Fermer le menu"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-x"></use></svg></button>
+    </div>
+    <div class="menu-defile"><a class="menu-lien" href="tableau-de-bord-agent.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-layout-dashboard"></use></svg><span>Tableau de bord</span></a><a class="menu-lien" href="file-de-validation.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-list-checks"></use></svg><span>File de validation</span><span class="nombre">5</span></a><a class="menu-lien" href="rendez-vous-du-jour.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-calendar-clock"></use></svg><span>Rendez-vous</span><span class="nombre">30</span></a><p class="menu-groupe">Dossiers</p><a class="menu-lien" href="liste-membres.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-users"></use></svg><span>Membres</span></a><a class="menu-lien" href="#"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-motorbike"></use></svg><span>Engins</span></a><a class="menu-lien" href="#"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-building-2"></use></svg><span>Associations membres</span></a><a class="menu-lien" href="antenne-accueil.html" aria-current="page"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-map-pin"></use></svg><span>Antenne de Lemba</span></a></div>
+    <button type="button" class="menu-lien menu-theme menu-bouton" data-theme-basculer><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-moon"></use></svg><span>Changer de thème</span></button>
+    <div class="menu-perimetre"><span class="meta">Validateur d'antenne</span><strong>Antenne de Lemba · KN-E</strong></div>
+  </nav>
+  <div class="voile voile--menu" hidden></div>
+  <div class="corps">
+    <header class="haut">
+      <a class="haut-marque" href="tableau-de-bord-president.html"><img src="../../../static/img/logo-48.webp" width="32" height="32" alt=""><span>FENAMO-RDC</span></a>
+      <div class="recherche">
+        <svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-search"></use></svg>
+        <label class="lecteur" for="recherche-globale">Rechercher un membre ou un engin</label>
+        <input id="recherche-globale" type="search" placeholder="Rechercher" autocomplete="off">
+      </div>
+      <div class="rangee pousse rangee--serree">
+        <button type="button" class="bouton-icone masque-mobile" data-theme-basculer aria-label="Changer de thème"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-moon"></use></svg></button>
+        <a class="bouton-icone" href="communiques.html" aria-label="Communiqués, 3 non lus" data-demo-lien-communiques><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-megaphone"></use></svg><span class="compteur-pastille" data-demo-badge-communiques><span aria-hidden="true">3</span></span></a>
+        <button type="button" class="bouton-icone" aria-label="Notifications, 7 non lues"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-bell"></use></svg><span class="compteur-pastille" aria-hidden="true">7</span></button>
+        <button type="button" class="profil" aria-label="Mon compte"><span class="avatar" aria-hidden="true">DL</span><span class="profil-texte"><strong>Didier Lukusa</strong><span class="meta bloc">Validateur d'antenne</span></span></button>
+      </div>
+    </header>
+    <main class="contenu" id="contenu" tabindex="-1">
+      <div data-page>
+
+<nav class="fil" aria-label="Fil d'Ariane"><a href="#">Coordination Kinshasa-Est</a><span aria-hidden="true">/</span><span>Antenne de Lemba</span></nav>
+<div class="page-tete">
+  <div class="page-tete-texte">
+    <h1 class="page-titre">Antenne de Lemba</h1>
+    <p class="page-contexte"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-map-pin"></use></svg>Coordination Kinshasa-Est (KN-E) · commune de Lemba · 14 parkings · 6 associations membres</p>
+  </div>
+</div>
+<div class="onglets" role="tablist">
+  <button class="onglet" role="tab" aria-selected="false">Informations</button>
+  <button class="onglet" role="tab" aria-selected="false">Parkings <span class="nombre">14</span></button>
+  <button class="onglet" role="tab" aria-selected="true">Pré-enregistrements</button>
+</div>
+<div class="grille grille--principale">
+  <div class="pile">
+    <section class="panneau" aria-labelledby="acc-titre">
+      <div class="panneau-tete accueil-tete"><h2 id="acc-titre">Accueil des pré-enregistrements</h2>
+        <span class="etat etat--actif" data-demo-si="etat="><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-circle-check"></use></svg>Ouvert</span>
+        <span class="etat etat--supprime" data-demo-si="etat=ferme"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-circle-dashed"></use></svg>Fermé</span>
+      </div>
+      <div class="panneau-corps pile">
+        <p class="doux" data-demo-si="etat=">Le site fenamordc.cd propose cette antenne. Prochaine date donnée&nbsp;: <strong class="texte-plein">jeudi 03/12/2026</strong>.</p>
+        <p class="doux" data-demo-si="etat=ferme">Fermé le 30/11/2026 par Didier Lukusa. Le site ne propose plus cette antenne&nbsp;; les 72 rendez-vous déjà donnés sont gardés.</p>
+        <dl class="definitions">
+          <div><dt>Capacité</dt><dd><span class="chiffres">40</span> demandeurs par jour</dd></div>
+          <div class="pleine"><dt>Jours d'ouverture</dt><dd><ul class="jours" aria-label="Ouvert du lundi au vendredi"><li class="ouvert" title="lundi">L</li><li class="ouvert" title="mardi">M</li><li class="ouvert" title="mercredi">M</li><li class="ouvert" title="jeudi">J</li><li class="ouvert" title="vendredi">V</li><li class="ferme" title="samedi">S</li><li class="ferme" title="dimanche">D</li></ul></dd></div>
+          <div><dt>Premier rendez-vous</dt><dd>1 jour ouvrable après le dépôt</dd></div>
+          <div><dt>Horizon</dt><dd>60 jours</dd></div>
+          <div class="pleine"><dt>Adresse du bureau <span class="doux">(publique)</span></dt><dd>27, avenue de l'Université, quartier Salongo, Lemba<span class="meta bloc">En face du marché Righini</span></dd></div>
+          <div class="pleine"><dt>Horaires <span class="doux">(publics)</span></dt><dd>Du lundi au vendredi, de 8&nbsp;h&nbsp;00 à 15&nbsp;h&nbsp;00</dd></div>
+        </dl>
+        <div class="page-actions" data-demo-si="role="><button class="bouton bouton--principal" type="button" data-ouvre-modale="#modale-accueil"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-sliders-horizontal"></use></svg>Régler l'accueil</button><button class="bouton" type="button" data-ouvre-modale="#modale-fermer" data-demo-si="etat="><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-lock"></use></svg>Fermer l'accueil</button><button class="bouton" type="button" data-demo-si="etat=ferme" data-demo-bulle="Accueil ouvert|Le site propose de nouveau l'antenne de Lemba."><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-lock-open"></use></svg>Ouvrir l'accueil</button></div>
+        <p class="lecture-seule" data-demo-si="role=at"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-lock"></use></svg>Lecture seule. Le validateur d'antenne règle l'accueil.</p>
+        <p class="meta">Modifié le 28/11/2026 à 16&nbsp;h&nbsp;10 par Didier Lukusa.</p>
+      </div>
+    </section>
+    <section class="panneau" aria-labelledby="ferm-titre">
+      <div class="panneau-tete"><h2 id="ferm-titre">Fermetures exceptionnelles</h2><button class="bouton bouton--petit pousse" type="button" data-ouvre-modale="#modale-fermeture" data-demo-si="role="><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-plus"></use></svg>Ajouter une fermeture</button></div>
+      <div class="panneau-corps">
+        <ul class="fermetures">
+          <li><span class="date-plaque"><b>08</b><span>déc.</span></span><span>Réunion de la coordination provinciale<span class="meta bloc">Ajoutée par Didier Lukusa · 3 rendez-vous reprogrammés</span></span><button class="bouton-icone" type="button" aria-label="Retirer la fermeture du 08/12/2026" data-demo-si="role="><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-trash-2"></use></svg></button></li>
+          <li><span class="date-plaque"><b>24</b><span>déc.</span></span><span>Inventaire de fin d'année<span class="meta bloc">Ajoutée par Didier Lukusa</span></span><button class="bouton-icone" type="button" aria-label="Retirer la fermeture du 24/12/2026" data-demo-si="role="><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-trash-2"></use></svg></button></li>
+        </ul>
+        <p class="meta u-mt-2">Les jours fériés nationaux s'ajoutent à ces fermetures (prochain&nbsp;: Noël, vendredi 25/12).</p>
+      </div>
+    </section>
+  </div>
+  <div class="pile">
+    <section class="panneau" aria-labelledby="remp-titre">
+      <div class="panneau-tete"><h2 id="remp-titre">Remplissage des 10 prochains jours ouvrables</h2></div>
+      <div class="panneau-corps">
+        <ul class="remplissage"><li><span class="remplissage-jour">mar. 01/12</span><span class="remplissage-barre part-100 complet" aria-hidden="true"></span><span class="remplissage-nombre">40 / 40</span></li><li><span class="remplissage-jour">mer. 02/12</span><span class="remplissage-barre part-100 complet" aria-hidden="true"></span><span class="remplissage-nombre">40 / 40</span></li><li><span class="remplissage-jour">jeu. 03/12</span><span class="remplissage-barre part-35" aria-hidden="true"></span><span class="remplissage-nombre">14 / 40</span></li><li><span class="remplissage-jour">ven. 04/12</span><span class="remplissage-barre part-20" aria-hidden="true"></span><span class="remplissage-nombre">9 / 40</span></li><li><span class="remplissage-jour">lun. 07/12</span><span class="remplissage-barre part-15" aria-hidden="true"></span><span class="remplissage-nombre">6 / 40</span></li><li class="ferme-ce-jour"><span class="remplissage-jour">mar. 08/12</span><span class="remplissage-barre" aria-hidden="true"></span><span class="remplissage-nombre doux">fermé</span></li><li><span class="remplissage-jour">mer. 09/12</span><span class="remplissage-barre part-10" aria-hidden="true"></span><span class="remplissage-nombre">3 / 40</span></li><li><span class="remplissage-jour">jeu. 10/12</span><span class="remplissage-barre part-0" aria-hidden="true"></span><span class="remplissage-nombre">1 / 40</span></li><li><span class="remplissage-jour">ven. 11/12</span><span class="remplissage-barre part-0" aria-hidden="true"></span><span class="remplissage-nombre">0 / 40</span></li><li><span class="remplissage-jour">lun. 14/12</span><span class="remplissage-barre part-0" aria-hidden="true"></span><span class="remplissage-nombre">0 / 40</span></li></ul>
+        <p class="meta u-mt-2">Rendez-vous donnés sur la capacité du jour. Sur 60 jours&nbsp;: 73 rendez-vous pour 1 680 places.</p>
+      </div>
+      <div class="panneau-pied"><a class="bouton bouton--discret bouton--petit" href="rendez-vous-du-jour.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-calendar-clock"></use></svg>Voir les rendez-vous du jour</a></div>
+    </section>
+  </div>
+</div>
+
+      </div>
+    </main>
+    <footer class="pied">FENAMO-RDC asbl · Unité, Discipline et Progrès</footer>
+  </div>
+  <nav class="bas" aria-label="Navigation rapide"><a href="#"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-house"></use></svg><span>Accueil</span></a><a href="rendez-vous-du-jour.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-calendar-clock"></use></svg><span>Rendez-vous</span><span class="compteur-pastille">30</span></a><a href="file-de-validation.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-list-checks"></use></svg><span>À valider</span><span class="compteur-pastille">5</span></a><button type="button" data-menu-ouvrir aria-expanded="false" aria-controls="menu"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-menu"></use></svg><span>Menu</span></button></nav>
+</div>
+
+
+
+<div class="bulles" aria-live="polite"></div>
+<div class="modale" id="modale-accueil" role="dialog" aria-modal="true" aria-labelledby="modale-accueil-titre" hidden>
+  <div class="modale-voile"></div>
+  <form class="feuille" novalidate>
+    <div class="feuille-tete">
+      <h2 id="modale-accueil-titre">Régler l'accueil<span class="sous-titre">Antenne de Lemba</span></h2>
+      <button type="button" class="bouton-icone" data-ferme-modale aria-label="Fermer"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-x"></use></svg></button>
+    </div>
+    <div class="feuille-corps">
+      <div class="formulaire">
+        <fieldset><legend class="champ-libelle">Pré-enregistrement en ligne</legend>
+          <div class="choix"><label><input type="radio" name="actif" checked>Ouvert<span class="coche"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-check"></use></svg></span></label><label><input type="radio" name="actif">Fermé<span class="coche"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-check"></use></svg></span></label></div>
+        </fieldset>
+        <div class="champ"><label class="champ-libelle" for="a-cap">Capacité par jour</label><div class="champ-suffixe"><input class="champ-saisie" id="a-cap" type="number" inputmode="numeric" min="1" max="2000" value="30"><span>demandeurs</span></div><p class="champ-aide">De 1 à 2 000.</p></div>
+        <div class="alerte alerte--alerte"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-triangle-alert"></use></svg><div><strong class="alerte-titre">Capacité baissée de 40 à 30.</strong> Les rendez-vous déjà donnés restent à leur date&nbsp;: le 01/12 et le 02/12 gardent 40 demandeurs. Les nouveaux dépôts suivent la nouvelle capacité.</div></div>
+        <fieldset><legend class="champ-libelle">Jours d'ouverture</legend><div class="jours-choix"><label><input type="checkbox" checked><span aria-hidden="true">L</span><span class="lecteur">lundi</span></label><label><input type="checkbox" checked><span aria-hidden="true">M</span><span class="lecteur">mardi</span></label><label><input type="checkbox" checked><span aria-hidden="true">M</span><span class="lecteur">mercredi</span></label><label><input type="checkbox" checked><span aria-hidden="true">J</span><span class="lecteur">jeudi</span></label><label><input type="checkbox" checked><span aria-hidden="true">V</span><span class="lecteur">vendredi</span></label><label><input type="checkbox"><span aria-hidden="true">S</span><span class="lecteur">samedi</span></label><label><input type="checkbox" disabled><span aria-hidden="true">D</span><span class="lecteur">dimanche</span></label></div><p class="champ-aide">Le dimanche reste fermé.</p></fieldset>
+        <div class="formulaire-ligne">
+          <div class="champ"><label class="champ-libelle" for="a-delai">Premier rendez-vous</label><div class="champ-suffixe"><input class="champ-saisie" id="a-delai" type="number" min="1" value="1"><span>jour ouvrable</span></div></div>
+          <div class="champ"><label class="champ-libelle" for="a-horizon">Horizon</label><div class="champ-suffixe"><input class="champ-saisie" id="a-horizon" type="number" min="7" max="120" value="60"><span>jours</span></div></div>
+        </div>
+        <div class="champ"><label class="champ-libelle" for="a-adresse">Adresse du bureau</label><textarea class="champ-saisie" id="a-adresse" rows="3">27, avenue de l'Université, quartier Salongo, Lemba
+En face du marché Righini</textarea><p class="champ-aide">Affichée sur le site et sur la convocation.</p></div>
+        <div class="champ"><label class="champ-libelle" for="a-horaires">Horaires</label><input class="champ-saisie" id="a-horaires" type="text" value="Du lundi au vendredi, de 8 h 00 à 15 h 00"><p class="champ-aide">Affichés sur le site.</p></div>
+      </div>
+    </div>
+    <div class="feuille-pied"><button type="button" class="bouton" data-ferme-modale>Retour</button><button type="button" class="bouton bouton--principal" data-demo-bulle="Accueil enregistré|Capacité : 30 demandeurs par jour pour les nouveaux dépôts.">Enregistrer l'accueil</button></div>
+  </form>
+</div>
+<div class="modale" id="modale-fermeture" role="dialog" aria-modal="true" aria-labelledby="modale-fermeture-titre" hidden>
+  <div class="modale-voile"></div>
+  <form class="feuille" novalidate>
+    <div class="feuille-tete">
+      <h2 id="modale-fermeture-titre">Ajouter une fermeture<span class="sous-titre">Antenne de Lemba</span></h2>
+      <button type="button" class="bouton-icone" data-ferme-modale aria-label="Fermer"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-x"></use></svg></button>
+    </div>
+    <div class="feuille-corps">
+      <div class="formulaire">
+        <div class="formulaire-ligne">
+          <div class="champ"><label class="champ-libelle" for="f-date">Date</label><input class="champ-saisie" id="f-date" type="date" value="2026-12-03"></div>
+          <div class="champ"><label class="champ-libelle" for="f-libelle">Motif</label><input class="champ-saisie" id="f-libelle" type="text" value="Formation des agents à la coordination"><p class="champ-aide">Visible par les agents seulement.</p></div>
+        </div>
+        <div class="alerte alerte--alerte"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-calendar-clock"></use></svg><div><strong class="alerte-titre">14 rendez-vous sont fixés ce jour-là.</strong> Ils passent au premier jour ouvert suivant, dans le même ordre. Les demandeurs voient la nouvelle date dans leur suivi&nbsp;; ceux qui ont donné un e-mail sont prévenus.</div></div>
+      </div>
+    </div>
+    <div class="feuille-pied"><button type="button" class="bouton" data-ferme-modale>Retour</button><button type="button" class="bouton bouton--principal" data-demo-bulle="Fermeture ajoutée|14 rendez-vous du jeudi 03/12 reprogrammés à partir du vendredi 04/12.">Ajouter la fermeture</button></div>
+  </form>
+</div>
+<div class="modale" id="modale-fermer" role="dialog" aria-modal="true" aria-labelledby="modale-fermer-titre" hidden>
+  <div class="modale-voile"></div>
+  <form class="feuille" novalidate>
+    <div class="feuille-tete">
+      <h2 id="modale-fermer-titre">Fermer l'accueil<span class="sous-titre">Antenne de Lemba</span></h2>
+      <button type="button" class="bouton-icone" data-ferme-modale aria-label="Fermer"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-x"></use></svg></button>
+    </div>
+    <div class="feuille-corps">
+      <p>Le site ne proposera plus l'antenne de Lemba. Les dépôts en cours de saisie seront refusés avec un message qui invite à choisir une autre antenne.</p>
+      <div class="alerte alerte--info"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-info"></use></svg><div><strong class="alerte-titre">Les 73 rendez-vous déjà donnés sont gardés.</strong> Recevez-les normalement, ou ajoutez des fermetures pour les reprogrammer.</div></div>
+    </div>
+    <div class="feuille-pied"><button type="button" class="bouton" data-ferme-modale>Retour</button><button type="button" class="bouton bouton--principal" data-demo-bulle="Accueil fermé|Le site ne propose plus l'antenne de Lemba.">Fermer l'accueil</button></div>
+  </form>
+</div>
+
+<script src="../../../static/js/design.js"></script>
+<script src="maquettes.js"></script>
+<script src="maquettes-preinscriptions.js"></script>
+</body>
+</html>

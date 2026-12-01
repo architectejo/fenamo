@@ -1,0 +1,17 @@
+{% extends "coptapp/preinscriptions/partials/_modale.html" %}
+{% load i18n design %}{% comment %}
+Annuler le pré-enregistrement (F-20d). Contexte : pre, action, motifs [(code, libellé)], valeurs (motif, precision), erreurs (motif), purge_jours, erreur.
+Motif OBLIGATOIRE (gardé au journal) ; le demandeur voit « Annulé » sans le motif. Le bouton de fermeture s'appelle « Retour ».
+{% endcomment %}
+{% block titre %}{% translate "Annuler le pré-enregistrement" %}{% endblock %}
+{% block corps %}
+{% include "coptapp/preinscriptions/partials/_rappel.html" %}
+<div class="formulaire u-mt-4">
+  <div class="champ{% if erreurs.motif %} champ--erreur{% endif %}"><label class="champ-libelle" for="an-motif">{% translate "Motif" %}</label>
+    <select class="champ-saisie" id="an-motif" name="motif" required{% if erreurs.motif %} aria-invalid="true" aria-describedby="an-motif-err"{% endif %}><option value="">{% translate "Choisissez un motif" %}</option>{% for code, libelle in motifs %}<option value="{{ code }}"{% if valeurs.motif == code %} selected{% endif %}>{{ libelle }}</option>{% endfor %}</select>
+    {% if erreurs.motif %}<p class="champ-erreur" id="an-motif-err" role="alert">{% icone "circle-alert" %}{{ erreurs.motif }}</p>{% endif %}</div>
+  <div class="champ"><label class="champ-libelle" for="an-precision">{% translate "Précision" %} <span class="facultatif">({% translate "facultatif" %})</span></label><textarea class="champ-saisie" id="an-precision" name="precision" rows="2" maxlength="200">{{ valeurs.precision }}</textarea></div>
+</div>
+<p class="meta">{% blocktranslate with n=purge_jours %}Le demandeur voit « Annulé » dans son suivi, sans le motif. Ses données et ses pièces sont effacées {{ n }} jours après.{% endblocktranslate %}</p>
+{% endblock %}
+{% block pied %}<button type="button" class="bouton" data-ferme-modale>{% translate "Retour" %}</button><button type="submit" class="bouton bouton--danger-plein"><span class="roue" aria-hidden="true"></span><span>{% translate "Annuler le pré-enregistrement" %}</span></button>{% endblock %}

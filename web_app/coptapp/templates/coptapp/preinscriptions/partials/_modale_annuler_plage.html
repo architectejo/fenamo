@@ -1,0 +1,23 @@
+{% extends "coptapp/preinscriptions/partials/_modale.html" %}
+{% load i18n design %}{% comment %}
+Annuler en lot les pré-enregistrements reçus pendant une plage horaire (réponse à un dépôt massif). Contexte : antenne, action, aujourdhui, valeurs
+(jour, de, a, motif), erreurs (jour, de, a, motif). Réservé à VA, VP, VN, PR, SU. Les confirmés ne sont jamais touchés ; le motif est gardé au journal.
+{% endcomment %}
+{% block titre %}{% translate "Annuler les dépôts d'une plage horaire" %}{% endblock %}
+{% block sous_titre %}{{ antenne.nom }}{% endblock %}
+{% block corps %}
+<p class="meta">{% translate "Tous les pré-enregistrements encore actifs, reçus ce jour-là entre les deux heures (heure de Kinshasa), seront annulés. Les demandeurs déjà confirmés au bureau ne sont pas touchés." %}</p>
+<div class="formulaire u-mt-4">
+  <div class="champ{% if erreurs.jour %} champ--erreur{% endif %}"><label class="champ-libelle" for="pl-jour">{% translate "Jour de réception" %}</label><input class="champ-saisie" id="pl-jour" name="jour" type="date" max="{{ aujourdhui|date:'Y-m-d' }}" value="{{ valeurs.jour }}" required{% if erreurs.jour %} aria-invalid="true" aria-describedby="pl-jour-err"{% endif %}>
+    {% if erreurs.jour %}<p class="champ-erreur" id="pl-jour-err" role="alert">{% icone "circle-alert" %}{{ erreurs.jour }}</p>{% endif %}</div>
+  <div class="formulaire-ligne">
+    <div class="champ{% if erreurs.de %} champ--erreur{% endif %}"><label class="champ-libelle" for="pl-de">{% translate "De" %}</label><input class="champ-saisie" id="pl-de" name="de" type="time" value="{{ valeurs.de }}" required{% if erreurs.de %} aria-invalid="true" aria-describedby="pl-de-err"{% endif %}>
+      {% if erreurs.de %}<p class="champ-erreur" id="pl-de-err" role="alert">{% icone "circle-alert" %}{{ erreurs.de }}</p>{% endif %}</div>
+    <div class="champ{% if erreurs.a %} champ--erreur{% endif %}"><label class="champ-libelle" for="pl-a">{% translate "À (exclu)" %}</label><input class="champ-saisie" id="pl-a" name="a" type="time" value="{{ valeurs.a }}" required{% if erreurs.a %} aria-invalid="true" aria-describedby="pl-a-err"{% endif %}>
+      {% if erreurs.a %}<p class="champ-erreur" id="pl-a-err" role="alert">{% icone "circle-alert" %}{{ erreurs.a }}</p>{% endif %}</div>
+  </div>
+  <div class="champ{% if erreurs.motif %} champ--erreur{% endif %}"><label class="champ-libelle" for="pl-motif">{% translate "Motif" %}</label><textarea class="champ-saisie" id="pl-motif" name="motif" rows="2" maxlength="200" required{% if erreurs.motif %} aria-invalid="true" aria-describedby="pl-motif-err"{% endif %}>{{ valeurs.motif }}</textarea>
+    {% if erreurs.motif %}<p class="champ-erreur" id="pl-motif-err" role="alert">{% icone "circle-alert" %}{{ erreurs.motif }}</p>{% endif %}</div>
+</div>
+{% endblock %}
+{% block pied %}<button type="button" class="bouton" data-ferme-modale>{% translate "Retour" %}</button><button type="submit" class="bouton bouton--danger-plein"><span class="roue" aria-hidden="true"></span><span>{% translate "Annuler ces dépôts" %}</span></button>{% endblock %}

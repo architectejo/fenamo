@@ -25,6 +25,7 @@ from compte.permissions import (
     membres_lecture_requise, referentiel_ecriture_requis,
 )
 from compte.services.droits import (
+    peut_voir_accueil,
     droits_menu,
     antennes_du_perimetre, associations_du_compte, cible_rattachable, droits_membre, engin_pour, engins_visibles,
     membre_et_droits, membre_pour, membres_du_perimetre, peut_ecrire_referentiel, provinces_du_perimetre, villes_du_perimetre, voit_tout,
@@ -439,6 +440,7 @@ def antenneView(request, id):
     user = request.user
     antenne = get_object_or_404(antennes_du_perimetre(user), id=id)
     membres = membres_du_perimetre(user).filter(antenne=antenne, etat='actif')
+    accueil_visible = peut_voir_accueil(user, antenne)  # F-17 : onglet « Pré-enregistrements » (AT en lecture seule)
     return render(request, 'app/antenne-view.html', locals())
 
 #Ajout d'antenne

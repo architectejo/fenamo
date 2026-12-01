@@ -229,3 +229,48 @@ connexion mobile). Détail de la reprise et des contrôles : `docs/reprise-ident
   identifiant F-20. Cette entrée remplace toute référence à une « décision Q5 » dans les tests (Q5 de ce fichier traite des images).
 - Limitation des essais de connexion mobile : une clé unique (forme normalisée de l'identifiant), donc `KN-E/123`, `kn-e/0000123` et
   `KN-E / 123` se cumulent ; un identifiant inconnu est limité exactement comme un identifiant connu.
+
+## 2026-11-30 : pré-enregistrement des demandeurs de carte (F-17, F-17b, F-20b à F-20e ; S-14 à S-16)
+
+Les cahiers des charges portent les fonctions ; ce paragraphe consigne les décisions de l'utilisateur et les réponses retenues sur recommandation de l'architecte.
+
+### Décisions de l'utilisateur
+
+1. **Entité distincte** : `Preinscription` n'est **pas** un `Membre`. Aucun identifiant F-20 consommé, aucun effet sur les effectifs, les statistiques (F-53),
+   `mobapp` ni le circuit du § 4.4. Le membre n'est créé (état « saisi », `origine = preinscription_site`) qu'à la confirmation au bureau (F-20d).
+2. **Pièces facultatives** (photo, pièce d'identité) : compressées **dans le navigateur** avant l'envoi (environ 300 Ko), relayées **en mémoire** par le site
+   (aucun fichier temporaire, comme S-13), puis contrôlées par l'application (plafond de 2 Mo, type réel, retrait EXIF et GPS, recompression comme F-22)
+   et rangées en stockage **privé** (`PRIVATE_MEDIA_ROOT/preinscription/`), jamais sous `/media/`. Elles sont effacées avec la demande.
+3. **Impression en HTML** : aucun PDF produit par le serveur. Deux documents imprimables : le récapitulatif (convocation) et le formulaire vierge.
+4. **Rendez-vous** donnés au dépôt, **dès J+1**, un jour sans créneau horaire, **par ordre d'arrivée**, avec débordement sur le jour ouvrable suivant.
+   Horizon de 60 jours plein : refus « complet, choisissez une autre antenne » (pas de liste d'attente).
+5. **Report fait au bureau** : il ne compte **pas** dans les 2 reports que le demandeur peut demander lui-même.
+6. **Libellés** : « Sexe » (et non « genre ») dans les formulaires ; rubrique « Carte de membre » dans les pages du site.
+7. **Doublon jugé sur l'identité seulement** (empreinte nom + date de naissance + téléphone) : une identité déjà présente dans un pré-enregistrement actif est
+   refusée (409) ; un doublon avec un membre existant est accepté sans le révéler et signalé à l'agent ; un même téléphone peut servir à plusieurs personnes.
+8. **QR de la convocation** : le code de suivi est placé dans le **fragment** de l'adresse (`#`), qui n'est jamais envoyé au serveur ni écrit dans ses journaux.
+9. **Plafond de dépôts par antenne et par jour** (au-delà : refus « complet »), en plus du plafond global par heure et des limites par adresse IP.
+   **Valeur à fixer par la FENAMO** ; au moment de cette entrée, aucun réglage `.env` dédié n'existe encore (à ajouter par `backend-django`).
+10. **Accès de l'AT aux pièces** : l'agent de terrain voit les pièces (photo, pièce d'identité) des demandes de **son antenne** entière, pas seulement les siennes.
+
+### Réponses par défaut retenues (recommandations de l'architecte)
+
+- Capacité par jour réglée par le VA (et au-dessus), l'AT en lecture ; jours fériés nationaux gérés par VN, PR, SU ; samedi fermé par défaut, dimanche toujours fermé.
+- Absence : jusqu'à **2 reports** demandés par le demandeur, sinon expiration **30 jours** après l'absence ; le demandeur peut annuler.
+- Code de suivi `PRE-XXXXX-XXXXX` (10 caractères sans 0, O, 1, I), jamais un compteur ; suivi toujours avec le téléphone, réponse 404 identique ;
+  limites de 10 essais par heure et par couple (code, téléphone) et de 30 échecs par heure et par code.
+- Captcha obligatoire, 3 dépôts par jour et par adresse IP, un pré-enregistrement actif par identité, plafond global horaire, champ piège et horodatage.
+- Pas de SMS ; e-mail seulement s'il est fourni ; une notification de synthèse par jour et par antenne ; le visiteur (VI) ne voit que des agrégats.
+- Confirment : AT et VA de l'antenne (et au-dessus dans leur périmètre). Âge minimum 18 ans. Heure de **Kinshasa** pour tous les calculs de date.
+- **Conservation (purge RGPD)** : 90 jours après la clôture (absent, annulé, expiré), 30 jours après la création de la fiche membre (confirmé) ;
+  réglages `PREINSCRIPTION_CONSERVATION_CLOTURE_JOURS` et `PREINSCRIPTION_CONSERVATION_CONFIRMEE_JOURS`.
+
+### À valider par la FENAMO avant la mise en production
+
+- **Durées de conservation 90 / 30 jours** : simples propositions, à confirmer ou remplacer dans `.env`.
+- **Jours fériés nationaux préchargés** (migration 0078, années 2026 à 2032) : fêtes légales à date fixe seulement (dont le 30 juin, le 1er janvier et le 25 décembre) ;
+  le 6 avril et le 2 août ne sont pas des jours fériés en RDC et ne sont pas préchargés ;
+  les jours variables et les jours décrétés (deuil national…) s'ajoutent à la main (VN, PR, SU), et les rendez-vous de ce jour sont alors décalés.
+- Valeur du **plafond par antenne et par jour** (décision 9) et du **plafond global** (`PREINSCRIPTION_DEPOTS_PAR_HEURE`, 120 par défaut).
+- Liste des **pièces à apporter** au bureau (figée dans le code ; sa modification demande un changement de code).
+- Ordre de déploiement : la reprise des identifiants (migrations 0073 à 0076, `docs/reprise-identifiants-membres.md`) précède le lot des pré-enregistrements (0077 et 0078).

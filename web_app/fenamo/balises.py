@@ -267,3 +267,12 @@ def emplacements(cartes, total=8):
     """Planche de cartes (F-27) : complète la liste avec ``None`` jusqu'à ``total`` (emplacements libres ; le gabarit les dessine)."""
     liste = list(cartes or [])
     return liste + [None] * max(int(total) - len(liste), 0)
+
+
+@register.filter
+def telephone_fr(valeur):
+    """« +243812004551 » -> « +243 812 004 551 » (espaces insécables). Toute autre forme est rendue telle quelle."""
+    texte = str(valeur or '')
+    if len(texte) == 13 and texte.startswith('+243') and texte[1:].isdigit():
+        return format_html('{} {} {} {}', texte[:4], texte[4:7], texte[7:10], texte[10:])
+    return texte

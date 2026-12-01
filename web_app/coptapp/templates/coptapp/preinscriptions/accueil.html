@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load i18n design %}{% comment %}
+Fiche d'une antenne, onglet « Pré-enregistrements » (F-17), maquette antenne-accueil.html. Contexte : voir views.preinscriptions._contexte_accueil.
+La zone #accueil-zone se rafraîchit après chaque réglage (événement accueilMaj) ; les modales sont chargées par HTMX.
+{% endcomment %}
+{% block titre %}{% translate "Accueil des pré-enregistrements" %} · {{ antenne.nom|nom_antenne }} - FENAMO-RDC{% endblock %}
+{% block contenu %}
+<nav class="fil" aria-label="{% translate 'Fil d’Ariane' %}">{% if antenne.coordination %}<a href="{% url 'province-view' antenne.coordination.pk %}">{% blocktranslate with nom=antenne.coordination.nom %}Coordination {{ nom }}{% endblocktranslate %}</a><span aria-hidden="true">/</span>{% endif %}<span>{{ antenne.nom|nom_antenne }}</span></nav>
+<div class="page-tete">
+  <div class="page-tete-texte">
+    <h1 class="page-titre">{{ antenne.nom|nom_antenne }}</h1>
+    <p class="page-contexte">{% icone "map-pin" %}<span>{% if antenne.coordination %}{% blocktranslate with nom=antenne.coordination.nom code=antenne.coordination.code|default:"" %}Coordination {{ nom }} {{ code }}{% endblocktranslate %}{% endif %}</span></p>
+  </div>
+</div>
+{% include "coptapp/preinscriptions/partials/_onglets_antenne.html" with actif="preinscriptions" %}
+<div id="accueil-zone" class="zone-rafraichie" tabindex="-1" hx-get="{% url 'antenne-accueil' antenne.pk %}" hx-trigger="accueilMaj from:body">
+  {% include "coptapp/preinscriptions/partials/_accueil.html" %}
+</div>
+{% endblock %}

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="fr" data-sprite="../../../static/img/icons.svg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f4f2ed">
+<title>Jours fériés · FENAMO-RDC</title>
+<link rel="icon" href="../../../static/img/favicon.png" type="image/png">
+<script src="../../../static/js/theme.js"></script>
+<script src="maquettes-theme.js"></script>
+<link rel="preload" href="../../../static/fonts/atkinson-hyperlegible-next-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../../static/fonts/barlow-condensed-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../static/css/tokens.css">
+<link rel="stylesheet" href="../../../static/css/app.css">
+<link rel="stylesheet" href="preinscriptions.css">
+</head>
+<body>
+<a class="aller-contenu" href="#contenu">Aller au contenu</a>
+<div class="chargement" aria-hidden="true"></div>
+<div class="coque">
+  <nav class="menu" id="menu" aria-label="Menu principal">
+    <div class="menu-tete">
+      <img src="../../../static/img/logo-160.webp" width="44" height="44" alt="">
+      <div><div class="menu-nom">FENAMO-RDC</div><div class="menu-devise">Unité, Discipline et Progrès</div></div>
+      <button type="button" class="bouton-icone menu-fermer pousse" data-menu-fermer aria-label="Fermer le menu"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-x"></use></svg></button>
+    </div>
+    <div class="menu-defile"><a class="menu-lien" href="tableau-de-bord-president.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-layout-dashboard"></use></svg><span>Tableau de bord</span></a><a class="menu-lien" href="file-de-validation.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-list-checks"></use></svg><span>File de validation</span><span class="nombre">24</span></a><p class="menu-groupe">Dossiers</p><a class="menu-lien" href="liste-membres.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-users"></use></svg><span>Membres</span></a><a class="menu-lien" href="#"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-motorbike"></use></svg><span>Engins</span></a><a class="menu-lien" href="#"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-building-2"></use></svg><span>Associations membres</span></a><a class="menu-lien" href="#"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-map"></use></svg><span>Coordinations et antennes</span></a><p class="menu-groupe">Réglages</p><a class="menu-lien" href="jours-feries.html" aria-current="page"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-calendar"></use></svg><span>Jours fériés</span></a></div>
+    <button type="button" class="menu-lien menu-theme menu-bouton" data-theme-basculer><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-moon"></use></svg><span>Changer de thème</span></button>
+    <div class="menu-perimetre"><span class="meta">Validatrice nationale</span><strong>National</strong></div>
+  </nav>
+  <div class="voile voile--menu" hidden></div>
+  <div class="corps">
+    <header class="haut">
+      <a class="haut-marque" href="tableau-de-bord-president.html"><img src="../../../static/img/logo-48.webp" width="32" height="32" alt=""><span>FENAMO-RDC</span></a>
+      <div class="recherche">
+        <svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-search"></use></svg>
+        <label class="lecteur" for="recherche-globale">Rechercher un membre ou un engin</label>
+        <input id="recherche-globale" type="search" placeholder="Rechercher" autocomplete="off">
+      </div>
+      <div class="rangee pousse rangee--serree">
+        <button type="button" class="bouton-icone masque-mobile" data-theme-basculer aria-label="Changer de thème"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-moon"></use></svg></button>
+        <a class="bouton-icone" href="communiques.html" aria-label="Communiqués, 3 non lus" data-demo-lien-communiques><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-megaphone"></use></svg><span class="compteur-pastille" data-demo-badge-communiques><span aria-hidden="true">3</span></span></a>
+        <button type="button" class="bouton-icone" aria-label="Notifications, 7 non lues"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-bell"></use></svg><span class="compteur-pastille" aria-hidden="true">7</span></button>
+        <button type="button" class="profil" aria-label="Mon compte"><span class="avatar" aria-hidden="true">JK</span><span class="profil-texte"><strong>Jeanne Kapinga</strong><span class="meta bloc">Validatrice nationale</span></span></button>
+      </div>
+    </header>
+    <main class="contenu" id="contenu" tabindex="-1">
+      <div data-page>
+
+<div class="page-tete">
+  <div class="page-tete-texte">
+    <h1 class="page-titre">Jours fériés</h1>
+    <p class="page-contexte"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-flag"></use></svg>Calendrier national · un jour férié ferme toutes les antennes</p>
+  </div>
+  <div class="page-actions"><button class="bouton bouton--principal" type="button" data-ouvre-modale="#modale-ferie"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-plus"></use></svg>Ajouter un jour férié</button></div>
+</div>
+<div class="alerte alerte--info"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-info"></use></svg><div><strong class="alerte-titre">Liste préchargée, à faire valider par la FENAMO-RDC.</strong> Les jours fériés légaux de la RDC ont été saisis le 30/11/2026. Vérifiez-les avec le secrétariat national avant l'ouverture des pré-enregistrements&nbsp;; un jour ajouté ou déplacé par décret s'ajoute ici.</div></div>
+<div class="onglets u-mt-5" role="tablist"><button class="onglet" role="tab" aria-selected="true">À venir <span class="nombre">13</span></button><button class="onglet" role="tab" aria-selected="false">Passés</button></div>
+<p class="resume-liste"><span>Rendez-vous déjà fixés sur un jour à venir, toutes antennes confondues</span><span>13 sur 13</span></p>
+<div class="liste-enveloppe">
+  <table class="liste">
+    <caption class="lecteur">Jours fériés à venir</caption>
+    <thead><tr><th scope="col">Jour férié</th><th scope="col">Origine</th><th scope="col" class="num insecable">Rendez-vous</th><th scope="col"><span class="lecteur">Actions</span></th></tr></thead>
+    <tbody><tr><td data-role="titre"><div class="cellule-personne"><span class="date-plaque"><b>25</b><span>déc.</span></span><div><strong>Noël</strong><span class="meta bloc">vendredi 25/12/2026</span></div></div></td><td data-libelle="Origine"><span class="origine">Préchargé</span></td><td data-libelle="Rendez-vous" class="num"><span class="chiffres">41</span></td><td data-role="actions"><button class="bouton bouton--petit bouton--discret" type="button" data-ouvre-modale="#modale-retirer" aria-label="Retirer Noël du 25/12/2026"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-trash-2"></use></svg>Retirer</button></td></tr><tr><td data-role="titre"><div class="cellule-personne"><span class="date-plaque"><b>30</b><span>déc.</span></span><div><strong>Journée nationale de deuil</strong><span class="meta bloc">mercredi 30/12/2026</span></div></div></td><td data-libelle="Origine"><span class="origine">Ajouté par Jeanne Kapinga le 30/11/2026</span></td><td data-libelle="Rendez-vous" class="num"><span class="chiffres">86</span></td><td data-role="actions"><button class="bouton bouton--petit bouton--discret" type="button" data-ouvre-modale="#modale-retirer" aria-label="Retirer Journée nationale de deuil du 30/12/2026"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-trash-2"></use></svg>Retirer</button></td></tr><tr><td data-role="titre"><div class="cellule-personne"><span class="date-plaque"><b>01</b><span>janv.</span></span><div><strong>Nouvel An</strong><span class="meta bloc">vendredi 01/01/2027</span></div></div></td><td data-libelle="Origine"><span class="origine">Préchargé</span></td><td data-libelle="Rendez-vous" class="num"><span class="chiffres">—</span></td><td data-role="actions"><button class="bouton bouton--petit bouton--discret" type="button" data-ouvre-modale="#modale-retirer" aria-label="Retirer Nouvel An du 01/01/2027"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-trash-2"></use></svg>Retirer</button></td></tr><tr><td data-role="titre"><div class="cellule-personne"><span class="date-plaque"><b>04</b><span>janv.</span></span><div><strong>Journée des martyrs de l'indépendance</strong><span class="meta bloc">lundi 04/01/2027</span></div></div></td><td data-libelle="Origine"><span class="origine">Préchargé</span></td><td data-libelle="Rendez-vous" class="num"><span class="chiffres">—</span></td><td data-role="actions"><button class="bouton bouton--petit bouton--discret" type="button" data-ouvre-modale="#modale-retirer" aria-label="Retirer Journée des martyrs de l'indépendance du 04/01/2027"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-trash-2"></use></svg>Retirer</button></td></tr><tr><td data-role="titre"><div class="cellule-personne"><span class="date-plaque"><b>16</b><span>janv.</span></span><div><strong>Journée du héros national Laurent-Désiré Kabila</strong><span class="meta bloc">samedi 16/01/2027</span></div></div></td><td data-libelle="Origine"><span class="origine">Préchargé</span></td><td data-libelle="Rendez-vous" class="num"><span class="chiffres">—</span></td><td data-role="actions"><button class="bouton bouton--petit bouton--discret" type="button" data-ouvre-modale="#modale-retirer" aria-label="Retirer Journée du héros national Laurent-Désiré Kabila du 16/01/2027"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-trash-2"></use></svg>Retirer</button></td></tr><tr><td data-role="titre"><div class="cellule-personne"><span class="date-plaque"><b>17</b><span>janv.</span></span><div><strong>Journée du héros national Patrice-Emery Lumumba</strong><span class="meta bloc">dimanche 17/01/2027 <span class="meta">(dimanche&nbsp;: aucun effet)</span></span></div></div></td><td data-libelle="Origine"><span class="origine">Préchargé</span></td><td data-libelle="Rendez-vous" class="num"><span class="chiffres">—</span></td><td data-role="actions"><button class="bouton bouton--petit bouton--discret" type="button" data-ouvre-modale="#modale-retirer" aria-label="Retirer Journée du héros national Patrice-Emery Lumumba du 17/01/2027"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-trash-2"></use></svg>Retirer</button></td></tr><tr><td data-role="titre"><div class="cellule-personne"><span class="date-plaque"><b>06</b><span>avr.</span></span><div><strong>Journée du combat de Simon Kimbangu et de la conscience africaine</strong><span class="meta bloc">mardi 06/04/2027</span></div></div></td><td data-libelle="Origine"><span class="origine">Préchargé</span></td><td data-libelle="Rendez-vous" class="num"><span class="chiffres">—</span></td><td data-role="actions"><button class="bouton bouton--petit bouton--discret" type="button" data-ouvre-modale="#modale-retirer" aria-label="Retirer Journée du combat de Simon Kimbangu et de la conscience africaine du 06/04/2027"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-trash-2"></use></svg>Retirer</button></td></tr><tr><td data-role="titre"><div class="cellule-personne"><span class="date-plaque"><b>01</b><span>mai</span></span><div><strong>Fête du travail</strong><span class="meta bloc">samedi 01/05/2027</span></div></div></td><td data-libelle="Origine"><span class="origine">Préchargé</span></td><td data-libelle="Rendez-vous" class="num"><span class="chiffres">—</span></td><td data-role="actions"><button class="bouton bouton--petit bouton--discret" type="button" data-ouvre-modale="#modale-retirer" aria-label="Retirer Fête du travail du 01/05/2027"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-trash-2"></use></svg>Retirer</button></td></tr><tr><td data-role="titre"><div class="cellule-personne"><span class="date-plaque"><b>17</b><span>mai</span></span><div><strong>Journée de la révolution et des forces armées</strong><span class="meta bloc">lundi 17/05/2027</span></div></div></td><td data-libelle="Origine"><span class="origine">Préchargé</span></td><td data-libelle="Rendez-vous" class="num"><span class="chiffres">—</span></td><td data-role="actions"><button class="bouton bouton--petit bouton--discret" type="button" data-ouvre-modale="#modale-retirer" aria-label="Retirer Journée de la révolution et des forces armées du 17/05/2027"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-trash-2"></use></svg>Retirer</button></td></tr><tr><td data-role="titre"><div class="cellule-personne"><span class="date-plaque"><b>30</b><span>juin</span></span><div><strong>Fête de l'indépendance</strong><span class="meta bloc">mercredi 30/06/2027</span></div></div></td><td data-libelle="Origine"><span class="origine">Préchargé</span></td><td data-libelle="Rendez-vous" class="num"><span class="chiffres">—</span></td><td data-role="actions"><button class="bouton bouton--petit bouton--discret" type="button" data-ouvre-modale="#modale-retirer" aria-label="Retirer Fête de l'indépendance du 30/06/2027"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-trash-2"></use></svg>Retirer</button></td></tr><tr><td data-role="titre"><div class="cellule-personne"><span class="date-plaque"><b>01</b><span>août</span></span><div><strong>Fête des parents</strong><span class="meta bloc">dimanche 01/08/2027 <span class="meta">(dimanche&nbsp;: aucun effet)</span></span></div></div></td><td data-libelle="Origine"><span class="origine">Préchargé</span></td><td data-libelle="Rendez-vous" class="num"><span class="chiffres">—</span></td><td data-role="actions"><button class="bouton bouton--petit bouton--discret" type="button" data-ouvre-modale="#modale-retirer" aria-label="Retirer Fête des parents du 01/08/2027"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-trash-2"></use></svg>Retirer</button></td></tr><tr><td data-role="titre"><div class="cellule-personne"><span class="date-plaque"><b>02</b><span>août</span></span><div><strong>Journée de commémoration du génocide congolais</strong><span class="meta bloc">lundi 02/08/2027</span></div></div></td><td data-libelle="Origine"><span class="origine">Préchargé</span></td><td data-libelle="Rendez-vous" class="num"><span class="chiffres">—</span></td><td data-role="actions"><button class="bouton bouton--petit bouton--discret" type="button" data-ouvre-modale="#modale-retirer" aria-label="Retirer Journée de commémoration du génocide congolais du 02/08/2027"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-trash-2"></use></svg>Retirer</button></td></tr><tr><td data-role="titre"><div class="cellule-personne"><span class="date-plaque"><b>25</b><span>déc.</span></span><div><strong>Noël</strong><span class="meta bloc">samedi 25/12/2027</span></div></div></td><td data-libelle="Origine"><span class="origine">Préchargé</span></td><td data-libelle="Rendez-vous" class="num"><span class="chiffres">—</span></td><td data-role="actions"><button class="bouton bouton--petit bouton--discret" type="button" data-ouvre-modale="#modale-retirer" aria-label="Retirer Noël du 25/12/2027"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-trash-2"></use></svg>Retirer</button></td></tr></tbody>
+  </table>
+</div>
+
+      </div>
+    </main>
+    <footer class="pied">FENAMO-RDC asbl · Unité, Discipline et Progrès</footer>
+  </div>
+  <nav class="bas" aria-label="Navigation rapide"><a href="#"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-house"></use></svg><span>Accueil</span></a><a href="rendez-vous-du-jour.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-calendar-clock"></use></svg><span>Rendez-vous</span><span class="compteur-pastille">30</span></a><a href="file-de-validation.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-list-checks"></use></svg><span>À valider</span><span class="compteur-pastille">5</span></a><button type="button" data-menu-ouvrir aria-expanded="false" aria-controls="menu"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-menu"></use></svg><span>Menu</span></button></nav>
+</div>
+
+
+
+<div class="bulles" aria-live="polite"></div>
+<div class="modale" id="modale-ferie" role="dialog" aria-modal="true" aria-labelledby="modale-ferie-titre" hidden>
+  <div class="modale-voile"></div>
+  <form class="feuille" novalidate>
+    <div class="feuille-tete">
+      <h2 id="modale-ferie-titre">Ajouter un jour férié<span class="sous-titre">Toutes les antennes ferment ce jour-là</span></h2>
+      <button type="button" class="bouton-icone" data-ferme-modale aria-label="Fermer"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-x"></use></svg></button>
+    </div>
+    <div class="feuille-corps">
+      <div class="formulaire">
+        <div class="champ"><label class="champ-libelle" for="j-date">Date</label><input class="champ-saisie" id="j-date" type="date" value="2026-12-30"></div>
+        <div class="champ"><label class="champ-libelle" for="j-libelle">Nom du jour férié</label><input class="champ-saisie" id="j-libelle" type="text" value="Journée nationale de deuil"><p class="champ-aide">Tel qu'il figure dans le décret ou le communiqué.</p></div>
+        <div class="alerte alerte--alerte"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-calendar-clock"></use></svg><div><strong class="alerte-titre">86 rendez-vous dans 9 antennes tombent ce jour-là.</strong> Chacun passe au premier jour ouvert de son antenne, dans le même ordre. Les demandeurs le voient dans leur suivi&nbsp;; ceux qui ont donné un e-mail sont prévenus.</div></div>
+      </div>
+    </div>
+    <div class="feuille-pied"><button type="button" class="bouton" data-ferme-modale>Retour</button><button type="button" class="bouton bouton--principal" data-demo-bulle="Jour férié ajouté|86 rendez-vous reprogrammés dans 9 antennes.">Ajouter le jour férié</button></div>
+  </form>
+</div>
+<div class="modale" id="modale-retirer" role="dialog" aria-modal="true" aria-labelledby="modale-retirer-titre" hidden>
+  <div class="modale-voile"></div>
+  <form class="feuille" novalidate>
+    <div class="feuille-tete">
+      <h2 id="modale-retirer-titre">Retirer le jour férié<span class="sous-titre">Noël, vendredi 25/12/2026</span></h2>
+      <button type="button" class="bouton-icone" data-ferme-modale aria-label="Fermer"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-x"></use></svg></button>
+    </div>
+    <div class="feuille-corps">
+      <p>Les antennes ouvertes le vendredi pourront de nouveau donner des rendez-vous ce jour-là.</p>
+      <div class="alerte alerte--info"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-info"></use></svg><div><strong class="alerte-titre">Les rendez-vous déjà déplacés ne reviennent pas.</strong> Ils gardent la date reçue.</div></div>
+    </div>
+    <div class="feuille-pied"><button type="button" class="bouton" data-ferme-modale>Retour</button><button type="button" class="bouton bouton--danger-plein" data-demo-bulle="Jour férié retiré|Le vendredi 25/12/2026 redevient un jour ouvrable.">Retirer le jour férié</button></div>
+  </form>
+</div>
+
+<script src="../../../static/js/design.js"></script>
+<script src="maquettes.js"></script>
+<script src="maquettes-preinscriptions.js"></script>
+</body>
+</html>

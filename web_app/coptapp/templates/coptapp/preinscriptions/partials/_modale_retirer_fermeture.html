@@ -1,0 +1,9 @@
+{% extends "coptapp/preinscriptions/partials/_modale.html" %}
+{% load i18n design %}{% comment %}Retirer une fermeture d'antenne : confirmation avant suppression. Contexte : antenne, ferme, action.{% endcomment %}
+{% block titre %}{% translate "Retirer la fermeture" %}{% endblock %}
+{% block sous_titre %}{{ ferme.libelle }} · {{ ferme.date|date:"l d/m/Y" }}{% endblock %}
+{% block corps %}
+<p>{% translate "L'antenne pourra de nouveau donner des rendez-vous ce jour-là." %}</p>
+<div class="alerte alerte--info">{% icone "info" %}<div><strong class="alerte-titre">{% translate "Les rendez-vous déjà déplacés ne reviennent pas." %}</strong> {% translate "Ils gardent la date reçue." %}</div></div>
+{% endblock %}
+{% block pied %}<button type="button" class="bouton" data-ferme-modale>{% translate "Retour" %}</button><button type="submit" class="bouton bouton--danger-plein"><span class="roue" aria-hidden="true"></span><span>{% translate "Retirer la fermeture" %}</span></button>{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "coptapp/preinscriptions/partials/_modale.html" %}
+{% load i18n design %}{% comment %}
+Régler l'accueil (F-17), maquette antenne-accueil.html. Contexte : antenne, config, action, jours_semaine, valeurs, erreurs (champ -> texte), alerte (baisse de capacité).
+L'alerte de baisse de capacité est calculée par le serveur : hx-get sur le champ, cible #alerte-capacite. Dimanche : case désactivée (toujours fermé).
+{% endcomment %}
+{% block titre %}{% translate "Régler l'accueil" %}{% endblock %}
+{% block sous_titre %}{{ antenne.nom }}{% endblock %}
+{% block corps %}
+<fieldset class="champ"><legend class="champ-libelle">{% translate "Pré-enregistrement en ligne" %}</legend>
+  <div class="choix">
+    <label><input type="radio" name="actif" value="1"{% if valeurs.actif == '1' %} checked{% endif %}>{% translate "Ouvert" %}<span class="coche">{% icone "check" %}</span></label>
+    <label><input type="radio" name="actif" value="0"{% if valeurs.actif != '1' %} checked{% endif %}>{% translate "Fermé" %}<span class="coche">{% icone "check" %}</span></label>
+  </div>
+</fieldset>
+<div class="champ{% if erreurs.capacite_jour %} champ--erreur{% endif %}">
+  <label class="champ-libelle" for="a-cap">{% translate "Capacité par jour" %}</label>
+  <div class="champ-suffixe"><input class="champ-saisie" id="a-cap" name="capacite_jour" type="number" inputmode="numeric" min="1" max="2000" value="{{ valeurs.capacite_jour }}" aria-describedby="a-cap-aide{% if erreurs.capacite_jour %} a-cap-err{% endif %}"{% if erreurs.capacite_jour %} aria-invalid="true"{% endif %} hx-get="{% url 'antenne-accueil-regler' antenne.pk %}" hx-trigger="input changed delay:400ms" hx-target="#alerte-capacite" hx-swap="innerHTML"><span>{% translate "demandeurs" %}</span></div>
+  <p class="champ-aide" id="a-cap-aide">{% translate "De 1 à 2 000." %}</p>
+  {% if erreurs.capacite_jour %}<p class="champ-erreur" id="a-cap-err" role="alert">{% icone "circle-alert" %}{{ erreurs.capacite_jour }}</p>{% endif %}
+</div>
+<div id="alerte-capacite" aria-live="polite">{% include "coptapp/preinscriptions/partials/_alerte_capacite.html" %}</div>
+<fieldset class="champ"><legend class="champ-libelle">{% translate "Jours d'ouverture" %}</legend>
+  <div class="jours-choix">{% for numero, lettre, nom in jours_semaine %}<label><input type="checkbox" name="jours" value="{{ numero }}"{% if numero == 6 %} disabled{% elif numero|stringformat:"s" in valeurs.jours %} checked{% endif %}><span aria-hidden="true">{{ lettre }}</span><span class="lecteur">{{ nom }}</span></label>{% endfor %}</div>
+  <p class="champ-aide">{% translate "Le dimanche reste fermé." %}</p>
+  {% if erreurs.jours_ouverts %}<p class="champ-erreur" role="alert">{% icone "circle-alert" %}{{ erreurs.jours_ouverts }}</p>{% endif %}
+</fieldset>
+<div class="formulaire-ligne">
+  <div class="champ{% if erreurs.delai_min_jours %} champ--erreur{% endif %}"><label class="champ-libelle" for="a-delai">{% translate "Premier rendez-vous" %}</label><div class="champ-suffixe"><input class="champ-saisie" id="a-delai" name="delai_min_jours" type="number" inputmode="numeric" min="1" max="30" value="{{ valeurs.delai_min_jours }}"{% if erreurs.delai_min_jours %} aria-invalid="true" aria-describedby="a-delai-err"{% endif %}><span>{% translate "jour ouvrable" %}</span></div>{% if erreurs.delai_min_jours %}<p class="champ-erreur" id="a-delai-err" role="alert">{% icone "circle-alert" %}{{ erreurs.delai_min_jours }}</p>{% endif %}</div>
+  <div class="champ{% if erreurs.horizon_jours %} champ--erreur{% endif %}"><label class="champ-libelle" for="a-horizon">{% translate "Horizon" %}</label><div class="champ-suffixe"><input class="champ-saisie" id="a-horizon" name="horizon_jours" type="number" inputmode="numeric" min="1" max="180" value="{{ valeurs.horizon_jours }}"{% if erreurs.horizon_jours %} aria-invalid="true" aria-describedby="a-horizon-err"{% endif %}><span>{% translate "jours" %}</span></div>{% if erreurs.horizon_jours %}<p class="champ-erreur" id="a-horizon-err" role="alert">{% icone "circle-alert" %}{{ erreurs.horizon_jours }}</p>{% endif %}</div>
+</div>
+<div class="champ{% if erreurs.adresse_bureau %} champ--erreur{% endif %}">
+  <label class="champ-libelle" for="a-adresse">{% translate "Adresse du bureau" %}</label>
+  <textarea class="champ-saisie" id="a-adresse" name="adresse_bureau" rows="3" maxlength="255" aria-describedby="a-adresse-aide{% if erreurs.adresse_bureau %} a-adresse-err{% endif %}"{% if erreurs.adresse_bureau %} aria-invalid="true"{% endif %}>{{ valeurs.adresse_bureau }}</textarea>
+  <p class="champ-aide" id="a-adresse-aide">{% translate "Affichée sur le site et sur la convocation." %}</p>
+  {% if erreurs.adresse_bureau %}<p class="champ-erreur" id="a-adresse-err" role="alert">{% icone "circle-alert" %}{{ erreurs.adresse_bureau }}</p>{% endif %}
+</div>
+<div class="champ{% if erreurs.horaires %} champ--erreur{% endif %}">
+  <label class="champ-libelle" for="a-horaires">{% translate "Horaires" %}</label>
+  <input class="champ-saisie" id="a-horaires" name="horaires" type="text" maxlength="120" value="{{ valeurs.horaires }}" aria-describedby="a-horaires-aide{% if erreurs.horaires %} a-horaires-err{% endif %}"{% if erreurs.horaires %} aria-invalid="true"{% endif %}>
+  <p class="champ-aide" id="a-horaires-aide">{% translate "Affichés sur le site." %}</p>
+  {% if erreurs.horaires %}<p class="champ-erreur" id="a-horaires-err" role="alert">{% icone "circle-alert" %}{{ erreurs.horaires }}</p>{% endif %}
+</div>
+{% endblock %}
+{% block pied %}<button type="button" class="bouton" data-ferme-modale>{% translate "Retour" %}</button><button type="submit" class="bouton bouton--principal"><span class="roue" aria-hidden="true"></span><span>{% translate "Enregistrer l'accueil" %}</span></button>{% endblock %}

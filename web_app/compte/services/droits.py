@@ -546,7 +546,8 @@ def droits_menu(user):
     if profil.mode == 'aucun':
         return {'role': '', 'role_libelle': '', 'est_su': False, 'voit_membres': False, 'voit_associations': False,
                 'voit_geographie': False, 'peut_creer_membre': False, 'peut_ecrire_referentiel': False, 'est_editeur': False,
-                'peut_creer_association': False, 'peut_modifier_association': False, 'voit_journal': False, 'peut_nommer': False, 'voit_demandes': False, 'peut_fixer_tarifs': False}
+                'peut_creer_association': False, 'peut_modifier_association': False, 'voit_journal': False, 'peut_nommer': False, 'voit_demandes': False, 'peut_fixer_tarifs': False,
+                'voit_rendez_vous': False, 'peut_gerer_feries': False}
     role = profil.role
     en_general = droits_membre(user)
     return {
@@ -566,4 +567,83 @@ def droits_menu(user):
         # Lot 3 : demandes d'adhésion (VA et au-dessus) ; tarifs des frais (PR et SU).
         'voit_demandes': profil.mode == 'su' or (profil.mode == 'nomination' and role in (roles.VA, roles.VP, roles.VN, roles.PR)),
         'peut_fixer_tarifs': profil.mode == 'su' or (profil.mode == 'nomination' and role == roles.PR),
+        # Pré-enregistrements (F-17b, F-20d) : « Rendez-vous » pour AT et VA ; « Jours fériés » pour VN, PR, SU.
+        'voit_rendez_vous': voit_rendez_vous_menu(user),
+        'peut_gerer_feries': peut_gerer_feries(user),
     }
+
+
+# ---------------------------------------------------------------- pré-enregistrements des demandeurs de carte (F-17, F-17b, F-20d)
+
+def _nomination_accueil(user):
+    """Nomination de `user` si son rôle intervient sur l'accueil (AT, VA, VP, VN, PR), None sinon ; SU traité à part."""
+    profil = profil_de(user)
+    if profil.mode == 'nomination' and profil.role in (roles.AT, roles.VA, roles.VP, roles.VN, roles.PR):
+        return profil.nomination
+    return None
+
+
+def _dans_perimetre_antenne(nomination, antenne):
+    """Vrai si l'antenne est dans le périmètre de la nomination : national, coordination (VP) ou antenne (VA, AT)."""
+    if nomination.role in (roles.PR, roles.VN):
+        return True
+    if nomination.role == roles.VP:
+        return bool(nomination.coordination_id) and antenne.coordination_id == nomination.coordination_id
+    return bool(nomination.antenne_id) and nomination.antenne_id == antenne.pk
+
+
+def peut_voir_accueil(user, antenne):
+    """Lecture de la configuration de l'accueil et des rendez-vous d'une antenne : SU, PR, VN, VP (sa coordination), VA et AT (leur antenne)."""
+    profil = profil_de(user)
+    if profil.mode == 'su':
+        return True
+    nomination = _nomination_accueil(user)
+    return nomination is not None and _dans_perimetre_antenne(nomination, antenne)
+
+
+def peut_configurer_accueil(user, antenne):
+    """F-17 : configurer l'accueil d'une antenne : VA de l'antenne, VP de sa coordination, VN, PR, SU. L'AT lit seulement."""
+    profil = profil_de(user)
+    if profil.mode == 'su':
+        return True
+    nomination = _nomination_accueil(user)
+    return nomination is not None and nomination.role != roles.AT and _dans_perimetre_antenne(nomination, antenne)
+
+
+def peut_accueillir(user, antenne):
+    """F-20d : confirmer, déclarer absent, reporter, annuler au bureau : AT et VA de l'antenne, VP, VN, PR, SU dans leur périmètre."""
+    return peut_voir_accueil(user, antenne)
+
+
+def peut_gerer_feries(user):
+    """F-17b : jours fériés nationaux : VN, PR, SU."""
+    profil = profil_de(user)
+    return profil.mode == 'su' or (profil.mode == 'nomination' and profil.role in (roles.VN, roles.PR))
+
+
+def antennes_accueil_du_compte(user, ecriture=False):
+    """Antennes dont `user` voit l'accueil (``ecriture`` : celles qu'il peut configurer). Vide sans droit."""
+    profil = profil_de(user)
+    if profil.mode == 'su':
+        return Antenne.objects.all()
+    nomination = _nomination_accueil(user)
+    if nomination is None or (ecriture and nomination.role == roles.AT):
+        return Antenne.objects.none()
+    if nomination.role in (roles.PR, roles.VN):
+        return Antenne.objects.all()
+    if nomination.role == roles.VP:
+        return Antenne.objects.filter(coordination_id=nomination.coordination_id) if nomination.coordination_id else Antenne.objects.none()
+    return Antenne.objects.filter(pk=nomination.antenne_id) if nomination.antenne_id else Antenne.objects.none()
+
+
+def preinscriptions_du_compte(user):
+    """Pré-enregistrements nominatifs visibles de `user` (queryset, vide sans droit) : SU, PR, VN tout ; VP sa coordination ; VA et AT leur
+    antenne (l'AT voit toute l'antenne). VI, ED et comptes sans nomination : rien."""
+    from coptapp.models import Preinscription
+    return Preinscription.objects.filter(antenne__in=antennes_accueil_du_compte(user)).select_related('antenne', 'antenne__coordination')
+
+
+def voit_rendez_vous_menu(user):
+    """Entrée de menu « Rendez-vous » (et barre basse du téléphone) : AT et VA, qui accueillent les demandeurs de leur antenne."""
+    profil = profil_de(user)
+    return profil.mode == 'nomination' and profil.role in (roles.AT, roles.VA)

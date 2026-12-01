@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load i18n static design %}{% comment %}
+Liste du jour imprimable (F-20d), maquette rendez-vous-liste-imprimable.html. A4 portrait, toute la journée (sans pagination de l'écran), en-tête du tableau
+répété, « Page n sur N » en pied (boîte de marge). La coque, la barre du haut et les modales sont masquées à l'impression (app.css, section 16 octies).
+Contexte : antenne, jour, lignes (nom_imprime, reste_nom), imprime_le, imprime_par. Document interne : données personnelles, à détruire en fin de journée.
+{% endcomment %}
+{% block titre %}{% translate "Liste du jour à imprimer" %} · {{ antenne.nom|nom_antenne }} - FENAMO-RDC{% endblock %}
+{% block contenu %}
+<div class="page-tete" data-ecran-seulement>
+  <div class="page-tete-texte">
+    <h1 class="page-titre">{% translate "Liste du jour à imprimer" %}</h1>
+    <p class="page-contexte">{% icone "map-pin" %}<span>{% blocktranslate count counter=lignes|length with nom=antenne.nom jour=jour|date:"l d/m/Y" %}Antenne de {{ nom }} · {{ jour }} · {{ counter }} rendez-vous{% plural %}Antenne de {{ nom }} · {{ jour }} · {{ counter }} rendez-vous{% endblocktranslate %}</span></p>
+  </div>
+  <div class="page-actions"><button class="bouton bouton--principal" type="button" data-imprimer>{% icone "printer" %}<span>{% translate "Imprimer" %}</span></button><a class="bouton" href="{% url 'rendez-vous-jour' antenne.pk %}?jour={{ jour|date:'Y-m-d' }}" hx-boost="false">{% translate "Retour aux rendez-vous" %}</a></div>
+</div>
+<div class="liste-jour-apercu">
+<article class="liste-jour" aria-label="{% translate 'Liste du jour à imprimer' %}">
+  <header class="liste-jour-tete">
+    <img src="{% static 'img/logo-160.webp' %}" width="160" height="160" alt="{% translate 'Logo de la FENAMO-RDC' %}">
+    <div><h1>{% translate "Rendez-vous du jour" %}</h1><p>{% blocktranslate with nom=antenne.nom coord=antenne.coordination.nom|default:"" code=antenne.coordination.code|default:"" %}Antenne de {{ nom }} · coordination {{ coord }} ({{ code }}){% endblocktranslate %}</p></div>
+    <p class="liste-jour-date">{{ jour|date:"d/m/Y" }}<span>{{ jour|date:"l" }} · {% blocktranslate count counter=lignes|length %}{{ counter }} rendez-vous{% plural %}{{ counter }} rendez-vous{% endblocktranslate %}</span></p>
+  </header>
+  <table>
+    <thead><tr><th class="n">{% translate "N°" %}</th><th>{% translate "Code" %}</th><th>{% translate "Demandeur" %}</th><th>{% translate "Téléphone" %}</th><th>{% translate "Reçu en ligne" %}</th><th class="colonne-cases">{% translate "Arrivé" %}</th><th class="colonne-cases">{% translate "Confirmé" %}</th><th class="observations">{% translate "Observations" %}</th></tr></thead>
+    <tbody>{% for pre in lignes %}<tr>
+      <td class="n">{{ pre.ordre }}</td><td class="code">{{ pre.code_suivi }}</td>
+      <td><span class="nom">{{ pre.nom_imprime }} {{ pre.reste_nom }}</span><span class="petit-imp">{{ pre.get_qualite_display }}</span></td>
+      <td>{{ pre.telephone|telephone_fr }}</td>
+      <td>{% if pre.photo and pre.piece_identite %}{% translate "Photo, pièce" %}{% elif pre.photo %}{% translate "Photo" %}{% elif pre.piece_identite %}{% translate "Pièce" %}{% else %}—{% endif %}</td>
+      <td class="colonne-cases"><span class="case-imp"></span></td><td class="colonne-cases"><span class="case-imp"></span></td>
+      <td class="observations">{% if pre.etat == 'absente' %}{% translate "Absent" %}{% elif pre.etat == 'annulee' %}{% translate "Annulé" %}{% elif pre.etat == 'confirmee' %}{% translate "Confirmé" %}{% endif %}{% if pre.doublon_membre and pre.etat == 'programmee' %}<span class="marque-doublon">{% translate "Doublon possible : voir l'écran" %}</span>{% endif %}</td>
+    </tr>{% empty %}<tr><td colspan="8">{% translate "Aucun rendez-vous ce jour." %}</td></tr>{% endfor %}</tbody>
+  </table>
+  <p class="liste-jour-legende">{% translate "Cochez « Arrivé » à l'entrée, « Confirmé » quand la fiche membre est créée dans l'application." %}</p>
+  <footer class="liste-jour-pied"><span>{% blocktranslate with quand=imprime_le|date_heure_fr par=imprime_par %}Imprimée le {{ quand }} par {{ par }}{% endblocktranslate %}</span><span>{% translate "Document interne : données personnelles, à détruire en fin de journée" %}</span></footer>
+</article>
+</div>
+{% endblock %}
