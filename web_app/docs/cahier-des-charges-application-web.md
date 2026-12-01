@@ -67,6 +67,9 @@ L'application web est la seule propriétaire des données : elle seule écrit da
 | Motos | Application web | Non | Création et lecture des siennes |
 | Articles, galerie, configuration du site | Application web | Lecture | Non |
 | Messages de contact | Application web | Création (formulaire) | Non |
+| Pré-enregistrements (demandeurs de carte) | Application web | Création, suivi, annulation et report par le demandeur (aucune donnée personnelle relue) | Non lus, non créés |
+
+Le pré-enregistrement n'est pas un membre (F-20b) : il n'apparaît ni dans les effectifs ni dans `mobapp`. Le membre créé à la confirmation au bureau porte un champ `Membre.origine` (`interne`, `mobile` ou `preinscription_site`), additif, qui ne change pas le circuit de validation (décision du 2026-11-30).
 
 Une inscription faite depuis le mobile arrive dans l'application web comme un membre à valider. Elle suit le même circuit de validation qu'un membre saisi par un responsable.
 
@@ -91,7 +94,7 @@ Le modèle `Ville` est retiré progressivement : les villes existantes (8 enregi
 
 ### 2.4 Points d'accès publics de l'API pour le site
 
-Le site `fenamordc.cd` n'utilise que ces points d'accès. Ils sont en lecture seule, sauf les dépôts (contact, adhésion, paiement), protégés par une clé propre au site, une limite de débit et un anti-spam.
+Le site `fenamordc.cd` n'utilise que ces points d'accès. Ils sont en lecture seule, sauf les dépôts (contact, adhésion, paiement) et les actions de pré-enregistrement (dépôt, suivi, annulation et report), protégés par une clé propre au site, une limite de débit et un anti-spam.
 
 | Point d'accès | Méthode | Contenu |
 | --- | --- | --- |
@@ -100,13 +103,20 @@ Le site `fenamordc.cd` n'utilise que ces points d'accès. Ils sont en lecture se
 | `/api/v1/site/galerie/` | GET | Images publiées |
 | `/api/v1/site/comite/` | GET | Comité exécutif national : nom, fonction, photo, ordre d'affichage |
 | `/api/v1/site/coordinations/` | GET | 27 coordinations, codes, antennes |
-| `/api/v1/site/associations/` | GET | Annuaire public : nom, sigle, n° F92, qualité (art. 8), coordination, état |
+| `/api/v1/site/associations/` | GET | Annuaire public : nom, sigle, n° F92, qualité (art. 8), coordination, état ; paramètre `?antenne=<code>` pour limiter la liste aux associations d'une antenne (choix à la pré-inscription) |
+| `/api/v1/site/preinscription/antennes/` | GET | Antennes dont l'accueil est ouvert : code, nom, type, adresse du bureau, horaires, prochaine date disponible (jamais la capacité) |
+| `/api/v1/site/preinscription/` | POST (multipart) | Dépôt d'un pré-enregistrement (champs, photo et pièce d'identité facultatives, consentement, champ piège) ; répond 201 avec code de suivi, rendez-vous, ordre et pièces à apporter, sans écho des données personnelles ; 400, 403 (accueil fermé), 409 (doublon ou complet), 413, 429 |
+| `/api/v1/site/preinscription/suivi/` | POST | Suivi par code de suivi et téléphone : état, rendez-vous, ordre, antenne, reports restants ; 404 identique que le code ou le téléphone soit faux |
+| `/api/v1/site/preinscription/annuler/` | POST | Annulation par le demandeur (code et téléphone) ; 409 si l'état ne le permet plus |
+| `/api/v1/site/preinscription/reporter/` | POST | Report du rendez-vous par le demandeur (2 au plus) ; 409 si les reports sont épuisés |
 | `/api/v1/site/statistiques/` | GET | Effectifs agrégés (membres et engins actifs par coordination et par type) |
 | `/api/v1/site/verifier/membre/<identifiant ou jeton QR>/` | GET | Photo, nom, identifiant, qualité, association membre, coordination, antenne, parking, état, validité de la carte |
 | `/api/v1/site/verifier/engin/<numéro ou jeton QR>/` | GET | Numéro FENAMO, type, marque, couleur, plaque, propriétaire, motard rattaché, état, validité |
 | `/api/v1/site/contact/` | POST | Message de contact |
 | `/api/v1/site/adhesion/` | POST | Demande d'adhésion d'une association avec ses pièces (art. 9) et l'antenne choisie |
 | `/api/v1/site/paiement/` | POST | Paiement en ligne des frais d'adhésion (FlexPaie ou équivalent), seulement si activé par un SU |
+
+Les états d'un pré-enregistrement renvoyés par le suivi comprennent « reprogrammée » (rendez-vous déplacé par une fermeture ou un jour férié ajouté après coup, F-20c) ; le champ `date_initiale` garde la date d'origine. Les points d'accès de pré-enregistrement n'exposent jamais nom, postnom, prénom, naissance, genre, téléphone, e-mail, association, parking, pièces, identifiants internes ni capacité de l'antenne (décision du 2026-11-30).
 
 La vérification publique n'expose jamais : adresses, téléphones, date et lieu de naissance, filiation, numéros de carte d'électeur et de permis, pièces jointes, famille, historique, paiements. Ces informations restent visibles aux utilisateurs connectés, dont la police avec un compte visiteur. Chaque vérification est comptée (sans donnée personnelle du demandeur) pour détecter les abus.
 
@@ -216,6 +226,8 @@ Légende : **G** = gérer (créer, modifier, supprimer), **C** = créer, **V1/V2
 | Communiqués | G | L, réagir | L, réagir | L, réagir | L, réagir | L, réagir | L | G |
 | Contenu du site | G | – | – | – | – | – | – | G |
 | Journal d'activités | L, filtres | – | – | – | – | – | – | – |
+| Accueil des pré-enregistrements / rendez-vous (F-17, F-20b à F-20d) | G | G | G | G sur sa coordination | G | L, confirmer, absent, reporter, annuler | Agrégats seulement | – |
+| Jours fériés (F-17b) | G | G | G | – | – | – | – | – |
 
 ### 4.4 Circuit de validation
 
@@ -265,6 +277,8 @@ La refonte reprend toutes les fonctionnalités existantes et les complète sur c
 | F-14 | Codifier les parkings | VA (et au-dessus) | Charte art. 7.4 : code unique, antenne, nom, localisation ; un membre peut être rattaché à son parking habituel (champ `code_parking` existant) |
 | F-15 | Affecter, déplacer un agent de terrain | VA (et au-dessus) | L'agent est rattaché à une antenne, éventuellement à un parking ; il peut demander un déplacement, le VA décide ; historique conservé |
 | F-16 | Tableau de bord par antenne, coordination, national | Selon périmètre | Effectifs actifs, dossiers en attente à chaque niveau, engins par type, identifications à renouveler |
+| F-17 | Configurer l'accueil des pré-enregistrements d'une antenne | VA de l'antenne (et VP, VN, PR, SU dans leur périmètre) ; AT en lecture | Depuis la fiche de l'antenne : pré-enregistrement ouvert ou fermé, capacité par jour (1 à 2 000), jours d'ouverture (lundi à vendredi par défaut, samedi possible par antenne, dimanche toujours fermé), délai minimal avant le premier rendez-vous (1 jour ouvrable), horizon de programmation (60 jours), adresse du bureau et horaires (publics), fermetures exceptionnelles (date et libellé). **L'adresse du bureau est obligatoire pour ouvrir l'accueil** : sans elle, l'antenne ne peut pas passer à « ouvert » (le demandeur doit savoir où se présenter). Une baisse de capacité ne déplace pas les rendez-vous déjà donnés ; une fermeture ajoutée sur un jour déjà réservé reprogramme ces rendez-vous (F-20c). Journalisé (F-70) (décision du 2026-11-30) |
+| F-17b | Gérer les jours fériés | VN, PR, SU | Calendrier national des jours fériés de la RDC, préchargé et à faire valider par la FENAMO (9 dates fixes, de 2026 à 2032 : 1er janvier, 4 janvier, 16 janvier, 17 janvier, 1er mai, 17 mai, 30 juin, 1er août, 25 décembre ; les fêtes à date variable et les jours exceptionnels décrétés s'ajoutent à la main  ; le 6 avril et le 2 août ne sont pas des jours fériés en RDC (précision du 2026-12-01) : ils ne sont pas préchargés) ; un jour férié ferme toutes les antennes ; en ajouter un reprogramme les rendez-vous de ce jour (F-20c) ; journalisé (décision du 2026-11-30) |
 | F-18 | Qualité de l'association membre au sein de la FENAMO | VN, PR, SU | Fondateur, co-fondateur, effectif, sympathisant ou d'honneur (art. 8) |
 | F-19 | Suspendre, exclure ou clôturer une association membre | PR, SU | États issus de l'art. 10 : active, suspendue, démissionnaire (préavis de 45 jours), exclue, dissoute ; motif et procès-verbal joints ; journalisé |
 
@@ -273,6 +287,10 @@ La refonte reprend toutes les fonctionnalités existantes et les complète sur c
 | ID | Fonction | Acteur | Règles de gestion |
 | --- | --- | --- | --- |
 | F-20 | Enregistrer un membre | AT (et au-dessus) | Un seul formulaire (fusion des deux actuels) ; identifiant généré automatiquement au format `<code officiel de la coordination>/<7 chiffres>` (ex. `KN-E/0000123`, `KN-O/0000001`, `KT/0000001` : le code est celui de l'annexe C, le même que pour les numéros d'engin), compteur propre à chaque coordination, attribué sans doublon possible (verrou ou séquence, comme F-31) ; il remplace l'ancien format `MBR` + 7 chiffres et sert de N° de carte ; il est attribué une fois pour toutes et ne change pas si le membre change de coordination ; un ancien identifiant `MBR` reste enregistré et accepté par la recherche et la vérification publique (décision du 2026-11-29) ; qualité motard et / ou propriétaire ; association membre, antenne et parking ; contrôle de doublon sur nom + date de naissance + téléphone |
+| F-20b | Recevoir un pré-enregistrement venu du site | Système ; VA et AT de l'antenne choisie en consultation ; annulation en lot : VA et au-dessus | Le pré-enregistrement n'est **pas** un membre : ni identifiant F-20, ni place dans le circuit § 4.4, ni effet sur les effectifs, les statistiques ou `mobapp` ; le membre n'est créé qu'à la confirmation au bureau (F-20d) et porte alors `origine = preinscription_site`. Champs : nom, postnom, prénom, genre, date de naissance (18 ans ou plus), téléphone `+243` + 9 chiffres (obligatoire), e-mail (facultatif), qualité (motard, propriétaire, les deux), coordination et antenne (par leur code ; l'antenne doit être ouverte, F-17), association membre (facultative), parking (texte libre, facultatif). **Pièces facultatives : photo et pièce d'identité** (JPG ou PNG ; le navigateur les compresse avant l'envoi, ~300 Ko ; le serveur plafonne à 2 Mo, vérifie le contenu réel du fichier, supprime les métadonnées et recomprime comme F-22 ; stockage privé, jamais sous `/media/`). Code de suivi aléatoire `PRE-XXXXX-XXXXX` (jamais un compteur). **Le doublon se juge sur l'identité** (empreinte nom + date de naissance + téléphone) : une identité déjà présente dans un pré-enregistrement actif est refusée (409) ; un doublon avec un membre existant est accepté sans le révéler et signalé à l'agent au bureau ; un téléphone déjà utilisé avec une **autre** identité est accepté (un même téléphone peut servir à plusieurs personnes) et signalé à l'agent. Plafond de dépôts par antenne et par jour (valeur à fixer, au-delà : refus « complet ») en plus du plafond global par heure et des limites par adresse IP. Annulation en lot (motif obligatoire, une ligne de journal par pré-enregistrement) : VA et au-dessus, dans leur périmètre. Journal F-70 sans donnée personnelle. Une notification de synthèse par jour et par antenne (F-42) (décision du 2026-11-30) |
+| F-20c | Programmer les rendez-vous | Système | Au dépôt, sous verrou propre à l'antenne : premier jour ouvrable à partir de J+1, ni férié (F-17b), ni fermé (F-17), dont le nombre de rendez-vous est inférieur à la capacité ; numéro d'ordre dans la journée selon l'heure d'arrivée ; débordement sur le jour ouvrable suivant ; horizon de 60 jours plein : refus « complet, choisissez une autre antenne » (pas de liste d'attente). Un jour, sans créneau horaire. Fermeture ou férié ajouté après coup : reprogrammation en gardant l'ordre ; le pré-enregistrement passe à l'état « reprogrammée » et conserve sa date d'origine (`date_initiale`). Heure de Kinshasa pour tous (décision du 2026-11-30) |
+| F-20d | Accueillir le demandeur au bureau | AT et VA de l'antenne (VP, VN, PR, SU dans leur périmètre) | Écran « Rendez-vous du jour » : liste paginée, recherche par code, téléphone ou nom, liste imprimable. Actions par modale (POST + CSRF) : **Confirmer** ouvre le formulaire F-20 prérempli (pièces déjà reçues reprises, F-22) ; l'enregistrement crée le `Membre` à l'état « saisi », l'identifiant est attribué à ce moment-là et le doublon F-20 est contrôlé ; **Absent** ; **Reporter** (au premier jour libre) ; **Annuler** (motif obligatoire). Journalisé. Le circuit § 4.4 ne change pas (décision du 2026-11-30) |
+| F-20e | Clôturer les journées et purger les pré-enregistrements | Système (commandes `manage.py` lancées par cron) | `cloturer_rendez_vous` (chaque soir) : un rendez-vous passé et non confirmé devient « absent » ; le demandeur peut demander une nouvelle date depuis le suivi (2 reports au plus), sinon le pré-enregistrement expire 30 jours après. `purger_preinscriptions` : effacement, **pièces comprises**, des pré-enregistrements absents, annulés ou expirés 90 jours après leur clôture, et 30 jours après la création de la fiche membre pour un pré-enregistrement confirmé (durées à fixer par la FENAMO, réglages `.env`) ; option `--simulation` ; une ligne de journal sans donnée personnelle par purge (décision du 2026-11-30) |
 | F-21 | Modifier un membre | AT avant V1 ; ensuite VV, VP, VN, PR, SU | Toute modification après la saisie est journalisée (avant / après) |
 | F-22 | Joindre les pièces | AT (et au-dessus) | Photo, pièce d'identité, jeton de résidence signé par le chef d'avenue et de quartier (art. 7.2), permis de conduire pour un motard (numéro + scan) ; formats JPG, PNG, PDF ; images redimensionnées côté serveur ; **compression sans perte visible** de tout fichier téléversé et **suppression des métadonnées** des images (EXIF, GPS), voir § 9.2 |
 | F-23 | Valider, corriger ou renvoyer un membre | VV (V1), VP (V2), VN (V3), PR et SU (tous niveaux) | Circuit du § 4.4 ; renvoi au niveau juste en dessous avec motif |
@@ -429,6 +447,8 @@ Les réglages sensibles ou propres à un environnement sortent de `settings.py` 
 | `DATABASE_URL` | `sqlite:///db.sqlite3` |
 | `MEDIA_ROOT`, `STATIC_ROOT` | chemins locaux |
 | `EMAIL_*` | backend console |
+| `PREINSCRIPTION_*` | pré-enregistrement (F-20b à F-20e) : plafond d'une pièce (`PREINSCRIPTION_PIECE_MAX_MO`, 2), plafond global de dépôts par heure, reports (2) et expiration (30 jours), durées de conservation avant purge (90 jours après clôture, 30 jours après confirmation : propositions à fixer par la FENAMO), heure de clôture ; commentées dans `.env.example` |
+| `API_PREINSCRIPTION_CORPS_MAX_MO` | plafond du corps total d'un dépôt de l'API (champs et deux pièces), 5 |
 
 Les réglages sont organisés en `fenamo/settings/base.py`, `dev.py` et `prod.py`. `prod.py` active `SECURE_SSL_REDIRECT`, `SESSION_COOKIE_SECURE`, `CSRF_COOKIE_SECURE` et HSTS.
 
@@ -450,6 +470,7 @@ L'application est servie à la racine de son domaine : `localhost:8000/` en dév
 | `/auth/my-structure-admin/<id>` | `/associations/<id>/` |
 | `/auth/site-administration/` | `/contenu-site/` |
 | — | `/api/v1/` (réservé, § 2.2) |
+| — | `/rendez-vous/` (F-20d, « Rendez-vous du jour »), `/reglages/jours-feries/` (F-17b), `/antennes/<id>/preinscriptions/` (F-17, bloc de la fiche de l'antenne) |
 | `/admin/` | `/gestion-technique/` (admin Django, nom moins exposé) |
 
 La table complète figure en annexe. Les URL suivent des noms en français, courts et prévisibles : `/<objet>/`, `/<objet>/<id>/`, `/<objet>/<id>/<action>/`.
@@ -465,7 +486,7 @@ La table complète figure en annexe. Les URL suivent des noms en français, cour
 
 - Version de Python imposée par l'hébergeur : à vérifier ; le projet doit fonctionner sur Python 3.10 ou plus.
 - `mysqlclient` doit pouvoir se compiler sur le serveur ; sinon, `PyMySQL` en remplacement.
-- Pas de Node, pas de WebSockets, pas de processus permanent (Celery, Redis) : les tâches périodiques (rappels d'abonnement, purge) passent par les tâches cron de cPanel et des commandes `manage.py`.
+- Pas de Node, pas de WebSockets, pas de processus permanent (Celery, Redis) : les tâches périodiques (rappels d'abonnement, purge) passent par les tâches cron de cPanel et des commandes `manage.py`. Pour le pré-enregistrement, deux commandes : `cloturer_rendez_vous` (chaque soir) et `purger_preinscriptions` (chaque nuit, option `--simulation`) (F-20e).
 - Mémoire et CPU limités : requêtes optimisées, pagination systématique, images compressées à l'envoi.
 - Redémarrage de l'application par `tmp/restart.txt` après chaque déploiement.
 
@@ -516,6 +537,7 @@ L'application traite des données personnelles sensibles (identité, filiation, 
 ### 9.4 Données personnelles et fichiers
 
 - Les pièces d'identité, captures de justice et preuves de paiement ne sont pas servies directement par une URL publique `/media/` : elles passent par une vue qui vérifie les droits.
+- Les pièces des pré-enregistrements (photo, pièce d'identité) sont stockées en **stockage privé** (hors de `/media/`), servies seulement par une vue qui vérifie les droits et le périmètre, et effacées par la purge F-20e avec le pré-enregistrement (décision du 2026-11-30).
 - Les photos de profil peuvent rester publiques si le site les affiche ; à confirmer.
 - Suppression logique des membres ; la purge définitive des données d'un membre supprimé se fait après une durée de conservation à fixer par la FENAMO.
 - Les exports (CSV, Excel) sont journalisés.

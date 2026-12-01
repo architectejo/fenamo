@@ -105,6 +105,9 @@ Les adresses sont en français ; une autre langue ajoute un préfixe (`/ln/`, `/
 | Galerie | `/galerie/` | Photos et vidéos d'activités | API : galerie |
 | Application mobile | `/application/` | Présentation, version, taille, date, téléchargement de l'APK, mode d'emploi | API : config |
 | Contact | `/contact/` | Siège (04, avenue Kasa-Vubu, quartier Mariano, Ngiri-Ngiri, Kinshasa — art. 3), téléphones, e-mail, réseaux sociaux, carte, formulaire (S-07) | API : config ; dépôt : contact |
+| Pré-enregistrement | `/preinscription/` | Formulaire de pré-enregistrement d'un demandeur de carte sur un écran (S-14), choix de l'antenne ouverte, rendez-vous donné au dépôt, impression du récapitulatif et du formulaire vierge (S-15) | API : pré-enregistrement (antennes, associations) ; dépôt : pré-enregistrement |
+| Suivi du pré-enregistrement | `/preinscription/suivi/` | État du rendez-vous à partir du code de suivi et du téléphone ; annulation, nouvelle date (S-16) ; page `noindex` | API : suivi, annulation, report |
+| Formulaire vierge | `/preinscription/formulaire/` | Formulaire imprimable à remplir à la main (S-15 b) ; rubrique « Carte de membre » du menu, qui regroupe pré-enregistrement, suivi et vérification | Texte fixe |
 | Mentions légales, confidentialité | `/mentions-legales/`, `/confidentialite/` | Éditeur du site, hébergeur, traitement des données des formulaires et de la vérification | Texte fixe |
 | Erreurs | 404, 500, « service suspendu » | Pages sobres, avec retour à l'accueil et contact | Texte fixe |
 
@@ -132,6 +135,9 @@ Le site n'a pas de comptes utilisateurs : toutes ses fonctions sont ouvertes au 
 | S-11 | Changer de langue | Sélecteur visible si au moins deux langues sont actives (F-64) ; choix mémorisé |
 | S-12 | Fonctionner en mode dégradé | Si l'API ne répond pas, les pages s'affichent avec le dernier contenu en cache ; les formulaires et la vérification affichent « service momentanément indisponible » ; si l'application est verrouillée (F-07), le site reste en ligne mais ces fonctions sont suspendues |
 | S-13 | Scanner un QR code depuis la page de vérification | Bouton « Scanner un QR code » sur `/verifier/` : caméra du téléphone ou choix d'une photo (capture d'écran WhatsApp comprise) ; le QR est décodé dans le navigateur (bibliothèque jsQR, § 9) : l'image n'est ni envoyée au site ni conservée ; seul le lien lu est utilisé, et seulement s'il est de la forme `https://<hôte accepté>/v/<jeton>/` (`QR_HOTES_ACCEPTES`, par défaut `fenamordc.cd` ; jeton de 16 à 64 caractères, sans préfixe de langue, jamais de jeton nu) : l'hôte courant n'est accepté qu'en développement (page en http) ; `manage.py check --deploy` exige que l'hôte de `SITE_URL` figure dans `QR_HOTES_ACCEPTES` ; jsQR est chargé avec une empreinte SHA-256 (SRI) et la page n'accepte aucun envoi de fichier (gestionnaire d'upload en mémoire : aucun fichier temporaire) ; tout autre QR (site étranger, texte) est refusé avec un message clair, sans ouvrir le lien ; sans caméra ou permission refusée, repli sur le choix d'une photo ; le résultat est celui de S-03 (§ 10.2, limite, captcha, mode dégradé) |
+| S-14 | Se pré-enregistrer comme demandeur de carte de membre | Page `/preinscription/` sur un seul écran, pensée pour 360 px : champs de F-20b, coordination puis antenne (seules les antennes ouvertes, lues dans l'API), association membre facultative, **photo et pièce d'identité facultatives compressées dans le navigateur avant l'envoi** (redimensionnement et recompression dans un canvas, JavaScript servi en local, ~300 Ko ; le site relaie le fichier en mémoire vers l'API sans jamais le conserver : aucun fichier temporaire, comme S-13), consentement à `/confidentialite/`. Protections : CSRF, champ piège, horodatage, captcha obligatoire, 3 dépôts par jour et par adresse IP. Réponse : code de suivi, date de rendez-vous, numéro d'ordre, adresse et horaires du bureau, pièces à apporter. Mode exemple, verrou et mode dégradé selon S-12 (décision du 2026-11-30) |
+| S-15 | Imprimer le formulaire | Deux documents imprimables en HTML (aucun PDF fabriqué par le serveur), feuille A4 portrait : (a) **récapitulatif / convocation** affiché après l'envoi à partir des données qui viennent d'être envoyées (jamais stockées ni redemandées à l'API) : logo FENAMO-RDC, code de suivi en grand, QR du lien de suivi (sans téléphone ; le code de suivi est dans le fragment `#` de l'adresse, jamais envoyé au serveur ; sans JavaScript, le demandeur saisit le code à la main sur la page de suivi), date, numéro d'ordre, antenne, adresse, nom sans date de naissance, pièces à apporter, zone de signature ; (b) **formulaire vierge** à remplir à la main (décision du 2026-11-30) |
+| S-16 | Suivre son pré-enregistrement | Page `/preinscription/suivi/` : code + téléphone. États : programmé (date, ordre), reprogrammé, confirmé, absent, annulé, expiré. Aucune donnée personnelle affichée ; mêmes 404 pour code inconnu et téléphone faux ; limites 10 essais/heure par couple code + téléphone et 30 échecs/heure par code ; actions : annuler, demander une nouvelle date (2 au plus). Page `noindex`, sans cache, `Referrer-Policy` strict (décision du 2026-11-30) |
 
 ## 6. Utilisation de l'API
 
@@ -151,7 +157,9 @@ Les points d'accès sont définis au § 2.4 du cahier des charges de l'applicati
 | `/api/v1/site/associations/` | Annuaire, fiches | 1 h |
 | `/api/v1/site/statistiques/` | Accueil, coordinations | 1 h |
 | `/api/v1/site/verifier/…` | Vérifier, lien QR | Aucun cache (résultat toujours à jour) |
+| `/api/v1/site/preinscription/antennes/` | Pré-enregistrement | 5 min |
 | `/api/v1/site/contact/`, `/adhesion/`, `/paiement/` | Formulaires | Aucun cache (dépôts) |
+| `/api/v1/site/preinscription/` (dépôt), `suivi/`, `annuler/`, `reporter/` | Pré-enregistrement, suivi | Aucun cache (dépôts et actions) |
 
 Les durées sont des valeurs de départ, réglables dans le `.env` du site. Une publication dans l'application web peut vider le cache du site (appel de purge sécurisé), pour qu'un communiqué urgent apparaisse immédiatement.
 
@@ -161,7 +169,7 @@ Les durées sont des valeurs de départ, réglables dans le `.env` du site. Une 
 - Délai maximal d'attente : 5 secondes ; au-delà, le site applique le mode dégradé (S-12).
 - Les fichiers (logos, photos, PDF) sont servis par l'application web avec des adresses publiques ; les pièces jointes d'une demande d'adhésion sont transmises par le serveur du site, puis supprimées de celui-ci.
 - Les réponses d'erreur de l'API (validation d'un formulaire, doublon F92) sont traduites en messages clairs à côté des champs.
-- Le site ne stocke aucune donnée personnelle : il n'a pas de base de données métier, seulement son cache.
+- Le site ne **conserve** aucune donnée personnelle : il n'a pas de base de données métier, seulement son cache. Il relaie en mémoire (jamais sur disque, aucun fichier temporaire) les données et les pièces du pré-enregistrement, et compte les adresses IP sous forme d'empreinte.
 
 ## 7. Langues
 
@@ -231,14 +239,14 @@ La plupart des visiteurs arrivent depuis un téléphone d'entrée de gamme, souv
 
 ## 10. Sécurité et données personnelles
 
-Le site ne détient aucune donnée personnelle et n'affiche que ce qui sert à identifier un membre ou un engin sur le terrain ; tout le reste se consulte dans l'application web avec un compte, y compris pour la police (compte visiteur).
+Le site ne **conserve** aucune donnée personnelle : il relaie en mémoire (jamais sur disque, aucun fichier temporaire) les données et les pièces du pré-enregistrement, et compte les adresses IP sous forme d'empreinte. Il n'affiche que ce qui sert à identifier un membre ou un engin sur le terrain ; tout le reste se consulte dans l'application web avec un compte, y compris pour la police (compte visiteur).
 
 ### 10.1 Protection du site
 
 - HTTPS obligatoire, en-têtes de sécurité (HSTS, `X-Frame-Options`, `Referrer-Policy`, politique de contenu compatible avec HTMX et Alpine.js).
 - `Permissions-Policy` : `camera=(self)` sur les pages de vérification (`/verifier/`, `/v/<jeton>/`, S-13), `camera=()` sur toutes les autres pages ; microphone et géolocalisation toujours interdits.
 - `DEBUG=False` en production ; clé secrète, clé du site et clé Google Maps uniquement dans le `.env`.
-- Formulaires : protection CSRF, champ piège invisible contre les robots, limite d'envois par adresse IP, captcha après abus.
+- Formulaires : protection CSRF, champ piège invisible contre les robots, limite d'envois par adresse IP, captcha après abus ; **captcha obligatoire pour le pré-enregistrement** (S-14), dès le premier dépôt et non seulement après abus. Les pièces du pré-enregistrement (photo, pièce d'identité) sont relayées en mémoire vers l'API, sans fichier temporaire ni copie sur le disque du site.
 - Pièces jointes de l'adhésion : PDF, JPG ou PNG, taille maximale à fixer, type réel vérifié ; transmises à l'API puis effacées du serveur du site.
 - Aucun contenu HTML libre venant de l'API n'est injecté tel quel : le texte des articles est nettoyé (liste blanche de balises).
 
@@ -256,7 +264,7 @@ Le site ne détient aucune donnée personnelle et n'affiche que ce qui sert à i
 
 ### 10.3 Confidentialité
 
-La page `/confidentialite/` explique quelles données les formulaires collectent, à quoi elles servent, qui les traite (la FENAMO-RDC via l'application web), combien de temps elles sont conservées et comment demander leur suppression. Elle précise aussi ce que montre la vérification publique, et que le scan d'un QR code (S-13) utilise la caméra ou une photo choisie sur l'appareil, sans que l'image soit envoyée ni conservée. Le texte est validé par la FENAMO avant la mise en ligne.
+La page `/confidentialite/` explique quelles données les formulaires collectent, à quoi elles servent, qui les traite (la FENAMO-RDC via l'application web), combien de temps elles sont conservées et comment demander leur suppression. Elle précise aussi ce que montre la vérification publique, et que le scan d'un QR code (S-13) utilise la caméra ou une photo choisie sur l'appareil, sans que l'image soit envoyée ni conservée. Pour le pré-enregistrement (S-14 à S-16), elle précise les données demandées (identité, téléphone, e-mail facultatif, photo et pièce d'identité facultatives), que le site les relaie sans les conserver, qu'elles sont enregistrées dans l'application web, et leurs **durées de conservation, à fixer par la FENAMO (propositions : 90 jours après la clôture d'un pré-enregistrement absent, annulé ou expiré, 30 jours après la création de la fiche membre pour un pré-enregistrement confirmé)**, pièces comprises. Le code de suivi du QR du récapitulatif (S-15) est placé dans le fragment `#` de l'adresse, qui n'est jamais envoyé au serveur ni journalisé. Le texte est validé par la FENAMO avant la mise en ligne.
 
 ## 11. Qualité, livraison et recette
 
@@ -269,6 +277,7 @@ Le site se livre en quatre lots ; il dépend de l'API de l'application web, et s
 | 1 — Maquettes et socle | Maquettes validées (accueil, adhésion, vérification), projet Django, `.env`, gabarit commun, fichiers de traduction prêts | Maquettes signées par la FENAMO ; le projet démarre sur `localhost:8001` |
 | 2 — Pages de contenu | Accueil, La FENAMO-RDC, organisation, annuaire, actualités, galerie, documents, application mobile, contact, pages légales, branchées sur l'API locale avec cache | Toutes les pages affichent les données du jeu d'essai ; mode dégradé vérifié en coupant l'API |
 | 3 — Fonctions publiques | Vérification et lien QR, adhésion en 3 étapes, suivi de demande, contact, paiement en ligne (activable) | Fonctions S-03 à S-07 recettées, y compris sur téléphone et connexion lente |
+| Lot « pré-enregistrement » (décision du 2026-11-30) | Pré-enregistrement des demandeurs de carte : S-14 (formulaire, photos compressées dans le navigateur), S-15 (récapitulatif et formulaire vierge imprimables), S-16 (suivi, annulation, report), rubrique « Carte de membre », politique de confidentialité mise à jour ; dépend des fonctions F-17 à F-20e de l'application web | Fonctions S-14 à S-16 recettées sur téléphone et connexion lente ; aucune donnée personnelle ni pièce conservée sur le site |
 | 4 — Mise en ligne | Déploiement sur `fenamordc.cd`, HTTPS, référencement, Search Console, anciennes adresses de `virtrine` redirigées | Recette en production signée |
 
 ### 11.2 Tests
