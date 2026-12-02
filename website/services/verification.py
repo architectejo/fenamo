@@ -29,7 +29,8 @@ logger = logging.getLogger(__name__)
 SAISIE_VALIDE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")  # même motif que les routes de l'API
 ANCIEN_MEMBRE = re.compile(r"^MBR\d{7}$")
 MEMBRE_TOLERANT = re.compile(r"^(?P<code>[A-Z]{1,3}(?:-[A-Z])?)[/-]?(?P<numero>\d{1,7})$")  # le texte commence par une lettre
-NOUVEAU_MEMBRE = re.compile(r"^([A-Z0-9-]{1,5})/(\d{1,7})$")  # identifiant F-20 : <code de coordination>/<7 chiffres>
+SOUS_CODE = re.compile(r"^([A-Z]{1,3})[\s-]+([A-Z])(?=[\s/-]*\d)")  # même règle que l'application (code, séparateur, lettre de sous-code, chiffre)
+NOUVEAU_MEMBRE =re.compile(r"^([A-Z0-9-]{1,5})/(\d{1,7})$")  # identifiant F-20 : <code de coordination>/<7 chiffres>
 LONGUEUR_JETON_MIN = 16  # un jeton QR a 16 caractères au moins ; un numéro d'engin FENAMO est plus court
 PHOTO = re.compile(r"^data:image/webp;base64,[A-Za-z0-9+/]{1,24000}={0,2}$")
 
@@ -77,8 +78,7 @@ def normaliser(brut, par_jeton: bool = False) -> str:
     texte = "".join(brut.split())[:64]
     if par_jeton or len(texte) >= LONGUEUR_JETON_MIN:
         return texte  # jeton : casse gardée, jamais pris pour un membre (aucun identifiant de membre n'a 16 caractères)
-    texte = texte.upper()
-    return normaliser_membre(texte) or texte
+    return normaliser_membre(brut[:64]) or texte.upper()  # brut (avec ses espaces) : « kn e 19 » se distingue de « kne19 »
 
 
 def normaliser_membre(texte: str) -> str | None:
@@ -86,7 +86,8 @@ def normaliser_membre(texte: str) -> str | None:
 
     Les règles historiques d'abord (MBR+7 chiffres ; <code>/<1 à 7 chiffres>), puis la règle tolérante
     (« bu19 », « bu-0000019 », « kn-e-19 », « mbr67 »). Un numéro d'engin (« 001KN-E ») ou 8 chiffres : None."""
-    texte = "".join(str(texte or "").split()).upper()
+    texte = SOUS_CODE.sub(r"\1-\2", str(texte or "").strip().upper())  # « kn e 19 » : sous-code séparé par un espace ou un tiret
+    texte = "".join(texte.split())
     if ANCIEN_MEMBRE.match(texte):
         return texte
     trouve = NOUVEAU_MEMBRE.match(texte)

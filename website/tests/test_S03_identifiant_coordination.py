@@ -95,6 +95,7 @@ def test_S03_est_membre_distingue_les_formes():
     ("mbr67", "MBR0000067"), ("MBR67", "MBR0000067"), ("MBR0000067", "MBR0000067"),
     ("kn-e19", "KN-E/0000019"), ("KN-E-19", "KN-E/0000019"), ("KN-O-19", "KN-O/0000019"), ("KOC 7", "KOC/0000007"),
     ("AB12", "AB/0000012"), ("kn-e / 123", "KN-E/0000123"), ("KN-E0000123", "KN-E/0000123"),
+    ("kn e 19", "KN-E/0000019"), ("KN E/19", "KN-E/0000019"), ("kn - o 0000019", "KN-O/0000019"),
 ])
 def test_S03_saisie_tolerante_normalisee_comme_l_application(saisie, attendu):
     assert verification.normaliser(saisie) == attendu

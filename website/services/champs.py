@@ -38,7 +38,14 @@ def libelle_antenne(nom, phrase: bool = False) -> str:
         return ""
     deja = nom.lower().startswith("antenne")
     if phrase:
-        return _("l'%(nom)s") % {"nom": nom} if deja else _("l'antenne de %(nom)s") % {"nom": nom}
+        if deja:
+            # Abaisse la majuscule seulement pour « Antenne de/du/des/d'… » (nom générique) ;
+            # « Antenne Nord », « ANTENNE Sud » restent tels quels (risque de nom propre).
+            mots = nom.split(" ", 2)
+            if mots[0] == "Antenne" and len(mots) > 1 and (mots[1] in ("de", "du", "des") or mots[1].startswith("d'")):
+                nom = "antenne" + nom[len("Antenne"):]
+            return _("l'%(nom)s") % {"nom": nom}
+        return _("l'antenne de %(nom)s") % {"nom": nom}
     return nom if deja else _("Antenne de %(nom)s") % {"nom": nom}
 
 

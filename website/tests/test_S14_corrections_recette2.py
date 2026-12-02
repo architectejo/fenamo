@@ -132,7 +132,11 @@ def test_libelle_antenne(nom, attendu):
 
 def test_libelle_antenne_phrase():
     assert champs.libelle_antenne("Lemba", phrase=True) == "l'antenne de Lemba"
-    assert champs.libelle_antenne("Antenne de démonstration 1", phrase=True) == "l'Antenne de démonstration 1"
+    assert champs.libelle_antenne("Antenne de démonstration 1", phrase=True) == "l'antenne de démonstration 1"
+    # nom propre possible : casse conservée
+    assert champs.libelle_antenne("Antenne Nord", phrase=True) == "l'Antenne Nord"
+    assert champs.libelle_antenne("ANTENNE Sud", phrase=True) == "l'ANTENNE Sud"
+    assert champs.libelle_antenne("antenne nord", phrase=True) == "l'antenne nord"
 
 
 def test_suivi_pas_de_double_antenne(client, api):

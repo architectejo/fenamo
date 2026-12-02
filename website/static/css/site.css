@@ -1161,6 +1161,12 @@ body.qr-ouvert { overflow: hidden; }
 .fv-bureau-ligne + .fv-bureau-ligne { margin-top: 2.5mm; }
 .cocher--ligne { display: inline-flex; margin-left: 2mm; }
 .fv-bureau .fv-ligne { grid-template-columns: 30mm minmax(0, 1fr) 24mm minmax(0, 1fr); }
+/* Formulaire compact : le pied de page reste à la marge de la feuille (14 mm du bord), comme la convocation */
+.a4-corps:has(.fv-groupe) { --case-ecriture: 6mm; gap: 3.5mm; padding: 4mm 0; }
+.a4-corps:has(.fv-groupe) .fv-ligne { min-height: calc(var(--case-ecriture) + 1.5mm); }
+.a4-corps:has(.fv-groupe) .fv-ligne + .fv-ligne { margin-top: 1mm; }
+.a4-corps:has(.fv-groupe) .fv-groupe legend { margin-bottom: 1mm; }
+.a4-corps:has(.fv-groupe) .signature { min-height: 22mm; }
 
 /* La convocation est incluse dans la page de succès et ne sort qu'à l'impression (données jamais stockées ni redemandées). */
 .imprime-seulement { display: none; }
