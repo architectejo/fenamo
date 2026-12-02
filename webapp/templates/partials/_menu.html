@@ -1,0 +1,64 @@
+{% load i18n static design %}
+{# Menu latéral : les liens sont boostés (seul #contenu change). #}
+{% with nom=request.resolver_match.url_name %}
+<nav class="menu" id="menu" aria-label="{% translate 'Menu principal' %}">
+  <div class="menu-tete">
+    <img src="{% static 'img/logo-160.webp' %}" width="44" height="44" alt="">
+    <div><div class="menu-nom">FENAMO-RDC</div><div class="menu-devise">{% translate "Unité, Discipline et Progrès" %}</div></div>
+    <button type="button" class="bouton-icone menu-fermer pousse" data-menu-fermer aria-label="{% translate 'Fermer le menu' %}">{% icone "x" %}</button>
+  </div>
+  <div class="menu-defile" hx-boost="true" hx-target="#contenu" hx-select="#contenu" hx-swap="outerHTML show:window:top">
+    <a class="menu-lien" href="{% url 'tableau-bord' %}"{% if nom == 'tableau-bord' %} aria-current="page"{% endif %}>{% icone "layout-dashboard" %}<span>{% translate "Tableau de bord" %}</span></a>
+
+    {% if fn_droits.voit_rendez_vous %}<a class="menu-lien" href="{% url 'rendez-vous' %}" data-prefixe="/rendez-vous/"{% if nom == 'rendez-vous' or nom == 'rendez-vous-jour' or nom == 'rendez-vous-imprimer' %} aria-current="page"{% endif %}>{% icone "calendar-clock" %}<span>{% translate "Rendez-vous" %}</span>{% if nb_rdv_menu %}<span class="nombre">{{ nb_rdv_menu }}</span>{% endif %}</a>{% endif %}
+
+    {% if fn_droits.voit_membres or fn_droits.voit_demandes %}<p class="menu-groupe">{% translate "Dossiers" %}</p>{% endif %}{# éditeur : aucun dossier, pas d'intertitre vide #}
+    {% if fn_droits.voit_membres %}<a class="menu-lien" href="{% url 'liste-membre' %}" data-prefixe="/membres/"{% if nom == 'liste-membre' or nom == 'membre-view' %} aria-current="page"{% endif %}>{% icone "users" %}<span>{% translate "Membres" %}</span></a>{% endif %}
+    {% if fn_droits.voit_membres %}<a class="menu-lien" href="{% url 'engin-liste' %}" data-prefixe="/engins/"{% if nom == 'engin-liste' %} aria-current="page"{% endif %}>{% icone "motorbike" %}<span>{% translate "Engins" %}</span></a>{% endif %}
+    {% if fn_droits.voit_membres %}<a class="menu-lien"  href="{% url 'str-list' %}" data-prefixe="/associations/">{% icone "building-2" %}<span>{% translate "Associations membres" %}</span></a>{% endif %}
+    {% if fn_droits.voit_demandes %}<a class="menu-lien" href="{% url 'demandes-adhesion' %}" data-prefixe="/associations/demandes/"{% if nom == 'demandes-adhesion' or nom == 'demande-adhesion' %} aria-current="page"{% endif %}>{% icone "inbox" %}<span>{% translate "Demandes d'adhésion" %}</span>{% if nb_demandes_menu %}<span class="nombre">{{ nb_demandes_menu }}</span>{% endif %}</a>{% endif %}
+
+    {% if fn_droits|peut_nommer %}
+    <p class="menu-groupe">{% translate "Organisation" %}</p>
+    <a class="menu-lien" href="{% url 'utilisateurs' %}" data-prefixe="/utilisateurs/"{% if nom == 'utilisateurs' %} aria-current="page"{% endif %}>{% icone "user-check" %}<span>{% translate "Utilisateurs" %}</span></a>
+    {% endif %}
+
+    {% if fn_droits.voit_journal %}<a class="menu-lien" href="{% url 'journal' %}" data-prefixe="/journal/"{% if nom == 'journal' %} aria-current="page"{% endif %}>{% icone "history" %}<span>{% translate "Journal d'activités" %}</span></a>{% endif %}
+
+    <p class="menu-groupe">{% translate "Communication" %}</p>
+    <a class="menu-lien" href="{% url 'list-message' %}" data-prefixe="/communiques/"{% if nom == 'list-message' or nom == 'communique' %} aria-current="page"{% endif %}>{% icone "megaphone" %}<span>{% translate "Communiqués" %}</span></a>
+    <a class="menu-lien" href="{% url 'notifys' %}">{% icone "bell" %}<span>{% translate "Notifications" %}</span>{% if fn_notifs_total %}<span class="nombre">{{ fn_notifs_total }}</span>{% endif %}</a>
+
+    {% if fn_droits.est_editeur or fn_droits.est_su %}
+    <p class="menu-groupe">{% translate "Site public" %}</p>
+    <a class="menu-lien" href="{% url 'site' %}" data-prefixe="/contenu-site/"{% if nom == 'site' %} aria-current="page"{% endif %}>{% icone "globe" %}<span>{% translate "Contenu du site" %}</span></a>
+    {% endif %}
+    {% if fn_droits.est_editeur %}<a class="menu-lien" href="{% url 'contact' %}" data-prefixe="/contenu-site/messages/"{% if nom == 'contact' or nom == 'contact-view' %} aria-current="page"{% endif %}>{% icone "mail" %}<span>{% translate "Messages reçus" %}</span>{% if nb_a_traiter_menu %}<span class="nombre">{{ nb_a_traiter_menu }}</span>{% endif %}</a>{% endif %}
+
+    {% if fn_droits.voit_abonnes %}{% if not fn_droits.est_editeur and not fn_droits.est_su %}<p class="menu-groupe">{% translate "Site public" %}</p>{% endif %}<a class="menu-lien" href="{% url 'abonnes' %}" data-prefixe="/contenu-site/abonnes/"{% if nom == 'abonnes' %} aria-current="page"{% endif %}>{% icone "mail" %}<span>{% translate "Abonnés à la lettre" %}</span></a>{% endif %}
+
+    {% if fn_droits.est_su %}<a class="menu-lien" href="{% url 'paiement-en-ligne' %}" data-prefixe="/contenu-site/paiement-en-ligne/"{% if nom == 'paiement-en-ligne' %} aria-current="page"{% endif %}>{% icone "wallet" %}<span>{% translate "Paiement en ligne" %}</span></a>{% endif %}
+
+    {% if fn_droits.peut_gerer_feries %}
+    <p class="menu-groupe">{% translate "Réglages" %}</p>
+    <a class="menu-lien" href="{% url 'jours-feries' %}" data-prefixe="/reglages/jours-feries/"{% if nom == 'jours-feries' %} aria-current="page"{% endif %}>{% icone "flag" %}<span>{% translate "Jours fériés" %}</span></a>
+    {% endif %}
+
+    {% if fn_droits.est_su or fn_droits.peut_fixer_tarifs %}
+    <p class="menu-groupe">{% translate "Administration" %}</p>
+    <a class="menu-lien" href="{% url 'tarifs' %}" data-prefixe="/administration/tarifs/"{% if nom == 'tarifs' %} aria-current="page"{% endif %}>{% icone "list-filter" %}<span>{% translate "Tarifs des frais" %}</span></a>
+    {% endif %}
+    {% if fn_droits.est_su %}
+    <a class="menu-lien" href="{% url 'verrou-application' %}" data-prefixe="/application/verrou/"{% if nom == 'verrou-application' %} aria-current="page"{% endif %}>{% if verrou_application %}{% icone "lock" %}{% else %}{% icone "lock-open" %}{% endif %}<span>{% translate "Verrouillage" %}</span></a>
+    {% endif %}
+
+    <p class="menu-groupe">{% translate "Mon compte" %}</p>
+    <a class="menu-lien" href="{% url 'securite' %}"{% if nom == 'securite' %} aria-current="page"{% endif %}>{% icone "shield-check" %}<span>{% translate "Sécurité du compte" %}</span></a>
+
+    <p class="menu-groupe">{% translate "Aide" %}</p>
+    <a class="menu-lien" href="{% url 'guide-utilisateur' %}"{% if nom == 'guide-utilisateur' %} aria-current="page"{% endif %}>{% icone "circle-help" %}<span>{% translate "Guide utilisateur" %}</span></a>
+  </div>
+  <button type="button" class="menu-lien menu-theme menu-bouton" data-theme-basculer>{% icone "moon" %}<span>{% translate "Changer de thème" %}</span></button>
+  {% if fn_role %}<div class="menu-perimetre"><span class="meta">{{ fn_role }}</span><strong>{{ fn_perimetre|default:"—" }}</strong></div>{% endif %}
+</nav>
+{% endwith %}

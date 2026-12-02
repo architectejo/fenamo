@@ -1,0 +1,41 @@
+{% load i18n design %}{% comment %}
+Zone des résultats des abonnés à la lettre (F-69). Servie seule pour une requête HTMX, incluse par app/abonnes.html : une seule source de HTML.
+Contexte : page_obj, filtres (q, etat), nombres. Les adresses e-mail sont échappées par Django ; aucun jeton de désinscription n'est affiché.
+{% endcomment %}
+{% if page_obj.paginator.count %}
+<p class="resume-liste"><span>{% translate "Les plus récents en haut" %}</span><span>{% blocktranslate with debut=page_obj.start_index fin=page_obj.end_index total=page_obj.paginator.count %}{{ debut }} à {{ fin }} sur {{ total }}{% endblocktranslate %}</span></p>
+<div class="liste-enveloppe">
+  <table class="liste">
+    <caption class="lecteur">{% translate "Abonnés à la lettre d'information" %}</caption>
+    <thead><tr><th scope="col">{% translate "Adresse e-mail" %}</th><th scope="col">{% translate "Langue" %}</th><th scope="col">{% translate "Origine" %}</th><th scope="col">{% translate "Inscrit le" %}</th><th scope="col">{% translate "État" %}</th></tr></thead>
+    <tbody>
+    {% for a in page_obj %}
+    <tr class="{% if a.actif %}ligne--traitee{% else %}ligne--a-traiter{% endif %}">
+      <td data-role="titre"><span class="valeur">{{ a.mail }}</span></td>
+      <td data-libelle="{% translate 'Langue' %}">{{ a.langue|upper }}</td>
+      <td data-libelle="{% translate 'Origine' %}">{{ a.get_source_display }}</td>
+      <td data-libelle="{% translate 'Inscrit le' %}" class="chiffres"><time datetime="{{ a.consentement_le|date:'c' }}">{{ a.consentement_le|quand }}</time></td>
+      <td data-libelle="{% translate 'État' %}" data-role="etat">{% if a.actif %}<span class="etat etat--actif">{% icone "circle-check" %}{% translate "Actif" %}</span>{% else %}<span class="etat etat--a_renouveler">{% icone "clock" %}{% translate "Désinscrit" %}{% if a.desinscrit_le %} · {{ a.desinscrit_le|quand }}{% endif %}</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "components/_pagination.html" with page_obj=page_obj cible="#liste-zone" sync="#filtres-liste:replace" precedent=_("Plus récents") suivant=_("Plus anciens") %}
+{% elif filtres.q %}
+<div class="vide">
+  <div class="vide-icone">{% icone "search" %}</div>
+  <h2>{% translate "Aucun abonné ne correspond" %}</h2>
+  <p>{% blocktranslate with q=filtres.q %}Rien pour « {{ q }} ». Essayez une autre adresse ou un autre état.{% endblocktranslate %}</p>
+  <a class="bouton" href="{% url 'abonnes' %}" hx-boost="true" hx-target="#contenu" hx-select="#contenu" hx-swap="outerHTML show:window:top">{% icone "x" %}{% translate "Effacer la recherche" %}</a>
+</div>
+{% else %}
+<div class="vide">
+  <div class="vide-icone">{% icone "mail" %}</div>
+  <h2>{% translate "Aucun abonné" %}</h2>
+  <p>{% translate "Les adresses recueillies par le formulaire de la lettre d'information du site arrivent ici." %}</p>
+</div>
+{% endif %}
+{% if request.htmx.target == "liste-zone" and nombres %}{# les puces sont hors de la zone : leurs nombres suivent la recherche #}
+<span class="nombre" id="nombre-actifs" hx-swap-oob="true">{{ nombres.actifs }}</span><span class="nombre" id="nombre-desinscrits" hx-swap-oob="true">{{ nombres.desinscrits }}</span><span class="nombre" id="nombre-tous" hx-swap-oob="true">{{ nombres.tous }}</span>
+{% endif %}

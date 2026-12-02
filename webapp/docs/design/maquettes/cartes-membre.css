@@ -1,0 +1,243 @@
+/* =========================================================
+   Cartes de membre imprimables (F-27, décision du 2026-11-29) et sélection commune de la liste des membres (F-27 + F-24 en lot).
+   Carte PORTRAIT au format ID-1 (53,98 × 85,6 mm), planche A4 portrait 3 × 3 (9 cartes).
+   Règles PROPOSÉES pour app.css : elles REMPLACENT intégralement la section « 16 quinquies. Cartes de membre »
+   (ancienne carte paysage 2 × 4). Uniquement des jetons : aucune couleur ni taille en dur hors du bloc 0.
+   ========================================================= */
+
+/* ---------- 0. Jetons « Impression » à reporter dans tokens.css (ils remplacent les valeurs paysage) ----------
+   La maquette les déclare ici parce que app.css contient encore la carte paysage. */
+:root {
+  --carte-largeur: 53.98mm;      /* ID-1 en portrait : on lit la carte debout, comme un badge */
+  --carte-hauteur: 85.6mm;
+  --carte-marge: 2.5mm;          /* zone de sécurité : aucun texte plus près du bord de coupe */
+  --carte-fond-perdu: 1mm;       /* le liseré du drapeau déborde de 1 mm dans la gouttière */
+  --carte-logo: 10mm;            /* logo FENAMO-RDC centré en tête (logo-160.webp : ~400 ppp) */
+  --carte-photo: 20mm;           /* largeur de la photo, hauteur en 3:4 (26,7 mm) */
+  --carte-qr: 22mm;              /* QR 4-M, 37 modules avec la marge : 0,59 mm par module ; jamais moins de 15 mm */
+  --carte-logo-verso: 46mm;      /* verso : logo en filigrane (opacité 0,12) */
+  --ti-sigle: 16pt;              /* verso : sigle « FENAMO RDC », gras */
+  --planche-colonnes: 3;
+  --planche-rangees: 3;
+  --planche-gouttiere: 8mm;      /* entre deux cartes ; porte les repères de coupe */
+  --ti-1: 6pt;                   /* libellés, légende du QR : rien de plus petit sur la carte */
+  --ti-2: 7.5pt;                 /* valeurs */
+  --ti-3: 9pt;                   /* nom du membre */
+  --ti-4: 13pt;                  /* N° (Barlow), comme une plaque d'engin */
+  --ti-denomination: 7pt;        /* dénomination complète, gras, 2 lignes (3 au plus) */
+}
+
+/* ---------- 1. Sélection commune dans la liste des membres (cartes F-27, déplacement F-24) ---------- */
+
+/* Colonne de choix : la case occupe toute la cellule (44 px) ; sur grand écran le texte est réservé au lecteur d'écran */
+.liste th.col-choix, .liste td[data-role="choix"] { width: var(--cible); padding: 0 0 0 var(--e-2); }
+.choix-membre-case { display: flex; align-items: center; justify-content: center; gap: var(--e-3); min-width: var(--cible); min-height: var(--cible); cursor: pointer; }
+.choix-membre-case input { width: 22px; height: 22px; margin: 0; flex: none; accent-color: var(--encre); cursor: inherit; }
+:root[data-theme="sombre"] .choix-membre-case input { accent-color: var(--texte); }
+.choix-membre-texte { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.choix-membre-case:has(input:disabled) { cursor: not-allowed; }
+.choix-membre-case input:disabled { opacity: .45; }
+/* Ligne choisie : repère jaune « ici » à gauche, comme l'élément actif du menu */
+.liste tr:has(> td[data-role="choix"] input:checked) { background: var(--surface-2); }
+.liste tr:has(> td[data-role="choix"] input:checked) > td:first-child { box-shadow: inset 4px 0 0 var(--jaune); }
+
+@media (max-width: 575.98px) {
+  /* En carte : la case passe en bas, sur toute la largeur, avec son libellé visible */
+  .liste tr:has(> td[data-role="choix"]) { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+  .liste tr:has(> td[data-role="choix"]) > td { grid-column: 1 / -1; }
+  .liste td[data-role="choix"] { order: 10; position: relative; z-index: 1; /* au-dessus du lien qui couvre la carte */ width: auto; display: block; margin-top: var(--e-2); padding: var(--e-1) 0 0; border-top: 1px solid var(--trait); text-align: left; }
+  .liste td[data-role="choix"]::before { content: none; }
+  .choix-membre-case { justify-content: flex-start; width: 100%; font-weight: var(--graisse-forte); }
+  .choix-membre-texte { position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal; }
+  .choix-membre-case:has(input:disabled) .choix-membre-texte { font-weight: var(--graisse-normale); color: var(--texte-doux); font-size: var(--t-2); }
+  .liste tr:has(> td[data-role="choix"] input:checked) { box-shadow: inset 4px 0 0 var(--jaune); border-color: var(--trait-fort); }
+  .liste tr:has(> td[data-role="choix"] input:checked) > td:first-child { box-shadow: none; }
+}
+/* Membre choisi dont la carte n'est pas délivrable : marque discrète dans la cellule d'état (pas une couleur seule) */
+.sans-carte { display: inline-flex; align-items: center; gap: var(--e-1); font-size: var(--t-1); color: var(--texte-doux); }
+.sans-carte .ic { width: var(--t-2); height: var(--t-2); }
+
+/* Barre de sélection : colle au bas de l'écran tant que la liste défile (au-dessus de la barre basse sur téléphone).
+   Téléphone : état sur une ligne, puis les actions empilées en pleine largeur. Grand écran : tout sur une ligne. */
+.selection-membres {
+  position: sticky; bottom: calc(var(--bas) + var(--e-2)); z-index: var(--z-menu);
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--e-3);
+  margin-top: var(--e-4); padding: var(--e-3) var(--e-4);
+  border: 1px solid var(--trait-fort); border-radius: var(--r-panneau); background: var(--surface); box-shadow: var(--o-2);
+}
+.selection-membres[hidden] { display: none; }
+.selection-membres-etat { min-width: 0; line-height: var(--interligne-serre); }
+.selection-membres-etat strong { display: block; font-size: var(--t-3); }
+.selection-membres-etat .meta { display: block; margin-top: 2px; }
+.selection-membres-etat.est-limite .meta { color: var(--alerte-fg); font-weight: var(--graisse-forte); }
+.selection-membres-actions { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--e-2); }
+.selection-membres-actions .bouton { justify-content: center; min-width: 0; white-space: normal; text-align: center; }
+/* « Voir » : icône seule sur téléphone (le titre « 3 membres choisis » garde sa ligne), libellé visible au-delà */
+.selection-membres-voir-texte { display: none; }
+@media (max-width: 575.98px) {
+  .selection-membres { padding: var(--e-3); gap: var(--e-2) var(--e-3); }
+  .selection-membres-actions .bouton { font-size: var(--t-2); min-height: var(--cible); }
+}
+@media (min-width: 576px) { .selection-membres-voir-texte { display: inline; } }
+/* « Imprimer 9 exemplaires » n'est utile qu'avec un seul membre : sur téléphone, il disparaît quand il est inactif (la barre reste basse) */
+@media (max-width: 991.98px) { .selection-membres-actions [data-action="repete"][aria-disabled="true"] { display: none; } }
+/* Grand écran : état et « Voir » sur la première ligne, les trois actions alignées dessous, de gauche à droite par ordre d'usage */
+@media (min-width: 992px) {
+  .selection-membres { bottom: var(--e-4); }
+  .selection-membres-actions { display: flex; flex-wrap: wrap; }
+  .selection-membres-actions .bouton { flex: 0 0 auto; white-space: nowrap; }
+}
+/* Liste des membres choisis (la sélection survit à la recherche et à la pagination) : repliée derrière « Voir » */
+.selection-membres-liste { grid-column: 1 / -1; display: grid; justify-items: start; gap: var(--e-2); padding-top: var(--e-2); border-top: 1px solid var(--trait); max-height: calc(var(--e-9) * 4); overflow-y: auto; }
+.selection-membres-puces { display: flex; flex-wrap: wrap; gap: var(--e-2); margin: 0; padding: 0; list-style: none; }
+.selection-membres-liste .puce { min-height: var(--cible); padding-right: var(--e-2); }
+.selection-membres-liste .puce .ic { width: 16px; height: 16px; color: var(--texte-doux); }
+.selection-membres-liste .puce.est-sans-carte { border-style: dashed; }
+.selection-membres-voir[aria-expanded="true"] .ic { transform: rotate(180deg); }
+.selection-membres-liste:not(.est-deplie) { display: none; }
+
+/* Planchette : la page A4 en miniature, 3 × 3 cases debout ; une case pleine par carte, neuf cartes au plus */
+.planchette { display: grid; grid-template-columns: repeat(var(--planche-colonnes), var(--e-2)); gap: calc(var(--e-1) / 2); padding: calc(var(--e-1) * .75); border: 1px solid var(--trait-fort); border-radius: calc(var(--r-plaque) / 2); background: var(--surface); }
+.planchette i { aspect-ratio: 53.98 / 85.6; border: 1px solid var(--trait-fort); border-radius: 1px; }
+.planchette i.plein { background: var(--texte); border-color: var(--texte); }
+.planchette.est-deborde { border-color: var(--alerte-fg); border-style: dashed; } /* plus de 8 : rien ne s'imprime */
+
+/* ---------- 2. Modale « Changer d'association membre » (F-24 en lot) ---------- */
+
+.deplacer-membres { margin: 0; padding: 0; list-style: none; border: 1px solid var(--trait); border-radius: var(--r-champ); }
+.deplacer-membres li { display: flex; align-items: baseline; justify-content: space-between; gap: var(--e-3); padding: var(--e-2) var(--e-3); }
+.deplacer-membres li + li { border-top: 1px solid var(--trait); }
+.deplacer-membres strong { min-width: 0; overflow-wrap: anywhere; }
+.deplacer-membres .meta { flex: none; text-align: right; }
+.deplacer-membres li.est-deja { color: var(--texte-doux); }
+.deplacer-membres li.est-deja strong { font-weight: var(--graisse-normale); }
+.deplacer-plus { justify-self: start; }
+.deplacer-membres:not(.est-deplie) li:nth-child(n+4) { display: none; }
+.choix--associations { grid-template-columns: minmax(0, 1fr); max-height: calc(var(--e-9) * 4.5); overflow-y: auto; padding: calc(var(--e-1) / 2); } /* une colonne : les noms longs ne se coupent pas */
+.choix--associations .ident { font-size: var(--t-1); }
+.choix-vide { padding: var(--e-3); border: 1px dashed var(--trait-fort); border-radius: var(--r-champ); color: var(--texte-doux); }
+
+/* ---------- 3. Page d'aperçu ---------- */
+
+.apercu { container: apercu / inline-size; }
+.apercu-consignes { margin-bottom: var(--e-6); }
+.apercu-consignes .case { padding: 0; }
+.apercu-verso-titre { margin: var(--e-7) 0 var(--e-3); font-size: var(--t-4); }
+
+/* Planche A4 portrait : 3 × 3 cases de la taille d'une carte, gouttières de 8 mm, bloc centré ; c'est aussi la page imprimée.
+   Marges : 16,03 mm à gauche et à droite, 12,1 mm en haut et en bas (dans la zone imprimable de toute imprimante de bureau). */
+.planche {
+  position: relative; box-sizing: border-box; width: var(--a4-largeur); height: var(--a4-hauteur); overflow: hidden;
+  display: grid;
+  grid-template-columns: repeat(var(--planche-colonnes), var(--carte-largeur));
+  grid-template-rows: repeat(var(--planche-rangees), var(--carte-hauteur));
+  gap: var(--planche-gouttiere); place-content: center;
+  margin: 0 auto; background: var(--imp-papier); color: var(--imp-encre);
+  box-shadow: var(--o-2); /* la feuille flotte au-dessus de la page, à l'écran seulement */
+}
+/* Recto-verso, retournement sur le bord long : la colonne de gauche du recto passe à droite au verso (la colonne du milieu ne bouge pas) */
+.planche--verso { direction: rtl; }
+.planche--verso > * { direction: ltr; }
+.planche-reperes { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--imp-trait); pointer-events: none; }
+.planche-reperes path { stroke: currentColor; stroke-width: .2; fill: none; }
+/* Case libre : celles que la sélection ne remplit pas. Blanche à l'impression (repères conservés) */
+.planche-libre { display: grid; place-items: center; padding: var(--carte-marge); border: 1px dashed var(--imp-trait); border-radius: var(--r-plaque); color: var(--imp-doux); font-size: var(--ti-2); text-align: center; }
+
+/* Écran étroit (téléphone, tablette, menu ouvert) : la feuille ne tient pas ; les cartes s'empilent à taille réelle, deux par rangée si la place le permet */
+@media screen {
+  @container apercu (width < 210mm) {
+    .planche { width: auto; height: auto; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--e-4); padding: 0; background: none; box-shadow: none; overflow: visible; }
+    .planche--verso { direction: ltr; }
+    .planche-reperes, .planche-libre { display: none; }
+  }
+}
+
+/* ---------- 4. Carte de membre imprimable, recto (portrait) ----------
+   De haut en bas : liseré du drapeau | logo centré | dénomination complète | photo et QR | N° | Nom, Qualité, Fonction, Antenne, Asbl, Province.
+   Les propriétés de grille de l'ancienne carte paysage sont remises à zéro : à l'intégration, supprimer simplement l'ancienne section. */
+.carte-imp {
+  position: relative; box-sizing: border-box; width: var(--carte-largeur); height: var(--carte-hauteur); overflow: hidden;
+  display: flex; flex-direction: column; grid-template: none; gap: 0;
+  padding: calc(var(--carte-marge) * 1.5) var(--carte-marge) var(--carte-marge);
+  background: var(--imp-papier); color: var(--imp-encre);
+  font-family: var(--police-texte); font-size: var(--ti-2); line-height: 1.2; text-align: left;
+  outline: 1px solid var(--imp-trait); outline-offset: 0; /* contour à l'écran ; à l'impression, les repères de coupe le remplacent */
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+/* Liseré du drapeau : seul aplat de couleur de la carte (ciel 60 %, jaune 10 %, rouge 30 %) */
+.carte-imp::before {
+  content: ""; position: absolute; top: calc(-1 * var(--carte-fond-perdu)); left: calc(-1 * var(--carte-fond-perdu)); right: calc(-1 * var(--carte-fond-perdu));
+  height: calc(var(--carte-marge) / 2 + var(--carte-fond-perdu));
+  background: linear-gradient(90deg, var(--drapeau-ciel) 0 60%, var(--drapeau-jaune) 60% 70%, var(--drapeau-rouge) 70%);
+}
+
+/* Tête : logo FENAMO-RDC centré, puis la dénomination complète sur 2 ou 3 lignes équilibrées */
+.carte-imp-tete { display: flex; flex-direction: column; align-items: center; gap: calc(var(--carte-marge) * .35); min-width: 0; text-align: center; }
+.carte-imp-tete > .carte-imp-logo { display: block; width: var(--carte-logo); height: var(--carte-logo); flex: none; object-fit: contain; margin: 0; }
+.carte-imp-denomination { margin: 0; max-width: 100%; font-size: var(--ti-denomination); font-weight: var(--graisse-forte); line-height: 1.15; text-wrap: balance; hyphens: none; }
+
+/* Photo à gauche, QR à droite : bas alignés ; le QR est au même endroit sur toutes les cartes */
+.carte-imp-visuels { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--carte-marge); margin-top: calc(var(--carte-marge) * .8); }
+.carte-imp-photo { flex: none; align-self: auto; width: var(--carte-photo); aspect-ratio: 3 / 4; overflow: hidden; border-radius: var(--r-plaque); }
+.carte-imp-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* Sans photo : cadre vide qui dit ce qui manque (rien à l'encre en aplat) */
+.carte-imp-photo--vide { display: grid; place-items: center; border: 1px dashed var(--imp-trait); color: var(--imp-doux); font-size: var(--ti-1); }
+.carte-imp-qr { flex: none; align-self: auto; display: flex; flex-direction: column; align-items: center; gap: calc(var(--carte-marge) * .2); width: var(--carte-qr); height: auto; color: var(--imp-encre); }
+.carte-imp-qr svg { display: block; width: var(--carte-qr); height: var(--carte-qr); shape-rendering: crispEdges; }
+.carte-imp-qr svg path { stroke: currentColor; }
+.carte-imp-qr-legende { font-size: var(--ti-1); line-height: 1; color: var(--imp-doux); white-space: nowrap; }
+
+/* N° : une plaque, comme l'autocollant vinyle des engins. Code de coordination en réserve (blanc sur encre), puis « /0000123 ».
+   Le texte reste « KN-E/0000123 » d'un seul tenant pour la copie et le lecteur d'écran. */
+.carte-imp-numero { display: flex; align-items: center; justify-content: center; gap: calc(var(--carte-marge) * .5); margin: calc(var(--carte-marge) * .6) 0 calc(var(--carte-marge) * .4); white-space: nowrap; }
+.carte-imp-libelle { font-size: var(--ti-1); color: var(--imp-doux); }
+.carte-imp-ident { display: inline-flex; align-items: stretch; overflow: hidden; border: calc(var(--carte-marge) * .12) solid var(--imp-encre); border-radius: calc(var(--carte-marge) * .4); font-family: var(--police-chiffres); font-weight: var(--graisse-chiffres); font-size: var(--ti-4); line-height: 1; letter-spacing: .03em; font-variant-numeric: tabular-nums; }
+.carte-imp-ident-code { padding: calc(var(--carte-marge) * .24) calc(var(--carte-marge) * .4) calc(var(--carte-marge) * .2); background: var(--imp-encre); color: var(--imp-papier); }
+.carte-imp-ident-suite { padding: calc(var(--carte-marge) * .24) calc(var(--carte-marge) * .48) calc(var(--carte-marge) * .2) calc(var(--carte-marge) * .16); }
+
+/* Lignes « libellé valeur » : libellés gris dans une colonne fixe (4,2 em du corps des libellés), valeurs à l'encre */
+.carte-imp-infos { min-width: 0; margin: 0; }
+.carte-imp-infos > div { display: flex; align-items: baseline; gap: calc(var(--carte-marge) * .4); }
+.carte-imp-infos > div + div { margin-top: calc(var(--carte-marge) * .1); }
+.carte-imp-infos dt { flex: none; width: 4.2em; font-size: var(--ti-1); font-weight: var(--graisse-normale); color: var(--imp-doux); }
+/* Valeur : une ligne, coupée par une ellipse ; Nom : deux lignes au plus, puis ellipse */
+.carte-imp-infos dd { flex: 1 1 auto; min-width: 0; margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.carte-imp-infos dd.carte-imp-deux { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow-wrap: break-word; }
+.carte-imp-infos dd.carte-imp-nom { font-size: var(--ti-3); font-weight: var(--graisse-forte); line-height: 1.15; }
+.carte-imp-infos div:has(> .carte-imp-nom) { margin-bottom: calc(var(--carte-marge) * .25); }
+/* Information absente : tiret cadratin gris, jamais une ligne vide à remplir à la main */
+.carte-imp-vide { color: var(--imp-doux); }
+
+/* ---------- 5. Verso : le logo de la FENAMO-RDC seul, centré, sur fond blanc ---------- */
+.carte-imp--verso { display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: calc(var(--carte-marge) * 1.5) var(--carte-marge) calc(var(--carte-marge) * 1.2); text-align: center; }
+.carte-imp--verso::before { content: none; } /* pas de liseré au verso */
+.carte-imp-verso-filigrane { position: absolute; top: 50%; left: 50%; width: var(--carte-logo-verso); height: var(--carte-logo-verso); transform: translate(-50%, -50%); object-fit: contain; opacity: .12; pointer-events: none; }
+.carte-imp-verso-centre { position: relative; flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--carte-marge) * .6); min-width: 0; }
+.carte-imp-verso-sigle { margin: 0; font-size: var(--ti-sigle); font-weight: var(--graisse-forte); line-height: 1.1; letter-spacing: .02em; white-space: nowrap; color: var(--imp-encre); }
+.carte-imp-verso-denomination { margin: 0; max-width: 100%; font-size: var(--ti-denomination); font-weight: var(--graisse-normale); line-height: 1.2; text-wrap: balance; hyphens: none; color: var(--imp-encre); }
+.carte-imp-verso-devise { position: relative; margin: 0; max-width: 100%; font-size: var(--ti-2); font-weight: var(--graisse-forte); line-height: 1.2; text-wrap: balance; color: var(--imp-encre); }
+
+/* ---------- 6. Impression ---------- */
+
+/* La planche porte sa propre page A4 sans marge (repères de coupe compris) ; les autres pages gardent les marges du navigateur */
+@page planche { size: A4 portrait; margin: 0; }
+
+@media print {
+  html, body { background: var(--imp-papier) !important; color: var(--imp-encre); }
+  .menu, .haut, .bas, .pied, .voile, .bulles, .chargement, .aller-contenu, .bandeau-reseau, .bandeau-verrou, .modale, .selection-membres, [data-ecran-seulement] { display: none !important; }
+  .coque, .corps { display: block; min-height: 0; }
+  .contenu { max-width: none; margin: 0; padding: 0; }
+  .contenu > [data-page] { animation: none; }
+  *, *::before, *::after { box-shadow: none !important; text-shadow: none !important; transition: none !important; animation: none !important; }
+  a { color: inherit; text-decoration: none; }
+
+  .planche { page: planche; margin: 0; box-shadow: none; break-inside: avoid; }
+  .planche + .planche, .apercu-verso { break-before: page; }
+  .planche[hidden], .apercu-verso[hidden] { display: none !important; }
+  .planche-libre { visibility: hidden; }
+  .carte-imp { outline: 0; overflow: visible; } /* le liseré déborde dans la gouttière (fond perdu) */
+}
+
+/* Maquette « carte seule » uniquement : l'agrandissement ne tient pas sur téléphone */
+@media (max-width: 767.98px) { .apercu-zoom, .section-titre.masque-mobile { display: none; } }
+.apercu-variantes { grid-template-columns: repeat(auto-fill, minmax(calc(var(--carte-largeur) + var(--e-4)), 1fr)); }

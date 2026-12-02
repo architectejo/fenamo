@@ -1,0 +1,14 @@
+{% comment %}
+Planche A4 PORTRAIT de cartes de membre (F-27, décision du 2026-11-29) : grille 3 × 3 pleine de cases debout, 9 cartes au plus (décision du 2026-12-02). Maquette : docs/design/maquettes/cartes-apercu.html ; guide § 8.8.
+C'est la page imprimée (@page planche : A4, marge 0) ; à l'écran, feuille blanche si la zone fait au moins 210 mm, sinon cartes
+empilées à taille réelle (sans repères ni cases libres).
+Toujours 9 enfants après le SVG : cartes ou cases libres (« Emplacement libre »). Au verso, .planche--verso inverse les colonnes
+(retournement sur le bord long) : chaque verso tombe derrière sa carte.
+Paramètres :
+  cartes      liste de 9 éléments : objets « carte » (voir _carte_imprimable.html) ou None (emplacement libre) ; filtre |emplacements:9
+  verso=True  planche du verso : mêmes cartes, même ordre
+Usage : {% include "components/_planche_cartes.html" with cartes=cartes|emplacements:plafond %}
+{% endcomment %}{% load i18n %}<section class="planche{% if verso %} planche--verso{% endif %}" aria-label="{% if verso %}{% translate 'Verso, page A4 (colonnes inversées pour le recto verso)' %}{% else %}{% translate 'Recto, page A4' %}{% endif %}">
+{% include "components/_reperes_coupe.html" %}{% for carte in cartes %}{% if carte %}{% include "components/_carte_imprimable.html" with carte=carte verso=verso %}{% else %}<div class="planche-libre">{% translate "Emplacement libre" %}</div>{% endif %}
+{% endfor %}
+</section>

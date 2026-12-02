@@ -1,0 +1,32 @@
+{% comment %}
+Carte de membre imprimable (F-27), format ID-1 EN PORTRAIT : 53,98 × 85,6 mm (décision du 2026-11-29).
+Maquettes : docs/design/maquettes/carte-membre.html, cartes-apercu.html ; guide § 8.8. Styles : section « 16 quinquies » de app.css ;
+jetons « Impression » de tokens.css.
+De haut en bas : liseré du drapeau | logo FENAMO-RDC centré | dénomination complète | photo et QR | N° en plaque |
+Nom, Qualité, Fonction, Antenne, Asbl, Province. « Asbl » est le libellé demandé pour la carte seulement ; partout ailleurs,
+on écrit « association membre ». Plus de logo d'association : le sigle est en texte.
+Paramètres (objet « carte » préparé par services/cartes.py, jamais calculé dans le gabarit) :
+  carte.numero        identifiant complet (« KN-E/0000123 », ou ancien « MBR0004127 ») : aria-label
+  carte.code          code de coordination de la plaque (« KN-E ») ; vide (numéro sans « / ») : pas de plaque, numéro entier
+  carte.numero_suite  partie après « / » (« 0000123 ») ; sans « / » : le numéro entier
+  carte.nom           nom complet (affiché en MAJUSCULES, sur UNE seule ligne : la taille s'adapte à la longueur, décision du 2026-12-02) ; le texte complet reste dans aria-label
+  carte.qualite       libellé DÉJÀ accordé au genre (« Conductrice et propriétaire »…) ; vide : « — »
+  carte.fonction      vide : « — »
+  carte.antenne       vide : « — »
+  carte.asbl          sigle (ou nom abrégé par le service) ; vide (sans association membre) : la ligne « Asbl » est omise
+  carte.province      nom de la coordination provinciale ; vide : « — »
+  carte.photo         URL de la photo servie par la vue privée ; vide : cadre « Photo »
+  carte.qr_svg        SVG du QR (segno, /v/<jeton_qr>/), marqué sûr en Python
+  verso=True          verso (décision du 2026-12) : logo FENAMO en filigrane (balise <img> absolue, opacité 0,12 : un fond CSS ne
+                      s'imprime pas), au premier plan le sigle « FENAMO RDC » (sans tiret, voulu par le président) et la dénomination
+                      complète, en bas la devise « Unité, Discipline et Progrès » ; sans QR, sans liseré, sans donnée personnelle
+Le N° : aucun espace ni retour à la ligne entre les deux <span> (sinon « KN-E /0000123 »).
+Usage : {% include "components/_carte_imprimable.html" with carte=c %} ; {% include "components/_carte_imprimable.html" with carte=c verso=True %}
+{% endcomment %}{% load static i18n %}{% if verso %}<article class="carte-imp carte-imp--verso" aria-label="{% blocktranslate with nom=carte.nom %}Verso de la carte de {{ nom }}{% endblocktranslate %}"><img class="carte-imp-verso-filigrane" src="{% static 'img/logo-impression.webp' %}" width="469" height="469" alt="">
+  <div class="carte-imp-verso-centre"><p class="carte-imp-verso-sigle">{% translate "FENAMO RDC" %}</p><p class="carte-imp-verso-denomination">{% translate "Fédération Nationale des Associations des Motocyclistes Taximen de la RDC" %}</p></div>
+  <p class="carte-imp-verso-devise">{% translate "Unité, Discipline et Progrès" %}</p></article>{% else %}<article class="carte-imp" aria-label="{% blocktranslate with nom=carte.nom numero=carte.numero %}Carte de membre de {{ nom }}, N° {{ numero }}{% endblocktranslate %}">
+  <header class="carte-imp-tete"><img class="carte-imp-logo" src="{% static 'img/logo-160.webp' %}" alt="{% translate 'Logo de la FENAMO-RDC' %}"><p class="carte-imp-sigle">{% translate "FENAMO RDC" %}</p><p class="carte-imp-denomination">{% translate "Fédération Nationale des Associations des Motocyclistes Taximen de la RDC" %}</p></header>
+  <div class="carte-imp-visuels">{% if carte.photo %}<div class="carte-imp-photo" data-repli="{% translate 'Photo' %}"><img src="{{ carte.photo }}" alt=""></div>{% else %}<div class="carte-imp-photo carte-imp-photo--vide">{% translate "Photo" %}</div>{% endif %}<div class="carte-imp-qr">{{ carte.qr_svg }}<span class="carte-imp-qr-legende">{% translate "Scanner pour vérifier" %}</span></div></div>
+  <p class="carte-imp-numero"><span class="carte-imp-libelle">{% translate "N°" %}</span>{% if carte.code %}<strong class="carte-imp-ident"><span class="carte-imp-ident-code">{{ carte.code }}</span><span class="carte-imp-ident-suite">/{{ carte.numero_suite }}</span></strong>{% else %}<strong class="carte-imp-ident carte-imp-ident--simple"><span class="carte-imp-ident-suite">{{ carte.numero_suite|default:carte.numero }}</span></strong>{% endif %}</p>
+  <dl class="carte-imp-infos"><div><dt>{% translate "Nom" %}</dt><dd class="carte-imp-nom" style="--nb-nom: {{ carte.nom|length }}">{{ carte.nom|upper }}</dd></div><div><dt>{% translate "Qualité" %}</dt><dd>{{ carte.qualite|default:'<span class="carte-imp-vide">—</span>' }}</dd></div><div><dt>{% translate "Fonction" %}</dt><dd>{{ carte.fonction|default:'<span class="carte-imp-vide">—</span>' }}</dd></div><div><dt>{% translate "Antenne" %}</dt><dd>{{ carte.antenne|default:'<span class="carte-imp-vide">—</span>' }}</dd></div>{% if carte.asbl %}<div><dt>{% translate "Asbl" %}</dt><dd>{{ carte.asbl }}</dd></div>{% endif %}<div><dt>{% translate "Province" %}</dt><dd>{{ carte.province|default:'<span class="carte-imp-vide">—</span>' }}</dd></div></dl>
+</article>{% endif %}

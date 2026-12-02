@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load i18n design %}{% comment %}
+Jours fériés (F-17b), maquette jours-feries.html. VN, PR, SU. Contexte : page_obj, periode (annuels, avenir, passes), nb_annuels, nb_avenir, nb_passes, total.
+La zone #feries-zone se rafraîchit après un ajout ou un retrait (événement feriesMaj) ; les modales sont chargées par HTMX.
+{% endcomment %}
+{% block titre %}{% translate "Jours fériés" %} - FENAMO-RDC{% endblock %}
+{% block contenu %}
+<div class="page-tete">
+  <div class="page-tete-texte">
+    <h1 class="page-titre">{% translate "Jours fériés" %}</h1>
+    <p class="page-contexte">{% icone "flag" %}<span>{% translate "Calendrier national · un jour férié ferme toutes les antennes" %}</span></p>
+  </div>
+  <div class="page-actions"><button class="bouton bouton--principal" type="button" hx-get="{% url 'jour-ferie-ajouter' %}" hx-target="#modale-contenu" hx-swap="innerHTML" hx-disabled-elt="this">{% icone "plus" %}<span>{% translate "Ajouter un jour férié" %}</span></button></div>
+</div>
+<div id="feries-zone" class="zone-rafraichie" tabindex="-1" hx-get="{% url 'jours-feries' %}" hx-include="#feries-periode, #feries-page" hx-disinherit="hx-include" hx-trigger="feriesMaj from:body">
+  {% include "coptapp/preinscriptions/partials/_feries_zone.html" %}
+</div>
+{% endblock %}

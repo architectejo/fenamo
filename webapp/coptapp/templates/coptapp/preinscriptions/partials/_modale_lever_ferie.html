@@ -1,0 +1,17 @@
+{% extends "coptapp/preinscriptions/partials/_modale.html" %}
+{% load i18n design %}{% comment %}
+Lever un jour férié annuel pour UNE année (F-17b). Contexte : ferie, action, annees (années proposées), annee (année choisie), erreurs, alerte.
+Le changement d'année recharge la modale (hx-get, ?annee=) pour recalculer l'alerte des rendez-vous touchés. Les autres années ne changent pas.
+{% endcomment %}
+{% block titre %}{% translate "Lever pour une année" %}{% endblock %}
+{% block sous_titre %}{{ ferie.libelle }}, {{ ferie.date|date:"d/m" }}{% endblock %}
+{% block corps %}
+{% if annees %}
+<p>{% translate "Le jour redevient ouvrable pour l'année choisie seulement. Les autres années, il reste férié." %}</p>
+<div class="champ{% if erreurs.annee %} champ--erreur{% endif %}"><label class="champ-libelle" for="l-annee">{% translate "Année" %}</label><select class="champ-saisie" id="l-annee" name="annee" hx-get="{{ action }}" hx-trigger="change" hx-target="#modale-contenu" hx-swap="innerHTML"{% if erreurs.annee %} aria-invalid="true" aria-describedby="l-annee-err"{% endif %}>{% for an in annees %}<option value="{{ an }}"{% if an == annee %} selected{% endif %}>{{ an }}</option>{% endfor %}</select>{% if erreurs.annee %}<p class="champ-erreur" id="l-annee-err" role="alert">{% icone "circle-alert" %}{{ erreurs.annee }}</p>{% endif %}</div>
+<div id="alerte-ferie" aria-live="polite">{% include "coptapp/preinscriptions/partials/_alerte_ferie.html" %}</div>
+{% else %}
+<div class="alerte alerte--info">{% icone "info" %}<div>{% translate "Aucune année à lever : toutes les occurrences à venir sont déjà levées." %}</div></div>
+{% endif %}
+{% endblock %}
+{% block pied %}<button type="button" class="bouton" data-ferme-modale>{% translate "Retour" %}</button>{% if annees %}<button type="submit" class="bouton bouton--principal"><span class="roue" aria-hidden="true"></span><span>{% translate "Lever pour cette année" %}</span></button>{% endif %}{% endblock %}
