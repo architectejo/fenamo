@@ -43,6 +43,12 @@ def test_S16_resultat_programme_sans_donnee_personnelle(client, api):
     assert "Ilunga" not in html and "Patience" not in html
 
 
+def test_S16_titre_du_suivi_en_code_lisible_champ_cache_en_forme_compacte(client, api):
+    html = suivre(client).content.decode()
+    assert 'class="ident">K 482 915</span>' in html
+    assert f'name="code" value="{CODE}"' in html and 'class="ident">K482915' not in html
+
+
 def test_S16_code_toleré_en_minuscules_sans_tirets(client, api):
     assert suivre(client, code="pre abcde fghjk").status_code == 200
     assert api.envois[-1]["data"]["code"] == "PRE-ABCDE-FGHJK"

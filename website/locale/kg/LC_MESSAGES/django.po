@@ -1437,7 +1437,7 @@ msgstr ""
 msgid "Ce lien de désinscription est incomplet ou incorrect. Utilisez le lien du dernier message reçu, ou écrivez-nous."
 msgstr ""
 
-#: templates/pages/lettre_desinscription.html templates/pages/service_suspendu.html templates/pages/verifier.html pages/views.py:417 services/adhesion.py:290 services/adhesion.py:298 services/adhesion.py:653 services/contact.py:116 services/contact.py:194 services/newsletter.py:108 services/newsletter.py:89 services/paiement.py:64 services/preinscription.py:899 services/preinscription.py:177 services/preinscription.py:691 services/preinscription.py:744 services/preinscription.py:595 services/suivi.py:222 services/suivi.py:62
+#: templates/pages/lettre_desinscription.html templates/pages/service_suspendu.html templates/pages/verifier.html pages/views.py:417 services/adhesion.py:290 services/adhesion.py:298 services/adhesion.py:653 services/contact.py:116 services/contact.py:194 services/newsletter.py:108 services/newsletter.py:89 services/paiement.py:64 services/preinscription.py:902 services/preinscription.py:176 services/preinscription.py:690 services/preinscription.py:743 services/preinscription.py:594 services/suivi.py:222 services/suivi.py:62
 msgid "Service momentanément indisponible"
 msgstr ""
 
@@ -2765,7 +2765,7 @@ msgstr ""
 msgid "J'accepte de recevoir la lettre d'information de la FENAMO-RDC à cette adresse. Je peux me désinscrire à tout moment."
 msgstr ""
 
-#: templates/partials/_lettre_formulaire.html services/preinscription.py:573
+#: templates/partials/_lettre_formulaire.html services/preinscription.py:572
 msgid "Les caractères ne correspondent pas. Recopiez ceux de la nouvelle image."
 msgstr ""
 
@@ -2893,7 +2893,7 @@ msgstr ""
 msgid "Réessayer le paiement"
 msgstr ""
 
-#: templates/partials/_paiement_etat.html services/adhesion.py:283 services/paiement.py:59 services/preinscription.py:744 services/suivi.py:57
+#: templates/partials/_paiement_etat.html services/adhesion.py:283 services/paiement.py:59 services/preinscription.py:743 services/suivi.py:57
 msgid "Formulaire indisponible"
 msgstr ""
 
@@ -3662,7 +3662,7 @@ msgstr ""
 msgid "Ce navigateur ne sait pas réduire l'image. Elle partira telle quelle : l'envoi sera plus long."
 msgstr ""
 
-#: pages/views_preinscription.py:42 services/preinscription.py:424
+#: pages/views_preinscription.py:42 services/preinscription.py:423
 msgid "Format non accepté. Choisissez une image JPG ou PNG, ou laissez vide : le bureau la prendra."
 msgstr ""
 
@@ -3715,7 +3715,7 @@ msgstr ""
 msgid "Vérification d'une carte de membre ou d'un engin de la FENAMO-RDC."
 msgstr ""
 
-#: services/adhesion.py:358 services/preinscription.py:352
+#: services/adhesion.py:358 services/preinscription.py:351
 msgid "Ce champ est obligatoire."
 msgstr ""
 
@@ -3767,7 +3767,7 @@ msgstr ""
 msgid "Cette pièce est obligatoire."
 msgstr ""
 
-#: services/adhesion.py:526 services/contact.py:164 services/newsletter.py:157 services/preinscription.py:563
+#: services/adhesion.py:526 services/contact.py:164 services/newsletter.py:157 services/preinscription.py:562
 msgid "Le formulaire est resté ouvert trop longtemps"
 msgstr ""
 
@@ -3803,7 +3803,7 @@ msgstr ""
 msgid "Choisissez le type d'acte : récépissé F92 ou arrêté."
 msgstr ""
 
-#: services/adhesion.py:368 services/paiement.py:123 services/preinscription.py:380 services/suivi.py:159
+#: services/adhesion.py:368 services/paiement.py:123 services/preinscription.py:379 services/suivi.py:159
 msgid "Adresse e-mail invalide."
 msgstr ""
 
@@ -3849,7 +3849,7 @@ msgstr ""
 msgid "Réessayez dans %(minutes)s minutes. Votre saisie est conservée."
 msgstr ""
 
-#: services/adhesion.py:364 services/contact.py:135 services/preinscription.py:358
+#: services/adhesion.py:364 services/contact.py:135 services/preinscription.py:357
 #, python-format
 msgid "Ce champ est trop long (%(maxi)s caractères au plus)."
 msgstr ""
@@ -3863,23 +3863,27 @@ msgstr ""
 msgid "Image de %(n)s caractères à recopier"
 msgstr ""
 
-#: services/carte_google.py:52
-msgid "Aucune balise <iframe> avec un attribut src n'a été trouvée dans le code collé."
+#: services/carte_google.py:57
+msgid "Le code collé contient autre chose qu'une carte Google Maps (script, second cadre…) : collez seulement le code d'intégration."
 msgstr ""
 
 #: services/carte_google.py:59
+msgid "Aucune balise <iframe> avec un attribut src n'a été trouvée dans le code collé."
+msgstr ""
+
+#: services/carte_google.py:66
 msgid "L'adresse de la carte est vide, trop longue ou contient des espaces."
 msgstr ""
 
-#: services/carte_google.py:74
+#: services/carte_google.py:81
 msgid "Seule une carte Google Maps est acceptée : l'adresse doit commencer par https://www.google.com/maps/embed (Google Maps > Partager > Intégrer une carte)."
 msgstr ""
 
-#: services/carte_google.py:50
+#: services/carte_google.py:55
 msgid "Le code collé est illisible. Copiez le code « Intégrer une carte » de Google Maps, ou son adresse seule."
 msgstr ""
 
-#: services/carte_google.py:64
+#: services/carte_google.py:71
 msgid "L'adresse de la carte n'est pas valide."
 msgstr ""
 
@@ -4068,7 +4072,7 @@ msgstr ""
 msgid "Trop d'inscriptions en ce moment"
 msgstr ""
 
-#: services/newsletter.py:126 services/newsletter.py:225 services/preinscription.py:893 services/suivi.py:214
+#: services/newsletter.py:126 services/newsletter.py:225 services/preinscription.py:896 services/suivi.py:214
 #, python-format
 msgid "Réessayez dans %(minutes)s minutes."
 msgstr ""
@@ -4162,287 +4166,287 @@ msgstr ""
 msgid "La demande de paiement n'a pas pu être validée. Vérifiez les champs."
 msgstr ""
 
-#: services/preinscription.py:876
+#: services/preinscription.py:879
 msgid "Aucun pré-enregistrement ne correspond"
 msgstr ""
 
-#: services/preinscription.py:877
+#: services/preinscription.py:880
 msgid "Vérifiez le code (une lettre suivie de 6 chiffres, ou l'ancien code commençant par PRE-) et le téléphone donné lors de l'envoi."
 msgstr ""
 
-#: services/preinscription.py:883
+#: services/preinscription.py:886
 msgid "Trop d'essais pour ce code"
 msgstr ""
 
-#: services/preinscription.py:892
+#: services/preinscription.py:895
 msgid "Trop de consultations depuis cette connexion"
 msgstr ""
 
-#: services/preinscription.py:900
+#: services/preinscription.py:903
 msgid "Le suivi ne répond pas pour le moment. Réessayez dans quelques minutes."
 msgstr ""
 
-#: services/preinscription.py:496
+#: services/preinscription.py:495
 msgid "Une pièce d'identité en cours de validité"
 msgstr ""
 
-#: services/preinscription.py:497
+#: services/preinscription.py:496
 msgid "Le jeton de résidence signé par le chef d'avenue et de quartier"
 msgstr ""
 
-#: services/preinscription.py:498
+#: services/preinscription.py:497
 msgid "Une photo d'identité récente"
 msgstr ""
 
-#: services/preinscription.py:499
+#: services/preinscription.py:498
 msgid "Le permis de conduire (pour un motard)"
 msgstr ""
 
-#: services/preinscription.py:506
+#: services/preinscription.py:505
 msgid "Votre pré-enregistrement est enregistré. Conservez votre code de suivi : avec votre numéro de téléphone, il vous permet de consulter, reporter ou annuler votre rendez-vous."
 msgstr ""
 
-#: services/preinscription.py:654
+#: services/preinscription.py:653
 msgid "Les prochaines semaines sont complètes. Choisissez une autre antenne, ou présentez-vous au bureau. Votre saisie est gardée."
 msgstr ""
 
-#: services/preinscription.py:885
+#: services/preinscription.py:888
 msgid "Code perdu : présentez-vous au bureau de l'antenne avec votre pièce d'identité."
 msgstr ""
 
-#: services/preinscription.py:893
+#: services/preinscription.py:896
 msgid "Réessayez plus tard."
 msgstr ""
 
-#: services/preinscription.py:169
+#: services/preinscription.py:168
 msgid "Pré-enregistrement suspendu"
 msgstr ""
 
-#: services/preinscription.py:170
+#: services/preinscription.py:169
 msgid "La FENAMO-RDC a suspendu ses services en ligne pour une maintenance. Les rendez-vous déjà donnés restent valables."
 msgstr ""
 
-#: services/preinscription.py:178
+#: services/preinscription.py:177
 msgid "Le formulaire ne peut pas être envoyé pour l'instant. Réessayez dans quelques minutes : rien n'a été enregistré."
 msgstr ""
 
-#: services/preinscription.py:280
+#: services/preinscription.py:279
 msgid "Trop d'images demandées depuis votre connexion"
 msgstr ""
 
-#: services/preinscription.py:363
+#: services/preinscription.py:362
 msgid "Choisissez le sexe indiqué sur votre pièce d'identité."
 msgstr ""
 
-#: services/preinscription.py:378 services/preinscription.py:801
+#: services/preinscription.py:377 services/preinscription.py:802
 msgid "Saisissez 9 chiffres après +243, par exemple 897 214 563."
 msgstr ""
 
-#: services/preinscription.py:382
+#: services/preinscription.py:381
 msgid "Choisissez votre qualité : motard, propriétaire ou les deux."
 msgstr ""
 
-#: services/preinscription.py:384
+#: services/preinscription.py:383
 msgid "Cette coordination ne reçoit pas de pré-enregistrement en ligne."
 msgstr ""
 
-#: services/preinscription.py:386
+#: services/preinscription.py:385
 msgid "Choisissez votre antenne."
 msgstr ""
 
-#: services/preinscription.py:394
+#: services/preinscription.py:393
 msgid "Association non reconnue. Laissez ce champ vide si vous ne savez pas."
 msgstr ""
 
-#: services/preinscription.py:396
+#: services/preinscription.py:395
 msgid "Cochez la case : sans votre accord, le pré-enregistrement ne part pas."
 msgstr ""
 
-#: services/preinscription.py:614
+#: services/preinscription.py:613
 msgid "C'est le maximum par jour. Réessayez demain, ou présentez-vous au bureau de l'antenne."
 msgstr ""
 
-#: services/preinscription.py:692
+#: services/preinscription.py:691
 msgid "Rien n'a été enregistré. Réessayez dans quelques minutes."
 msgstr ""
 
-#: services/preinscription.py:798
+#: services/preinscription.py:799
 msgid "Code invalide : une lettre suivie de 6 chiffres (par exemple K 482 915), ou l'ancien code commençant par PRE-."
 msgstr ""
 
-#: services/preinscription.py:884
+#: services/preinscription.py:887
 msgid "Réessayez un peu plus tard. "
 msgstr ""
 
-#: services/preinscription.py:159
+#: services/preinscription.py:158
 msgid "Pré-enregistrement pas encore ouvert"
 msgstr ""
 
-#: services/preinscription.py:160
+#: services/preinscription.py:159
 msgid "Le site montre des données d'exemple. Pour votre carte, présentez-vous au bureau de votre antenne avec vos pièces."
 msgstr ""
 
-#: services/preinscription.py:281
+#: services/preinscription.py:280
 #, python-format
 msgid "Patientez %(minutes)s minutes avant de réessayer, ou présentez-vous au bureau de votre antenne."
 msgstr ""
 
-#: services/preinscription.py:361
+#: services/preinscription.py:360
 msgid "Caractères non autorisés."
 msgstr ""
 
-#: services/preinscription.py:368
+#: services/preinscription.py:367
 msgid "Date non reconnue. Écrivez-la ainsi : 12/04/1996."
 msgstr ""
 
-#: services/preinscription.py:390
+#: services/preinscription.py:389
 msgid "Cette antenne ne reçoit plus de pré-enregistrements en ligne. Choisissez-en une autre."
 msgstr ""
 
-#: services/preinscription.py:419
+#: services/preinscription.py:418
 msgid "Ce fichier dépasse 2 Mo. Choisissez une autre image, ou laissez vide : le bureau la prendra."
 msgstr ""
 
-#: services/preinscription.py:467
+#: services/preinscription.py:466
 msgid "QR code du lien de suivi"
 msgstr ""
 
-#: services/preinscription.py:544 services/preinscription.py:679
+#: services/preinscription.py:543 services/preinscription.py:678
 msgid "Envoi trop volumineux"
 msgstr ""
 
-#: services/preinscription.py:545
+#: services/preinscription.py:544
 msgid "Les images dépassent 5 Mo en tout. Retirez-les ou choisissez-en de plus légères : le bureau peut prendre la photo."
 msgstr ""
 
-#: services/preinscription.py:564
+#: services/preinscription.py:563
 msgid "Votre saisie est gardée. Recopiez les caractères de l'image puis envoyez de nouveau."
 msgstr ""
 
-#: services/preinscription.py:613
+#: services/preinscription.py:612
 #, python-format
 msgid "%(n)s pré-enregistrements envoyés aujourd'hui depuis cette connexion"
 msgstr ""
 
-#: services/preinscription.py:627
+#: services/preinscription.py:626
 msgid "Réponse inattendue du service"
 msgstr ""
 
-#: services/preinscription.py:628
+#: services/preinscription.py:627
 msgid "Nous n'avons pas pu confirmer votre rendez-vous. Avant de renvoyer, vérifiez avec votre téléphone dans « Suivre mon pré-enregistrement », ou passez au bureau."
 msgstr ""
 
-#: services/preinscription.py:644
+#: services/preinscription.py:643
 msgid "Elle vient de fermer l'accueil en ligne. Choisissez une autre antenne de la coordination, ou présentez-vous au bureau. Votre saisie est gardée."
 msgstr ""
 
-#: services/preinscription.py:649
+#: services/preinscription.py:648
 msgid "Un pré-enregistrement est déjà en cours"
 msgstr ""
 
-#: services/preinscription.py:650
+#: services/preinscription.py:649
 msgid "Un pré-enregistrement est peut-être déjà en cours pour vous. Retrouvez-le avec votre code de suivi, ou annulez-le avant d'en faire un autre. Code perdu : présentez-vous au bureau avec votre pièce d'identité."
 msgstr ""
 
-#: services/preinscription.py:656
+#: services/preinscription.py:655
 #, python-format
 msgid "Les prochaines semaines sont complètes. Choisissez une autre antenne : %(nom)s reçoit dès le %(jour)s. Votre saisie est gardée."
 msgstr ""
 
-#: services/preinscription.py:675
+#: services/preinscription.py:674
 msgid "Le pré-enregistrement n'a pas pu être validé. Vérifiez les champs et réessayez."
 msgstr ""
 
-#: services/preinscription.py:680
+#: services/preinscription.py:679
 msgid "Les images dépassent la taille admise. Retirez-les : le bureau peut prendre la photo."
 msgstr ""
 
-#: services/preinscription.py:686
+#: services/preinscription.py:685
 msgid "Trop de pré-enregistrements en ce moment"
 msgstr ""
 
-#: services/preinscription.py:745
+#: services/preinscription.py:744
 msgid "Le site montre des données d'exemple : le suivi des pré-enregistrements n'est pas encore ouvert. Présentez-vous au bureau de votre antenne."
 msgstr ""
 
-#: services/preinscription.py:746
+#: services/preinscription.py:745
 msgid "Le service est suspendu pour le moment. Les rendez-vous déjà donnés restent valables."
 msgstr ""
 
-#: services/preinscription.py:850
+#: services/preinscription.py:852
 msgid "Le code ou le téléphone n'est pas valide."
 msgstr ""
 
-#: services/preinscription.py:884
+#: services/preinscription.py:887
 #, python-format
 msgid "Réessayez dans %(minutes)s minutes. "
 msgstr ""
 
-#: services/preinscription.py:372
+#: services/preinscription.py:371
 msgid "Cette date est dans le futur. Vérifiez l'année."
 msgstr ""
 
-#: services/preinscription.py:392
+#: services/preinscription.py:391
 msgid "Choisissez une antenne de cette coordination."
 msgstr ""
 
-#: services/preinscription.py:596
+#: services/preinscription.py:595
 msgid "Rien n'a été enregistré. Votre saisie et vos images sont gardées : réessayez dans quelques minutes."
 msgstr ""
 
-#: services/preinscription.py:643
+#: services/preinscription.py:642
 msgid "Cette antenne ne reçoit plus de pré-enregistrements"
 msgstr ""
 
-#: services/preinscription.py:660 services/preinscription.py:857
+#: services/preinscription.py:659 services/preinscription.py:859
 msgid "Plus de date libre dans cette antenne"
 msgstr ""
 
-#: services/preinscription.py:687
+#: services/preinscription.py:686
 msgid "Réessayez un peu plus tard. Votre saisie est gardée."
 msgstr ""
 
-#: services/preinscription.py:855
+#: services/preinscription.py:857
 msgid "Ce pré-enregistrement ne peut plus être modifié"
 msgstr ""
 
-#: services/preinscription.py:855
+#: services/preinscription.py:857
 msgid "Il est déjà confirmé, annulé ou expiré."
 msgstr ""
 
-#: services/preinscription.py:856
+#: services/preinscription.py:858
 msgid "Plus d'autre date possible"
 msgstr ""
 
-#: services/preinscription.py:856
+#: services/preinscription.py:858
 msgid "Vous avez déjà demandé deux autres dates. Présentez-vous au bureau de l'antenne avec votre code et vos pièces."
 msgstr ""
 
-#: services/preinscription.py:857
+#: services/preinscription.py:859
 msgid "Les prochaines semaines sont complètes. Présentez-vous au bureau de l'antenne."
 msgstr ""
 
-#: services/preinscription.py:643
+#: services/preinscription.py:642
 #, python-format
 msgid "%(lieu)s ne reçoit plus de pré-enregistrements"
 msgstr ""
 
-#: services/preinscription.py:660
+#: services/preinscription.py:659
 #, python-format
 msgid "Plus de date libre à %(nom)s"
 msgstr ""
 
-#: services/preinscription.py:687
+#: services/preinscription.py:686
 #, python-format
 msgid "Réessayez dans %(minutes)s minutes. Votre saisie est gardée."
 msgstr ""
 
-#: services/preinscription.py:374
+#: services/preinscription.py:373
 #, python-format
 msgid "Il faut avoir %(n)s ans révolus. Vérifiez l'année : %(date)s donne %(age)s ans."
 msgstr ""
 
-#: services/preinscription.py:376
+#: services/preinscription.py:375
 msgid "Vérifiez l'année de naissance."
 msgstr ""
 

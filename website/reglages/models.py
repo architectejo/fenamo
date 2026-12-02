@@ -84,7 +84,7 @@ class Config(models.Model):
     carte_iframe = models.TextField(
         "Carte Google Maps (page Contact)", max_length=3000, blank=True,
         help_text="Google Maps > Partager > Intégrer une carte, puis collez le code (ou seulement l'adresse https://www.google.com/maps/embed…). "
-                  "Seule l'adresse de la carte est conservée ; le reste du code est ignoré. Vide : aucune carte.",
+                  "Seule l'adresse de la carte est conservée ; tout code contenant autre chose qu'un cadre Google Maps est refusé. Vide : aucune carte.",
     )
 
     class Meta:

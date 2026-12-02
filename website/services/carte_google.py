@@ -1,8 +1,8 @@
 """Carte Google Maps de la page Contact (S-19) : validation du code collé dans l'administration, puis rendu par le site.
 
-Le HTML saisi n'est JAMAIS affiché tel quel. On n'en retient que l'attribut `src` de la première balise `<iframe>`
-(ou l'adresse seule, si l'administrateur ne colle que l'adresse) ; tout le reste (autres balises, scripts, attributs
-`width`, `height`, `style`, `onload`…) est ignoré. Cette adresse n'est acceptée que si elle commence par
+Le HTML saisi n'est JAMAIS affiché tel quel. Un code contenant autre chose qu'un unique `<iframe>` (script, second
+cadre, autre balise, attribut d'événement `on…=`) est REFUSÉ. Sinon on n'en retient que l'attribut `src` (ou l'adresse
+seule, si l'administrateur ne colle que l'adresse) ; les attributs `width`, `height`, `style`… sont ignorés. Cette adresse n'est acceptée que si elle commence par
 `https://www.google.com/maps/embed` (liste blanche d'hôte). La balise `<iframe>` affichée est fabriquée ici, avec des
 attributs fixes.
 """
@@ -27,12 +27,17 @@ class _ChercheIframe(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.src: str | None = None
         self.iframes = 0
+        self.suspect = False
 
     def handle_starttag(self, tag, attrs):
-        if tag.lower() == "iframe":
-            self.iframes += 1
-            if self.src is None:
-                self.src = dict(attrs).get("src")
+        if tag.lower() != "iframe" or any((nom or "").lower().startswith("on") for nom, _v in attrs):
+            self.suspect = True
+            return
+        self.iframes += 1
+        if self.iframes > 1:
+            self.suspect = True
+        elif self.src is None:
+            self.src = dict(attrs).get("src")
 
 
 def extraire_src(saisie: str) -> str:
@@ -48,6 +53,8 @@ def extraire_src(saisie: str) -> str:
         analyseur.close()
     except Exception as exc:  # HTMLParser tolère presque tout ; on refuse le reste proprement
         raise ValidationError(_("Le code collé est illisible. Copiez le code « Intégrer une carte » de Google Maps, ou son adresse seule.")) from exc
+    if analyseur.suspect:
+        raise ValidationError(_("Le code collé contient autre chose qu'une carte Google Maps (script, second cadre…) : collez seulement le code d'intégration."))
     if not analyseur.src:
         raise ValidationError(_("Aucune balise <iframe> avec un attribut src n'a été trouvée dans le code collé."))
     return analyseur.src.strip()
@@ -98,7 +105,7 @@ def lien_google_maps(lieu: str) -> str:
 def balise_iframe(src: str, titre: str):
     """Balise <iframe> fabriquée par le site : attributs fixes, aucune largeur ni hauteur en pixels venues de la saisie."""
     return format_html(
-        '<iframe class="carte-iframe" src="{}" title="{}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" '
+        '<iframe class="carte-iframe" src="{}" title="{}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" '
         'sandbox="allow-scripts allow-same-origin"></iframe>',
         valider_src(src),
         titre,

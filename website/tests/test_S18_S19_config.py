@@ -167,16 +167,37 @@ def test_S19_refuse_ce_qui_n_est_pas_google_maps(saisie):
     assert carte_google.src_ou_vide(saisie) == ""
 
 
-def test_S19_balises_scripts_et_attributs_ignores():
-    code = f'<script>alert(1)</script><div onclick="x()"><iframe onload="alert(1)" src="{SRC}" width="1" height="1"></iframe></div><img src=x onerror=y>'
+REFUSES_AUTRE_CHOSE = [
+    f'<script>alert(1)</script><iframe src="{SRC}"></iframe>',
+    f'<iframe src="{SRC}"></iframe><script src="https://evil.example/x.js"></script>',
+    f'<iframe onload="alert(1)" src="{SRC}"></iframe>',
+    f'<iframe src="{SRC}" onmouseover="x()"></iframe>',
+    f'<iframe src="{SRC}"></iframe><iframe src="{SRC}"></iframe>',
+    f'<div><iframe src="{SRC}"></iframe></div>',
+    f'<iframe src="{SRC}"></iframe><img src=x onerror=y>',
+]
+
+
+@pytest.mark.parametrize("saisie", REFUSES_AUTRE_CHOSE)
+def test_S19_refuse_script_evenement_second_cadre_ou_autre_balise(saisie):
+    with pytest.raises(ValidationError, match="collez seulement le code d.intégration"):
+        carte_google.nettoyer(saisie)
+    with pytest.raises(ValidationError):
+        Config(carte_iframe=saisie).save()
+    assert not Config.objects.exists()
+
+
+def test_S19_code_google_normal_accepte_et_seule_l_adresse_est_conservee():
+    code = f'<iframe src="{SRC}" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>'
     assert carte_google.nettoyer(code) == SRC
     Config(carte_iframe=code).save()
-    assert Config.objects.get().carte_iframe == SRC  # seule l'adresse est conservée
+    assert Config.objects.get().carte_iframe == SRC
 
 
 def test_S19_balise_fabriquee_par_le_site():
     html = str(carte_google.balise_iframe(SRC, 'Siège "x" <b>'))
-    assert 'loading="lazy"' in html and 'referrerpolicy="no-referrer-when-downgrade"' in html
+    assert 'loading="lazy"' in html and html.count("referrerpolicy=") == 1
+    assert 'referrerpolicy="strict-origin-when-cross-origin"' in html and "no-referrer-when-downgrade" not in html
     assert 'sandbox="allow-scripts allow-same-origin"' in html
     assert "width=" not in html and "height=" not in html and "<b>" not in html
     with pytest.raises(ValidationError):

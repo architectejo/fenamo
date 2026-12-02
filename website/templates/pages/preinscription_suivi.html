@@ -19,7 +19,7 @@
       {% if etat.alerte %}<div class="alerte alerte--{{ etat.niveau }}" role="alert" tabindex="-1" data-focus-apres>{% icone etat.icone %}<div><span class="alerte-titre">{{ etat.alerte }}</span><p>{{ etat.detail }}</p></div></div>
       {% elif etat.fait == "report" %}<div class="alerte alerte--succes" role="status" tabindex="-1" data-focus-apres>{% icone "circle-check" %}<div><span class="alerte-titre">{% translate "Nouvelle date obtenue" %}</span><p>{% translate "L'ancienne date est libérée. Imprimez de nouveau la convocation si vous l'aviez fait." %}</p></div></div>
       {% elif etat.fait == "annule" %}<div class="alerte alerte--succes" role="status" tabindex="-1" data-focus-apres>{% icone "circle-check" %}<div><span class="alerte-titre">{% translate "Rendez-vous annulé" %}</span><p>{% translate "Votre place est libérée." %}</p></div></div>{% endif %}
-      <p class="meta espace-haut-4">{% translate "Pré-enregistrement" %} <span class="ident">{{ s.code }}</span></p>
+      <p class="meta espace-haut-4">{% translate "Pré-enregistrement" %} <span class="ident">{{ s.code_lisible }}</span></p>
       <p class="espace-haut-2"><span class="preins-etat preins-etat--{{ s.classe }}">
         {% if s.etat == "programmee" %}{% icone "calendar" %}{% translate "Rendez-vous fixé" %}
         {% elif s.etat == "reprogrammee" %}{% icone "calendar-clock" %}{% translate "Date changée par l'antenne" %}

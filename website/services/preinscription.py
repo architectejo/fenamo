@@ -762,8 +762,10 @@ def analyser_suivi(brut) -> dict | None:
     antenne = brut.get("antenne") if isinstance(brut.get("antenne"), dict) else {}
     ordre = brut.get("ordre")
     restants = brut.get("reports_restants")
+    code = brut["code"] if isinstance(brut.get("code"), str) and CODE.match(brut["code"]) else ""
     return {
-        "code": brut["code"] if isinstance(brut.get("code"), str) and CODE.match(brut["code"]) else "",
+        "code": code,
+        "code_lisible": code_lisible(code),
         "etat": etat,
         "classe": CLASSE_ETAT[etat],
         "rendez_vous": site_api.jour(brut.get("rendez_vous")),
@@ -824,6 +826,7 @@ def traiter_suivi(post, ip: str) -> EtatSuivi:
         logger.warning("Suivi du pré-enregistrement : réponse de l'API hors contrat")
         return _indisponible_suivi(etat)
     suivi["code"] = suivi["code"] or code
+    suivi["code_lisible"] = code_lisible(suivi["code"])
     etat.cas, etat.suivi = "resultat", suivi
     if action == "annuler" and suivi["etat"] == "annulee":
         etat.fait = "annule"
@@ -863,6 +866,7 @@ def _erreur_suivi(exc: ApiErreur, etat: EtatSuivi, corps: dict, action: str, ent
         etat.alerte, etat.detail, etat.niveau, etat.icone, etat.status = textes[0], textes[1], "alerte", "triangle-alert", 409
         if suivi:
             suivi["code"] = suivi["code"] or corps["code"]
+            suivi["code_lisible"] = code_lisible(suivi["code"])
             etat.cas, etat.suivi = "resultat", suivi
         return etat
     logger.warning("Suivi du pré-enregistrement : refus inattendu de l'API (%s)", exc.status)
