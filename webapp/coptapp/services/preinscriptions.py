@@ -758,7 +758,11 @@ def rendez_vous_du_jour(user, antenne, jour=None, recherche='', etats=('programm
     recherche = (recherche or '').strip()
     if recherche:
         chiffres = re.sub(r'\D', '', recherche)
-        filtre = Q(nom__icontains=recherche) | Q(postnom__icontains=recherche) | Q(prenom__icontains=recherche) | Q(code_suivi__icontains=recherche)
+        # Chaque mot doit figurer dans le nom, le postnom ou le prénom (ET entre les mots, OU entre les champs)
+        mots = Q()
+        for mot in recherche.split():
+            mots &= Q(nom__icontains=mot) | Q(postnom__icontains=mot) | Q(prenom__icontains=mot)
+        filtre = mots | Q(code_suivi__icontains=recherche)
         code = normaliser_code(recherche)  # « k 482-915 » retrouve K482915 ; un ancien code se retrouve aussi sans tirets
         if code:
             filtre |= Q(code_suivi=code)

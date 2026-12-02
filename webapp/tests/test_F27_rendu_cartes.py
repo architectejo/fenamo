@@ -191,9 +191,9 @@ def test_F27_rendu_page_erreur_404_et_400_utilisable_sans_fuite(client, monde):
             html = r.content.decode()
             assert r.status_code == code and 'Page not found' not in html
             if code == 404:  # texte unique : inconnu et hors périmètre ne se distinguent pas
-                assert 'Une ou plusieurs cartes sélectionnées sont introuvables ou indisponibles.' in html
+                assert 'Une ou plusieurs cartes sélectionnées sont introuvables ou indisponibles.' in html and 'Cartes introuvables' in html and 'Impression impossible' not in html
             else:  # 400 : raison précise (Z4)
-                assert 'introuvables ou indisponibles' not in html
+                assert 'introuvables ou indisponibles' not in html and 'Impression impossible' in html and 'Cartes introuvables' not in html
             assert 'Revenir à la liste des membres' in html and reverse('liste-membre') in html and 'data-cartes-purger' in html
             assert 'no-store' in r['Cache-Control']
             assert not re.search(r'MBR\d', html) and 'n-importe-quoi' not in html
@@ -262,3 +262,14 @@ def test_F27_sigle_au_recto_et_au_verso_photo_et_qr_alignes_en_haut():
     assert 'carte-imp-sigle">FENAMO RDC<' in recto and 'carte-imp-verso-sigle">FENAMO RDC<' in verso
     css = open('static/css/app.css', encoding='utf-8').read()
     assert '.carte-imp-visuels { display: flex; align-items: flex-start;' in css
+
+
+def test_F27_nom_long_passe_sur_deux_lignes_sans_coupe():
+    from django.template.loader import render_to_string
+    base = {'numero': 'BU/0000001', 'qualite': '', 'fonction': '', 'antenne': '', 'asbl': '', 'province': ''}
+    court = render_to_string('components/_carte_imprimable.html', {'carte': dict(base, nom='A' * 26)})
+    long = render_to_string('components/_carte_imprimable.html', {'carte': dict(base, nom='Kapinga Mwamba wa Ntumba Kalala Mbuyi')})
+    assert 'carte-imp-nom--long' not in court and 'carte-imp-nom--long' in long
+    assert 'KAPINGA MWAMBA WA NTUMBA KALALA MBUYI' in long
+    css = open('static/css/app.css', encoding='utf-8').read()
+    assert 'clamp(6pt,' in css and 'dd.carte-imp-nom--long { white-space: normal;' in css

@@ -157,3 +157,13 @@ def test_F20b_telephone_chiffres_unicode_refuses():
     assert svc.normaliser_telephone('+243812345678') == '+243812345678'
     assert svc.normaliser_telephone('+243٨١٢٣٤٥٦٧٨') is None  # chiffres arabo-indiens
     assert svc.normaliser_telephone('08１２３４５６７８') is None  # chiffres pleine chasse
+
+
+def test_F20_rendez_vous_du_jour_recherche_par_mots_dans_nom_postnom_prenom(client, cle, monde):
+    code = corps(deposer(client, cle))['code']
+    Preinscription.objects.filter(code_suivi=code).update(nom='Navtest', postnom='Zala', prenom='Jean')
+    pre = Preinscription.objects.get(code_suivi=code)
+    su = Compte.objects.create_superuser('su-rdv-mots', 'su2@example.invalid', 'mdp-test-123')
+    for saisie in ('navtest zala', 'zala jean', 'JEAN  navtest', 'zal', 'navtest zala jean'):
+        assert list(svc.rendez_vous_du_jour(su, pre.antenne, pre.rendez_vous, recherche=saisie)) == [pre], saisie
+    assert not list(svc.rendez_vous_du_jour(su, pre.antenne, pre.rendez_vous, recherche='navtest kabila'))

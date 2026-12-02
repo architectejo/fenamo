@@ -2,10 +2,10 @@
 Page d'erreur de l'aperçu des cartes (F-27) : rendue par coptapp.views.cartes pour le 400 et le 404 (même texte) et pour le 403 (contexte ``refus``).
 Seul le 400 donne la raison précise (``raison``) ; le 404 n'en dit rien. Le drapeau data-cartes-purger fait effacer la sélection mémorisée (static/js/fenamo.js).
 {% endcomment %}
-{% block titre %}{% if refus %}{% translate "Accès refusé" %}{% else %}{% translate "Cartes introuvables" %}{% endif %} - FENAMO-RDC{% endblock %}
+{% block titre %}{% if refus %}{% translate "Accès refusé" %}{% elif impossible %}{% translate "Impression impossible" %}{% else %}{% translate "Cartes introuvables" %}{% endif %} - FENAMO-RDC{% endblock %}
 {% block contenu %}
 <div class="page-tete" data-cartes-purger>
-  <div class="page-tete-texte"><h1 class="page-titre">{% if refus %}{% translate "Accès refusé" %}{% else %}{% translate "Cartes introuvables" %}{% endif %}</h1></div>
+  <div class="page-tete-texte"><h1 class="page-titre">{% if refus %}{% translate "Accès refusé" %}{% elif impossible %}{% translate "Impression impossible" %}{% else %}{% translate "Cartes introuvables" %}{% endif %}</h1></div>
 </div>
 <div class="alerte alerte--alerte" role="alert">{% icone "info" %}<div>{% if refus %}{% translate "Votre rôle ne permet pas d'imprimer des cartes de membre." %}{% elif raison %}{{ raison }} {% translate "Revenez à la liste et refaites la sélection." %}{% else %}{% translate "Une ou plusieurs cartes sélectionnées sont introuvables ou indisponibles. Revenez à la liste et refaites la sélection." %}{% endif %}</div></div>
 <p><a class="bouton bouton--principal" href="{% url 'liste-membre' %}">{% icone "arrow-left" %}<span>{% translate "Revenir à la liste des membres" %}</span></a></p>

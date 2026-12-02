@@ -6,7 +6,7 @@ périmètre de l'agent : sinon seul « membre existant dans une autre antenne »
 Écriture : services.preinscriptions.confirmer_preinscription (identifiant attribué à l'enregistrement, état « saisi », circuit § 4.4 inchangé).
 {% endcomment %}
 {% block titre %}{% translate "Confirmer et créer la fiche membre" %}{% endblock %}
-{% block sous_titre %}{% blocktranslate with n=pre.ordre %}Pré-enregistrement n° {{ n }}{% endblocktranslate %}{% endblock %}
+{% block sous_titre %}{% blocktranslate with n=pre.ordre code=pre.code_suivi|code_lisible %}Ordre de passage {{ n }} · code {{ code }}{% endblocktranslate %}{% endblock %}
 {% block corps %}
 <div class="rappel-rdv"><span class="ordre ordre--grand">{{ pre.ordre }}</span><div><strong>{% blocktranslate with quand=pre.recue_le|date_heure_fr %}Reçu en ligne le {{ quand }}{% endblocktranslate %}</strong><span class="meta"><span class="code-pre">{{ pre.code_suivi }}</span> · {% blocktranslate with jour=pre.rendez_vous|date:"l d/m" nom=pre.antenne.nom|nom_antenne:"min" %}rendez-vous du {{ jour }} · {{ nom }}{% endblocktranslate %}</span></div></div>
 {% if erreur_doublon %}

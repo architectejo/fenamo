@@ -286,7 +286,11 @@ def jours_feries(request):
     contexte = {'page_obj': page, 'periode': periode, 'nb_annuels': len(annuels), 'nb_avenir': nb_avenir, 'nb_passes': nb_passes,
                 'total': len(lignes) if isinstance(lignes, list) else lignes.count(), 'annee_courante': aujourdhui.year}
     modele = RACINE + 'partials/_feries_zone.html' if veut_fragment(request) else RACINE + 'jours_feries.html'
-    return render(request, modele, contexte)
+    reponse = render(request, modele, contexte)
+    demandee = request.GET.get('page')
+    if request.htmx and demandee and str(page.number) != demandee:  # page redevenue vide après un retrait : l'URL suit la page réellement affichée
+        reponse['HX-Push-Url'] = f'{request.path}?periode={periode}' + (f'&page={page.number}' if page.number > 1 else '')
+    return reponse
 
 
 @require_http_methods(['GET', 'POST'])

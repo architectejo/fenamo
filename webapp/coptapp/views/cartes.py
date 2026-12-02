@@ -12,7 +12,7 @@ def _page_erreur(request, statut, raison=''):
     """Page d'erreur utilisable, au même code HTTP. 404 : texte unique (rien ne dit si l'identifiant est inconnu ou hors périmètre) ; 400 : raison précise du service ;
     texte propre au 403. En-têtes no-store et noindex dans tous les cas.
     Le drapeau ``data-cartes-purger`` fait effacer la sélection mémorisée par fenamo.js."""
-    reponse = render(request, 'coptapp/cartes/apercu_erreur.html', {'refus': statut == 403, 'raison': raison if statut == 400 else ''}, status=statut)
+    reponse = render(request, 'coptapp/cartes/apercu_erreur.html', {'refus': statut == 403, 'impossible': statut == 400, 'raison': raison if statut == 400 else ''}, status=statut)
     reponse['Cache-Control'] = 'private, no-store'
     reponse['X-Robots-Tag'] = 'noindex, nofollow'
     return reponse

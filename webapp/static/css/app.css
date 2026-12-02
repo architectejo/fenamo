@@ -1417,8 +1417,9 @@ a.puce { text-decoration: none; }
 .carte-imp-infos dt { flex: none; width: 4.2em; font-size: var(--ti-1); font-weight: var(--graisse-normale); color: var(--imp-doux); }
 /* Valeur : une ligne, coupée par une ellipse ; Nom : une ligne, taille adaptée */
 .carte-imp-infos dd { flex: 1 1 auto; min-width: 0; margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.carte-imp-infos dd.carte-imp-nom { /* UNE seule ligne : la taille diminue avec le nombre de caractères (--nb-nom, posé par le gabarit), jamais sous 5,5 pt */
-  font-size: clamp(5.5pt, calc((var(--carte-largeur) - var(--carte-marge) * 2 - 11mm) / (var(--nb-nom, 20) * .68)), var(--ti-3)); font-weight: var(--graisse-forte); line-height: 1.15; text-overflow: clip; }
+.carte-imp-infos dd.carte-imp-nom { /* UNE seule ligne : la taille diminue avec le nombre de caractères (--nb-nom, posé par le gabarit), jamais sous 6 pt ; au-delà (plus de 26 caractères, classe --long posée par le gabarit) : deux lignes à 6 pt, jamais de coupe */
+  font-size: clamp(6pt, calc((var(--carte-largeur) - var(--carte-marge) * 2 - 11mm) / (var(--nb-nom, 20) * .68)), var(--ti-3)); font-weight: var(--graisse-forte); line-height: 1.15; text-overflow: clip; }
+.carte-imp-infos dd.carte-imp-nom--long { white-space: normal; overflow: visible; overflow-wrap: anywhere; font-size: 6pt; line-height: 1.1; }
 .carte-imp-infos div:has(> .carte-imp-nom) { margin-bottom: calc(var(--carte-marge) * .25); }
 /* Information absente : tiret cadratin gris, jamais une ligne vide à remplir à la main */
 .carte-imp-vide { color: var(--imp-doux); }

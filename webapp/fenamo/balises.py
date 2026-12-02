@@ -65,6 +65,15 @@ def nom_antenne(nom, forme=''):
     return nom
 
 
+@register.filter
+def code_lisible(code):
+    """Code de suivi à lire à voix haute : « K482915 » devient « K 482 915 » ; un ancien code PRE-… reste tel quel."""
+    code = str(code or '')
+    if len(code) == 7 and code[0].isalpha() and code[1:].isdigit():
+        return f'{code[0]} {code[1:4]} {code[4:]}'
+    return code
+
+
 @register.inclusion_tag('components/_badge_etat.html')
 def badge_etat(code, change=False):
     """Badge d'état du circuit : rend le composant components/_badge_etat.html (libellé + pastilles, jamais la couleur seule)."""
