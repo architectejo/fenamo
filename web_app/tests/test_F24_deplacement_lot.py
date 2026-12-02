@@ -175,11 +175,18 @@ def test_F24_destination_hors_perimetre_refusee(client, monde):
     assert _inchange(monde)
 
 
-def test_F24_destination_inconnue_ou_illisible_404(client, monde):
+def test_F24_destination_inconnue_ou_illisible_422(client, monde):
     client.force_login(monde['PR'])
-    for valeur in ('999999', 'abc', '', '-1'):
+    for valeur in ('999999', 'abc', '-1'):
         reponse = client.post(reverse('membres-deplacer'), {'m': _ids(monde), 'association': valeur}, **HTMX)
-        assert reponse.status_code == 404, valeur
+        assert reponse.status_code == 422, valeur
+        assert 'introuvable' in reponse.content.decode(), valeur
+    reponse = client.post(reverse('membres-deplacer'), {'m': _ids(monde), 'association': ''}, **HTMX)
+    assert reponse.status_code == 422 and 'à choisir' in reponse.content.decode()
+    reponse = client.post(reverse('membres-deplacer'), {'m': _ids(monde)}, **HTMX)  # champ absent
+    assert reponse.status_code == 422 and 'à choisir' in reponse.content.decode()
+    reponse = client.post(reverse('membres-deplacer'), {'m': _ids(monde), 'association': '999999'})  # page complète : pas de 404 brut
+    assert reponse.status_code == 302
     assert _inchange(monde)
 
 

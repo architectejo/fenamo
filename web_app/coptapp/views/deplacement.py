@@ -68,7 +68,7 @@ def deplacer(request):
         raise PermissionDenied
     choisie = service.entier_ascii(request.POST.get('association'))
     try:  # le service contrôle les membres, puis la destination (clé hors périmètre : 404)
-        resultat = service.deplacer_en_lot(request.user, request.POST.getlist('m'), choisie)
+        resultat = service.deplacer_en_lot(request.user, request.POST.getlist('m'), request.POST.get('association'))
     except service.LotInvalide as refus:
         if veut_fragment(request):
             try:

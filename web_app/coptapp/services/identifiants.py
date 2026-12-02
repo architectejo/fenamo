@@ -18,6 +18,8 @@ _RE_MBR = re.compile(r'^MBR\d{%d}$' % CHIFFRES)
 # Saisie tolérante : code officiel (1 à 3 lettres, avec « -E » ou « -O » pour Kinshasa) suivi, après « / », « - » ou rien (les espaces sont
 # déjà retirés), de 1 à 7 chiffres. Le texte DOIT commencer par une lettre : un numéro d'engin (``001KN-E``, chiffres puis code) ne passe pas.
 _RE_TOLERANT = re.compile(r'^(?P<code>[A-Z]{1,3}(?:-[A-Z])?)[/-]?(?P<numero>\d{1,%d})$' % CHIFFRES)
+# Code (1 à 3 lettres), séparé par espace(s) et/ou tiret d'UNE lettre de sous-code elle-même suivie (après « / », « - » ou espaces) d'un chiffre.
+_RE_SOUS_CODE = re.compile(r'^([A-Z]{1,3})[\s-]+([A-Z])(?=[\s/-]*\d)')
 
 
 def normaliser_identifiant(saisie):
@@ -26,7 +28,10 @@ def normaliser_identifiant(saisie):
     ``kn-e / 123`` donne ``KN-E/0000123`` ; ``mbr0000012`` et ``MBR67`` donnent ``MBR0000012`` et ``MBR0000067`` ; ``bu19``, ``BU 19``,
     ``bu-0000019`` et ``BU0000019`` donnent ``BU/0000019``. Un numéro d'engin (``001KN-E``) ou plus de 7 chiffres : None.
     Ne dit pas si le membre existe."""
-    texte = re.sub(r'\s+', '', str(saisie or '')).upper()
+    texte = str(saisie or '').upper()
+    # « kn e 19 », « kn - e/19 » : espace ou tiret entre le code et la lettre de sous-code, à rétablir avant le retrait des espaces
+    texte = _RE_SOUS_CODE.sub(r'\1-\2', texte.strip())
+    texte = re.sub(r'\s+', '', texte)
     if _RE_MBR.match(texte):
         return texte
     trouve = _RE_NOUVEAU.match(texte)

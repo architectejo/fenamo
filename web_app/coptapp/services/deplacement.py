@@ -101,9 +101,13 @@ def _destination(auteur, association):
     """Association membre de destination : l'objet, ou sa clé résolue dans le périmètre de l'auteur (Http404 si illisible ou hors périmètre)."""
     if isinstance(association, AssociationMembre):
         return association
+    if association is None or str(association).strip() == '':
+        raise LotInvalide(_("Association membre de destination à choisir : choisissez une association membre active."))
     pk = entier_ascii(association)
-    trouvee = associations_du_compte(auteur).filter(pk=pk).first() if pk is not None else None
-    if trouvee is None:
+    if pk is None or not AssociationMembre.objects.filter(pk=pk).exists():  # clé absente, illisible ou inexistante : refus clair (422)
+        raise LotInvalide(_("Association membre de destination introuvable : choisissez une association membre active."))
+    trouvee = associations_du_compte(auteur).filter(pk=pk).first()
+    if trouvee is None:  # existe mais hors périmètre : 404 inchangé
         raise Http404
     return trouvee
 
