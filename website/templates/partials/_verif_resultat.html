@@ -40,7 +40,7 @@
 {% else %}
 <h1 class="verdict verdict--inconnu">{% icone "search-x" %}<span><span class="verdict-mot">{% translate "Numéro inconnu" %}</span><span class="verdict-detail">{% if etat.numero %}{% translate "Aucune carte ni aucun engin ne porte le numéro" %} <span class="ident">{{ etat.numero }}</span>.{% else %}{% translate "Ce QR code n'est pas reconnu." %}{% endif %}</span></span></h1>
 <div class="verif-fiche verif-fiche--engin">
-  <p class="sans-marge">{% translate "Relisez le numéro sur la carte ou l'autocollant, puis corrigez-le :" %} <span class="ident">MBR</span> {% translate "et 7 chiffres pour une carte, 5 chiffres et le code de coordination pour un engin." %}</p>
+  <p class="sans-marge">{% translate "Relisez le numéro sur la carte ou l'autocollant, puis corrigez-le :" %} <span class="ident">BU/0000019</span> ({% translate "ou ancien MBR" %}) {% translate "pour une carte, 5 chiffres et le code de coordination pour un engin." %}</p>
   <form class="verif-saisie" action="{% url 'pages:verifier' %}" method="get" role="search">
     <label class="lecteur" for="v-corrige">{% translate "Numéro de carte ou d'engin" %}</label>
     <input class="champ-saisie champ-saisie--numero" id="v-corrige" name="numero" value="{{ etat.numero }}" maxlength="64" autocomplete="off" autocapitalize="characters" spellcheck="false">
@@ -54,7 +54,7 @@
   <h2 class="h-moyen">{% translate "Vérifier un autre numéro" %}</h2>
   <form class="verif-saisie espace-haut-3" action="{% url 'pages:verifier' %}" method="get" role="search">
     <label class="lecteur" for="v-autre-1">{% translate "Numéro de carte ou d'engin" %}</label>
-    <input class="champ-saisie champ-saisie--numero" id="v-autre-1" name="numero" maxlength="64" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="MBR0004127 ou 00147 KN-E">
+    <input class="champ-saisie champ-saisie--numero" id="v-autre-1" name="numero" maxlength="64" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="BU/0000019 ou 00147 KN-E">
     <button class="bouton bouton--grand" type="submit">{% icone "scan-qr-code" %}<span>{% translate "Vérifier" %}</span></button>
   </form>
 </div>{% endif %}

@@ -221,3 +221,17 @@ def qualite_libelle(code):
 def item(dictionnaire, cle):
     """{{ dico|item:cle }} : valeur d'un dictionnaire pour une clé variable (chaîne vide si absente)."""
     return dictionnaire.get(cle, "") if isinstance(dictionnaire, dict) else ""
+
+
+@register.filter
+def antenne_de(nom):
+    """{{ nom|antenne_de }} : « Antenne de Lemba », sans doubler le préfixe d'un nom qui commence déjà par « antenne »."""
+    from services.champs import libelle_antenne
+    return libelle_antenne(nom)
+
+
+@register.filter
+def antenne_phrase(nom):
+    """{{ nom|antenne_phrase }} : « l'antenne de Lemba » au milieu d'une phrase (voir `antenne_de`)."""
+    from services.champs import libelle_antenne
+    return libelle_antenne(nom, phrase=True)

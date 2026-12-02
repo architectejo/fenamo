@@ -75,7 +75,7 @@ def test_S03_lien_qr_toujours_un_seul_segment(client, api):
 
 @pytest.mark.parametrize("saisie,attendu", [
     ("001KN-E", "verifier/engin/001KN-E/"), ("001kn-e", "verifier/engin/001KN-E/"), ("00147KN-O", "verifier/engin/00147KN-O/"),
-    ("123KT", "verifier/engin/123KT/"), ("KN-E0000123", "verifier/engin/KN-E0000123/"), ("001KIN", "verifier/engin/001KIN/"),
+    ("123KT", "verifier/engin/123KT/"), ("001KIN", "verifier/engin/001KIN/"), ("0001KN-O", "verifier/engin/0001KN-O/"),
 ])
 def test_S03_numero_d_engin_n_est_jamais_pris_pour_un_membre(client, api, saisie, attendu):
     client.get(f"/verifier/?numero={saisie}")
@@ -84,8 +84,51 @@ def test_S03_numero_d_engin_n_est_jamais_pris_pour_un_membre(client, api, saisie
 
 def test_S03_est_membre_distingue_les_formes():
     assert verification.est_membre("KN-E/0000123") and verification.est_membre("MBR0000123")
-    for engin in ("001KN-E", "00147KN-O", "123KT", "001KIN", "KN-E0000123"):
+    for engin in ("001KN-E", "00147KN-O", "123KT", "001KIN"):
         assert not verification.est_membre(engin)
+
+
+# ---------- Saisie tolérante (alignée sur l'application) ----------
+
+@pytest.mark.parametrize("saisie,attendu", [
+    ("bu19", "BU/0000019"), ("BU 19", "BU/0000019"), ("bu-0000019", "BU/0000019"), ("BU0000019", "BU/0000019"),
+    ("mbr67", "MBR0000067"), ("MBR67", "MBR0000067"), ("MBR0000067", "MBR0000067"),
+    ("kn-e19", "KN-E/0000019"), ("KN-E-19", "KN-E/0000019"), ("KN-O-19", "KN-O/0000019"), ("KOC 7", "KOC/0000007"),
+    ("AB12", "AB/0000012"), ("kn-e / 123", "KN-E/0000123"), ("KN-E0000123", "KN-E/0000123"),
+])
+def test_S03_saisie_tolerante_normalisee_comme_l_application(saisie, attendu):
+    assert verification.normaliser(saisie) == attendu
+    assert verification.est_membre(attendu)
+
+
+@pytest.mark.parametrize("saisie", ["001KN-E", "0001KN-O", "", "   ", "12345678", "BU12345678", "123KT", "001KIN"])
+def test_S03_saisie_tolerante_faux_positifs(saisie):
+    assert verification.normaliser_membre(saisie) is None
+    assert not verification.est_membre(verification.normaliser(saisie))
+
+
+def test_S03_jeton_qr_jamais_pris_pour_un_membre():
+    jeton = "AbCdEfGhIjKlMnOp"  # 16 caractères
+    assert verification.normaliser(jeton) == jeton and not verification.est_membre(jeton)
+    assert verification.normaliser("Jeton0123456789ab", par_jeton=True) == "Jeton0123456789ab"
+    assert verification.normaliser_membre(jeton) is None
+
+
+@pytest.mark.parametrize("saisie,attendu", [
+    ("bu19", "verifier/membre/BU/0000019/"), ("BU 19", "verifier/membre/BU/0000019/"), ("mbr67", "verifier/membre/MBR0000067/"),
+    ("kn-e-19", "verifier/membre/KN-E/0000019/"), ("KOC 7", "verifier/membre/KOC/0000007/"), ("AB12", "verifier/membre/AB/0000012/"),
+])
+def test_S03_saisie_tolerante_chemin_api(client, api, saisie, attendu):
+    client.get("/verifier/", {"numero": saisie})
+    assert chemins(api) == [attendu]
+
+
+def test_S03_huit_chiffres_et_texte_vide_sans_membre(client, api):
+    client.get("/verifier/", {"numero": "BU12345678"})
+    assert not any("verifier/membre/" in c for c in chemins(api))
+    api.appels.clear()
+    client.get("/verifier/", {"numero": "  "})
+    assert not appels_verification(api)
 
 
 def test_S03_engin_trouve_reste_affiche_comme_engin(client, api):

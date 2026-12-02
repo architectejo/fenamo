@@ -72,6 +72,8 @@ function remplacerZone(html) {
  focus = un('[data-focus-apres]', zone); if (focus) { focus.focus(); focus.scrollIntoView({ block: 'center' }); }
  if (un('[data-total]')) { majTotal(); }
 }
+// « Autre image » remplace le bouton qui avait le focus : on le rend au champ de saisie des caractères (lecteur d'écran et clavier)
+doc.addEventListener('htmx:afterSwap', function (evt) { if (evt.target && evt.target.id === 'p-captcha-zone') { var champ = doc.getElementById('p-captcha'); if (champ) { champ.focus(); } } });
 doc.addEventListener('change', function (evt) { if (evt.target.type === 'file' && evt.target.closest('[data-ajout]')) { choisirFichier(evt.target); } });
 doc.addEventListener('submit', function (evt) {
  var formulaire = evt.target, envoi = un('[data-envoi]', formulaire), t, donnees, progression, requete, roue;

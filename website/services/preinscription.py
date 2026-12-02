@@ -43,6 +43,7 @@ CODE = re.compile(r"^PRE-[A-HJ-NP-Z2-9]{5}-[A-HJ-NP-Z2-9]{5}$")
 CODE_SAISI = re.compile(r"^PRE-?([A-HJ-NP-Z2-9]{5})-?([A-HJ-NP-Z2-9]{5})$")
 ALPHABET_CODE = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # identique à ALPHABET_REFERENCE de l'application (avec « L », sans 0 O 1 I)
 CODE_ANTENNE = re.compile(r"^[A-Za-z0-9_-]{1,20}$")
+NOM_VALIDE = re.compile(r"^[^\d\x00-\x1f<>@#$%^&*=+_{}\[\]|\\/~`]+$")  # identique au contrôle de l'API (nom, postnom, prénom)
 SLUG = re.compile(r"^[A-Za-z0-9_-]{1,100}$")
 
 MAXIMA = {"nom": 40, "postnom": 40, "prenom": 40, "parking": 100, "mail": 100}
@@ -196,7 +197,14 @@ def lire_antennes() -> tuple[list | None, Etat | None]:
         return None, _indisponible()
     if reponse.degrade or not isinstance(reponse.donnees, list):
         return None, _indisponible()
+    if api_client.suivi()["degrade"] or api_client.suivi()["panne"]:
+        # Une copie périmée a déjà servi pendant cette requête (ou l'API vient de tomber) : on n'ouvre pas le formulaire
+        return None, _indisponible()
     antennes = [a for a in (_antenne(x) for x in reponse.donnees) if a]
+    aujourdhui = timezone.localdate()
+    for a in antennes:
+        if a["prochaine_date"] and a["prochaine_date"] < aujourdhui:
+            a["prochaine_date"] = None  # une date passée (copie fraîche d'hier) n'est jamais proposée
     return antennes, None
 
 
@@ -345,6 +353,9 @@ def valider(valeurs: dict, antennes: list) -> tuple[dict, dict]:
     for nom, maxi in MAXIMA.items():
         if len(valeurs[nom]) > maxi:
             erreurs[nom] = [_("Ce champ est trop long (%(maxi)s caractères au plus).") % {"maxi": maxi}]
+    for nom in ("nom", "postnom", "prenom"):
+        if valeurs[nom] and nom not in erreurs and not NOM_VALIDE.match(valeurs[nom]):
+            erreurs[nom] = [_("Caractères non autorisés.")]
     if not valeurs["genre"]:
         erreurs["genre"] = [_("Choisissez le sexe indiqué sur votre pièce d'identité.")]
     naissance = _naissance(valeurs["date_naissance"])
@@ -624,7 +635,7 @@ def _erreur_api(exc: ApiErreur, valeurs, antennes, ip, jeton) -> Etat:
     if exc.status == 403 and statut == "preinscription_fermee":
         return _formulaire(
             valeurs, antennes, ip, jeton, status=403, niveau="alerte", icone="calendar",
-            alerte=_("L'antenne de %(nom)s ne reçoit plus de pré-enregistrements") % {"nom": nom_antenne} if nom_antenne else _("Cette antenne ne reçoit plus de pré-enregistrements"),
+            alerte=_("%(lieu)s ne reçoit plus de pré-enregistrements") % {"lieu": _majuscule(champs.libelle_antenne(nom_antenne, phrase=True))} if nom_antenne else _("Cette antenne ne reçoit plus de pré-enregistrements"),
             detail=_("Elle vient de fermer l'accueil en ligne. Choisissez une autre antenne de la coordination, ou présentez-vous au bureau. Votre saisie est gardée."),
         )
     if exc.status == 409 and statut == "doublon":
@@ -675,6 +686,10 @@ def _erreur_api(exc: ApiErreur, valeurs, antennes, ip, jeton) -> Etat:
         valeurs, antennes, ip, jeton, status=503, niveau="alerte", icone="wifi-off", alerte=_("Service momentanément indisponible"),
         detail=_("Rien n'a été enregistré. Réessayez dans quelques minutes."),
     )
+
+
+def _majuscule(texte: str) -> str:
+    return texte[:1].upper() + texte[1:]
 
 
 def _messages(valeur) -> list[str]:
@@ -774,7 +789,7 @@ def traiter_suivi(post, ip: str) -> EtatSuivi:
 
     passages, attente = limites.compter(ip, "preinscription-suivi", settings.FORMULAIRES_LIMITE_FENETRE)
     if passages > settings.PREINSCRIPTION_SUIVI_LIMITE_IP:
-        return _limite_suivi(etat, attente)
+        return _limite_suivi_adresse(etat, attente)
 
     corps = {"code": code, "telephone": "+243" + tel}
     appel = "voir" if action == "confirmer_annulation" else action
@@ -852,6 +867,14 @@ def _limite_suivi(etat: EtatSuivi, attente: int | None) -> EtatSuivi:
     etat.alerte = _("Trop d'essais pour ce code")
     etat.detail = (_("Réessayez dans %(minutes)s minutes. ") % {"minutes": -(-attente // 60)} if attente else _("Réessayez un peu plus tard. ")) + \
         _("Code perdu : présentez-vous au bureau de l'antenne avec votre pièce d'identité.")
+    return etat
+
+
+def _limite_suivi_adresse(etat: EtatSuivi, attente: int | None) -> EtatSuivi:
+    """Limite par adresse IP (distincte de la limite par code, rendue par l'API en 429)."""
+    etat.cas, etat.status, etat.attente, etat.niveau, etat.icone = "formulaire", 429, attente, "alerte", "hourglass"
+    etat.alerte = _("Trop de consultations depuis cette connexion")
+    etat.detail = _("Réessayez dans %(minutes)s minutes.") % {"minutes": -(-attente // 60)} if attente else _("Réessayez plus tard.")
     return etat
 
 

@@ -10,7 +10,7 @@
       <form class="verif-rapide" id="verifier" action="{% url 'pages:verifier' %}" method="get" role="search">
         <label for="numero">{% translate "Vérifier une carte ou un engin" %}</label>
         <div class="verif-rapide-ligne">
-          <input class="champ-saisie" id="numero" name="numero" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="MBR0004127 ou 00147 KN-E" aria-describedby="numero-aide">
+          <input class="champ-saisie" id="numero" name="numero" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="BU/0000019 ou 00147 KN-E" aria-describedby="numero-aide">
           <button class="bouton bouton--jaune" type="submit">{% icone "scan-qr-code" %}<span>{% translate "Vérifier" %}</span></button>
         </div>
         <p class="verif-rapide-aide" id="numero-aide">{% icone "qr-code" "petite" %}<span>{% translate "Le numéro est imprimé sur la carte de membre et sur l'autocollant de l'engin. Vous pouvez aussi scanner le QR code avec l'appareil photo du téléphone." %}</span></p>

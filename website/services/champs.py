@@ -30,6 +30,18 @@ def telephone_affiche(neuf_chiffres: str) -> str:
     return " ".join((neuf_chiffres[:3], neuf_chiffres[3:6], neuf_chiffres[6:])) if len(neuf_chiffres) == 9 else neuf_chiffres
 
 
+def libelle_antenne(nom, phrase: bool = False) -> str:
+    """« Antenne de Lemba » ; un nom qui commence déjà par « antenne » (insensible à la casse) n'est pas préfixé une seconde fois.
+    `phrase=True` : forme au milieu d'une phrase (« l'antenne de Lemba », « l'Antenne de démonstration 1 »)."""
+    nom = " ".join(nom.split()) if isinstance(nom, str) else ""
+    if not nom:
+        return ""
+    deja = nom.lower().startswith("antenne")
+    if phrase:
+        return _("l'%(nom)s") % {"nom": nom} if deja else _("l'antenne de %(nom)s") % {"nom": nom}
+    return nom if deja else _("Antenne de %(nom)s") % {"nom": nom}
+
+
 def mail_valide(brut, maxi: int = 100) -> bool:
     if not isinstance(brut, str) or not brut or len(brut) > maxi:
         return False

@@ -6,7 +6,7 @@
       <div class="rdv-date">
         <span class="rdv-libelle">{% translate "Présentez-vous le" %}</span>
         <span class="rdv-jour">{{ r.rendez_vous|jour_long }}</span>
-        <span class="rdv-lieu">{% blocktranslate with nom=r.antenne.nom %}Antenne de {{ nom }}{% endblocktranslate %}</span>
+        <span class="rdv-lieu">{{ r.antenne.nom|antenne_de }}</span>
       </div>
       <div class="dossard" role="img" aria-label="{% blocktranslate with n=r.ordre %}Numéro d'ordre {{ n }}{% endblocktranslate %}"><span class="dossard-libelle" aria-hidden="true">{% translate "N° d'ordre" %}</span><span class="dossard-numero" aria-hidden="true">{{ r.ordre }}</span></div>
     </div>
@@ -71,7 +71,7 @@
 
   <h2 class="groupe-champs">{% translate "Pour vous joindre" %}</h2>
   {% with e=etat.erreurs.telephone %}<div class="champ{% if e %} champ--erreur{% endif %}"><label class="champ-libelle" for="p-tel">{% translate "Téléphone" %}</label><div class="champ-prefixe"><span>+243</span><input class="champ-saisie" id="p-tel" name="telephone" type="tel" maxlength="30" inputmode="tel" autocomplete="tel-national" value="{{ etat.valeurs.telephone }}" aria-describedby="p-tel-aide{% if e %} p-tel-err{% endif %}"{% if e %} aria-invalid="true"{% endif %}></div><span class="champ-aide" id="p-tel-aide">{% translate "9 chiffres. Il vous sera demandé pour suivre le rendez-vous." %}</span>{% if e %}<span class="champ-erreur" id="p-tel-err">{% icone "triangle-alert" "petite" %}<span>{{ e|join:" " }}</span></span>{% endif %}</div>{% endwith %}
-  {% with e=etat.erreurs.mail %}<div class="champ espace-haut-5{% if e %} champ--erreur{% endif %}"><label class="champ-libelle" for="p-mail">{% translate "E-mail" %} <span class="facultatif doux">({% translate "facultatif" %})</span></label><input class="champ-saisie" id="p-mail" name="mail" type="email" maxlength="100" autocomplete="email" inputmode="email" value="{{ etat.valeurs.mail }}" aria-describedby="p-mail-aide{% if e %} p-mail-err{% endif %}"{% if e %} aria-invalid="true"{% endif %}><span class="champ-aide" id="p-mail-aide">{% translate "Pour recevoir le code et un rappel. Aucun SMS n'est envoyé." %}</span>{% if e %}<span class="champ-erreur" id="p-mail-err">{% icone "triangle-alert" "petite" %}<span>{{ e|join:" " }}</span></span>{% endif %}</div>{% endwith %}
+  {% with e=etat.erreurs.mail %}<div class="champ espace-haut-5{% if e %} champ--erreur{% endif %}"><label class="champ-libelle" for="p-mail">{% translate "E-mail" %} <span class="facultatif doux">({% translate "facultatif" %})</span></label><input class="champ-saisie" id="p-mail" name="mail" type="email" maxlength="254" autocomplete="email" inputmode="email" value="{{ etat.valeurs.mail }}" aria-describedby="p-mail-aide{% if e %} p-mail-err{% endif %}"{% if e %} aria-invalid="true"{% endif %}><span class="champ-aide" id="p-mail-aide">{% translate "Pour recevoir le code et un rappel. Aucun SMS n'est envoyé." %}</span>{% if e %}<span class="champ-erreur" id="p-mail-err">{% icone "triangle-alert" "petite" %}<span>{{ e|join:" " }}</span></span>{% endif %}</div>{% endwith %}
 
   <h2 class="groupe-champs">{% translate "Votre activité" %}</h2>
   <div class="champ{% if etat.erreurs.qualite %} champ--erreur{% endif %}">

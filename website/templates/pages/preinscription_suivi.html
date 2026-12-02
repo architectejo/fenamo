@@ -31,10 +31,10 @@
 
       {% if s.etat == "programmee" or s.etat == "reprogrammee" %}
       <div class="rdv">
-        <div class="rdv-date"><span class="rdv-libelle">{% if s.etat == "reprogrammee" %}{% translate "Nouvelle date" %}{% else %}{% translate "Présentez-vous le" %}{% endif %}</span><h2 class="rdv-jour" id="st-titre">{{ s.rendez_vous|jour_long }}</h2>{% if s.antenne.nom %}<span class="rdv-lieu">{% blocktranslate with nom=s.antenne.nom %}Antenne de {{ nom }}{% endblocktranslate %}</span>{% endif %}</div>
+        <div class="rdv-date"><span class="rdv-libelle">{% if s.etat == "reprogrammee" %}{% translate "Nouvelle date" %}{% else %}{% translate "Présentez-vous le" %}{% endif %}</span><h2 class="rdv-jour" id="st-titre">{{ s.rendez_vous|jour_long }}</h2>{% if s.antenne.nom %}<span class="rdv-lieu">{{ s.antenne.nom|antenne_de }}</span>{% endif %}</div>
         {% if s.ordre %}<div class="dossard" role="img" aria-label="{% blocktranslate with n=s.ordre %}Numéro d'ordre {{ n }}{% endblocktranslate %}"><span class="dossard-libelle" aria-hidden="true">{% translate "N° d'ordre" %}</span><span class="dossard-numero" aria-hidden="true">{{ s.ordre }}</span></div>{% endif %}
       </div>
-      {% if s.etat == "reprogrammee" %}<p>{% translate "L'antenne a changé la date de votre rendez-vous (fermeture exceptionnelle ou jour férié). Votre numéro d'ordre est gardé quand c'est possible." %}{% if s.date_initiale %} {% blocktranslate with jour=s.date_initiale|jour_long %}Date initiale : {{ jour }}.{% endblocktranslate %}{% endif %}</p>{% endif %}
+      {% if s.etat == "reprogrammee" %}<p>{% translate "L'antenne a changé la date de votre rendez-vous. Votre numéro d'ordre est gardé quand c'est possible." %}{% if s.date_initiale %} {% blocktranslate with jour=s.date_initiale|jour_long %}Date initiale : {{ jour }}.{% endblocktranslate %}{% endif %}</p>{% endif %}
       <address class="rdv-adresse">{% if s.antenne.adresse_bureau %}<p><strong>{{ s.antenne.adresse_bureau }}</strong></p>{% endif %}{% if s.antenne.horaires %}<p class="doux">{{ s.antenne.horaires }}</p>{% endif %}</address>
       {% if etat.confirmer == "annuler" %}
       <form class="confirmer-action" role="group" aria-labelledby="st-conf" action="{% url 'pages:preinscription-suivi' %}" method="post">
@@ -48,18 +48,18 @@
         {% if s.reports_restants %}<button class="bouton bouton--grand bouton--bloc-mobile" type="submit" name="action" value="reporter">{% icone "calendar-clock" %}<span>{% translate "Demander une autre date" %}</span></button>{% endif %}
         <button class="bouton bouton--danger bouton--grand bouton--bloc-mobile" type="submit" name="action" value="confirmer_annulation">{% icone "ban" %}<span>{% translate "Annuler le rendez-vous" %}</span></button>
       </form>
-      <p class="reports espace-haut-3">{% if s.etat == "reprogrammee" %}{% translate "Ce changement ne compte pas dans vos 2 demandes d'autre date." %} {% endif %}{% if s.reports_restants %}{% blocktranslate count n=s.reports_restants %}Encore {{ n }} autre date possible. La nouvelle date est le premier jour libre de l'antenne.{% plural %}Encore {{ n }} autres dates possibles. La nouvelle date est le premier jour libre de l'antenne.{% endblocktranslate %}{% else %}{% translate "Vous avez déjà demandé deux autres dates. Pour changer encore, présentez-vous au bureau de l'antenne." %}{% endif %}</p>
+      <p class="reports espace-haut-3">{% if s.etat == "reprogrammee" %}{% translate "Ce changement ne compte pas dans vos 2 demandes d'autre date." %} {% endif %}{% if s.reports_restants %}{% blocktranslate count n=s.reports_restants %}Encore {{ n }} autre date possible. La nouvelle date est le prochain jour libre après votre date actuelle.{% plural %}Encore {{ n }} autres dates possibles. La nouvelle date est le prochain jour libre après votre date actuelle.{% endblocktranslate %}{% else %}{% translate "Vous avez déjà demandé deux autres dates. Pour changer encore, présentez-vous au bureau de l'antenne." %}{% endif %}</p>
       {% endif %}
 
       {% elif s.etat == "confirmee" %}
       <h2 class="espace-haut-3" id="st-titre">{% translate "Votre fiche de membre est créée" %}</h2>
-      <p>{% if s.antenne.nom %}{% blocktranslate with nom=s.antenne.nom %}L'antenne de {{ nom }} vous a reçu. Votre fiche suit maintenant le circuit de validation : antenne, puis coordination, puis national. L'antenne vous appelle quand la carte est prête.{% endblocktranslate %}{% else %}{% translate "L'antenne vous a reçu. Votre fiche suit maintenant le circuit de validation : antenne, puis coordination, puis national. L'antenne vous appelle quand la carte est prête." %}{% endif %}</p>
+      <p>{% if s.antenne.nom %}{% blocktranslate with lieu=s.antenne.nom|antenne_phrase|capfirst %}{{ lieu }} vous a reçu. Votre fiche suit maintenant le circuit de validation : antenne, puis coordination, puis national. L'antenne vous appelle quand la carte est prête.{% endblocktranslate %}{% else %}{% translate "L'antenne vous a reçu. Votre fiche suit maintenant le circuit de validation : antenne, puis coordination, puis national. L'antenne vous appelle quand la carte est prête." %}{% endif %}</p>
       <p class="meta">{% translate "Ce suivi s'arrête ici. Il sera effacé automatiquement." %}</p>
 
       {% elif s.etat == "absente" %}
       <h2 class="espace-haut-3" id="st-titre">{% if s.rendez_vous %}{% blocktranslate with jour=s.rendez_vous|jour_long %}Vous n'êtes pas venu le {{ jour }}{% endblocktranslate %}{% else %}{% translate "Vous n'êtes pas venu au rendez-vous" %}{% endif %}</h2>
       {% if s.reports_restants %}
-      <p>{% blocktranslate with nom=s.antenne.nom %}Demandez une autre date : vous recevez le premier jour libre de l'antenne {{ nom }}, avec un nouveau numéro. Sans demande de votre part, le pré-enregistrement est effacé quelques semaines après la date manquée.{% endblocktranslate %}</p>
+      <p>{% blocktranslate with lieu=s.antenne.nom|antenne_phrase %}Demandez une autre date : vous recevez le prochain jour libre de {{ lieu }}, avec un nouveau numéro. Sans demande de votre part, le pré-enregistrement est effacé quelques semaines après la date manquée.{% endblocktranslate %}</p>
       <form class="boutons espace-haut-5" action="{% url 'pages:preinscription-suivi' %}" method="post">
         {% csrf_token %}<input type="hidden" name="code" value="{{ s.code }}"><input type="hidden" name="telephone" value="{{ etat.valeurs.telephone }}">
         <button class="bouton bouton--principal bouton--grand bouton--bloc-mobile" type="submit" name="action" value="reporter">{% icone "calendar-clock" %}<span>{% translate "Demander une autre date" %}</span></button>

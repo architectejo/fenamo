@@ -27,7 +27,8 @@ from .api_client import ApiErreur, ApiInactif, ApiIndisponible, ApiSuspendu
 logger = logging.getLogger(__name__)
 
 SAISIE_VALIDE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")  # même motif que les routes de l'API
-ANCIEN_MEMBRE = re.compile(r"^MBR\d+$")
+ANCIEN_MEMBRE = re.compile(r"^MBR\d{7}$")
+MEMBRE_TOLERANT = re.compile(r"^(?P<code>[A-Z]{1,3}(?:-[A-Z])?)[/-]?(?P<numero>\d{1,7})$")  # le texte commence par une lettre
 NOUVEAU_MEMBRE = re.compile(r"^([A-Z0-9-]{1,5})/(\d{1,7})$")  # identifiant F-20 : <code de coordination>/<7 chiffres>
 LONGUEUR_JETON_MIN = 16  # un jeton QR a 16 caractères au moins ; un numéro d'engin FENAMO est plus court
 PHOTO = re.compile(r"^data:image/webp;base64,[A-Za-z0-9+/]{1,24000}={0,2}$")
@@ -74,14 +75,28 @@ def normaliser(brut, par_jeton: bool = False) -> str:
     if not isinstance(brut, str):
         return ""
     texte = "".join(brut.split())[:64]
-    if par_jeton:
+    if par_jeton or len(texte) >= LONGUEUR_JETON_MIN:
+        return texte  # jeton : casse gardée, jamais pris pour un membre (aucun identifiant de membre n'a 16 caractères)
+    texte = texte.upper()
+    return normaliser_membre(texte) or texte
+
+
+def normaliser_membre(texte: str) -> str | None:
+    """Même règle que `normaliser_identifiant` de l'application : forme canonique d'un identifiant de membre, ou None.
+
+    Les règles historiques d'abord (MBR+7 chiffres ; <code>/<1 à 7 chiffres>), puis la règle tolérante
+    (« bu19 », « bu-0000019 », « kn-e-19 », « mbr67 »). Un numéro d'engin (« 001KN-E ») ou 8 chiffres : None."""
+    texte = "".join(str(texte or "").split()).upper()
+    if ANCIEN_MEMBRE.match(texte):
         return texte
-    if "/" in texte:
-        # Nouvel identifiant de membre : « kn-e / 123 » -> « KN-E/0000123 » (zéros ajoutés jusqu'à 7 chiffres)
-        texte = texte.upper()
-        trouve = NOUVEAU_MEMBRE.match(texte)
-        return f"{trouve.group(1)}/{trouve.group(2).zfill(7)}" if trouve else texte
-    return texte if len(texte) >= LONGUEUR_JETON_MIN else texte.upper()
+    trouve = NOUVEAU_MEMBRE.match(texte)
+    if trouve:
+        return f"{trouve.group(1)}/{trouve.group(2).zfill(7)}"
+    trouve = MEMBRE_TOLERANT.match(texte)
+    if trouve:
+        numero = trouve.group("numero").zfill(7)
+        return f"MBR{numero}" if trouve.group("code") == "MBR" else f"{trouve.group('code')}/{numero}"
+    return None
 
 
 def est_membre(valeur: str) -> bool:
