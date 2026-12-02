@@ -239,6 +239,23 @@
     purgerSelection();
   });
 
+  /* Photo de carte qui ne charge pas (fichier absent) : repli sur le cadre vide « Photo », comme pour un membre sans photo.
+     Sans attribut inline (compatible CSP) : « error » ne remonte pas, on l'écoute en phase de capture. */
+  function photoCarteCassee(img) {
+    var cadre = img.closest && img.closest('.carte-imp-photo');
+    if (!cadre || cadre.classList.contains('carte-imp-photo--vide')) { return; }
+    cadre.classList.add('carte-imp-photo--vide');
+    cadre.textContent = cadre.getAttribute('data-repli') || 'Photo';
+  }
+  document.addEventListener('error', function (e) {
+    if (e.target && e.target.tagName === 'IMG') { photoCarteCassee(e.target); }
+  }, true);
+  document.addEventListener('DOMContentLoaded', function () {  // erreur survenue avant l'écouteur
+    document.querySelectorAll('.carte-imp-photo img').forEach(function (img) {
+      if (img.complete && img.naturalWidth === 0) { photoCarteCassee(img); }
+    });
+  });
+
   /* ------------------------------------------------------------------ Aperçu des cartes (F-27) : impression, verso, sélection vidée après impression */
   document.addEventListener('click', function (e) {
     if (e.target.closest('[data-imprimer]')) { window.print(); }

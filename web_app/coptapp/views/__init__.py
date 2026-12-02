@@ -502,6 +502,24 @@ def addFamily(request,id):
             classe = 'alert alert-danger text-center'
     return rendre_formulaire(request, 'famille', locals())
 
+def _controle_doublon_creation(user, form):
+    """Contrôle de doublon F-20 à la création d'un membre. Retourne le message de refus ('' sans doublon). La case « créer quand même »
+    n'est gardée dans le formulaire que si un doublon vient d'être signalé ET que l'auteur peut valider ; sinon elle est retirée."""
+    from coptapp.services.doublons_membre import DoublonCreation, controler_doublon
+    refus = ''
+    if form.is_valid():
+        donnees = form.cleaned_data
+        try:
+            controler_doublon(user, donnees.get('nom'), donnees.get('date_naissance'), donnees.get('telephone'),
+                              donnees.get('creer_quand_meme'))
+        except DoublonCreation as doublon:
+            refus = str(doublon)
+            if doublon.peut_passer_outre:
+                return refus
+    form.fields.pop('creer_quand_meme', None)
+    return refus
+
+
 def addMembre(request, id):
     """Ajout d'un membre à l'association `id` : association du compte (404 sinon), droit de créer (403 sinon)."""
     user = request.user
@@ -512,7 +530,8 @@ def addMembre(request, id):
     antennes = Antenne.objects.filter(structure=structure)
     if request.method == 'POST':
         form = MembreForm(request.POST, request.FILES, structure=structure)
-        if form.is_valid():
+        doublon = _controle_doublon_creation(user, form)
+        if form.is_valid() and not doublon:
             membre = form.save(commit=False)
             membre.structure = structure
             membre.province = structure.province
@@ -524,9 +543,10 @@ def addMembre(request, id):
             notify(user=user, membre=membre, titre="Ajout d'un membre", description=membre.nom)
             return redirect('membre-view', id=membre.id)
         classe = 'alert alert-danger text-center'
-        message = "Le membre est déjà ajouter"
+        message = doublon or _("Vérifiez les champs signalés.")
     else:
         form = MembreForm(structure=structure)
+        form.fields.pop('creer_quand_meme')
     return rendre_formulaire(request, 'membre', locals())
 
 def add_membre_from_fenamo(request):
@@ -536,7 +556,8 @@ def add_membre_from_fenamo(request):
         raise PermissionDenied
     if request.method == 'POST':
         form = MembreFenamoForm(request.POST, request.FILES)
-        if form.is_valid():
+        doublon = _controle_doublon_creation(user, form)
+        if form.is_valid() and not doublon:
             membre = form.save(commit=False)
             if membre.ville:
                 membre.province = membre.ville.province
@@ -544,8 +565,10 @@ def add_membre_from_fenamo(request):
             membre.save()
             antenne_du_nouveau_membre(membre, None, user)
             return redirect('membre-view', id=membre.id)
+        message, classe = doublon or _("Vérifiez les champs signalés."), 'alert alert-danger text-center'
     else:
         form = MembreFenamoForm()
+        form.fields.pop('creer_quand_meme')
     return rendre_formulaire(request, 'membre-form-fenamo', locals())
 
 #Ajout d'une moto

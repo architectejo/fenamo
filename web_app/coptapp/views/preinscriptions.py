@@ -96,7 +96,7 @@ def _succes(request, message, evenement, redirection, detail=None, niveau='succe
     """HTMX : 204 (ferme la modale, toast, événement). Hors HTMX : message Django puis redirection."""
     if request.htmx:
         return reponse_succes(message, niveau=niveau, evenements=[evenement], detail=detail)
-    getattr(messages, 'success' if niveau == 'success' else 'error')(request, f'{message}. {detail}' if detail else message)
+    getattr(messages, {'success': 'success', 'info': 'info'}.get(niveau, 'error'))(request, f'{message}. {detail}' if detail else message)
     return redirect(redirection)
 
 
@@ -468,6 +468,8 @@ def rendez_vous_annuler(request, id):
     erreurs = {}
     if not libelle:
         erreurs['motif'] = _('Choisissez un motif : il est gardé dans le journal.')
+    elif valeurs['motif'] == 'autre' and not valeurs['precision']:
+        erreurs['precision'] = _("Précisez le motif : « Autre motif » seul ne dit rien dans le journal.")
     else:
         try:
             service.annuler_au_bureau(request.user, pre, f"{libelle} — {valeurs['precision']}" if valeurs['precision'] else libelle)
@@ -522,6 +524,9 @@ def rendez_vous_annuler_plage(request, id):
     if erreurs:
         return render(request, RACINE + 'partials/_modale_annuler_plage.html', {**contexte, 'valeurs': valeurs, 'erreurs': erreurs}, status=422)
     detail = _("Reçus le %(jour)s entre %(de)s et %(a)s.") % {'jour': _jour_long(jour), 'de': de.strftime('%H:%M'), 'a': a.strftime('%H:%M')}
+    if not nombre:  # personne n'est atteint : information, pas un succès « 0 annulé »
+        return _succes(request, _('Aucun pré-enregistrement actif dans cette plage'), EVENEMENT_RDV,
+                       reverse('rendez-vous-jour', args=[antenne.pk]), detail, niveau='info')
     return _succes(request, ngettext('%(n)d pré-enregistrement annulé', '%(n)d pré-enregistrements annulés', nombre) % {'n': nombre},
                    EVENEMENT_RDV, reverse('rendez-vous-jour', args=[antenne.pk]), detail)
 

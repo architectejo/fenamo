@@ -11,7 +11,7 @@ Succès : HX-Redirect vers la fiche de la coordination (toast au rechargement).
 {% block sous_titre %}{{ antenne.nom }}{% if antenne.coordination %} · {{ antenne.coordination.nom }}{% endif %}{% endblock %}
 {% block corps %}
 {% if refus %}
-{% translate "Rattachez d'abord ces éléments à une autre antenne, puis recommencez. Une antenne issue d'une ville héritée reste en place pour l'ancienne application mobile." as t_quoi %}
+{% if antenne.ville_origine_id %}{% translate "Rattachez d'abord ces éléments à une autre antenne, puis recommencez. Une antenne issue d'une ville héritée reste en place pour l'ancienne application mobile." as t_quoi %}{% else %}{% translate "Rattachez d'abord ces éléments à une autre antenne, puis recommencez." as t_quoi %}{% endif %}
 {% include "components/_erreur.html" with niveau="danger" titre=refus texte=t_quoi %}
 {% else %}
 {% translate "Rien n'est rattaché à cette antenne. La suppression est définitive : elle ne peut pas être annulée." as t_titre %}

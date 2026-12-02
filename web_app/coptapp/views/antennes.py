@@ -91,7 +91,7 @@ def supprimer(request, id):
     antenne = get_object_or_404(antennes_du_perimetre(request.user).select_related('coordination'), id=id)
     details = service.rattachements_non_nuls(antenne)
     contexte = {'antenne': antenne, 'rattachements': details, 'action': request.path,
-                'refus': service.message_rattachements(details) if details else ''}
+                'refus': service.message_rattachements(details, service.membres_supprimes(antenne)) if details else ''}
     if request.method == 'GET':
         return render(request, MODALE_SUPPRIMER, contexte)
     try:

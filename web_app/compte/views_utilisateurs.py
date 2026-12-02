@@ -10,6 +10,7 @@ Règles :
   dans un message, une session, un en-tête, le journal ni un second affichage.
 """
 import json
+from fenamo.balises import nom_antenne
 from datetime import datetime, timedelta
 
 from django.contrib.auth import get_user_model
@@ -90,7 +91,7 @@ def lieu_de(nomination):
     if nomination is None:
         return ''
     if nomination.antenne_id:
-        texte = _("Antenne de %(nom)s") % {'nom': nomination.antenne.nom}
+        texte = nom_antenne(nomination.antenne.nom)
         if nomination.antenne.coordination_id and nomination.association_id is None:
             return texte
         if nomination.association_id:
@@ -283,7 +284,7 @@ def _resultats_membres(auteur, trouves):
     for m in trouves:
         resultats.append({
             'id': m.pk, 'nom': m.nom or '—', 'identifiant': m.identifiant or m.identifiant_mbr or m.idf or _("Identifiant non attribué"),
-            'lieu': _("Antenne de %(nom)s") % {'nom': m.antenne.nom} if m.antenne_id else '—', 'etat': etat_de(m),
+            'lieu': nom_antenne(m.antenne.nom) if m.antenne_id else '—', 'etat': etat_de(m),
             'nommable': m.pk in nommables, 'raison': '' if m.pk in nommables else raison_non_nommable(m, avec_nomination),
         })
     return resultats

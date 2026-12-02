@@ -9,7 +9,7 @@ Contexte : antenne, jour, lignes (nom_imprime, reste_nom), imprime_le, imprime_p
 <div class="page-tete" data-ecran-seulement>
   <div class="page-tete-texte">
     <h1 class="page-titre">{% translate "Liste du jour à imprimer" %}</h1>
-    <p class="page-contexte">{% icone "map-pin" %}<span>{% blocktranslate count counter=lignes|length with nom=antenne.nom jour=jour|date:"l d/m/Y" %}Antenne de {{ nom }} · {{ jour }} · {{ counter }} rendez-vous{% plural %}Antenne de {{ nom }} · {{ jour }} · {{ counter }} rendez-vous{% endblocktranslate %}</span></p>
+    <p class="page-contexte">{% icone "map-pin" %}<span>{% blocktranslate count counter=lignes|length with nom=antenne.nom|nom_antenne jour=jour|date:"l d/m/Y" %}{{ nom }} · {{ jour }} · {{ counter }} rendez-vous{% plural %}{{ nom }} · {{ jour }} · {{ counter }} rendez-vous{% endblocktranslate %}</span></p>
   </div>
   <div class="page-actions"><button class="bouton bouton--principal" type="button" data-imprimer>{% icone "printer" %}<span>{% translate "Imprimer" %}</span></button><a class="bouton" href="{% url 'rendez-vous-jour' antenne.pk %}?jour={{ jour|date:'Y-m-d' }}" hx-boost="false">{% translate "Retour aux rendez-vous" %}</a></div>
 </div>
@@ -17,7 +17,7 @@ Contexte : antenne, jour, lignes (nom_imprime, reste_nom), imprime_le, imprime_p
 <article class="liste-jour" aria-label="{% translate 'Liste du jour à imprimer' %}">
   <header class="liste-jour-tete">
     <img src="{% static 'img/logo-160.webp' %}" width="160" height="160" alt="{% translate 'Logo de la FENAMO-RDC' %}">
-    <div><h1>{% translate "Rendez-vous du jour" %}</h1><p>{% blocktranslate with nom=antenne.nom coord=antenne.coordination.nom|default:"" code=antenne.coordination.code|default:"" %}Antenne de {{ nom }} · coordination {{ coord }} ({{ code }}){% endblocktranslate %}</p></div>
+    <div><h1>{% translate "Rendez-vous du jour" %}</h1><p>{% blocktranslate with nom=antenne.nom|nom_antenne coord=antenne.coordination.nom|default:"" code=antenne.coordination.code|default:"" %}{{ nom }} · coordination {{ coord }} ({{ code }}){% endblocktranslate %}</p></div>
     <p class="liste-jour-date">{{ jour|date:"d/m/Y" }}<span>{{ jour|date:"l" }} · {% blocktranslate count counter=lignes|length %}{{ counter }} rendez-vous{% plural %}{{ counter }} rendez-vous{% endblocktranslate %}</span></p>
   </header>
   <table>

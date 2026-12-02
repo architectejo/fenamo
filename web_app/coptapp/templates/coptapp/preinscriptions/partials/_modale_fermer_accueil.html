@@ -3,7 +3,7 @@
 {% block titre %}{% translate "Fermer l'accueil" %}{% endblock %}
 {% block sous_titre %}{{ antenne.nom }}{% endblock %}
 {% block corps %}
-<p>{% blocktranslate with nom=antenne.nom %}Le site ne proposera plus l'antenne de {{ nom }}. Les dépôts en cours de saisie seront refusés avec un message qui invite à choisir une autre antenne.{% endblocktranslate %}</p>
+<p>{% blocktranslate with nom=antenne.nom|nom_antenne:"min" %}Le site ne proposera plus {{ nom }}. Les dépôts en cours de saisie seront refusés avec un message qui invite à choisir une autre antenne.{% endblocktranslate %}</p>
 <div class="alerte alerte--info">{% icone "info" %}<div>{% if nb_gardes %}<strong class="alerte-titre">{% blocktranslate count counter=nb_gardes %}Le rendez-vous déjà donné est gardé.{% plural %}Les {{ counter }} rendez-vous déjà donnés sont gardés.{% endblocktranslate %}</strong> {% translate "Recevez-les normalement, ou ajoutez des fermetures pour les reprogrammer." %}{% else %}{% translate "Aucun rendez-vous n'est en attente." %}{% endif %}</div></div>
 {% endblock %}
 {% block pied %}<button type="button" class="bouton" data-ferme-modale>{% translate "Retour" %}</button><button type="submit" class="bouton bouton--principal"><span class="roue" aria-hidden="true"></span><span>{% translate "Fermer l'accueil" %}</span></button>{% endblock %}

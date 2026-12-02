@@ -9,7 +9,7 @@ from django.core.exceptions import PermissionDenied
 from django.http import Http404, HttpResponse
 from django.shortcuts import render
 from django.urls import reverse
-from django.utils.translation import gettext as _
+from django.utils.translation import gettext as _, ngettext
 from django.views.decorators.http import require_GET, require_POST
 
 from compte.permissions import membres_lecture_requise
@@ -79,9 +79,18 @@ def deplacer(request):
             return render(request, MODALE, _contexte(request, membres, choisie=choisie, refus=str(refus)), status=422)
         messages.error(request, str(refus))
         return _retour(request, 'liste-membre')
+    deplaces, ignores = resultat['deplaces'], resultat['ignores']
+    if not deplaces:  # même association : rien n'a changé, ce n'est pas un succès
+        message = _("Aucun changement : les membres sont déjà dans cette association membre.")
+        if veut_fragment(request):
+            return reponse_succes(message, niveau='info')
+        messages.info(request, message)
+        return _retour(request, 'liste-membre')
     nom_destination = AssociationMembre.objects.values_list('nom', flat=True).get(pk=choisie)  # déjà contrôlée par le service
-    message = _("%(n)s membre(s) déplacé(s) vers « %(nom)s ».") % {'n': resultat['deplaces'], 'nom': nom_destination}
-    detail = _("%(n)s déjà dans cette association membre.") % {'n': resultat['ignores']} if resultat['ignores'] else None
+    message = ngettext("%(n)s membre déplacé vers « %(nom)s ».", "%(n)s membres déplacés vers « %(nom)s ».",
+                       deplaces) % {'n': deplaces, 'nom': nom_destination}
+    detail = ngettext("%(n)s membre était déjà dans cette association membre.",
+                      "%(n)s membres étaient déjà dans cette association membre.", ignores) % {'n': ignores} if ignores else None
     if veut_fragment(request):
         return reponse_succes(message, evenements=['membresMaj'], detail=detail)
     messages.success(request, f"{message} {detail}" if detail else message)

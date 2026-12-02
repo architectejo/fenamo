@@ -15,18 +15,29 @@ from django.db.models import Q
 CHIFFRES = 7
 _RE_NOUVEAU = re.compile(r'^([A-Z0-9-]{1,5})/(\d{1,%d})$' % CHIFFRES)
 _RE_MBR = re.compile(r'^MBR\d{%d}$' % CHIFFRES)
+# Saisie tolérante : code officiel (1 à 3 lettres, avec « -E » ou « -O » pour Kinshasa) suivi, après « / », « - » ou rien (les espaces sont
+# déjà retirés), de 1 à 7 chiffres. Le texte DOIT commencer par une lettre : un numéro d'engin (``001KN-E``, chiffres puis code) ne passe pas.
+_RE_TOLERANT = re.compile(r'^(?P<code>[A-Z]{1,3}(?:-[A-Z])?)[/-]?(?P<numero>\d{1,%d})$' % CHIFFRES)
 
 
 def normaliser_identifiant(saisie):
     """Forme canonique d'un identifiant saisi, ou None s'il n'a pas l'allure d'un identifiant.
 
-    ``kn-e / 123`` donne ``KN-E/0000123`` ; ``mbr0000012`` donne ``MBR0000012``. Ne dit pas si le membre existe."""
+    ``kn-e / 123`` donne ``KN-E/0000123`` ; ``mbr0000012`` et ``MBR67`` donnent ``MBR0000012`` et ``MBR0000067`` ; ``bu19``, ``BU 19``,
+    ``bu-0000019`` et ``BU0000019`` donnent ``BU/0000019``. Un numéro d'engin (``001KN-E``) ou plus de 7 chiffres : None.
+    Ne dit pas si le membre existe."""
     texte = re.sub(r'\s+', '', str(saisie or '')).upper()
     if _RE_MBR.match(texte):
         return texte
     trouve = _RE_NOUVEAU.match(texte)
     if trouve:
         return f'{trouve.group(1)}/{int(trouve.group(2)):0{CHIFFRES}d}'
+    trouve = _RE_TOLERANT.match(texte)
+    if trouve:
+        numero = int(trouve.group('numero'))
+        if trouve.group('code') == 'MBR':
+            return f'MBR{numero:0{CHIFFRES}d}'
+        return f"{trouve.group('code')}/{numero:0{CHIFFRES}d}"
     return None
 
 

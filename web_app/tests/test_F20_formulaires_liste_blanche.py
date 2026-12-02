@@ -15,8 +15,8 @@ COMMUNS = [
     'qualite',
 ]
 ATTENDUS = {
-    MembreForm: ['fiche_id', 'ville', 'code_parking'] + COMMUNS,
-    MembreFenamoForm: ['fiche_id', 'province', 'code_parking'] + COMMUNS,
+    MembreForm: ['fiche_id', 'ville', 'code_parking'] + COMMUNS + ['creer_quand_meme'],  # case non modèle (doublon F-20), retirée par la vue sans doublon
+    MembreFenamoForm: ['fiche_id', 'province', 'code_parking'] + COMMUNS + ['creer_quand_meme'],
     MembreFormRegister: ['province'] + COMMUNS,  # plus de numéro de carte de membre nulle part (F-20, 2026-11-29)
 }
 INTERDITS = ('suppression_demandee', 'motif_suppression', 'suppression_demandee_par', 'is_delete', 'is_validate1',

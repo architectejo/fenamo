@@ -46,17 +46,22 @@ LIBELLES_RATTACHEMENTS = {  # (singulier, pluriel), traduits à l'affichage par 
 class AntenneRattachee(Exception):
     """Suppression refusée : ``details`` = {clé de ``rattachements``: nombre} des seuls rattachements non nuls."""
 
-    def __init__(self, details):
+    def __init__(self, details, membres_supprimes=0):
         self.details = details
-        super().__init__(message_rattachements(details))
+        self.membres_supprimes = membres_supprimes
+        super().__init__(message_rattachements(details, membres_supprimes))
 
 
-def message_rattachements(details):
-    """Phrase claire pour l'utilisateur : « Suppression impossible : 3 membres, 1 engin y sont rattachés. »"""
+def message_rattachements(details, membres_supprimes=0):
+    """Phrase claire pour l'utilisateur : « Suppression impossible : 3 membres (dont 1 supprimé), 1 engin y sont rattachés. »
+    `membres_supprimes` : part des membres supprimés logiquement (le tableau de la fiche ne les montre pas)."""
     if details.get('ville_origine') and len(details) == 1:
         return _("Suppression impossible : cette antenne est issue d'une ville héritée (ancienne application mobile).")
     parties = [ngettext(singulier, pluriel, details[cle]) % {'n': details[cle]}
                for cle, (singulier, pluriel) in LIBELLES_RATTACHEMENTS.items() if details.get(cle)]
+    if membres_supprimes and details.get('membres'):
+        mention = ngettext("dont %(n)s supprimé", "dont %(n)s supprimés", membres_supprimes) % {'n': membres_supprimes}
+        parties = [f"{p} ({mention})" if p.startswith(str(details['membres']) + ' membre') else p for p in parties]
     texte = _("Suppression impossible : %(liste)s y sont rattachés.") % {'liste': ', '.join(parties)}
     if details.get('ville_origine'):
         texte += " " + _("Elle est aussi issue d'une ville héritée.")
@@ -177,6 +182,11 @@ def rattachements(antenne):
     }
 
 
+def membres_supprimes(antenne):
+    """Membres supprimés logiquement encore rattachés à `antenne` (comptés dans ``rattachements['membres']``, Q14)."""
+    return Membre.objects.filter(antenne=antenne, etat='supprime').count()
+
+
 def rattachements_non_nuls(antenne):
     return {cle: n for cle, n in rattachements(antenne).items() if n}
 
@@ -189,13 +199,13 @@ def supprimer_antenne(auteur, antenne):
     antenne = Antenne.objects.select_for_update().select_related('coordination').get(pk=antenne.pk)
     details = rattachements_non_nuls(antenne)
     if details:
-        raise AntenneRattachee(details)
+        raise AntenneRattachee(details, membres_supprimes(antenne))
     coordination = antenne.coordination
     # Membre.antenne et AssociationMembre.antenne sont en SET_NULL : un rattachement créé entre le premier contrôle et delete()
     # serait effacé en silence. On recompte donc juste avant la suppression, dans la même transaction.
     details = rattachements_non_nuls(antenne)
     if details:
-        raise AntenneRattachee(details)
+        raise AntenneRattachee(details, membres_supprimes(antenne))
     # Le journal est écrit AVANT delete() : la ligne a besoin de l'objet encore présent (identifiant, libellé) ; si delete() échoue
     # ci-dessous, l'exception sort de la transaction et la ligne de journal est annulée avec elle.
     journaliser(auteur, JournalAction.Action.SUPPRESSION_DEFINITIVE, antenne,

@@ -18,6 +18,7 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import IntegrityError, transaction
 from django.db.models import Count, Max, Q
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 from compte.models import JournalAction
 from compte.services import droits
@@ -169,7 +170,7 @@ def _jours(valeur, erreurs):
         erreurs['jours_ouverts'] = 'Jours invalides.'
         return None
     if not jours or any(j < 0 or j > 5 for j in jours):
-        erreurs['jours_ouverts'] = "Choisir au moins un jour, du lundi (0) au samedi (5) : le dimanche est toujours fermé."
+        erreurs['jours_ouverts'] = _("Choisir au moins un jour, du lundi au samedi : le dimanche est toujours fermé.")
         return None
     return ','.join(str(j) for j in jours)
 
@@ -241,6 +242,12 @@ def _date(valeur):
         raise DonneesAccueilInvalides({'date': 'Date invalide.'})
 
 
+def _refuser_dimanche(jour):
+    """Le dimanche est toujours fermé : une fermeture exceptionnelle ou un jour férié ce jour-là n'a pas de sens (refus clair)."""
+    if jour.weekday() == 6:
+        raise DonneesAccueilInvalides({'date': _("Le dimanche est toujours fermé : choisissez un autre jour.")})
+
+
 @transaction.atomic
 def ajouter_fermeture(auteur, antenne, jour, libelle):
     """F-17 : ferme l'antenne un jour donné et reprogramme les rendez-vous de ce jour. Retourne ``(JourFerme, rapport)`` ; le rapport est celui de
@@ -250,6 +257,7 @@ def ajouter_fermeture(auteur, antenne, jour, libelle):
     jour, libelle = _date(jour), _libelle(libelle)
     if jour < jour_local():
         raise DonneesAccueilInvalides({'date': 'Une fermeture ne peut pas être dans le passé.'})
+    _refuser_dimanche(jour)
     config = config_verrouillee(antenne)
     if JourFerme.objects.filter(date=jour).filter(Q(antenne__isnull=True) | Q(antenne=antenne)).exists():
         raise DonneesAccueilInvalides({'date': 'Ce jour est déjà fermé.'})
@@ -278,6 +286,7 @@ def ajouter_ferie(auteur, jour, libelle):
     jour, libelle = _date(jour), _libelle(libelle)
     if jour < jour_local():
         raise DonneesAccueilInvalides({'date': 'Un jour férié ne peut pas être ajouté dans le passé.'})
+    _refuser_dimanche(jour)
     if JourFerme.objects.filter(date=jour, antenne__isnull=True).exists():
         raise DonneesAccueilInvalides({'date': 'Ce jour férié existe déjà.'})
     ferie = JourFerme.objects.create(date=jour, antenne=None, libelle=libelle, cree_par=auteur)

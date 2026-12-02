@@ -190,7 +190,10 @@ def test_F27_rendu_page_erreur_404_et_400_utilisable_sans_fuite(client, monde):
             r = client.get(reverse('cartes-apercu'), {'m': ids})
             html = r.content.decode()
             assert r.status_code == code and 'Page not found' not in html
-            assert 'Une ou plusieurs cartes sélectionnées sont introuvables ou indisponibles.' in html
+            if code == 404:  # texte unique : inconnu et hors périmètre ne se distinguent pas
+                assert 'Une ou plusieurs cartes sélectionnées sont introuvables ou indisponibles.' in html
+            else:  # 400 : raison précise (Z4)
+                assert 'introuvables ou indisponibles' not in html
             assert 'Revenir à la liste des membres' in html and reverse('liste-membre') in html and 'data-cartes-purger' in html
             assert 'no-store' in r['Cache-Control']
             assert not re.search(r'MBR\d', html) and 'n-importe-quoi' not in html

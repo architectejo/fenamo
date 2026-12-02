@@ -116,16 +116,16 @@ def qr_svg(adresse):
 
 def _identifiants_valides(identifiants, mode=MODE_PLUSIEURS):
     if mode not in MODES:
-        raise SelectionInvalide("Mode d'impression inconnu.")
+        raise SelectionInvalide(str(_("Mode d'impression inconnu.")))
     liste = [normaliser_identifiant(i) or str(i).strip() for i in identifiants or []]  # saisie tolérante : « kn-e/123 » = « KN-E/0000123 »
     if not liste:
-        raise SelectionInvalide("Choisissez au moins une carte.")
+        raise SelectionInvalide(str(_("Choisissez au moins une carte.")))
     if mode == MODE_REPETE and len(liste) != 1:
-        raise SelectionInvalide("L'impression en 8 exemplaires porte sur un seul membre.")
+        raise SelectionInvalide(str(_("L'impression en 8 exemplaires porte sur un seul membre : choisissez un seul membre.")))
     if len(liste) > PLAFOND:
-        raise SelectionInvalide(f"{PLAFOND} cartes au plus par impression.")
+        raise SelectionInvalide(str(_("%(n)s cartes au plus par impression.")) % {'n': PLAFOND})
     if len(set(liste)) != len(liste):
-        raise SelectionInvalide("Un membre ne peut être choisi qu'une fois.")
+        raise SelectionInvalide(str(_("Un membre ne peut être choisi qu'une fois.")))
     return liste
 
 

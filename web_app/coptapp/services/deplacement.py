@@ -4,8 +4,8 @@ Règles :
 - au plus ``DEPLACEMENT_LOT_PLAFOND`` membres par opération (réglage, 100 par défaut, Q17) ; au-delà : refus, rien ne change ;
 - réservé aux validateurs (``peut_deplacer`` : droit de valider ET de modifier ; jamais l'agent de terrain, même sur ses saisies) ;
 - chaque membre doit être visible ET modifiable par l'auteur (``membre_pour(..., 'peut_modifier')`` : 404 hors périmètre ou supprimé,
-  403 sans droit) ; la destination doit être rattachable par l'auteur (``cible_rattachable(user, 'structure', ...)`` : 403) et ne pas
-  être supprimée ; les membres sont contrôlés AVANT la destination (pas d'énumération), puis REFAITS sous verrou ;
+  403 sans droit) ; la destination doit être rattachable par l'auteur (``cible_rattachable(user, 'structure', ...)`` : 403) et être
+  ACTIVE (comme la liste proposée) ; les membres sont contrôlés AVANT la destination (pas d'énumération), puis REFAITS sous verrou ;
 - tout ou rien : tous les contrôles passent avant la première écriture, puis une seule transaction ;
 - décision de l'utilisateur du 2026-11-29 : SEULE l'association membre (``structure``) change ; l'antenne, la ville, la coordination
   (``province``) et le parking (``code_parking``) du membre restent inchangés, comme l'état de validation et l'identifiant (on n'appelle
@@ -108,6 +108,15 @@ def _destination(auteur, association):
     return trouvee
 
 
+def _exiger_destination_active(association):
+    """Le serveur n'accepte que ce que l'interface propose (``associations_destination`` : associations ACTIVES) : une destination
+    supprimée, saisie, renvoyée ou en cours de validation est refusée (LotInvalide, 422 en HTMX)."""
+    if association.etat == 'supprime':
+        raise LotInvalide(_("L'association membre de destination est supprimée."))
+    if association.etat != 'actif':
+        raise LotInvalide(_("L'association membre de destination n'est pas active : choisissez une association membre active."))
+
+
 def deplacer_en_lot(auteur, ids, association):
     """Rattache les membres `ids` (clés primaires) à `association` (objet ou clé). Retourne ``{'deplaces': n, 'ignores': m}``.
 
@@ -121,8 +130,7 @@ def deplacer_en_lot(auteur, ids, association):
     association = _destination(auteur, association)
     if not cible_rattachable(auteur, 'structure', association):
         raise PermissionDenied
-    if association.etat == 'supprime':
-        raise LotInvalide(_("L'association membre de destination est supprimée."))
+    _exiger_destination_active(association)
     lot = uuid.uuid4().hex
     deplaces = ignores = 0
     with transaction.atomic():
@@ -132,8 +140,7 @@ def deplacer_en_lot(auteur, ids, association):
         if len(trouves) != len(liste):  # supprimé entre le contrôle et le verrou : tout le lot est refusé
             raise LotInvalide(_("Un membre de la sélection a changé entre-temps : recommencez."))
         destination = AssociationMembre.objects.select_for_update().get(pk=association.pk)
-        if destination.etat == 'supprime':
-            raise LotInvalide(_("L'association membre de destination est supprimée."))
+        _exiger_destination_active(destination)
         for pk in liste:  # état verrouillé : le droit et le périmètre peuvent avoir changé depuis le premier contrôle
             membre_pour(auteur, pk, 'peut_modifier')
         for pk in liste:

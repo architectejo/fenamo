@@ -2,6 +2,7 @@ from django import forms
 from coptapp.models import *
 from django.contrib.auth import get_user_model
 from django.utils.translation import gettext_lazy as _
+from django.utils.text import capfirst
 
 User = get_user_model()
 # Formulaires de l'association membre et de l'antenne : LISTE BLANCHE de champs (jamais d'exclude).
@@ -66,6 +67,7 @@ class MembreForm(forms.ModelForm):
     etat_civil = forms.ChoiceField(choices=etat_civil_liste, label="État civil")
     categorie =forms.ChoiceField(choices=categorie_liste, label="Catégorie")
     date_naissance = forms.DateField(widget=forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'), label="Date de naissance")
+    creer_quand_meme = forms.BooleanField(required=False, label=_("Ce n'est pas la même personne : créer quand même"))  # retiré par la vue sans doublon
     class Meta:
         model = Membre
         fields = (
@@ -146,6 +148,7 @@ class MembreFenamoForm(forms.ModelForm):
     etat_civil = forms.ChoiceField(choices=etat_civil_liste, label="État civil")
     categorie =forms.ChoiceField(choices=categorie_liste, label="Catégorie")
     date_naissance = forms.DateField(widget=forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'), label="Date de naissance")
+    creer_quand_meme = forms.BooleanField(required=False, label=_("Ce n'est pas la même personne : créer quand même"))  # retiré par la vue sans doublon
     class Meta:
         model = Membre
         fields = (
@@ -232,7 +235,7 @@ class AntenneSaisieForm(forms.Form):
     """Saisie d'une antenne depuis la fiche de la coordination (F-11, 2026-11-29) : nom, type, zone, code. Jamais la coordination
     (fixée par l'adresse à l'ajout, non modifiable ensuite). Les règles (unicité, normalisation) sont dans coptapp.services.antennes."""
     nom = forms.CharField(label=_("Nom de l'antenne"), max_length=50)
-    type = forms.ChoiceField(label=_('Type'), choices=[('', _('Choisissez'))] + list(Antenne.Type.choices))
+    type = forms.ChoiceField(label=_('Type'), choices=[('', _('Choisissez'))] + [(valeur, capfirst(libelle)) for valeur, libelle in Antenne.Type.choices])
     zone = forms.CharField(label=_('Zone opérationnelle'), max_length=50, required=False)
     code = forms.CharField(label=_('Code'), max_length=30, required=False,
                            help_text=_('Facultatif, unique ; enregistré en capitales, sans espaces (20 caractères au plus).'))

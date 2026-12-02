@@ -8,11 +8,11 @@ from django.views.decorators.http import require_GET
 from coptapp.services import cartes as service
 
 
-def _page_erreur(request, statut):
-    """Page d'erreur utilisable, au même code HTTP. Texte unique pour 400 et 404 (rien ne dit quel identifiant pose problème) ;
+def _page_erreur(request, statut, raison=''):
+    """Page d'erreur utilisable, au même code HTTP. 404 : texte unique (rien ne dit si l'identifiant est inconnu ou hors périmètre) ; 400 : raison précise du service ;
     texte propre au 403. En-têtes no-store et noindex dans tous les cas.
     Le drapeau ``data-cartes-purger`` fait effacer la sélection mémorisée par fenamo.js."""
-    reponse = render(request, 'coptapp/cartes/apercu_erreur.html', {'refus': statut == 403}, status=statut)
+    reponse = render(request, 'coptapp/cartes/apercu_erreur.html', {'refus': statut == 403, 'raison': raison if statut == 400 else ''}, status=statut)
     reponse['Cache-Control'] = 'private, no-store'
     reponse['X-Robots-Tag'] = 'noindex, nofollow'
     return reponse
@@ -35,8 +35,8 @@ def apercu(request):
         cartes = service.preparer(request.user, request.GET.getlist('m'), mode)
     except PermissionDenied:
         return _page_erreur(request, 403)
-    except service.SelectionInvalide:
-        return _page_erreur(request, 400)
+    except service.SelectionInvalide as erreur:  # la raison précise : sélection vide, doublon, plus de 8, mode, membre non actif…
+        return _page_erreur(request, 400, str(erreur))  # (membre hors périmètre ou inconnu : 404 avant, jamais ici)
     except Http404:
         return _page_erreur(request, 404)
     except service.QrIndisponible as erreur:

@@ -121,7 +121,7 @@ def test_F20_numero_deja_pris_est_saute(monde):
 
 @pytest.mark.parametrize('saisie,attendu', [
     ('KN-E/0000123', 'KN-E/0000123'), ('kn-e / 123', 'KN-E/0000123'), ('  kt/1 ', 'KT/0000001'),
-    ('mbr0000012', 'MBR0000012'), ('KN-E/12345678', None), ('MBR123', None), ('n-importe-quoi', None), ('', None), (None, None),
+    ('mbr0000012', 'MBR0000012'), ('KN-E/12345678', None), ('MBR123', 'MBR0000123'), ('n-importe-quoi', None), ('', None), (None, None),
 ])
 def test_F20_normalisation_de_la_saisie(saisie, attendu):
     assert normaliser_identifiant(saisie) == attendu

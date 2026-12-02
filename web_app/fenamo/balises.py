@@ -53,12 +53,16 @@ def libelle_qualite(valeur):
 
 
 @register.filter
-def nom_antenne(nom):
-    """« Antenne de Lemba » à partir de « Lemba » ; le préfixe n'est pas doublé si le nom commence déjà par « Antenne »."""
+def nom_antenne(nom, forme=''):
+    """« Antenne de Lemba » à partir de « Lemba » ; le préfixe n'est pas doublé si le nom commence déjà par « Antenne » (insensible à la
+    casse : « Antenne de démonstration 1 » reste tel quel). ``forme="min"`` : première lettre en minuscule, pour le milieu d'une phrase
+    (« à l'antenne de Lemba », « à antenne de démonstration 1 » reste lisible). Seul filtre à utiliser pour afficher une antenne."""
     nom = (nom or '').strip()
-    if not nom or nom.lower().startswith('antenne'):
-        return nom
-    return _('Antenne de %(nom)s') % {'nom': nom}
+    if nom and not nom.lower().startswith('antenne'):
+        nom = _('Antenne de %(nom)s') % {'nom': nom}
+    if forme == 'min' and nom:
+        nom = nom[0].lower() + nom[1:]
+    return nom
 
 
 @register.inclusion_tag('components/_badge_etat.html')

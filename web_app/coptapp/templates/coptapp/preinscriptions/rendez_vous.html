@@ -9,7 +9,7 @@ pagination et événement rdvMaj (après une action de modale). Les actions s'ou
 <div class="page-tete">
   <div class="page-tete-texte">
     <h1 class="page-titre">{% translate "Rendez-vous du jour" %}</h1>
-    <p class="page-contexte">{% icone "map-pin" %}<span>{% if antenne.coordination %}{% blocktranslate with nom=antenne.nom coord=antenne.coordination.nom %}Antenne de {{ nom }} · coordination {{ coord }}{% endblocktranslate %}{% else %}{{ antenne.nom }}{% endif %}</span></p>
+    <p class="page-contexte">{% icone "map-pin" %}<span>{% if antenne.coordination %}{% blocktranslate with nom=antenne.nom|nom_antenne coord=antenne.coordination.nom %}{{ nom }} · coordination {{ coord }}{% endblocktranslate %}{% else %}{{ antenne.nom|nom_antenne }}{% endif %}</span></p>
   </div>
   <div class="page-actions"><a class="bouton" href="{% url 'rendez-vous-imprimer' antenne.pk %}?jour={{ jour|date:'Y-m-d' }}" hx-boost="false">{% icone "printer" %}<span>{% translate "Imprimer la liste du jour" %}</span></a>{% if peut_annuler_plage %}<button class="bouton" type="button" hx-get="{% url 'rendez-vous-annuler-plage' antenne.pk %}" hx-target="#modale-contenu" hx-swap="innerHTML" hx-disabled-elt="this">{% icone "ban" %}<span>{% translate "Annuler une plage horaire" %}</span></button>{% endif %}</div>
 </div>

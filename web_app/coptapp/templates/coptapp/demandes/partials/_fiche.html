@@ -7,7 +7,7 @@ Contexte : association, droits, pieces, compte, evenements, circuit, renvoi, act
   <span class="avatar avatar--grand" aria-hidden="true">{% icone "building-2" %}</span>
   <div class="page-tete-texte">
     <h1 class="page-titre">{{ association.nom|default:association.sigle }}</h1>
-    <p class="page-contexte">{% if association.sigle %}<span class="ident texte-plein">{{ association.sigle }}</span> · {% endif %}{% if association.origine == 'site' %}{% translate "demande venue du site" %}{% else %}{% translate "saisie par l'antenne" %}{% endif %}{% if association.antenne %} · {% blocktranslate with nom=association.antenne.nom %}antenne de {{ nom }}{% endblocktranslate %}{% endif %}</p>
+    <p class="page-contexte">{% if association.sigle %}<span class="ident texte-plein">{{ association.sigle }}</span> · {% endif %}{% if association.origine == 'site' %}{% translate "demande venue du site" %}{% else %}{% translate "saisie par l'antenne" %}{% endif %}{% if association.antenne %} · {% blocktranslate with nom=association.antenne.nom|nom_antenne:"min" %}{{ nom }}{% endblocktranslate %}{% endif %}</p>
     <p class="u-mt-2 u-mb-0">{% badge_etat_association association.etat %}</p>
   </div>
   <div class="page-actions" id="demande-actions">{% include "coptapp/demandes/partials/_actions.html" %}</div>
