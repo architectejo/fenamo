@@ -1,0 +1,6 @@
+{
+  "description": "POST /api/v1/site/newsletter/desinscription/ {jeton} : 200 desinscrit dans TOUS les cas (jeton valide, déjà utilisé, inconnu) ; 400 seulement si le jeton est mal formé",
+  "status": 200,
+  "headers": {"Content-Type": "application/json", "Cache-Control": "no-cache"},
+  "body": {"statut": "desinscrit"}
+}

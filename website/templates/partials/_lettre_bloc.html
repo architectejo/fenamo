@@ -1,0 +1,5 @@
+{% load i18n site_tags %}{% if etat.cas != "exemple" %}<section class="lettre espace-haut-7" aria-labelledby="lettre-titre">
+  <h2 class="h-moyen" id="lettre-titre">{% translate "Recevoir nos actualités" %}</h2>
+  <p class="doux">{% translate "Une lettre d'information de la FENAMO-RDC, quand il y a du nouveau. Votre adresse ne sert qu'à cela." %}</p>
+  <div id="lettre-zone" aria-live="polite">{% include "partials/_lettre_formulaire.html" %}</div>
+</section>{% endif %}

@@ -9,7 +9,7 @@
     <div class="conv-code">
       <div>
         <p class="conv-code-libelle">{% translate "Code de suivi" %}</p>
-        <span class="conv-code-valeur">{{ r.code }}</span>
+        <span class="conv-code-valeur">{{ r.code_lisible }}</span>
         <p class="conv-code-libelle conv-aide">{% blocktranslate with adresse=r.url_suivi %}Suivi et nouvelle date : {{ adresse }}, avec ce code et votre téléphone.{% endblocktranslate %}</p>
       </div>
       {% if r.qr %}<div class="conv-qr">{{ r.qr }}<span>{% translate "Scannez pour suivre" %}</span></div>{% endif %}
@@ -44,6 +44,6 @@
       <div class="signature"><strong>{% translate "Réservé au bureau" %}</strong>{% translate "Reçu le ……/……/20…… par ………………………" %}<br>{% translate "Identifiant attribué ……………………………" %}</div>
     </div>
   </div>
-  <footer class="a4-pied"><p class="a4-devise">{% translate "Unité, Discipline et Progrès" %}</p><span>{% translate "Imprimé le" %} {{ r.depose_le|date_fr }} · <strong>{{ r.code }}</strong></span></footer>
+  <footer class="a4-pied"><p class="a4-devise">{% translate "Unité, Discipline et Progrès" %}</p><span>{% translate "Imprimé le" %} {{ r.depose_le|date_fr }} · <strong>{{ r.code_lisible }}</strong></span></footer>
 </article>
 {% endwith %}{% endif %}</div>

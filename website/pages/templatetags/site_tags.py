@@ -235,3 +235,11 @@ def antenne_phrase(nom):
     """{{ nom|antenne_phrase }} : « l'antenne de Lemba » au milieu d'une phrase (voir `antenne_de`)."""
     from services.champs import libelle_antenne
     return libelle_antenne(nom, phrase=True)
+
+
+@register.inclusion_tag("partials/_lettre_bloc.html", takes_context=True)
+def lettre_information(context, source="article"):
+    """Bloc « Recevoir nos actualités » (S-17) : formulaire d'inscription à la lettre, rien n'est gardé par le site."""
+    from services import newsletter
+
+    return {"etat": newsletter.afficher(source), "csrf_token": context.get("csrf_token"), "request": context.get("request")}

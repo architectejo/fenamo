@@ -1,4 +1,4 @@
-"""Jeu d'exemple servi à la place de l'API quand les données réelles sont désactivées dans web_app.
+"""Jeu d'exemple servi à la place de l'API quand les données réelles sont désactivées dans webapp.
 
 `repondre(chemin, params, langue)` rend le JSON brut qu'aurait rendu l'API (mêmes champs), à partir de
 `contenu_statique/exemple.py`. Aucun appel réseau. Un chemin ou un article inconnu lève ApiErreur(404).

@@ -1,5 +1,5 @@
 {
-  "description": "POST /api/v1/site/preinscription/ : 201, rendez-vous donné ; aucun écho des données personnelles (le champ piège rempli donne la même forme). pieces_a_apporter = CODES stables que le site traduit ; pieces_a_apporter_libelles = les mêmes pièces en français (compatibilité) ; detail_code = code stable de l'accusé",
+  "description": "Code au nouveau format (lettre de la coordination + 6 chiffres). POST /api/v1/site/preinscription/ : 201, rendez-vous donné ; aucun écho des données personnelles (le champ piège rempli donne la même forme). pieces_a_apporter = CODES stables que le site traduit ; pieces_a_apporter_libelles = les mêmes pièces en français (compatibilité) ; detail_code = code stable de l'accusé",
   "status": 201,
   "headers": {
     "Content-Type": "application/json",
@@ -7,7 +7,7 @@
   },
   "body": {
     "statut": "programmee",
-    "code": "PRE-ABCDE-FGHJK",
+    "code": "K482915",
     "rendez_vous": "2026-12-07",
     "ordre": 3,
     "antenne": {

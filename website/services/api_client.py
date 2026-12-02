@@ -27,6 +27,8 @@ import requests
 from django.conf import settings
 from django.core.cache import cache
 
+from . import reglages
+
 logger = logging.getLogger(__name__)
 
 _FRESH = "api:fresh:"
@@ -83,7 +85,7 @@ class ApiSuspendu(Exception):
 
 
 class ApiInactif(Exception):
-    """Les données réelles sont désactivées dans web_app : 403 {"statut": "inactif"} (le site sert alors le jeu d'exemple)."""
+    """Les données réelles sont désactivées dans webapp : 403 {"statut": "inactif"} (le site sert alors le jeu d'exemple)."""
 
 
 class ApiErreur(Exception):
@@ -120,18 +122,20 @@ def _masquer(chemin: str) -> str:
         return "paiement/…"
     if morceaux[0] == "preinscription" and len(morceaux) > 1 and morceaux[1] in ("suivi", "annuler", "reporter"):
         return "preinscription/…"  # code de suivi et téléphone voyagent dans le corps : le journal n'en garde ni le message d'erreur ni la valeur
+    if morceaux[0] == "newsletter":
+        return "newsletter/…"  # adresse e-mail et jeton de désinscription voyagent dans le corps : jamais dans le journal
     return chemin
 
 
 def _url(chemin: str) -> str:
-    return settings.API_BASE_URL.rstrip("/") + "/" + chemin.lstrip("/")
+    return reglages.api_base_url().rstrip("/") + "/" + chemin.lstrip("/")
 
 
 def url_sante() -> str:
     """Adresse de la sonde : API_SANTE_URL, sinon `sante/` voisin de `site/` dans API_BASE_URL."""
     if getattr(settings, "API_SANTE_URL", ""):
         return settings.API_SANTE_URL
-    base = settings.API_BASE_URL.rstrip("/") + "/"
+    base = reglages.api_base_url().rstrip("/") + "/"
     return urljoin(base, "../sante/")
 
 
@@ -143,7 +147,7 @@ def _lire_sante() -> str:
     """'ok', 'suspendu' ou 'panne' d'après /api/v1/sante/ (200 même verrouillée, voir erreurs.md)."""
     try:
         rep = requests.get(
-            url_sante(), headers={"Accept": "application/json"}, timeout=settings.API_TIMEOUT, allow_redirects=False
+            url_sante(), headers={"Accept": "application/json"}, timeout=reglages.delai_api(), allow_redirects=False
         )
         corps = rep.json() if rep.status_code == 200 else {}
     except (requests.RequestException, ValueError) as exc:
@@ -224,7 +228,7 @@ def _cle_fraiche(cle: str, version: int) -> str:
     return f"{_FRESH}v{version}:{cle}"
 
 
-def _requete(methode: str, chemin: str, lecture: bool = False, delai: float | None = None, **kw) -> requests.Response:
+def _requete(methode: str, chemin: str, lecture: bool = False, delai: float | None = None, entetes: dict | None = None, **kw) -> requests.Response:
     etat = verrou_connu()
     if etat:
         # Verrou connu : aucun appel de données, seulement la sonde de santé à intervalle limité.
@@ -236,8 +240,8 @@ def _requete(methode: str, chemin: str, lecture: bool = False, delai: float | No
         rep = requests.request(
             methode,
             _url(chemin),
-            headers=_headers(),
-            timeout=delai or settings.API_TIMEOUT,
+            headers={**_headers(), **(entetes or {})},
+            timeout=delai or reglages.delai_api(),
             allow_redirects=False,
             **kw,
         )
@@ -313,7 +317,7 @@ def get(
     Avec cache : copie fraîche si présente ; sinon appel ; si l'appel échoue (panne ou verrou F-07),
     dernière copie connue (`degrade=True`), servie sans être renouvelée ; sinon ApiIndisponible ou ApiSuspendu.
     """
-    duree = settings.CACHE_TTL[ttl] if isinstance(ttl, str) else ttl
+    duree = reglages.cache_ttl(ttl) if isinstance(ttl, str) else ttl
     cle = _cle(chemin, params, langue)
     version = _version()
     if duree:
@@ -331,6 +335,7 @@ def get(
             if ancien is not None:
                 suspendu = isinstance(exc, ApiSuspendu)
                 noter(degrade=True, copie_le=ancien["t"], suspendu=suspendu)
+                logger.info("Copie servie (%s), suspendu=%s", _masquer(chemin), suspendu)
                 return Reponse(ancien["d"], degrade=True, copie_le=ancien["t"], suspendu=suspendu)
         if isinstance(exc, ApiSuspendu):
             raise
@@ -344,13 +349,13 @@ def get(
     return Reponse(donnees)
 
 
-def post(chemin: str, donnees: dict | None = None, fichiers: dict | None = None, delai: float | None = None) -> Any:
+def post(chemin: str, donnees: dict | None = None, fichiers: dict | None = None, delai: float | None = None, entetes: dict | None = None) -> Any:
     """Dépôt (contact, adhésion, paiement) : jamais de cache, jamais de repli.
 
     `fichiers` : pièces jointes {champ: (nom, flux, type)} envoyées en multipart. `delai` : délai propre à l'appel
     (l'envoi des pièces de l'adhésion demande plus que les 5 s des lectures), sinon API_TIMEOUT.
     """
-    rep = _requete("POST", chemin, data=donnees or {}, files=fichiers, delai=delai)
+    rep = _requete("POST", chemin, data=donnees or {}, files=fichiers, delai=delai, entetes=entetes)
     try:
         return rep.json()
     except ValueError as exc:

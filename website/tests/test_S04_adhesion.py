@@ -15,6 +15,7 @@ from tests.aide_adhesion import (
     ETAPE1, JPG, PDF, PNG, depots, envoyer, etape1, etape2, fichier, jusqu_a_l_etape3, parcours_complet, posts,
 )
 from tests.conftest import charger
+from tests.aide_degrade import aucun_message_degrade
 
 
 def brut(rep):
@@ -472,7 +473,7 @@ def test_S04_coordinations_en_copie_permettent_d_afficher_le_formulaire_api_coup
 
     cache.delete("api:panne")
     page = html(client.get("/adhesion/"))
-    assert 'id="adhesion-formulaire"' in page and "bandeau-degrade" in page
+    assert 'id="adhesion-formulaire"' in page and aucun_message_degrade(page)
 
 
 def test_S04_verrou_f07_get_sans_formulaire_et_message_echappe(client, api):

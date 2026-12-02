@@ -1,0 +1,24 @@
+{% extends "pages/_interieure.html" %}
+{% load i18n static site_tags %}
+{% block fil_courant %}{% translate "Désinscription" %}{% endblock %}
+{% block h1 %}{% translate "Lettre d'information" %}{% endblock %}
+{% block corps %}
+<div class="section">
+  <div class="enveloppe">
+    <div class="lettre">
+    {% if etat.cas == "fait" %}
+      <div class="alerte alerte--succes">{% icone "circle-check" %}<div><span class="alerte-titre">{% translate "Votre désinscription est enregistrée" %}</span><p>{% translate "Vous ne recevrez plus la lettre d'information de la FENAMO-RDC." %}</p></div></div>
+    {% elif etat.cas == "invalide" %}
+      <div class="alerte alerte--danger">{% icone "triangle-alert" %}<div><span class="alerte-titre">{% translate "Lien non valide" %}</span><p>{% translate "Ce lien de désinscription est incomplet ou incorrect. Utilisez le lien du dernier message reçu, ou écrivez-nous." %}</p></div></div>
+      <p class="espace-haut-5"><a class="bouton" href="{% url 'pages:contact' %}">{% translate "Contacter la FENAMO-RDC" %}</a></p>
+    {% elif etat.cas == "exemple" or etat.cas == "suspendu" or etat.cas == "indisponible" %}
+      <div class="alerte alerte--info">{% icone "info" %}<div><span class="alerte-titre">{% translate "Service momentanément indisponible" %}</span><p>{% translate "Votre désinscription n'a pas pu être traitée pour le moment. Réessayez dans quelques minutes, ou écrivez-nous." %}</p>{% if etat.attente %}<p>{% translate "Trop de demandes en ce moment : patientez avant de réessayer." %}</p>{% endif %}</div></div>
+      {% if jeton %}<form class="espace-haut-5" method="post" action="" novalidate>{% csrf_token %}<button class="bouton" type="submit">{% icone "mail" %}<span>{% translate "Réessayer" %}</span></button></form>{% endif %}
+    {% else %}
+      <p>{% translate "Confirmez-vous ne plus vouloir recevoir la lettre d'information de la FENAMO-RDC ?" %}</p>
+      <form class="espace-haut-5" method="post" action="" novalidate>{% csrf_token %}<button class="bouton bouton--principal bouton--grand bouton--bloc-mobile" type="submit">{% icone "mail" %}<span>{% translate "Me désinscrire" %}</span></button></form>
+    {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

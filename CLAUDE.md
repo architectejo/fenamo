@@ -4,14 +4,14 @@ Ce dossier contient la refonte des outils numériques de la **FENAMO-RDC asbl** 
 
 | Dossier | Produit | Adresse cible | Dev local |
 |---|---|---|---|
-| `web_app/` | Application web de gestion (back-office + API `/api/v1/`) | `app.fenamordc.cd` | `localhost:8000` |
+| `webapp/` | Application web de gestion (back-office + API `/api/v1/`) | `app.fenamordc.cd` | `localhost:8000` |
 | `website/` | Site public, qui ne passe **que** par l'API | `fenamordc.cd` | `localhost:8001` |
 | `fenamo.zip` | Ancien projet « coptam » | — | **lecture seule** |
 
 ## Sources de vérité
 
 1. Les cahiers des charges, en Markdown :
-   - `web_app/docs/cahier-des-charges-application-web.md` (fonctions **F-xx**)
+   - `webapp/docs/cahier-des-charges-application-web.md` (fonctions **F-xx**)
    - `website/docs/cahier-des-charges-site-web.md` (fonctions **S-xx**)
 2. La charte (statuts) de la FENAMO-RDC, citée dans les cahiers des charges par numéro d'article.
 
@@ -47,7 +47,7 @@ Avant de coder une fonction, lis la section du cahier des charges qui la décrit
 ## Organisation du dépôt
 
 - Un seul dépôt Git à la racine `fenamo/`. Ne jamais pousser (`git push`) sans accord de l'utilisateur.
-- Messages de commit en français, préfixés : `feat(web_app):`, `fix(website):`, `test:`, `docs:`, `chore:`… et citant la fonction (`F-23`, `S-03`) quand il y en a une.
+- Messages de commit en français, préfixés : `feat(webapp):`, `fix(website):`, `test:`, `docs:`, `chore:`… et citant la fonction (`F-23`, `S-03`) quand il y en a une.
 - `fenamo.zip` ne se modifie jamais. Pour le consulter, l'extraire dans un dossier temporaire hors du dépôt.
 
 ## Équipe d'agents (`.claude/agents/`)
@@ -55,7 +55,7 @@ Avant de coder une fonction, lis la section du cahier des charges qui la décrit
 | Agent | Rôle | Écrit du code ? |
 |---|---|---|
 | `architecte` | Découpe un lot en tâches, fixe le contrat de l'API | Non |
-| `backend-django` | Modèles, migrations, services, droits (`web_app/`) | Oui |
+| `backend-django` | Modèles, migrations, services, droits (`webapp/`) | Oui |
 | `ui-designer` | Système de design, composants, maquettes des écrans (les deux projets) | Oui (design) |
 | `frontend-htmx` | Intègre les maquettes : templates, fragments, modales, responsive | Oui |
 | `api` | API `/api/v1/` et son contrat avec le site | Oui |
@@ -72,8 +72,8 @@ Enchaînement d'un lot : `architecte` → `ui-designer` (si le lot touche l'inte
 
 ```bash
 # Application web
-cd web_app && python manage.py runserver 8000
-cd web_app && pytest
+cd webapp && python manage.py runserver 8000
+cd webapp && pytest
 
 # Site web
 cd website && python manage.py runserver 8001

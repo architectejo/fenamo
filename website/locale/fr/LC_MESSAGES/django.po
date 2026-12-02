@@ -18,7 +18,7 @@ msgstr ""
 msgid "Erreur 404"
 msgstr ""
 
-#: templates/pages/404.html pages/views.py:424
+#: templates/pages/404.html pages/views.py:446
 msgid "Cette page n'existe pas ou a changé d'adresse."
 msgstr ""
 
@@ -62,7 +62,7 @@ msgstr ""
 msgid "L'erreur est signalée à l'équipe technique. Réessayez dans quelques minutes."
 msgstr ""
 
-#: templates/pages/500.html templates/pages/indisponible.html templates/pages/service_suspendu.html templates/pages/verifier.html templates/partials/_adhesion_formulaire.html templates/partials/_annuaire_resultats.html templates/partials/_preins_zone.html templates/partials/_resultats.html
+#: templates/pages/500.html templates/pages/indisponible.html templates/pages/lettre_desinscription.html templates/pages/service_suspendu.html templates/pages/verifier.html templates/partials/_adhesion_formulaire.html templates/partials/_annuaire_resultats.html templates/partials/_preins_zone.html templates/partials/_resultats.html
 msgid "Réessayer"
 msgstr ""
 
@@ -1022,7 +1022,7 @@ msgstr ""
 msgid "Le président national est le représentant légal de la fédération (article 23). Les membres du comité sont élus par l'assemblée générale pour un mandat de cinq ans renouvelable (article 20)."
 msgstr ""
 
-#: templates/pages/confidentialite.html templates/pages/contact.html templates/partials/_adhesion_formulaire.html templates/partials/_contact_formulaire.html templates/partials/_pied.html templates/partials/_preins_zone.html pages/views.py:414
+#: templates/pages/confidentialite.html templates/pages/contact.html templates/partials/_adhesion_formulaire.html templates/partials/_contact_formulaire.html templates/partials/_lettre_formulaire.html templates/partials/_pied.html templates/partials/_preins_zone.html pages/views.py:436
 msgid "Confidentialité"
 msgstr ""
 
@@ -1054,7 +1054,7 @@ msgstr ""
 msgid "Lorsqu'ils sont ouverts, les formulaires du site collectent seulement ce qui est nécessaire à leur objet :"
 msgstr ""
 
-#: templates/pages/confidentialite.html templates/pages/contact.html templates/partials/_menu.html templates/partials/_tete.html pages/views.py:378
+#: templates/pages/confidentialite.html templates/pages/contact.html templates/partials/_menu.html templates/partials/_tete.html pages/views.py:400
 msgid "Contact"
 msgstr ""
 
@@ -1120,6 +1120,26 @@ msgstr ""
 
 #: templates/pages/confidentialite.html
 msgid "Si vous ne venez pas au rendez-vous, ou si vous l'annulez, vos informations sont effacées automatiquement après un délai fixé par la FENAMO-RDC. Vous pouvez demander leur effacement plus tôt en contactant la FENAMO-RDC."
+msgstr ""
+
+#: templates/pages/confidentialite.html templates/pages/lettre.html templates/pages/lettre_desinscription.html pages/views_newsletter.py:47
+msgid "Lettre d'information"
+msgstr ""
+
+#: templates/pages/confidentialite.html
+msgid "Ce paragraphe décrit le fonctionnement prévu de la lettre d'information. La durée de conservation et l'outil d'envoi doivent être confirmés par la FENAMO-RDC."
+msgstr ""
+
+#: templates/pages/confidentialite.html
+msgid "Le bloc « Recevoir nos actualités » collecte votre adresse e-mail et la case par laquelle vous acceptez de recevoir la lettre. Cette case n'est jamais cochée d'avance. Le site transmet aussitôt ces informations à l'application de gestion de la FENAMO-RDC, avec la langue de la page et la page d'où vous vous êtes inscrit (actualité ou communiqué) ; il ne les garde pas."
+msgstr ""
+
+#: templates/pages/confidentialite.html
+msgid "Votre adresse sert seulement à vous envoyer la lettre d'information de la FENAMO-RDC. Elle n'est ni vendue ni cédée. Chaque lettre contient un lien de désinscription : la page qu'il ouvre vous demande de confirmer, puis votre adresse ne reçoit plus rien. Vous pouvez aussi nous écrire pour être effacé."
+msgstr ""
+
+#: templates/pages/confidentialite.html
+msgid "Pour limiter les inscriptions automatiques, le site compte les inscriptions par connexion pendant 24 heures (sans garder votre adresse IP en clair) et peut vous demander de recopier les caractères d'une image. Ni votre adresse e-mail ni votre adresse IP ne sont écrites dans les journaux du site."
 msgstr ""
 
 #: templates/pages/confidentialite.html
@@ -1215,11 +1235,11 @@ msgid "La carte Google Maps se charge seulement si vous la demandez."
 msgstr ""
 
 #: templates/pages/contact.html
-msgid "Siège de la FENAMO-RDC sur la carte"
+msgid "Afficher la carte"
 msgstr ""
 
 #: templates/pages/contact.html
-msgid "Afficher la carte"
+msgid "Ouvrir dans Google Maps"
 msgstr ""
 
 #: templates/pages/contact.html
@@ -1337,7 +1357,7 @@ msgstr ""
 msgid "Aucun document n'est publié pour le moment."
 msgstr ""
 
-#: templates/pages/documents.html templates/pages/service_suspendu.html templates/partials/_contacts_config.html
+#: templates/pages/documents.html templates/pages/lettre_desinscription.html templates/pages/service_suspendu.html templates/partials/_contacts_config.html
 msgid "Contacter la FENAMO-RDC"
 msgstr ""
 
@@ -1349,7 +1369,7 @@ msgstr ""
 msgid "Formulaires et autres documents"
 msgstr ""
 
-#: templates/pages/galerie.html templates/partials/_menu.html templates/partials/_sousnav_actualites.html pages/views.py:351
+#: templates/pages/galerie.html templates/partials/_menu.html templates/partials/_sousnav_actualites.html pages/views.py:354
 msgid "Galerie"
 msgstr ""
 
@@ -1385,7 +1405,7 @@ msgstr ""
 msgid "Page indisponible"
 msgstr ""
 
-#: templates/pages/indisponible.html pages/views.py:312 pages/views_associations.py:93
+#: templates/pages/indisponible.html pages/views.py:313 pages/views_associations.py:93
 msgid "Page momentanément indisponible"
 msgstr ""
 
@@ -1393,7 +1413,51 @@ msgstr ""
 msgid "Cette page ne peut pas être affichée pour le moment. Réessayez dans quelques minutes."
 msgstr ""
 
-#: templates/pages/mentions_legales.html templates/partials/_pied.html pages/views.py:406
+#: templates/pages/lettre.html
+msgid "Recevez les actualités de la FENAMO-RDC par e-mail."
+msgstr ""
+
+#: templates/pages/lettre_desinscription.html
+msgid "Désinscription"
+msgstr ""
+
+#: templates/pages/lettre_desinscription.html
+msgid "Votre désinscription est enregistrée"
+msgstr ""
+
+#: templates/pages/lettre_desinscription.html
+msgid "Vous ne recevrez plus la lettre d'information de la FENAMO-RDC."
+msgstr ""
+
+#: templates/pages/lettre_desinscription.html
+msgid "Lien non valide"
+msgstr ""
+
+#: templates/pages/lettre_desinscription.html
+msgid "Ce lien de désinscription est incomplet ou incorrect. Utilisez le lien du dernier message reçu, ou écrivez-nous."
+msgstr ""
+
+#: templates/pages/lettre_desinscription.html templates/pages/service_suspendu.html templates/pages/verifier.html pages/views.py:417 services/adhesion.py:290 services/adhesion.py:298 services/adhesion.py:653 services/contact.py:116 services/contact.py:194 services/newsletter.py:108 services/newsletter.py:89 services/paiement.py:64 services/preinscription.py:899 services/preinscription.py:177 services/preinscription.py:691 services/preinscription.py:744 services/preinscription.py:595 services/suivi.py:222 services/suivi.py:62
+msgid "Service momentanément indisponible"
+msgstr ""
+
+#: templates/pages/lettre_desinscription.html
+msgid "Votre désinscription n'a pas pu être traitée pour le moment. Réessayez dans quelques minutes, ou écrivez-nous."
+msgstr ""
+
+#: templates/pages/lettre_desinscription.html
+msgid "Trop de demandes en ce moment : patientez avant de réessayer."
+msgstr ""
+
+#: templates/pages/lettre_desinscription.html
+msgid "Confirmez-vous ne plus vouloir recevoir la lettre d'information de la FENAMO-RDC ?"
+msgstr ""
+
+#: templates/pages/lettre_desinscription.html
+msgid "Me désinscrire"
+msgstr ""
+
+#: templates/pages/mentions_legales.html templates/partials/_pied.html pages/views.py:428
 msgid "Mentions légales"
 msgstr ""
 
@@ -1893,14 +1957,14 @@ msgid "Code de suivi"
 msgstr ""
 
 #: templates/pages/preinscription_suivi.html
-msgid "Les tirets sont facultatifs."
+msgid "Une lettre et 6 chiffres. Les espaces et tirets sont facultatifs."
 msgstr ""
 
 #: templates/pages/preinscription_suivi.html
 msgid "Téléphone donné lors de l'envoi"
 msgstr ""
 
-#: templates/pages/preinscription_suivi.html templates/pages/suivi.html templates/partials/_adhesion_formulaire.html templates/partials/_contact_formulaire.html templates/partials/_preins_zone.html
+#: templates/pages/preinscription_suivi.html templates/pages/suivi.html templates/partials/_adhesion_formulaire.html templates/partials/_contact_formulaire.html templates/partials/_lettre_formulaire.html templates/partials/_preins_zone.html
 msgid "Ne pas remplir"
 msgstr ""
 
@@ -1914,10 +1978,6 @@ msgstr ""
 
 #: templates/pages/service_suspendu.html
 msgid "La plateforme de la FENAMO-RDC est fermée pour un moment. La vérification des cartes et les formulaires reprendront à sa réouverture. Le reste du site reste disponible."
-msgstr ""
-
-#: templates/pages/service_suspendu.html templates/pages/verifier.html pages/views.py:395 services/adhesion.py:290 services/adhesion.py:298 services/adhesion.py:653 services/contact.py:116 services/contact.py:194 services/paiement.py:64 services/preinscription.py:883 services/preinscription.py:174 services/preinscription.py:686 services/preinscription.py:729 services/preinscription.py:590 services/suivi.py:222 services/suivi.py:62
-msgid "Service momentanément indisponible"
 msgstr ""
 
 #: templates/pages/service_suspendu.html
@@ -2029,11 +2089,11 @@ msgstr ""
 msgid "Pour continuer, recopiez les caractères de l'image. C'est une protection contre les robots."
 msgstr ""
 
-#: templates/pages/verifier.html templates/partials/_preins_zone.html
+#: templates/pages/verifier.html templates/partials/_lettre_formulaire.html templates/partials/_preins_zone.html
 msgid "Caractères de l'image"
 msgstr ""
 
-#: templates/pages/verifier.html templates/partials/_preins_captcha.html
+#: templates/pages/verifier.html templates/partials/_lettre_captcha.html templates/partials/_preins_captcha.html
 msgid "Autre image"
 msgstr ""
 
@@ -2049,7 +2109,7 @@ msgstr ""
 msgid "Les caractères ne correspondent pas à l'image. Une nouvelle image vous est proposée."
 msgstr ""
 
-#: templates/pages/verifier.html
+#: templates/pages/verifier.html services/newsletter.py:125
 msgid "Trop d'essais depuis votre connexion"
 msgstr ""
 
@@ -2277,7 +2337,7 @@ msgstr ""
 msgid "Le suivi en ligne la montre aussi."
 msgstr ""
 
-#: templates/partials/_adhesion_formulaire.html templates/partials/_contact_formulaire.html
+#: templates/partials/_adhesion_formulaire.html templates/partials/_contact_formulaire.html templates/partials/_lettre_formulaire.html
 msgid "Connexion impossible. Vérifiez votre réseau : votre saisie est conservée, vous pouvez renvoyer."
 msgstr ""
 
@@ -2567,10 +2627,6 @@ msgid "Plateforme momentanément fermée."
 msgstr ""
 
 #: templates/partials/_bandeau.html
-msgid "Service ralenti."
-msgstr ""
-
-#: templates/partials/_bandeau.html
 msgid "Les pages affichent les dernières informations connues."
 msgstr ""
 
@@ -2598,7 +2654,7 @@ msgstr ""
 msgid "Le message n'est pas encore envoyé"
 msgstr ""
 
-#: templates/partials/_contact_formulaire.html
+#: templates/partials/_contact_formulaire.html templates/partials/_lettre_formulaire.html
 msgid "Corrigez les champs signalés ci-dessous."
 msgstr ""
 
@@ -2614,7 +2670,7 @@ msgstr ""
 msgid "Par exemple +243 812 345 678."
 msgstr ""
 
-#: templates/partials/_contact_formulaire.html
+#: templates/partials/_contact_formulaire.html templates/partials/_lettre_formulaire.html
 msgid "Adresse e-mail"
 msgstr ""
 
@@ -2675,6 +2731,50 @@ msgstr ""
 
 #: templates/partials/_galerie_element.html
 msgid "Agrandir la photo"
+msgstr ""
+
+#: templates/partials/_lettre_bloc.html
+msgid "Recevoir nos actualités"
+msgstr ""
+
+#: templates/partials/_lettre_bloc.html
+msgid "Une lettre d'information de la FENAMO-RDC, quand il y a du nouveau. Votre adresse ne sert qu'à cela."
+msgstr ""
+
+#: templates/partials/_lettre_formulaire.html
+msgid "Merci, c'est noté"
+msgstr ""
+
+#: templates/partials/_lettre_formulaire.html
+msgid "Votre inscription est enregistrée. Vous recevrez nos prochaines actualités à l'adresse indiquée. Chaque message contient un lien pour vous désinscrire."
+msgstr ""
+
+#: templates/partials/_lettre_formulaire.html
+msgid "Inscription indisponible pour le moment"
+msgstr ""
+
+#: templates/partials/_lettre_formulaire.html
+msgid "L'inscription à la lettre d'information n'est pas encore ouverte."
+msgstr ""
+
+#: templates/partials/_lettre_formulaire.html
+msgid "L'inscription n'est pas encore envoyée"
+msgstr ""
+
+#: templates/partials/_lettre_formulaire.html
+msgid "J'accepte de recevoir la lettre d'information de la FENAMO-RDC à cette adresse. Je peux me désinscrire à tout moment."
+msgstr ""
+
+#: templates/partials/_lettre_formulaire.html services/preinscription.py:573
+msgid "Les caractères ne correspondent pas. Recopiez ceux de la nouvelle image."
+msgstr ""
+
+#: templates/partials/_lettre_formulaire.html
+msgid "Trop d'inscriptions depuis votre connexion : recopiez les 6 caractères de l'image."
+msgstr ""
+
+#: templates/partials/_lettre_formulaire.html
+msgid "Je m'inscris"
 msgstr ""
 
 #: templates/partials/_menu.html templates/partials/_tete.html
@@ -2793,7 +2893,7 @@ msgstr ""
 msgid "Réessayer le paiement"
 msgstr ""
 
-#: templates/partials/_paiement_etat.html services/adhesion.py:283 services/paiement.py:59 services/preinscription.py:729 services/suivi.py:57
+#: templates/partials/_paiement_etat.html services/adhesion.py:283 services/paiement.py:59 services/preinscription.py:744 services/suivi.py:57
 msgid "Formulaire indisponible"
 msgstr ""
 
@@ -3032,7 +3132,7 @@ msgstr ""
 msgid "je conduis un engin"
 msgstr ""
 
-#: templates/partials/_preins_zone.html templates/partials/_verif_resultat.html services/verification.py:37
+#: templates/partials/_preins_zone.html templates/partials/_verif_resultat.html services/verification.py:39
 msgid "Propriétaire"
 msgstr ""
 
@@ -3422,19 +3522,19 @@ msgstr ""
 msgid "L'application mobile de la FENAMO-RDC pour les téléphones Android : version, taille, téléchargement et installation."
 msgstr ""
 
-#: pages/views.py:352
+#: pages/views.py:355
 msgid "Les photos et vidéos des activités de la FENAMO-RDC, dans les coordinations et les antennes."
 msgstr ""
 
-#: pages/views.py:396
+#: pages/views.py:418
 msgid "Le service demandé est momentanément indisponible."
 msgstr ""
 
-#: pages/views.py:407
+#: pages/views.py:429
 msgid "Éditeur, hébergement et propriété des contenus du site de la FENAMO-RDC."
 msgstr ""
 
-#: pages/views.py:415
+#: pages/views.py:437
 msgid "Ce que le site de la FENAMO-RDC collecte, à quoi cela sert, et ce que montre la vérification publique."
 msgstr ""
 
@@ -3442,19 +3542,23 @@ msgstr ""
 msgid "Les nouvelles et les communiqués officiels de la FENAMO-RDC et de ses coordinations."
 msgstr ""
 
-#: pages/views.py:313
+#: pages/views.py:314
 msgid "Cet article ne peut pas être affiché pour le moment."
 msgstr ""
 
-#: pages/views.py:379
+#: pages/views.py:377
+msgid "Siège de la FENAMO-RDC sur la carte"
+msgstr ""
+
+#: pages/views.py:401
 msgid "Coordonnées du siège national de la FENAMO-RDC à Kinshasa : adresse, téléphones, e-mail et réseaux sociaux."
 msgstr ""
 
-#: pages/views.py:424
+#: pages/views.py:446
 msgid "Page introuvable"
 msgstr ""
 
-#: pages/views.py:433
+#: pages/views.py:455
 msgid "Erreur du site"
 msgstr ""
 
@@ -3518,6 +3622,18 @@ msgstr ""
 msgid "Association membre de la FENAMO-RDC : sigle, numéro d'acte, qualité, coordination provinciale et ville du siège."
 msgstr ""
 
+#: pages/views_newsletter.py:71
+msgid "Se désinscrire de la lettre d'information"
+msgstr ""
+
+#: pages/views_newsletter.py:72
+msgid "Se désinscrire de la lettre d'information de la FENAMO-RDC."
+msgstr ""
+
+#: pages/views_newsletter.py:48
+msgid "Recevoir les actualités de la FENAMO-RDC par e-mail."
+msgstr ""
+
 #: pages/views_preinscription.py:78
 msgid "Pré-enregistrement des demandeurs de carte de membre de la FENAMO-RDC : une date et un numéro de passage au bureau de votre antenne."
 msgstr ""
@@ -3546,7 +3662,7 @@ msgstr ""
 msgid "Ce navigateur ne sait pas réduire l'image. Elle partira telle quelle : l'envoi sera plus long."
 msgstr ""
 
-#: pages/views_preinscription.py:42 services/preinscription.py:421
+#: pages/views_preinscription.py:42 services/preinscription.py:424
 msgid "Format non accepté. Choisissez une image JPG ou PNG, ou laissez vide : le bureau la prendra."
 msgstr ""
 
@@ -3599,7 +3715,7 @@ msgstr ""
 msgid "Vérification d'une carte de membre ou d'un engin de la FENAMO-RDC."
 msgstr ""
 
-#: services/adhesion.py:358 services/preinscription.py:349
+#: services/adhesion.py:358 services/preinscription.py:352
 msgid "Ce champ est obligatoire."
 msgstr ""
 
@@ -3651,7 +3767,7 @@ msgstr ""
 msgid "Cette pièce est obligatoire."
 msgstr ""
 
-#: services/adhesion.py:526 services/contact.py:164 services/preinscription.py:558
+#: services/adhesion.py:526 services/contact.py:164 services/newsletter.py:157 services/preinscription.py:563
 msgid "Le formulaire est resté ouvert trop longtemps"
 msgstr ""
 
@@ -3687,7 +3803,7 @@ msgstr ""
 msgid "Choisissez le type d'acte : récépissé F92 ou arrêté."
 msgstr ""
 
-#: services/adhesion.py:368 services/paiement.py:123 services/preinscription.py:377 services/suivi.py:159
+#: services/adhesion.py:368 services/paiement.py:123 services/preinscription.py:380 services/suivi.py:159
 msgid "Adresse e-mail invalide."
 msgstr ""
 
@@ -3733,7 +3849,7 @@ msgstr ""
 msgid "Réessayez dans %(minutes)s minutes. Votre saisie est conservée."
 msgstr ""
 
-#: services/adhesion.py:364 services/contact.py:135 services/preinscription.py:355
+#: services/adhesion.py:364 services/contact.py:135 services/preinscription.py:358
 #, python-format
 msgid "Ce champ est trop long (%(maxi)s caractères au plus)."
 msgstr ""
@@ -3747,95 +3863,115 @@ msgstr ""
 msgid "Image de %(n)s caractères à recopier"
 msgstr ""
 
-#: services/champs.py:66
+#: services/carte_google.py:52
+msgid "Aucune balise <iframe> avec un attribut src n'a été trouvée dans le code collé."
+msgstr ""
+
+#: services/carte_google.py:59
+msgid "L'adresse de la carte est vide, trop longue ou contient des espaces."
+msgstr ""
+
+#: services/carte_google.py:74
+msgid "Seule une carte Google Maps est acceptée : l'adresse doit commencer par https://www.google.com/maps/embed (Google Maps > Partager > Intégrer une carte)."
+msgstr ""
+
+#: services/carte_google.py:50
+msgid "Le code collé est illisible. Copiez le code « Intégrer une carte » de Google Maps, ou son adresse seule."
+msgstr ""
+
+#: services/carte_google.py:64
+msgid "L'adresse de la carte n'est pas valide."
+msgstr ""
+
+#: services/champs.py:73
 msgid "lundi"
 msgstr ""
 
-#: services/champs.py:66
+#: services/champs.py:73
 msgid "mardi"
 msgstr ""
 
-#: services/champs.py:66
+#: services/champs.py:73
 msgid "mercredi"
 msgstr ""
 
-#: services/champs.py:66
+#: services/champs.py:73
 msgid "jeudi"
 msgstr ""
 
-#: services/champs.py:66
+#: services/champs.py:73
 msgid "vendredi"
 msgstr ""
 
-#: services/champs.py:66
+#: services/champs.py:73
 msgid "samedi"
 msgstr ""
 
-#: services/champs.py:66
+#: services/champs.py:73
 msgid "dimanche"
 msgstr ""
 
-#: services/champs.py:67
+#: services/champs.py:74
 msgid "janvier"
 msgstr ""
 
-#: services/champs.py:67
+#: services/champs.py:74
 msgid "février"
 msgstr ""
 
-#: services/champs.py:67
+#: services/champs.py:74
 msgid "mars"
 msgstr ""
 
-#: services/champs.py:67
+#: services/champs.py:74
 msgid "avril"
 msgstr ""
 
-#: services/champs.py:67
+#: services/champs.py:74
 msgid "mai"
 msgstr ""
 
-#: services/champs.py:67
+#: services/champs.py:74
 msgid "juin"
 msgstr ""
 
-#: services/champs.py:67
+#: services/champs.py:74
 msgid "juillet"
 msgstr ""
 
-#: services/champs.py:67
+#: services/champs.py:74
 msgid "août"
 msgstr ""
 
-#: services/champs.py:68
+#: services/champs.py:75
 msgid "septembre"
 msgstr ""
 
-#: services/champs.py:68
+#: services/champs.py:75
 msgid "octobre"
 msgstr ""
 
-#: services/champs.py:68
+#: services/champs.py:75
 msgid "novembre"
 msgstr ""
 
-#: services/champs.py:68
+#: services/champs.py:75
 msgid "décembre"
 msgstr ""
 
-#: services/champs.py:42
+#: services/champs.py:48
+#, python-format
+msgid "l'antenne de %(nom)s"
+msgstr ""
+
+#: services/champs.py:49
 #, python-format
 msgid "Antenne de %(nom)s"
 msgstr ""
 
-#: services/champs.py:41
+#: services/champs.py:47
 #, python-format
 msgid "l'%(nom)s"
-msgstr ""
-
-#: services/champs.py:41
-#, python-format
-msgid "l'antenne de %(nom)s"
 msgstr ""
 
 #: services/contact.py:117
@@ -3912,6 +4048,47 @@ msgstr ""
 msgid "Réessayez dans %(minutes)s minutes. Vos saisies sont conservées."
 msgstr ""
 
+#: services/newsletter.py:109
+msgid "Votre inscription n'a pas été enregistrée. Réessayez dans quelques minutes."
+msgstr ""
+
+#: services/newsletter.py:90
+msgid "L'inscription à la lettre d'information est suspendue pour le moment."
+msgstr ""
+
+#: services/newsletter.py:126 services/newsletter.py:225 services/suivi.py:214
+msgid "Réessayez un peu plus tard."
+msgstr ""
+
+#: services/newsletter.py:158
+msgid "Patientez un instant puis envoyez de nouveau votre inscription."
+msgstr ""
+
+#: services/newsletter.py:224
+msgid "Trop d'inscriptions en ce moment"
+msgstr ""
+
+#: services/newsletter.py:126 services/newsletter.py:225 services/preinscription.py:893 services/suivi.py:214
+#, python-format
+msgid "Réessayez dans %(minutes)s minutes."
+msgstr ""
+
+#: services/newsletter.py:162
+msgid "Saisissez votre adresse e-mail."
+msgstr ""
+
+#: services/newsletter.py:166
+msgid "Cochez la case pour accepter de recevoir la lettre d'information."
+msgstr ""
+
+#: services/newsletter.py:164
+msgid "Cette adresse e-mail ne semble pas valide."
+msgstr ""
+
+#: services/newsletter.py:220
+msgid "L'inscription n'a pas pu être validée. Vérifiez les champs et réessayez."
+msgstr ""
+
 #: services/paiement.py:79
 msgid "Paiement en ligne fermé"
 msgstr ""
@@ -3985,296 +4162,287 @@ msgstr ""
 msgid "La demande de paiement n'a pas pu être validée. Vérifiez les champs."
 msgstr ""
 
-#: services/preinscription.py:860
+#: services/preinscription.py:876
 msgid "Aucun pré-enregistrement ne correspond"
 msgstr ""
 
-#: services/preinscription.py:861
-msgid "Vérifiez le code (PRE- puis deux groupes de 5 caractères, sans 0, O, 1 ni I) et le téléphone donné lors de l'envoi."
+#: services/preinscription.py:877
+msgid "Vérifiez le code (une lettre suivie de 6 chiffres, ou l'ancien code commençant par PRE-) et le téléphone donné lors de l'envoi."
 msgstr ""
 
-#: services/preinscription.py:867
+#: services/preinscription.py:883
 msgid "Trop d'essais pour ce code"
 msgstr ""
 
-#: services/preinscription.py:876
+#: services/preinscription.py:892
 msgid "Trop de consultations depuis cette connexion"
 msgstr ""
 
-#: services/preinscription.py:884
+#: services/preinscription.py:900
 msgid "Le suivi ne répond pas pour le moment. Réessayez dans quelques minutes."
 msgstr ""
 
-#: services/preinscription.py:491
+#: services/preinscription.py:496
 msgid "Une pièce d'identité en cours de validité"
 msgstr ""
 
-#: services/preinscription.py:492
+#: services/preinscription.py:497
 msgid "Le jeton de résidence signé par le chef d'avenue et de quartier"
 msgstr ""
 
-#: services/preinscription.py:493
+#: services/preinscription.py:498
 msgid "Une photo d'identité récente"
 msgstr ""
 
-#: services/preinscription.py:494
+#: services/preinscription.py:499
 msgid "Le permis de conduire (pour un motard)"
 msgstr ""
 
-#: services/preinscription.py:501
+#: services/preinscription.py:506
 msgid "Votre pré-enregistrement est enregistré. Conservez votre code de suivi : avec votre numéro de téléphone, il vous permet de consulter, reporter ou annuler votre rendez-vous."
 msgstr ""
 
-#: services/preinscription.py:649
+#: services/preinscription.py:654
 msgid "Les prochaines semaines sont complètes. Choisissez une autre antenne, ou présentez-vous au bureau. Votre saisie est gardée."
 msgstr ""
 
-#: services/preinscription.py:869
+#: services/preinscription.py:885
 msgid "Code perdu : présentez-vous au bureau de l'antenne avec votre pièce d'identité."
 msgstr ""
 
-#: services/preinscription.py:877
+#: services/preinscription.py:893
 msgid "Réessayez plus tard."
 msgstr ""
 
-#: services/preinscription.py:166
+#: services/preinscription.py:169
 msgid "Pré-enregistrement suspendu"
 msgstr ""
 
-#: services/preinscription.py:167
+#: services/preinscription.py:170
 msgid "La FENAMO-RDC a suspendu ses services en ligne pour une maintenance. Les rendez-vous déjà donnés restent valables."
 msgstr ""
 
-#: services/preinscription.py:175
+#: services/preinscription.py:178
 msgid "Le formulaire ne peut pas être envoyé pour l'instant. Réessayez dans quelques minutes : rien n'a été enregistré."
 msgstr ""
 
-#: services/preinscription.py:277
+#: services/preinscription.py:280
 msgid "Trop d'images demandées depuis votre connexion"
 msgstr ""
 
-#: services/preinscription.py:360
+#: services/preinscription.py:363
 msgid "Choisissez le sexe indiqué sur votre pièce d'identité."
 msgstr ""
 
-#: services/preinscription.py:375 services/preinscription.py:786
+#: services/preinscription.py:378 services/preinscription.py:801
 msgid "Saisissez 9 chiffres après +243, par exemple 897 214 563."
 msgstr ""
 
-#: services/preinscription.py:379
+#: services/preinscription.py:382
 msgid "Choisissez votre qualité : motard, propriétaire ou les deux."
 msgstr ""
 
-#: services/preinscription.py:381
+#: services/preinscription.py:384
 msgid "Cette coordination ne reçoit pas de pré-enregistrement en ligne."
 msgstr ""
 
-#: services/preinscription.py:383
+#: services/preinscription.py:386
 msgid "Choisissez votre antenne."
 msgstr ""
 
-#: services/preinscription.py:391
+#: services/preinscription.py:394
 msgid "Association non reconnue. Laissez ce champ vide si vous ne savez pas."
 msgstr ""
 
-#: services/preinscription.py:393
+#: services/preinscription.py:396
 msgid "Cochez la case : sans votre accord, le pré-enregistrement ne part pas."
 msgstr ""
 
-#: services/preinscription.py:609
+#: services/preinscription.py:614
 msgid "C'est le maximum par jour. Réessayez demain, ou présentez-vous au bureau de l'antenne."
 msgstr ""
 
-#: services/preinscription.py:687
+#: services/preinscription.py:692
 msgid "Rien n'a été enregistré. Réessayez dans quelques minutes."
 msgstr ""
 
-#: services/preinscription.py:783
-msgid "Code invalide : PRE- puis deux groupes de 5 caractères, sans 0, O, 1 ni I."
+#: services/preinscription.py:798
+msgid "Code invalide : une lettre suivie de 6 chiffres (par exemple K 482 915), ou l'ancien code commençant par PRE-."
 msgstr ""
 
-#: services/preinscription.py:868
+#: services/preinscription.py:884
 msgid "Réessayez un peu plus tard. "
 msgstr ""
 
-#: services/preinscription.py:877 services/suivi.py:214
-#, python-format
-msgid "Réessayez dans %(minutes)s minutes."
-msgstr ""
-
-#: services/preinscription.py:156
+#: services/preinscription.py:159
 msgid "Pré-enregistrement pas encore ouvert"
 msgstr ""
 
-#: services/preinscription.py:157
+#: services/preinscription.py:160
 msgid "Le site montre des données d'exemple. Pour votre carte, présentez-vous au bureau de votre antenne avec vos pièces."
 msgstr ""
 
-#: services/preinscription.py:278
+#: services/preinscription.py:281
 #, python-format
 msgid "Patientez %(minutes)s minutes avant de réessayer, ou présentez-vous au bureau de votre antenne."
 msgstr ""
 
-#: services/preinscription.py:358
+#: services/preinscription.py:361
 msgid "Caractères non autorisés."
 msgstr ""
 
-#: services/preinscription.py:365
+#: services/preinscription.py:368
 msgid "Date non reconnue. Écrivez-la ainsi : 12/04/1996."
 msgstr ""
 
-#: services/preinscription.py:387
+#: services/preinscription.py:390
 msgid "Cette antenne ne reçoit plus de pré-enregistrements en ligne. Choisissez-en une autre."
 msgstr ""
 
-#: services/preinscription.py:416
+#: services/preinscription.py:419
 msgid "Ce fichier dépasse 2 Mo. Choisissez une autre image, ou laissez vide : le bureau la prendra."
 msgstr ""
 
-#: services/preinscription.py:462
+#: services/preinscription.py:467
 msgid "QR code du lien de suivi"
 msgstr ""
 
-#: services/preinscription.py:539 services/preinscription.py:674
+#: services/preinscription.py:544 services/preinscription.py:679
 msgid "Envoi trop volumineux"
 msgstr ""
 
-#: services/preinscription.py:540
+#: services/preinscription.py:545
 msgid "Les images dépassent 5 Mo en tout. Retirez-les ou choisissez-en de plus légères : le bureau peut prendre la photo."
 msgstr ""
 
-#: services/preinscription.py:559
+#: services/preinscription.py:564
 msgid "Votre saisie est gardée. Recopiez les caractères de l'image puis envoyez de nouveau."
 msgstr ""
 
-#: services/preinscription.py:608
+#: services/preinscription.py:613
 #, python-format
 msgid "%(n)s pré-enregistrements envoyés aujourd'hui depuis cette connexion"
 msgstr ""
 
-#: services/preinscription.py:622
+#: services/preinscription.py:627
 msgid "Réponse inattendue du service"
 msgstr ""
 
-#: services/preinscription.py:623
+#: services/preinscription.py:628
 msgid "Nous n'avons pas pu confirmer votre rendez-vous. Avant de renvoyer, vérifiez avec votre téléphone dans « Suivre mon pré-enregistrement », ou passez au bureau."
 msgstr ""
 
-#: services/preinscription.py:639
+#: services/preinscription.py:644
 msgid "Elle vient de fermer l'accueil en ligne. Choisissez une autre antenne de la coordination, ou présentez-vous au bureau. Votre saisie est gardée."
 msgstr ""
 
-#: services/preinscription.py:644
+#: services/preinscription.py:649
 msgid "Un pré-enregistrement est déjà en cours"
 msgstr ""
 
-#: services/preinscription.py:645
+#: services/preinscription.py:650
 msgid "Un pré-enregistrement est peut-être déjà en cours pour vous. Retrouvez-le avec votre code de suivi, ou annulez-le avant d'en faire un autre. Code perdu : présentez-vous au bureau avec votre pièce d'identité."
 msgstr ""
 
-#: services/preinscription.py:651
+#: services/preinscription.py:656
 #, python-format
 msgid "Les prochaines semaines sont complètes. Choisissez une autre antenne : %(nom)s reçoit dès le %(jour)s. Votre saisie est gardée."
 msgstr ""
 
-#: services/preinscription.py:670
+#: services/preinscription.py:675
 msgid "Le pré-enregistrement n'a pas pu être validé. Vérifiez les champs et réessayez."
 msgstr ""
 
-#: services/preinscription.py:675
+#: services/preinscription.py:680
 msgid "Les images dépassent la taille admise. Retirez-les : le bureau peut prendre la photo."
 msgstr ""
 
-#: services/preinscription.py:681
+#: services/preinscription.py:686
 msgid "Trop de pré-enregistrements en ce moment"
 msgstr ""
 
-#: services/preinscription.py:730
+#: services/preinscription.py:745
 msgid "Le site montre des données d'exemple : le suivi des pré-enregistrements n'est pas encore ouvert. Présentez-vous au bureau de votre antenne."
 msgstr ""
 
-#: services/preinscription.py:731
+#: services/preinscription.py:746
 msgid "Le service est suspendu pour le moment. Les rendez-vous déjà donnés restent valables."
 msgstr ""
 
-#: services/preinscription.py:834
+#: services/preinscription.py:850
 msgid "Le code ou le téléphone n'est pas valide."
 msgstr ""
 
-#: services/preinscription.py:868
+#: services/preinscription.py:884
 #, python-format
 msgid "Réessayez dans %(minutes)s minutes. "
 msgstr ""
 
-#: services/preinscription.py:369
+#: services/preinscription.py:372
 msgid "Cette date est dans le futur. Vérifiez l'année."
 msgstr ""
 
-#: services/preinscription.py:389
+#: services/preinscription.py:392
 msgid "Choisissez une antenne de cette coordination."
 msgstr ""
 
-#: services/preinscription.py:591
+#: services/preinscription.py:596
 msgid "Rien n'a été enregistré. Votre saisie et vos images sont gardées : réessayez dans quelques minutes."
 msgstr ""
 
-#: services/preinscription.py:638
+#: services/preinscription.py:643
 msgid "Cette antenne ne reçoit plus de pré-enregistrements"
 msgstr ""
 
-#: services/preinscription.py:655 services/preinscription.py:841
+#: services/preinscription.py:660 services/preinscription.py:857
 msgid "Plus de date libre dans cette antenne"
 msgstr ""
 
-#: services/preinscription.py:682
+#: services/preinscription.py:687
 msgid "Réessayez un peu plus tard. Votre saisie est gardée."
 msgstr ""
 
-#: services/preinscription.py:839
+#: services/preinscription.py:855
 msgid "Ce pré-enregistrement ne peut plus être modifié"
 msgstr ""
 
-#: services/preinscription.py:839
+#: services/preinscription.py:855
 msgid "Il est déjà confirmé, annulé ou expiré."
 msgstr ""
 
-#: services/preinscription.py:840
+#: services/preinscription.py:856
 msgid "Plus d'autre date possible"
 msgstr ""
 
-#: services/preinscription.py:840
+#: services/preinscription.py:856
 msgid "Vous avez déjà demandé deux autres dates. Présentez-vous au bureau de l'antenne avec votre code et vos pièces."
 msgstr ""
 
-#: services/preinscription.py:841
+#: services/preinscription.py:857
 msgid "Les prochaines semaines sont complètes. Présentez-vous au bureau de l'antenne."
 msgstr ""
 
-#: services/preinscription.py:568
-msgid "Les caractères ne correspondent pas. Recopiez ceux de la nouvelle image."
-msgstr ""
-
-#: services/preinscription.py:638
+#: services/preinscription.py:643
 #, python-format
 msgid "%(lieu)s ne reçoit plus de pré-enregistrements"
 msgstr ""
 
-#: services/preinscription.py:655
+#: services/preinscription.py:660
 #, python-format
 msgid "Plus de date libre à %(nom)s"
 msgstr ""
 
-#: services/preinscription.py:682
+#: services/preinscription.py:687
 #, python-format
 msgid "Réessayez dans %(minutes)s minutes. Votre saisie est gardée."
 msgstr ""
 
-#: services/preinscription.py:371
+#: services/preinscription.py:374
 #, python-format
 msgid "Il faut avoir %(n)s ans révolus. Vérifiez l'année : %(date)s donne %(age)s ans."
 msgstr ""
 
-#: services/preinscription.py:373
+#: services/preinscription.py:376
 msgid "Vérifiez l'année de naissance."
 msgstr ""
 
@@ -4346,10 +4514,6 @@ msgstr ""
 msgid "La coordination a validé vos pièces. Le comité national prend la décision finale."
 msgstr ""
 
-#: services/suivi.py:214
-msgid "Réessayez un peu plus tard."
-msgstr ""
-
 #: services/suivi.py:58
 msgid "Le site montre des données d'exemple : le suivi des demandes n'est pas encore ouvert. Écrivez à la FENAMO-RDC pour connaître l'état d'une demande."
 msgstr ""
@@ -4378,38 +4542,38 @@ msgstr ""
 msgid "La référence ou l'e-mail n'est pas valide."
 msgstr ""
 
-#: services/verification.py:36
+#: services/verification.py:38
 msgid "Conducteur"
 msgstr ""
 
-#: services/verification.py:38
+#: services/verification.py:40
 msgid "Conducteur et propriétaire"
 msgstr ""
 
-#: services/verification.py:41
+#: services/verification.py:43
 msgid "Moto (deux roues)"
 msgstr ""
 
-#: services/verification.py:42
+#: services/verification.py:44
 msgid "Tricycle"
 msgstr ""
 
-#: site_fenamo/settings/base.py:112
+#: site_fenamo/settings/base.py:128
 msgid "Français"
 msgstr ""
 
-#: site_fenamo/settings/base.py:113
+#: site_fenamo/settings/base.py:129
 msgid "Lingala"
 msgstr ""
 
-#: site_fenamo/settings/base.py:114
+#: site_fenamo/settings/base.py:130
 msgid "Kiswahili"
 msgstr ""
 
-#: site_fenamo/settings/base.py:115
+#: site_fenamo/settings/base.py:131
 msgid "Tshiluba"
 msgstr ""
 
-#: site_fenamo/settings/base.py:116
+#: site_fenamo/settings/base.py:132
 msgid "Kikongo"
 msgstr ""

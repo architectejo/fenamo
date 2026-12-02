@@ -22,7 +22,7 @@ from django.utils.translation import get_language, gettext as _
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from services import api_client, limites, site_api
+from services import api_client, carte_google, limites, reglages, site_api
 from services import contact as contact_service
 from services.api_client import ApiErreur
 from services.langues import langues_actives
@@ -289,6 +289,7 @@ def actualites(request):
             _("Les nouvelles et les communiqués officiels de la FENAMO-RDC et de ses coordinations."),
         )
     patch_vary_headers(reponse, ["HX-Request"])
+    reponse["Cache-Control"] = "private, no-store"  # la page porte le formulaire de la lettre (jeton CSRF et jeton d'ouverture)
     return reponse
 
 
@@ -318,7 +319,7 @@ def article(request, slug):
     autres = [a for a in (suite["resultats"] if suite else []) if a["slug"] != slug][:3]
     adresse = settings.SITE_URL + reverse("pages:article", args=[slug])
     nom_fr = {"ln": "lingala", "sw": "kiswahili", "lua": "tshiluba", "kg": "kikongo"}.get(langue, "")
-    return _page(
+    reponse = _page(
         request,
         "pages/article.html",
         {
@@ -332,6 +333,8 @@ def article(request, slug):
         contenu["titre"],
         contenu["resume"] or contenu["titre"],
     )
+    reponse["Cache-Control"] = "private, no-store"  # la page porte le formulaire de la lettre (jeton CSRF et jeton d'ouverture)
+    return reponse
 
 
 # ---------- Galerie ----------
@@ -355,6 +358,27 @@ def galerie(request):
 
 # ---------- Contact ----------
 
+def _source_carte(config) -> str:
+    """Adresse d'intégration de la carte : celle de la Config du site (S-19), sinon la carte à clé GOOGLE_MAPS_KEY (repli .env)."""
+    src = reglages.carte_iframe()
+    if not src and settings.GOOGLE_MAPS_KEY and config["siege"]:
+        src = carte_google.src_ou_vide(
+            "https://www.google.com/maps/embed/v1/place?key=" + quote(settings.GOOGLE_MAPS_KEY) + "&q=" + quote(config["siege"] + ", Kinshasa")
+        )
+    return src
+
+
+@require_GET
+def carte_contact(request):
+    """Fragment chargé au clic sur « Afficher la carte » (S-19) : la balise <iframe> fabriquée par le site. 404 sans carte configurée."""
+    src = _source_carte(site_api.config())
+    if not src:
+        raise Http404("Aucune carte configurée")
+    reponse = HttpResponse(carte_google.balise_iframe(src, _("Siège de la FENAMO-RDC sur la carte")))
+    reponse["Cache-Control"] = "no-store"
+    return reponse
+
+
 @require_http_methods(["GET", "HEAD", "POST"])
 def contact(request):
     """Contact (S-07) : coordonnées et formulaire. HTMX renvoie seulement le fragment du formulaire."""
@@ -368,13 +392,11 @@ def contact(request):
         # htmx n'échange pas le contenu d'une réponse 4xx/5xx : le fragment est toujours servi en 200
         reponse = render(request, "partials/_contact_formulaire.html", {"etat": etat})
     else:
-        carte_url = ""
-        if settings.GOOGLE_MAPS_KEY and config["siege"]:
-            carte_url = "https://www.google.com/maps/embed/v1/place?key=" + quote(settings.GOOGLE_MAPS_KEY) + "&q=" + quote(config["siege"] + ", Kinshasa")
+        carte_dispo = bool(_source_carte(config))
         reponse = _page(
             request,
             "pages/contact.html",
-            {"carte_url": carte_url, "etat": etat},
+            {"carte_dispo": carte_dispo, "carte_lien": carte_google.lien_google_maps(config["siege"]) if carte_dispo else "", "etat": etat},
             _("Contact"),
             _("Coordonnées du siège national de la FENAMO-RDC à Kinshasa : adresse, téléphones, e-mail et réseaux sociaux."),
         )
@@ -458,7 +480,7 @@ def purge(request):
         appels = 1
     if appels > settings.PURGE_LIMITE_PAR_MINUTE:
         return HttpResponse(status=429, headers={"Retry-After": "60"})
-    # web_app envoie X-Purge-Horodatage ; X-Purge-Timestamp reste accepté (compatibilité)
+    # webapp envoie X-Purge-Horodatage ; X-Purge-Timestamp reste accepté (compatibilité)
     horodatage = request.headers.get("X-Purge-Horodatage") or request.headers.get("X-Purge-Timestamp", "")
     signature = request.headers.get("X-Purge-Signature", "").strip().lower()
     if not settings.PURGE_SECRET or not horodatage.isdigit() or not signature:
@@ -547,7 +569,7 @@ def robots(request):
     else:
         # Les pages sensibles existent aussi sous chaque préfixe de langue (/ln/, /sw/, /lua/, /kg/) : interdites partout
         prefixes = ["", *(f"/{code}" for code, _nom in settings.LANGUAGES if code != settings.LANGUAGE_CODE)]
-        chemins = ["/verifier/", "/v/", "/adhesion/suivi/", "/adhesion/paiement/", "/preinscription/", "/telecharger/"]
+        chemins = ["/verifier/", "/v/", "/adhesion/suivi/", "/adhesion/paiement/", "/preinscription/", "/telecharger/", "/lettre/"]
         lignes = ["User-agent: *", *(f"Disallow: {p}{c}" for p in prefixes for c in chemins), "Disallow: /_purge/"]
         corps = "\n".join(lignes) + f"\nSitemap: {settings.SITE_URL}/sitemap.xml\n"
     return HttpResponse(corps, content_type="text/plain; charset=utf-8")

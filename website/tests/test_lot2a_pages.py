@@ -1,5 +1,6 @@
 """Lot 2a : chaque page de contenu répond avec l'API simulée (S-01, S-09, S-10, S-11), contenus et états vides."""
 import pytest
+from tests.aide_degrade import aucun_message_degrade
 
 PAGES = [
     "/", "/a-propos/", "/organisation/comite/", "/organisation/coordinations/", "/documents/", "/application/",
@@ -15,7 +16,7 @@ def test_S01_chaque_page_repond_avec_l_api_simulee(client, chemin):
     assert rep.status_code == 200
     html = rep.content.decode()
     assert '<main id="contenu"' in html and "<h1" in html
-    assert "bandeau-degrade" not in html
+    assert aucun_message_degrade(html)
 
 
 @pytest.mark.parametrize("chemin", PAGES)

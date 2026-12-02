@@ -33,7 +33,7 @@ logger = logging.getLogger(__name__)
 SEL_JETON = "fenamo.contact.ouverture"
 VALIDITE_JETON = 23 * 3600  # l'API refuse un formulaire ouvert depuis plus de 24 h
 CHAMPS = ("nom", "mail", "telephone", "objet", "message")
-# Longueurs maximales du contrat (web_app/docs/api/site.md) : un envoi plus long n'atteint pas l'API
+# Longueurs maximales du contrat (webapp/docs/api/site.md) : un envoi plus long n'atteint pas l'API
 MAXIMA = {"nom": 100, "mail": 254, "telephone": 20, "objet": 100, "message": 3000}
 
 # Valeur envoyée (français, lue par les éditeurs) et libellé affiché (traduit)

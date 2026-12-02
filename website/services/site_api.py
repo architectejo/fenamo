@@ -19,6 +19,7 @@ from django.utils.safestring import mark_safe
 
 from . import api_client
 from . import donnees_statiques
+from . import reglages
 from .api_client import ApiErreur, ApiIndisponible, ApiInactif, ApiSuspendu
 from .nettoyage import construire_video, nettoyer_html
 
@@ -44,6 +45,7 @@ CONFIG_DEFAUT = {
     "email": "",
     "telephones": [],
     "reseaux": {},
+    "texte_contact": "",
     "partenaires": [],
     "langues_actives": None,
     "paiement_en_ligne": False,
@@ -121,7 +123,7 @@ def _liste(valeur) -> list:
 def _lire(chemin: str, **kw):
     """Lecture tolérante : les données, ou None si l'API est absente ou suspendue et qu'aucune copie n'existe.
 
-    Fournisseur unique : en mode « exemple » (données réelles désactivées dans web_app, ou 403 « inactif »
+    Fournisseur unique : en mode « exemple » (données réelles désactivées dans webapp, ou 403 « inactif »
     reçu), le jeu statique est servi sans aucun appel aux points d'accès de données.
     Seul un 404 (article inconnu, page hors limite) remonte : la vue en fait une page 404. Toute autre
     erreur applicative est journalisée et traitée comme une absence de données.
@@ -195,6 +197,11 @@ def _frais(d) -> dict | None:
 
 
 def config() -> dict:
+    """Configuration publique : celle de l'API, complétée par les coordonnées saisies dans la Config du site (S-18)."""
+    return reglages.surcharger_config_publique(_config_api())
+
+
+def _config_api() -> dict:
     """Configuration publique normalisée ; `disponible` est faux sans réponse ni copie ; `statique` : jeu d'exemple.
 
     Le mode vient de `donnees_reelles` (toujours exposé par l'API). Copie de secours ou API absente : on suit

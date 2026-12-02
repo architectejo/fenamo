@@ -1,6 +1,7 @@
 # Déploiement du lot « pré-enregistrement des demandeurs de carte »
 
-Fonctions : F-17, F-17b, F-20b à F-20e (application web) et S-14 à S-16 (site). Décisions : `web_app/docs/decisions.md`, entrée du 2026-11-30.
+Fonctions : F-17, F-17b, F-20b à F-20e (application web) et S-14 à S-16 (site). Décisions : `webapp/docs/decisions.md`, entrée du 2026-11-30.
+**Compléments du 2026-12-02** (F-69, S-17, S-18 et S-19, nouveau code de suivi, fériés annuels, cartes à 9 par page) : voir `deploy/lot-remarques-2.md` (migrations `coptapp/0079_feries_annuels` et `virtrine/0024_abonne_newsletter`, variables `.env`, site déployé avant l'application).
 Ce document complète le guide général de déploiement cPanel ; il ne s'exécute pas tout seul : **l'utilisateur** lance chaque commande, rien n'est fait à distance.
 
 Dans tout ce document, `UTILISATEUR` est le compte cPanel, `APP` le dossier de l'application web (par exemple `/home/UTILISATEUR/app.fenamordc.cd`)
@@ -10,9 +11,9 @@ et `SITE` celui du site. Le dossier du virtualenv cPanel (`/home/UTILISATEUR/vir
 
 | Élément | Où | Effet en production |
 | --- | --- | --- |
-| Migrations `0077` (tables `ConfigPreinscriptionAntenne`, `JourFerme`, `Preinscription`, colonne `Membre.origine`), `0078` (jours fériés 2026 à 2032) | `web_app/coptapp/migrations/` | Additives. L'ancien code les ignore ; `Membre.origine` a une valeur par défaut (`interne`). |
-| Commandes `cloturer_rendez_vous`, `purger_preinscriptions` | `web_app/coptapp/management/commands/` | À brancher en cron (§ 5). |
-| Points d'accès `/api/v1/site/preinscription/...` | `web_app/api/` | Protégés par la clé du site ; pièces en `multipart`. |
+| Migrations `0077` (tables `ConfigPreinscriptionAntenne`, `JourFerme`, `Preinscription`, colonne `Membre.origine`), `0078` (jours fériés 2026 à 2032) | `webapp/coptapp/migrations/` | Additives. L'ancien code les ignore ; `Membre.origine` a une valeur par défaut (`interne`). |
+| Commandes `cloturer_rendez_vous`, `purger_preinscriptions` | `webapp/coptapp/management/commands/` | À brancher en cron (§ 5). |
+| Points d'accès `/api/v1/site/preinscription/...` | `webapp/api/` | Protégés par la clé du site ; pièces en `multipart`. |
 | Pages `/preinscription/...` | `website/` | Relais en mémoire, aucune écriture de pièce sur disque. |
 | Dossier privé `PRIVATE_MEDIA_ROOT/preinscription/` | disque | Photos et pièces d'identité des demandeurs (§ 6). |
 
@@ -21,19 +22,19 @@ et `SITE` celui du site. Le dossier du virtualenv cPanel (`/home/UTILISATEUR/vir
 
 ## 2. Ordre de déploiement
 
-1. **Prérequis** : la reprise des identifiants F-20 (migrations `0073` à `0076`, `web_app/docs/reprise-identifiants-membres.md`) est déjà jouée en production. Sinon, la jouer d'abord.
+1. **Prérequis** : la reprise des identifiants F-20 (migrations `0073` à `0076`, `webapp/docs/reprise-identifiants-membres.md`) est déjà jouée en production. Sinon, la jouer d'abord.
 2. Sauvegarde complète (§ 7) **avant** toute migration.
 3. Essai à blanc des migrations sur une **copie MySQL** (§ 4). Pas de production tant que cet essai n'est pas réussi.
-4. Déployer `web_app/` (code, `.env`, `migrate`, `collectstatic`, redémarrage), puis les crons, puis vérifier (§ 8.2).
+4. Déployer `webapp/` (code, `.env`, `migrate`, `collectstatic`, redémarrage), puis les crons, puis vérifier (§ 8.2).
 5. Déployer `website/` **après** l'application web, puis vérifier le parcours complet.
 6. Faire valider par la FENAMO les points du § 10 **avant** d'ouvrir l'accueil d'une première antenne.
 7. Ouvrir une antenne pilote, observer une semaine, puis ouvrir les suivantes.
 
 ## 3. Variables `.env`
 
-Ne jamais recopier de valeur réelle dans un dépôt. Les modèles commentés sont `web_app/.env.example` et `website/.env.example`.
+Ne jamais recopier de valeur réelle dans un dépôt. Les modèles commentés sont `webapp/.env.example` et `website/.env.example`.
 
-### 3.1 `web_app/.env`
+### 3.1 `webapp/.env`
 
 | Variable | Défaut | Rôle | À décider |
 | --- | --- | --- | --- |
@@ -150,7 +151,7 @@ Les photos et pièces d'identité des demandeurs sont rangées dans `PRIVATE_MED
 ## 7. Sauvegarde et restauration (spécifiques au lot)
 
 Sauvegarde **avant** la migration et ensuite à la fréquence habituelle : base MySQL (`mysqldump --single-transaction --default-character-set=utf8mb4`), `media/`, **`media_prive/`**, `.env` (copié à part, jamais dans l'archive publique).
-Voir aussi `web_app/docs/exploitation-pieces-privees-et-mobile.md` § 4.
+Voir aussi `webapp/docs/exploitation-pieces-privees-et-mobile.md` § 4.
 
 - **Restauration d'une base ancienne** : elle **ressuscite** des pré-enregistrements que la purge avait effacés. Après toute restauration, relancer **immédiatement**
   `python manage.py purger_preinscriptions --settings=fenamo.settings.prod` (d'abord avec `--simulation`) pour que la conservation de 90 / 30 jours soit de nouveau respectée.
@@ -167,7 +168,7 @@ Voir aussi `web_app/docs/exploitation-pieces-privees-et-mobile.md` § 4.
 - [ ] Essai des migrations 0077 et 0078 sur copie MySQL : montée, retour à 0076, remontée, `makemigrations --check` propre (§ 4). Durées notées.
 - [ ] `python manage.py check --deploy --settings=fenamo.settings.prod` sans avertissement bloquant.
 - [ ] `python manage.py collectstatic --noinput --settings=fenamo.settings.prod` réussi.
-- [ ] `.env` de `web_app/` : tableau du § 3.1 complété ; **`SITE_API_LIMITE_POST` relevé** ; durées de conservation confirmées par la FENAMO ; `PRIVATE_MEDIA_ROOT` absolu et hors racine web.
+- [ ] `.env` de `webapp/` : tableau du § 3.1 complété ; **`SITE_API_LIMITE_POST` relevé** ; durées de conservation confirmées par la FENAMO ; `PRIVATE_MEDIA_ROOT` absolu et hors racine web.
 - [ ] `.env` de `website/` : tableau du § 3.2 ; tailles identiques à celles de l'application web ; `CONTACT_PROXY_COUNT` vérifié.
 - [ ] `LimitRequestBody` d'au moins 6 Mo sur les deux domaines.
 - [ ] Dossier `media_prive/` en `700`, non publié par le serveur (§ 6).
@@ -187,7 +188,7 @@ Voir aussi `web_app/docs/exploitation-pieces-privees-et-mobile.md` § 4.
 ### 8.3 Après le déploiement du site (antenne pilote ouverte)
 
 - [ ] La page de pré-enregistrement liste l'antenne pilote avec son adresse et ses horaires ; **la capacité n'est visible nulle part**.
-- [ ] Un dépôt de test (téléphone de l'équipe, avec photo et pièce) renvoie un code `PRE-XXXXX-XXXXX`, un jour de rendez-vous et un numéro d'ordre ; le rendez-vous est **J+1 ouvrable au plus tôt**.
+- [ ] Un dépôt de test (téléphone de l'équipe, avec photo et pièce) renvoie un code de suivi du format `K482915` (une lettre et six chiffres, affiché « K 482 915 »), un jour de rendez-vous et un numéro d'ordre ; le rendez-vous est **J+1 ouvrable au plus tôt**.
 - [ ] Le même dépôt refait aussitôt est refusé comme doublon ; un dépôt avec un champ piège rempli reçoit un faux succès **sans** créer de ligne.
 - [ ] Le suivi avec code + bon téléphone fonctionne ; avec un mauvais téléphone, la réponse est identique à celle d'un code inconnu.
 - [ ] La pièce reçue apparaît en vert dans **Rendez-vous du jour** de l'antenne ; elle s'ouvre pour l'AT et le VA de cette antenne et **pas** pour ceux d'une autre antenne.
@@ -204,7 +205,7 @@ Du plus léger au plus lourd :
 1. **Arrêter l'arrivée de demandeurs, sans rien défaire** : fermer l'accueil de chaque antenne ouverte (**Fermer l'accueil**) ; le site ne propose plus d'antenne, les rendez-vous déjà donnés sont gardés.
    En urgence sur le site seul : retirer les pages en revenant à la version précédente de `website/` (§ 2) ; l'application web continue de fonctionner.
 2. **Arrêter les crons** : commenter les deux lignes du § 5 (aucune donnée n'est perdue : les commandes rattrapent à la reprise). Ne **pas** laisser la purge désactivée longtemps : les données personnelles s'accumuleraient au-delà de la durée décidée.
-3. **Revenir au code précédent** (`web_app/` puis `website/`) : restaurer l'ancienne version des fichiers, `touch APP/tmp/restart.txt`. La base reste en 0078 ; l'ancien code fonctionne. Vérifier la liste du § 8.2 (première ligne exceptée).
+3. **Revenir au code précédent** (`webapp/` puis `website/`) : restaurer l'ancienne version des fichiers, `touch APP/tmp/restart.txt`. La base reste en 0078 ; l'ancien code fonctionne. Vérifier la liste du § 8.2 (première ligne exceptée).
 4. **Défaire les migrations** (dernier recours, **perte des pré-enregistrements**) : seulement si le schéma pose un problème. Dans l'ordre :
    1. mettre l'application en verrouillage (F-07) ;
    2. sauvegarder la base **et** `media_prive/` (les pré-enregistrements seront perdus de la base ; les fichiers restent sur disque) ;
@@ -213,7 +214,7 @@ Du plus léger au plus lourd :
    5. si les demandeurs avaient transmis des pièces, **les effacer du dossier** `media_prive/preinscription/` une fois la sauvegarde sûre (les fichiers n'ont plus de ligne qui les référence).
 5. **Restauration complète** (si une migration a échoué en cours de route sur MySQL) : réimporter la sauvegarde du § 7 faite juste avant, restaurer `media_prive/` de la même date, redémarrer, puis reprendre depuis l'essai sur copie (§ 4).
 
-Ne jamais défaire `0073` à `0076` (identifiants F-20) pour retirer ce lot : voir `web_app/docs/reprise-identifiants-membres.md`.
+Ne jamais défaire `0073` à `0076` (identifiants F-20) pour retirer ce lot : voir `webapp/docs/reprise-identifiants-membres.md`.
 
 ## 10. Points à faire valider par la FENAMO avant l'ouverture
 
@@ -225,3 +226,14 @@ Ne jamais défaire `0073` à `0076` (identifiants F-20) pour retirer ce lot : vo
 5. **Liste des pièces à apporter** au bureau, figée dans le code : à confirmer.
 6. **Heure de clôture** (20 h, Kinshasa) et capacité par défaut des antennes (50 par jour avant réglage par le VA).
 7. **Antenne pilote** et personne chargée de répondre aux demandeurs qui n'ont pas d'e-mail (aucun SMS n'est envoyé).
+
+## Annexe : Config du site et administration technique (S-18, S-19)
+
+À faire une fois sur le serveur du site, après `migrate` (terminal cPanel, dans le virtualenv du site) :
+
+1. `python manage.py migrate --settings=site_fenamo.settings.prod` : crée les tables `auth`, `admin`, `contenttypes` et `reglages` dans la SQLite du site (`var/site.sqlite3`).
+2. `python manage.py createsuperuser --settings=site_fenamo.settings.prod` : seul compte autorisé à `https://fenamordc.cd/gestion-technique/` (jamais `/admin/`). Mot de passe long, jamais recopié dans un dépôt.
+3. Se connecter, ouvrir « Config du site ». Champs vides = repli sur `.env`. `SITE_API_KEY` reste dans `.env`, jamais en base.
+4. Carte de la page Contact : Google Maps > Partager > Intégrer une carte, coller le code. Seule l'adresse `https://www.google.com/maps/embed…` est conservée.
+5. Le site ne propose aucun lien vers `/gestion-technique/` ; ne pas l'ajouter à `robots.txt` ni au plan du site.
+6. `NEWSLETTER_DESINSCRIPTION_LIMITE_IP` (10 par défaut) : POST de désinscription par IP et par heure, avant tout appel à l'API.

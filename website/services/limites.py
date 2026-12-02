@@ -13,6 +13,7 @@ limites sont à la charge du site.
 from __future__ import annotations
 
 import hashlib
+import hmac
 import ipaddress
 import time
 
@@ -44,6 +45,19 @@ def ip_client(meta) -> str:
     if len(elements) < n:
         return directe  # moins d'adresses que de proxys annoncés : l'en-tête ne vient pas de la chaîne de confiance
     return _adresse(elements[-n]) or directe
+
+
+def visiteur(ip: str) -> str:
+    """Empreinte du visiteur transmise à l'API (en-tête X-Visiteur) : HMAC-SHA256 hexadécimal (32 caractères) du préfixe
+    de l'adresse (/24 en IPv4, /64 en IPv6), clé dérivée de SECRET_KEY. L'API peut ainsi limiter par visiteur sans
+    jamais recevoir d'adresse IP. Vide si l'adresse est inconnue (l'en-tête n'est alors pas envoyé)."""
+    try:
+        adresse = ipaddress.ip_address(ip)
+    except ValueError:
+        return ""
+    prefixe = ipaddress.ip_network(f"{adresse}/{24 if adresse.version == 4 else 64}", strict=False)
+    cle = hashlib.sha256(("x-visiteur|" + settings.SECRET_KEY).encode()).digest()
+    return hmac.new(cle, str(prefixe).encode(), hashlib.sha256).hexdigest()[:32]
 
 
 def maintenant() -> float:

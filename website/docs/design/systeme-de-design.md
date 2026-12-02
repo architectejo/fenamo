@@ -4,7 +4,7 @@ Référence de `frontend-htmx` et `site-web` pour le site `fenamordc.cd` : appli
 
 | Élément | Emplacement |
 | --- | --- |
-| Jetons partagés (copie exacte de `web_app/static/css/tokens.css`) | `static/css/tokens.css` |
+| Jetons partagés (copie exacte de `webapp/static/css/tokens.css`) | `static/css/tokens.css` |
 | Feuille unique du site (base, en-tête, composants, pages, mouvement) | `static/css/site.css` |
 | Comportements (menu, langue, thème, chiffres, carte, visionneuse, copie, compteur, carte Google à la demande) | `static/js/site.js` |
 | Thème avant affichage (même fichier que l'application, clé `fn-theme`) | `static/js/theme.js` |
@@ -120,8 +120,8 @@ Rubriques (5) : **La FENAMO-RDC** (présentation, comité exécutif, coordinatio
 
 ## 3. Jetons partagés : règle de maintenance
 
-- **Une seule source** : `web_app/static/css/tokens.css`. Le site en a une copie octet pour octet ; les polices aussi.
-- Procédure : modifier le fichier de l'application, puis `cp web_app/static/css/tokens.css website/static/css/tokens.css` (et `cp web_app/static/fonts/*.woff2 website/static/fonts/` si les polices changent). `pytest website/tests/test_design_jetons.py` échoue tant que les copies diffèrent (test sauté si `web_app/` est absent, par exemple sur le serveur du site).
+- **Une seule source** : `webapp/static/css/tokens.css`. Le site en a une copie octet pour octet ; les polices aussi.
+- Procédure : modifier le fichier de l'application, puis `cp webapp/static/css/tokens.css website/static/css/tokens.css` (et `cp webapp/static/fonts/*.woff2 website/static/fonts/` si les polices changent). `pytest website/tests/test_design_jetons.py` échoue tant que les copies diffèrent (test sauté si `webapp/` est absent, par exemple sur le serveur du site).
 - Un jeton propre au site va **quand même** dans le fichier partagé (section « Site public ») : il n'a pas d'effet sur l'application.
 - Aucune couleur, taille de texte, durée ou ombre en dur dans `site.css` (le test refuse tout `#hex`, `rgb()` ou nom de couleur). Les attributs `style="…"` des maquettes n'utilisent que des jetons ; dans les gabarits, les remplacer par une classe (`.pile`, `.rangee`, `.meta` ou une classe ajoutée à `site.css`).
 - Thème sombre : `data-theme="sombre"` sur `<html>`, posé par `theme.js` avant l'affichage (choix dans `localStorage`, clé `fn-theme`, commune aux deux sites ; sinon préférence du système). Bascule : tout élément `[data-theme-basculer]` (bouton du pied, entrée du menu du téléphone). L'accroche et le pied restent sur encre dans les deux thèmes.
@@ -153,7 +153,7 @@ Rubriques (5) : **La FENAMO-RDC** (présentation, comité exécutif, coordinatio
 | Galerie | `.galerie`, `.galerie-element`, `--video`, `.album-tete`, `.visionneuse` (+ `-haut`, `-image`, `-bas`) | Vignettes `<button data-visionneuse data-legende>` ; la visionneuse (dialogue, focus gardé, Échap, flèches) est incluse une fois dans la page. Vidéo : lien YouTube ou Facebook transformé en lecteur seulement au clic. |
 | Contact (S-07) | `.coordonnees`, `.coordonnee`, `.carte-lieu` (+ `[data-carte-charger]`), `.formulaire`, `.formulaire-pied`, `.accuse` | La carte Google Maps ne se charge qu'au clic (« Afficher la carte ») : 3G et vie privée ; l'adresse de l'iframe (clé restreinte) est posée par le gabarit dans `data-carte-charger`. Après envoi : `.accuse` avec la référence en `.ident`. |
 | Alertes, vide, pages | `.alerte--info/alerte/danger/succes`, `.alerte-titre`, `.vide`, `.pages`, `.pages-numeros`, `.pages-position` | Numéros de page dès 768 px ; « Page 1 sur 8 » en dessous. |
-| Mode dégradé (S-12) | `.bandeau-degrade`, `.message-su`, `.message-su-auteur`, `.verif-suspendue` | Voir § 6. |
+| Mode dégradé (S-12) | `.bandeau-ferme`, `.message-su`, `.message-su-auteur`, `.verif-suspendue` | Voir § 6. |
 | Erreurs | `.erreur`, `.erreur-code`, `.erreur-aide` | 404, 500 ; 400 et 403 sur le même modèle. |
 | Pied | `.site-pied`, `.pied-devise`, `.pied-colonnes`, `.pied-titre`, `.pied-liste`, `.pied-adresse`, `.partenaires`, `.pied-bas`, `.pied-theme` | Devise (art. 5), siège (art. 3), liens, réseaux, partenaires (saisis par les éditeurs, F-61), mentions, confidentialité, « Espace des utilisateurs » (`app.fenamordc.cd`), thème. |
 
@@ -182,7 +182,7 @@ Durées des jetons ; `prefers-reduced-motion: reduce` met tout à zéro (jetons 
 
 1. Dans `<head>` : `theme.js` (sans `defer`), préchargement de `atkinson-hyperlegible-next-400.woff2` et `barlow-condensed-600.woff2`, puis `tokens.css`, puis `site.css` ; `<meta name="theme-color" content="#f4f2ed">`, `<meta name="color-scheme" content="light dark">`. Garder les balises SEO actuelles (titre, description, canonical, hreflang, Open Graph, `noindex`).
 2. En fin de `<body>` : `site.js` en `defer` ; HTMX seulement sur les pages qui en ont besoin (actualités, annuaire, formulaires) ; Alpine.js n'est pas nécessaire aux pages de ce lot.
-3. Structure : `a.aller-contenu` → `header.site-tete` → `div.menu-site#menu-site[hidden]` → (`div.bandeau-degrade` si mode dégradé) → `main#contenu[tabindex=-1]` → `footer.site-pied`. Copier l'en-tête, le menu et le pied de n'importe quelle maquette (identiques partout).
+3. Structure : `a.aller-contenu` → `header.site-tete` → `div.menu-site#menu-site[hidden]` → (`div.bandeau-ferme` seulement si la plateforme est fermée, F-07) → `main#contenu[tabindex=-1]` → `footer.site-pied`. Copier l'en-tête, le menu et le pied de n'importe quelle maquette (identiques partout).
 4. `base.html` actuel : remplacer les classes `.entete` / `.pied` provisoires par cette structure. **Attention, test du lot 1** : `test_lot1_selecteur_visible_seulement_si_plusieurs_langues` vérifie qu'aucun `<nav` n'est présent avec une seule langue ; or la navigation principale est un `<nav class="site-nav">`. Le test doit cibler le sélecteur (par exemple `data-langue` ou `aria-label="Langue"`) : à faire adapter par `testeur`, sans retirer le `<nav>` principal. Les autres attentes du lot 1 (devise dans la page, `<html lang>`, hreflang) sont respectées par les maquettes.
 5. Langues : les liens du sélecteur viennent de `language_links` (déjà fourni par le processeur de contexte) ; ajouter le nom de chaque langue dans sa langue et son code.
 6. Ne pas intégrer `maquettes.js` ni `maquettes-theme.js` (simulation des états).
@@ -215,7 +215,7 @@ Durées des jetons ; `prefers-reduced-motion: reduce` met tout à zéro (jetons 
 Maquette `service-suspendu.html` (vérification), deux cas :
 
 - **Application verrouillée (F-07)** : alerte `.alerte--alerte` « Vérification suspendue » + message du super-utilisateur reçu dans le corps de la réponse 503 de l'API, affiché en `.message-su` (texte échappé, retours à la ligne gardés, jamais `|safe`) avec « Message de la FENAMO-RDC · date » ; champ et bouton désactivés ; conseil pour le contrôle en attendant. Le reste du site reste en ligne. Même traitement pour les formulaires de contact et d'adhésion (alerte à la place du bouton d'envoi).
-- **API injoignable (délai de 5 s dépassé)** : `.bandeau-degrade` sous l'en-tête sur toutes les pages servies depuis le cache (« Service ralenti. Les pages affichent les informations du JJ/MM/AAAA à HH h MM. ») ; vérification et formulaires : « Service momentanément indisponible » + bouton « Réessayer ».
+- **API injoignable (délai de 5 s dépassé)** : aucun bandeau : les pages sont servies en silence depuis la dernière copie (journal : « Copie servie »). Seul le verrou F-07 affiche `.bandeau-ferme` (« Plateforme momentanément fermée. ») ; vérification et formulaires : « Service momentanément indisponible » + bouton « Réessayer ».
 
 ---
 
@@ -393,7 +393,7 @@ Groupes (`.groupe-champs`), dans cet ordre :
 
 ### 12.4 Convocation et formulaire papier (S-15)
 
-- **Convocation** : la feuille `article.feuille-a4` est incluse **dans le fragment de succès**, dans `div.imprime-seulement` (enfant direct de `<main>`), cachée à l'écran ; à l'impression, elle seule sort (`@page` A4 portrait, marge 0 ; la feuille porte sa marge de 14 mm). Elle est remplie avec les données qui viennent d'être envoyées (jamais stockées par le site, jamais redemandées à l'API). Contenu : en-tête (logo 20 mm, FENAMO-RDC, dénomination, « Convocation »), code de suivi en plaque (`--ta-5`) et adresse du suivi en clair, **QR du lien de suivi** (SVG généré par le site, 30 mm, `…/preinscription/suivi/?code=PRE-…`, jamais le téléphone), bloc date + dossard, demandeur (NOM POSTNOM Prénom, **sans date de naissance**), antenne et coordination, bureau, date de dépôt, pièces à apporter avec cases, « Bon à savoir » (pas une carte ; autre date ; effacement), zones « Signature du demandeur » et « Réservé au bureau », pied avec la devise. `preinscription-convocation.html` n'est qu'un aperçu de revue.
+- **Convocation** : la feuille `article.feuille-a4` est incluse **dans le fragment de succès**, dans `div.imprime-seulement` (enfant direct de `<main>`), cachée à l'écran ; à l'impression, elle seule sort (`@page` A4 portrait, marge 0 ; la feuille porte sa marge de 14 mm). Elle est remplie avec les données qui viennent d'être envoyées (jamais stockées par le site, jamais redemandées à l'API). Contenu : en-tête (logo 20 mm, FENAMO-RDC, dénomination, « Convocation »), code de suivi en plaque (`--ta-5`) et adresse du suivi en clair, **QR du lien de suivi** (SVG généré par le site, 30 mm, `…/preinscription/suivi/#code=K482915`, le code dans le fragment `#code=` et jamais dans la requête (le fragment n'est pas envoyé au serveur ni aux journaux d'accès), jamais le téléphone), bloc date + dossard, demandeur (NOM POSTNOM Prénom, **sans date de naissance**), antenne et coordination, bureau, date de dépôt, pièces à apporter avec cases, « Bon à savoir » (pas une carte ; autre date ; effacement), zones « Signature du demandeur » et « Réservé au bureau », pied avec la devise. `preinscription-convocation.html` n'est qu'un aperçu de revue.
 - **Formulaire papier** `/preinscription/formulaire/` : page du site avec « Imprimer le formulaire » + aperçu de la feuille (défile horizontalement sur téléphone) ; une page A4 : consigne des pièces, une case par lettre pour nom, postnom, prénom (22 cases), date et téléphone +243 en cases, cases à cocher (sexe, qualité, consentement), lignes pour coordination, antenne, e-mail, association, parking, signature, cadre « Réservé au bureau » (date, agent, pièces vérifiées, identifiant attribué). Pas de photo à coller : elle est prise au bureau.
 
 ### 12.5 Suivi `/preinscription/suivi/` (S-16)

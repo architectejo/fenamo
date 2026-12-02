@@ -180,18 +180,9 @@
     cible.classList.toggle('est-plein', max && champ.value.length >= max);
   }
 
-  /* ---------- Carte Google Maps : chargée seulement sur demande (3G, vie privée) ---------- */
-  function chargerCarte(bouton) {
-    var zone = bouton.closest('.carte-lieu'); var src = bouton.getAttribute('data-carte-charger');
-    if (!zone || !src) { return; }
-    var f = document.createElement('iframe');
-    f.src = src; f.title = bouton.getAttribute('data-carte-titre') || 'Carte'; f.loading = 'lazy'; f.referrerPolicy = 'no-referrer-when-downgrade';
-    zone.appendChild(f); zone.classList.add('est-chargee');
-  }
-
   /* ---------- Délégation des événements ---------- */
   document.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-theme-basculer], [data-menu-site], [data-langue], .tuile, [data-visionneuse], [data-visionneuse-fermer], [data-visionneuse-precedent], [data-visionneuse-suivant], [data-copier-lien], [data-imprimer], [data-carte-charger], .lecteur-video-lien');
+    var t = e.target.closest('[data-theme-basculer], [data-menu-site], [data-langue], .tuile, [data-visionneuse], [data-visionneuse-fermer], [data-visionneuse-precedent], [data-visionneuse-suivant], [data-copier-lien], [data-imprimer], .lecteur-video-lien');
     if (!t) {
       if (!e.target.closest('.langue')) { fermerLangues(); }
       return;
@@ -206,7 +197,6 @@
     else if (t.hasAttribute('data-visionneuse-suivant')) { afficherDansVisionneuse(vis.index + 1); }
     else if (t.hasAttribute('data-copier-lien')) { copierLien(t); }
     else if (t.hasAttribute('data-imprimer')) { window.print(); }
-    else if (t.hasAttribute('data-carte-charger')) { chargerCarte(t); }
     else if (t.classList.contains('lecteur-video-lien')) { var zone = t.closest('[data-video-embed]'); if (zone && chargerVideo(zone)) { e.preventDefault(); } }
   });
 

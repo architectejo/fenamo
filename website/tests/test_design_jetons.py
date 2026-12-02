@@ -1,6 +1,6 @@
 """Système de design partagé : les jetons et les polices du site sont des copies exactes de ceux de l'application web.
 
-Source unique : web_app/static/css/tokens.css. Après toute modification, copier le fichier dans website/static/css/
+Source unique : webapp/static/css/tokens.css. Après toute modification, copier le fichier dans website/static/css/
 (et les polices dans website/static/fonts/). Ces tests échouent tant que les deux copies diffèrent.
 Hors du dépôt complet (site déployé seul), la comparaison est sautée ; les autres contrôles restent.
 """
@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 SITE = Path(__file__).resolve().parents[1]
-APP = SITE.parent / "web_app"
+APP = SITE.parent / "webapp"
 POLICES = ["atkinson-hyperlegible-next-400.woff2", "atkinson-hyperlegible-next-700.woff2", "barlow-condensed-600.woff2"]
 
 
@@ -23,7 +23,7 @@ def empreinte(chemin):
 def test_design_jetons_identiques_dans_les_deux_projets():
     site, app = SITE / "static" / "css" / "tokens.css", APP / "static" / "css" / "tokens.css"
     assert empreinte(site) == empreinte(app), (
-        "website/static/css/tokens.css diffère de web_app/static/css/tokens.css : copier le fichier de l'application sur celui du site."
+        "website/static/css/tokens.css diffère de webapp/static/css/tokens.css : copier le fichier de l'application sur celui du site."
     )
 
 

@@ -1,0 +1,14 @@
+{% extends "pages/_interieure.html" %}
+{% load i18n static site_tags %}
+{% block fil_courant %}{% translate "Lettre d'information" %}{% endblock %}
+{% block h1 %}{% translate "Lettre d'information" %}{% endblock %}
+{% block chapo %}<p class="chapo">{% translate "Recevez les actualités de la FENAMO-RDC par e-mail." %}</p>{% endblock %}
+{% block scripts %}<script src="{% static 'vendor/htmx.min.js' %}" defer></script>{% endblock %}
+{% block corps %}
+<div class="section">
+  <div class="enveloppe">
+    {% if etat.cas == "exemple" %}{% include "partials/_lettre_formulaire.html" %}
+    {% else %}<div class="lettre" id="lettre-zone" aria-live="polite">{% include "partials/_lettre_formulaire.html" %}</div>{% endif %}
+  </div>
+</div>
+{% endblock %}

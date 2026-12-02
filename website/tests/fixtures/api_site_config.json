@@ -1,5 +1,5 @@
 {
-  "description": "GET /api/v1/site/config/ : configuration publique du site (clé du site obligatoire). Voir web_app/docs/api/site.md",
+  "description": "GET /api/v1/site/config/ : configuration publique du site (clé du site obligatoire). Voir webapp/docs/api/site.md",
   "status": 200,
   "headers": {
     "Content-Type": "application/json",

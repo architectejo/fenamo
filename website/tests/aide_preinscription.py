@@ -9,7 +9,7 @@ IP = "127.0.0.1"
 JPG = b"\xff\xd8\xff\xe0" + b"0" * 300
 PNG = b"\x89PNG\r\n\x1a\n" + b"0" * 300
 PDF = b"%PDF-1.4\n" + b"0" * 300
-CODE = "PRE-ABCDE-FGHJK"
+CODE = "K482915"
 
 
 def image(nom="photo.jpg", contenu=JPG, type_="image/jpeg"):

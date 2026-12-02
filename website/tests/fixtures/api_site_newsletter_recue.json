@@ -1,0 +1,6 @@
+{
+  "description": "POST /api/v1/site/newsletter/ : 201, réponse IDENTIQUE que l'adresse soit nouvelle, déjà inscrite ou désinscrite (aucun oracle) ; le champ piège rempli donne la même forme",
+  "status": 201,
+  "headers": {"Content-Type": "application/json", "Cache-Control": "no-cache"},
+  "body": {"statut": "recu", "detail": "Inscription enregistrée."}
+}

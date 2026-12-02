@@ -1,0 +1,6 @@
+{
+  "description": "POST /api/v1/site/newsletter/desinscription/ : 400, jeton mal formé",
+  "status": 400,
+  "headers": {"Content-Type": "application/json", "Cache-Control": "no-cache"},
+  "body": {"jeton": ["Lien de désinscription invalide."]}
+}

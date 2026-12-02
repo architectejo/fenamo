@@ -101,3 +101,34 @@ class UploadEnMemoireVerificationMiddleware:
                 return HttpResponse(status=413, content=b"", headers={"Cache-Control": "no-store", "Connection": "close"})
             request.upload_handlers = [MemoireSeuleParPlafond(request)]
         return self.get_response(request)
+
+
+class GestionTechniqueMiddleware:
+    """S-18 : toute réponse de /gestion-technique/ est `noindex` et sans cache ; aucun lien ne mène à cette adresse."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        reponse = self.get_response(request)
+        if request.path_info.startswith("/" + settings.GESTION_TECHNIQUE_URL):
+            reponse["X-Robots-Tag"] = "noindex, nofollow, noarchive"
+            reponse["Cache-Control"] = "no-store"
+            reponse["Referrer-Policy"] = "same-origin"
+        return reponse
+
+
+class PolitiqueContenuMiddleware:
+    """Politique de contenu (S-19) : le site n'intègre aucune page tierce sauf la carte Google Maps de la page Contact,
+    chargée seulement après un clic. Seule la directive `frame-src` est posée : script-src, style-src et le reste ne sont pas
+    restreints (HTMX et Alpine servis en local)."""
+
+    VALEUR = "frame-src 'self' https://www.google.com"
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        reponse = self.get_response(request)
+        reponse.setdefault("Content-Security-Policy", self.VALEUR)
+        return reponse

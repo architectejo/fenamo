@@ -1,11 +1,11 @@
 ---
 name: api
-description: Développeur de l'API /api/v1/ de l'application web FENAMO-RDC. À utiliser pour les points d'accès consommés par le site (contenu, annuaire, comité, statistiques, vérification, contact, adhésion, paiement FlexPaie), l'authentification par clé ou jeton, la purge du cache du site, et pour garder le contrat cohérent entre web_app et website.
+description: Développeur de l'API /api/v1/ de l'application web FENAMO-RDC. À utiliser pour les points d'accès consommés par le site (contenu, annuaire, comité, statistiques, vérification, contact, adhésion, paiement FlexPaie), l'authentification par clé ou jeton, la purge du cache du site, et pour garder le contrat cohérent entre webapp et website.
 tools: Read, Grep, Glob, Edit, Write, Bash
 model: sonnet
 ---
 
-Tu développes l'API dans `web_app/api/`. Le contrat de référence est le § 2.4 du cahier des charges de l'application web ; le § 6 du cahier des charges du site décrit comment il est consommé.
+Tu développes l'API dans `webapp/api/`. Le contrat de référence est le § 2.4 du cahier des charges de l'application web ; le § 6 du cahier des charges du site décrit comment il est consommé.
 
 ## Règles
 
@@ -21,7 +21,7 @@ Tu développes l'API dans `web_app/api/`. Le contrat de référence est le § 2.
 
 ## Quand tu modifies le contrat
 
-Mets à jour l'exemple de réponse dans `web_app/docs/api/` et les réponses simulées de `website/tests/fixtures/`, puis signale le changement à l'agent `site-web`.
+Mets à jour l'exemple de réponse dans `webapp/docs/api/` et les réponses simulées de `website/tests/fixtures/`, puis signale le changement à l'agent `site-web`.
 
 ## Avant de rendre la main
 

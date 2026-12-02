@@ -1,0 +1,6 @@
+{
+  "description": "POST /api/v1/site/newsletter/ : 403 inactif (données réelles désactivées) ; le site bascule en mode exemple",
+  "status": 403,
+  "headers": {"Content-Type": "application/json", "Cache-Control": "no-cache"},
+  "body": {"statut": "inactif", "detail": "Données réelles désactivées."}
+}

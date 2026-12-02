@@ -622,10 +622,10 @@ a.article:hover .article-titre, a.une-article:hover .article-titre { text-decora
 @media (max-width: 767.98px) { .pages .pages-masque { display: none; } }
 @media (min-width: 768px) { .pages-position { display: none; } }
 
-/* Mode dégradé (S-12) : contenu en cache, fonctions suspendues */
-.bandeau-degrade { background: var(--alerte-bg); color: var(--alerte-fg); font-size: var(--t-2); }
-.bandeau-degrade .enveloppe { display: flex; align-items: center; gap: var(--e-2); min-height: var(--cible); padding-block: var(--e-2); }
-.bandeau-degrade strong { font-weight: var(--graisse-forte); }
+/* Plateforme fermée (F-07) : copie servie */
+.bandeau-ferme { background: var(--alerte-bg); color: var(--alerte-fg); font-size: var(--t-2); }
+.bandeau-ferme .enveloppe { display: flex; align-items: center; gap: var(--e-2); min-height: var(--cible); padding-block: var(--e-2); }
+.bandeau-ferme strong { font-weight: var(--graisse-forte); }
 
 /* Message de la FENAMO-RDC pendant une suspension (repris de l'application, F-07) */
 .message-su { margin: var(--e-5) 0; padding: var(--e-1) 0 var(--e-1) var(--e-4); border-left: 4px solid var(--texte); }
@@ -1175,7 +1175,7 @@ body.qr-ouvert { overflow: hidden; }
 
 @media print {
   html, body { background: var(--imp-papier) !important; }
-  .aller-contenu, .site-tete, .menu-site, .site-pied, .page-tete, .bandeau-degrade, [data-ecran-seulement] { display: none !important; }
+  .aller-contenu, .site-tete, .menu-site, .site-pied, .page-tete, .bandeau-ferme, [data-ecran-seulement] { display: none !important; }
   main, .section, .enveloppe { margin: 0 !important; padding: 0 !important; max-width: none !important; }
   .feuille-apercu { padding: 0; background: none; overflow: visible; }
   body:has(.imprime-seulement:not([hidden])) main > :not(.imprime-seulement) { display: none !important; }
@@ -1188,3 +1188,6 @@ body.qr-ouvert { overflow: hidden; }
 .suivi-etat h2 + p, .suivi-etat h2 + div > p:first-child { margin-top: var(--e-3); }
 /* Ajout au lot : aperçu réel de l'image réduite (le script de réduction pose une <img> dans la vignette) */
 .compression-apercu img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Lettre d'information (S-17) */
+.lettre { max-width: 36rem; padding-top: var(--e-4); border-top: 3px solid var(--texte); }

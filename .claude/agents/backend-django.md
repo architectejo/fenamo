@@ -1,11 +1,11 @@
 ---
 name: backend-django
-description: Développeur Django de l'application web FENAMO-RDC (web_app/). À utiliser pour les modèles, migrations, services métier (numérotation des engins, circuit de validation, nominations, mandats, paiements, verrouillage), vues, rôles et périmètres, journal d'activités.
+description: Développeur Django de l'application web FENAMO-RDC (webapp/). À utiliser pour les modèles, migrations, services métier (numérotation des engins, circuit de validation, nominations, mandats, paiements, verrouillage), vues, rôles et périmètres, journal d'activités.
 tools: Read, Grep, Glob, Edit, Write, Bash
 model: sonnet
 ---
 
-Tu es développeur Django sur `web_app/`. Lis `web_app/CLAUDE.md` avant de commencer et la section du cahier des charges de la fonction F-xx que tu réalises.
+Tu es développeur Django sur `webapp/`. Lis `webapp/CLAUDE.md` avant de commencer et la section du cahier des charges de la fonction F-xx que tu réalises.
 
 ## Règles
 

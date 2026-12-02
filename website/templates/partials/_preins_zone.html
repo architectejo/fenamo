@@ -11,7 +11,7 @@
       <div class="dossard" role="img" aria-label="{% blocktranslate with n=r.ordre %}Numéro d'ordre {{ n }}{% endblocktranslate %}"><span class="dossard-libelle" aria-hidden="true">{% translate "N° d'ordre" %}</span><span class="dossard-numero" aria-hidden="true">{{ r.ordre }}</span></div>
     </div>
     <p class="sans-marge">{% translate "Code de suivi" %}</p>
-    <div class="reference"><span class="reference-valeur">{{ r.code }}</span><button type="button" class="bouton" data-copier-lien="{{ r.code }}" data-copier-fait="{% translate 'Code copié' %}">{% icone "copy" %}<span data-libelle>{% translate "Copier le code" %}</span></button></div>
+    <div class="reference"><span class="reference-valeur">{{ r.code_lisible }}</span><button type="button" class="bouton" data-copier-lien="{{ r.code }}" data-copier-fait="{% translate 'Code copié' %}">{% icone "copy" %}<span data-libelle>{% translate "Copier le code" %}</span></button></div>
     <p class="code-garde">{% translate "Gardez ce code : il ne s'affichera plus. Avec votre téléphone, il sert à suivre le rendez-vous ou à demander une autre date." %}</p>
     <div class="boutons espace-haut-5"><button type="button" class="bouton bouton--principal bouton--grand bouton--bloc-mobile" data-imprimer>{% icone "printer" %}<span>{% translate "Imprimer la convocation" %}</span></button><a class="bouton bouton--grand bouton--bloc-mobile" href="{% url 'pages:preinscription-suivi' %}#code={{ r.code }}">{% icone "search" %}<span>{% translate "Suivre mon rendez-vous" %}</span></a></div>
     <h2 class="h-moyen espace-haut-7">{% translate "Le bureau" %}</h2>

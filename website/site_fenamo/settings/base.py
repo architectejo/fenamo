@@ -19,21 +19,31 @@ SITE_NOINDEX = env.bool("SITE_NOINDEX", default=False)
 APP_URL = env("APP_URL", default="https://app.fenamordc.cd/")
 
 INSTALLED_APPS = [
+    # Administration technique (S-18) : seulement la Config du site, pour le superutilisateur, à /gestion-technique/
+    "django.contrib.admin",
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.messages",
     "django.contrib.sessions",
     "django.contrib.staticfiles",
     "pages",
+    "reglages",
 ]
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "pages.middleware.SuiviApiMiddleware",
+    "pages.middleware.GestionTechniqueMiddleware",
+    "pages.middleware.PolitiqueContenuMiddleware",
     "pages.middleware.PermissionsPolicyMiddleware",
     "pages.middleware.UploadEnMemoireVerificationMiddleware",
     "pages.middleware.LangueInactiveMiddleware",
     "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
@@ -51,6 +61,8 @@ TEMPLATES = [
             "context_processors": [
                 "django.template.context_processors.request",
                 "django.template.context_processors.i18n",
+                "django.contrib.auth.context_processors.auth",
+                "django.contrib.messages.context_processors.messages",
                 "pages.context_processors.site",
             ],
         },
@@ -68,6 +80,7 @@ DATABASES = {
     }
 }
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+FORMS_URLFIELD_ASSUME_HTTPS = True  # champs URL de l'administration
 SESSION_ENGINE = "django.contrib.sessions.backends.db"
 
 # --- Cache Django sur fichiers (pas de Redis sur mutualisé) ---
@@ -92,7 +105,10 @@ GOOGLE_MAPS_KEY = env("GOOGLE_MAPS_KEY", default="")
 # S-13 : hôtes dont le lien d'un QR scanné est accepté (l'hôte de SITE_URL doit y figurer : vérifié par `manage.py check --deploy`)
 QR_HOTES_ACCEPTES = [h.strip().lower() for h in env.list("QR_HOTES_ACCEPTES", default=["fenamordc.cd"]) if h.strip()]
 
-# Durées de cache par point d'accès, en secondes (§ 6.1)
+# Adresse de l'administration technique (S-18) : jamais /admin/, sans lien public
+GESTION_TECHNIQUE_URL = "gestion-technique/"
+
+# Durées de cache par point d'accès, en secondes (§ 6.1). Repli : la Config du site (S-18) a la priorité (services/reglages.py)
 CACHE_TTL = {
     "config": env.int("CACHE_TTL_CONFIG", default=15 * 60),
     "articles": env.int("CACHE_TTL_ARTICLES", default=5 * 60),
@@ -177,7 +193,15 @@ DEPOTS_DIR = Path(env("DEPOTS_DIR", default=str(VAR_DIR / "depots")))
 DEPOTS_DUREE_MAX = env.int("DEPOTS_DUREE_MAX", default=3600)  # secondes : au-delà, un dépôt abandonné est effacé
 # Délai de l'envoi d'une demande d'adhésion avec ses pièces (les lectures et autres dépôts gardent API_TIMEOUT)
 API_TIMEOUT_ADHESION = env.float("API_TIMEOUT_ADHESION", default=20)
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_SAMESITE = "Lax"
 SESSION_COOKIE_AGE = 2 * 60 * 60  # la seule session du site garde la saisie de l'adhésion : 2 h au plus
+
+# Lettre d'information (S-17) : inscriptions par fenêtre et par adresse IP ; au-delà, le captcha local est exigé
+NEWSLETTER_LIMITE_IP = env.int("NEWSLETTER_LIMITE_IP", default=5)
+NEWSLETTER_LIMITE_FENETRE = env.int("NEWSLETTER_LIMITE_FENETRE", default=24 * 3600)
+NEWSLETTER_DESINSCRIPTION_LIMITE_IP = env.int("NEWSLETTER_DESINSCRIPTION_LIMITE_IP", default=10)  # POST de désinscription par fenêtre et par adresse IP (avant l'appel à l'API)
 
 # --- Pré-enregistrement des demandeurs de carte (S-14 à S-16) ---
 # Dépôts par adresse IP et par jour (comptés après un dépôt accepté par l'API) ; suivi : essais par adresse IP et par fenêtre
@@ -189,3 +213,14 @@ PREINSCRIPTION_SUIVI_LIMITE_IP = env.int("PREINSCRIPTION_SUIVI_LIMITE_IP", defau
 PREINSCRIPTION_PIECE_MAX = int(env.float("PREINSCRIPTION_PIECE_MAX_MO", default=2) * 1024 * 1024)
 PREINSCRIPTION_CORPS_MAX = int(env.float("PREINSCRIPTION_CORPS_MAX_MO", default=5) * 1024 * 1024)
 API_TIMEOUT_PREINSCRIPTION = env.float("API_TIMEOUT_PREINSCRIPTION", default=20)
+
+# --- Journaux : le jeton de désinscription (S-17) est masqué dans les messages de Django ---
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "filters": {"masquer_jeton": {"()": "pages.journaux.MasquerJetonDesinscription"}},
+    "loggers": {
+        "django.request": {"filters": ["masquer_jeton"]},
+        "django.security.csrf": {"filters": ["masquer_jeton"]},
+    },
+}

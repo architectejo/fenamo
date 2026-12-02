@@ -2,7 +2,7 @@
 
 Variables obligatoires dans `.env` : SECRET_KEY (50 caractères au moins),
 ALLOWED_HOSTS, CSRF_TRUSTED_ORIGINS, API_BASE_URL (https), SITE_API_KEY.
-Fichiers statiques : servis par WhiteNoise (comme web_app), après
+Fichiers statiques : servis par WhiteNoise (comme webapp), après
 `python manage.py collectstatic --noinput`.
 """
 from django.core.exceptions import ImproperlyConfigured

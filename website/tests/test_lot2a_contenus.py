@@ -78,10 +78,11 @@ def test_S01_contact_n_affiche_que_ce_que_donne_la_config(client, api):
 
 
 def test_S01_carte_google_seulement_avec_une_cle(client, settings):
-    assert "data-carte-charger" not in client.get("/contact/").content.decode()
+    assert "Afficher la carte" not in client.get("/contact/").content.decode()
     settings.GOOGLE_MAPS_KEY = "cle-de-test"
     html = client.get("/contact/").content.decode()
-    assert "data-carte-charger" in html and "key=cle-de-test" in html
+    assert "Afficher la carte" in html and "<iframe" not in html
+    assert "key=cle-de-test" in client.get("/contact/carte/").content.decode()
 
 
 # ---------- actualités ----------

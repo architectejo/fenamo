@@ -1,5 +1,5 @@
 {
-  "description": "Données réelles désactivées dans web_app : config minimale (donnees_reelles=false) ; tous les autres points d'accès répondent 403 statut inactif. Le site sert alors son jeu d'exemple.",
+  "description": "Données réelles désactivées dans webapp : config minimale (donnees_reelles=false) ; tous les autres points d'accès répondent 403 statut inactif. Le site sert alors son jeu d'exemple.",
   "config": {
     "status": 200,
     "body": {"nom": "FENAMO-RDC", "devise": "Unité, Discipline et Progrès", "langues_actives": ["fr"], "donnees_reelles": false}

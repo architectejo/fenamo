@@ -45,7 +45,7 @@ def test_S16_resultat_programme_sans_donnee_personnelle(client, api):
 
 def test_S16_code_toleré_en_minuscules_sans_tirets(client, api):
     assert suivre(client, code="pre abcde fghjk").status_code == 200
-    assert api.envois[-1]["data"]["code"] == CODE
+    assert api.envois[-1]["data"]["code"] == "PRE-ABCDE-FGHJK"
     assert suivre(client, code="PREABCDEFGHJK", telephone="0897214563").status_code == 200
 
 
@@ -84,6 +84,14 @@ def test_S16_limite_de_l_api_429(client, api):
     rep = suivre(client)
     assert rep.status_code == 429 and rep["Retry-After"] == "1800"
     assert "Trop d'essais pour ce code" in texte(rep) and "30 minutes" in texte(rep)
+    assert "Aucun pré-enregistrement ne correspond" not in texte(rep)  # rien sur l'existence du code
+
+
+@pytest.mark.parametrize("chemin,action", [("preinscription/annuler/", "annuler"), ("preinscription/reporter/", "reporter")])
+def test_S16_limite_de_l_api_429_annulation_et_report(client, api, chemin, action):
+    api.repondre_fixture(chemin, "api_site_preinscription_limite.json")
+    rep = suivre(client, action=action)
+    assert rep.status_code == 429 and "Trop d'essais pour ce code" in texte(rep)
 
 
 def test_S16_limite_par_adresse_ip(client, api, settings):
@@ -188,10 +196,20 @@ def test_S16_journal_sans_code_ni_telephone(client, api, caplog):
 
 
 def test_S16_normaliser_code():
-    assert preinscription.normaliser_code(" pre-abcde fghjk ") == CODE
-    assert preinscription.normaliser_code("PREABCDEFGHJK") == CODE
+    assert preinscription.normaliser_code("k 482-915") == CODE == "K482915"
+    assert preinscription.normaliser_code(" K482915 ") == CODE
+    assert preinscription.normaliser_code(" pre-abcde fghjk ") == "PRE-ABCDE-FGHJK"
+    assert preinscription.normaliser_code("PREABCDEFGHJK") == "PRE-ABCDE-FGHJK"
+    assert preinscription.code_lisible("K482915") == "K 482 915" and preinscription.code_lisible("PRE-ABCDE-FGHJK") == "PRE-ABCDE-FGHJK"
+    assert preinscription.CODE.match("K482915") and preinscription.CODE.match("PRE-ABCDE-FGHJK")
+    assert not preinscription.CODE.match("K48291") and not preinscription.CODE.match("482915K") and not preinscription.CODE.match("k482915")
     assert preinscription.normaliser_code("n'importe") == "N'IMPORTE"
     assert preinscription.normaliser_code(None) == ""
+
+
+def test_S16_suivi_avec_code_saisi_tolerant(client, api):
+    suivre(client, code="k 482-915")
+    assert api.envois[-1]["data"]["code"] == "K482915"
 
 
 def test_S16_etat_reprogramme_avec_date_initiale(client, api):

@@ -31,7 +31,6 @@ def contexte_minimal() -> dict:
         "hreflang_alternates": [],
         "api_etat": {"degrade": False, "copie_le": None, "suspendu": False, "panne": False, "statique": False},
         "statique": False,
-        "bandeau_degrade": False,
         "og_image_defaut": settings.SITE_URL + static("img/logo-160.webp"),
         "sans_api": True,
         "app_url": settings.APP_URL,
@@ -49,7 +48,6 @@ def site(request):
     routable = getattr(request, "resolver_match", None) is not None and request.resolver_match.url_name not in (None, "")
     etat = dict(api_client.suivi())
     copie = etat.get("copie_le")
-    bandeau = bool(etat.get("degrade"))
     liens = [
         {"code": c, "nom": nom[0], "nom_fr": nom[1], "url": translate_url(path, c), "courant": c == courant}
         for c, nom in noms
@@ -68,7 +66,6 @@ def site(request):
         "rubrique": RUBRIQUES.get(getattr(getattr(request, "resolver_match", None), "url_name", None) or "", ""),
         "api_etat": etat,
         "statique": bool(etat.get("statique")),
-        "bandeau_degrade": bandeau,
         "copie_le": datetime.fromtimestamp(copie, tz=fuseau_utc.utc).astimezone(timezone.get_current_timezone()) if copie else None,
         "og_image_defaut": settings.SITE_URL + static("img/logo-160.webp"),
     }

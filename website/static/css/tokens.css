@@ -1,8 +1,8 @@
 /* FENAMO-RDC : jetons du système de design, PARTAGÉS par l'application web et le site public.
    Ce fichier existe en deux copies strictement identiques :
-     web_app/static/css/tokens.css  et  website/static/css/tokens.css
+     webapp/static/css/tokens.css  et  website/static/css/tokens.css
    Modifier l'une, copier sur l'autre ; website/tests/test_design_jetons.py échoue sinon.
-   Références : web_app/docs/design/systeme-de-design.md (application), website/docs/design/systeme-de-design.md (site).
+   Références : webapp/docs/design/systeme-de-design.md (application), website/docs/design/systeme-de-design.md (site).
    Aucune couleur, taille, durée ni ombre en dur ailleurs.
    Thème sombre : attribut data-theme="sombre" sur <html> (static/js/theme.js). */
 
@@ -146,7 +146,7 @@
   --echelle-2: #9cc8ee;
   --echelle-3: #0a62b0;
 
-  /* ---------- Impression : carte de membre (F-27) au format ID-1 (ISO/IEC 7810) EN PORTRAIT, 8 par planche A4 portrait 3 × 3 ----------
+  /* ---------- Impression : carte de membre (F-27) au format ID-1 (ISO/IEC 7810) EN PORTRAIT, 9 par planche A4 portrait, grille 3 × 3 pleine ----------
      Décision du 2026-11-29 (guide § 8.8). Objet physique : millimètres et points. Couleurs fixes, absentes du thème sombre :
      le papier reste blanc à l'écran comme à l'impression. */
   --a4-largeur: 210mm;
@@ -157,17 +157,19 @@
   --carte-marge: 2.5mm;          /* zone de sécurité : aucun texte plus près du bord de coupe */
   --carte-fond-perdu: 1mm;       /* le liseré du drapeau déborde de 1 mm : pas de filet blanc si la coupe dévie */
   --carte-logo: 10mm;            /* logo FENAMO-RDC centré en tête (logo-160.webp : ~400 ppp) */
-  --carte-photo: 20mm;           /* largeur de la photo, hauteur en 3:4 (26,7 mm) */
+  --carte-photo: var(--carte-qr); /* photo CARRÉE, même côté que le QR (décision du 2026-12-02) */
   --carte-qr: 22mm;              /* QR 4-M, 37 modules avec la marge : 0,59 mm par module ; jamais moins de 15 mm */
-  --carte-logo-verso: 36mm;      /* verso : le logo, 9 mm de blanc de chaque côté, la devise dessous */
+  --carte-logo-verso: 46mm;      /* verso : logo en filigrane, centré derrière le sigle (opacité 0,12) */
+  --ti-sigle-recto: 10pt;        /* recto : sigle « FENAMO RDC » sous le logo, gras */
+  --ti-sigle: 16pt;              /* verso : sigle « FENAMO RDC », gras */
   --planche-colonnes: 3;
   --planche-rangees: 3;
   --planche-gouttiere: 8mm;      /* entre deux cartes ; porte les repères de coupe */
   --ti-1: 6pt;                   /* libellés, légende du QR : rien de plus petit sur la carte */
   --ti-2: 7.5pt;                 /* valeurs, devise du verso */
   --ti-3: 9pt;                   /* nom du membre */
-  --ti-4: 13pt;                  /* N° (Barlow), comme une plaque d'engin */
-  --ti-denomination: 7pt;        /* dénomination complète, gras, 2 lignes (3 au plus) */
+  --ti-4: 8pt;                   /* N° (Barlow), comme une plaque d'engin */
+  --ti-denomination: 7pt;        /* dénomination complète, gras, 2 lignes (3 au plus ; verso : 3 lignes) */
   --imp-papier: #ffffff;
   --imp-encre: #121a26;          /* 17,5:1 sur blanc */
   --imp-doux: #4f5868;           /* 7,2:1 sur blanc (AAA) */

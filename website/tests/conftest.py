@@ -106,7 +106,7 @@ class ApiSimulee:
             self.message = message
 
     def inactive(self):
-        """Données réelles désactivées dans web_app (fixture api_site_inactif.json)."""
+        """Données réelles désactivées dans webapp (fixture api_site_inactif.json)."""
         self.mode = "inactif"
 
     def deverrouillee(self):
@@ -162,6 +162,9 @@ class ApiSimulee:
     def _route(self, relatif, params):
         if relatif == "contact/":
             f = charger("api_site_contact_recu.json")
+            return _Reponse(f["status"], f["body"], f["headers"])
+        if relatif in ("newsletter/", "newsletter/desinscription/"):
+            f = charger("api_site_newsletter_recue.json" if relatif == "newsletter/" else "api_site_newsletter_desinscrit.json")
             return _Reponse(f["status"], f["body"], f["headers"])
         if relatif in ("adhesion/", "adhesion/suivi/", "paiement/"):
             nom = {"adhesion/": "api_site_adhesion_recue", "adhesion/suivi/": "api_site_adhesion_suivi", "paiement/": "api_site_paiement_en_attente"}[relatif]

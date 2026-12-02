@@ -24,7 +24,7 @@ Pars de l'univers réel de la FENAMO-RDC, pas d'un tableau de bord abstrait :
 
 ## Deux personnalités, une même identité
 
-- **Application web** (`web_app/`) : outil de travail. Dense mais respirant, hiérarchie très claire, états des dossiers lisibles d'un coup d'œil (saisi, validé antenne, validé province, actif, renvoyé), actions principales évidentes, formulaires en modale agréables à remplir au pouce.
+- **Application web** (`webapp/`) : outil de travail. Dense mais respirant, hiérarchie très claire, états des dossiers lisibles d'un coup d'œil (saisi, validé antenne, validé province, actif, renvoyé), actions principales évidentes, formulaires en modale agréables à remplir au pouce.
 - **Site public** (`website/`) : vitrine institutionnelle. Plus expressif, une accroche forte à l'accueil, la vérification de carte immédiatement accessible, fierté et sérieux de la fédération.
 
 Les deux partagent les mêmes jetons de couleur, de typographie et d'espacement.

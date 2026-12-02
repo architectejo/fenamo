@@ -13,6 +13,7 @@ from django.test import Client
 from services import api_client
 from tests.aide_adhesion import posts
 from tests.conftest import charger
+from tests.aide_degrade import aucun_message_degrade
 
 URL = "/adhesion/paiement/"
 REF = "PAY-7K2M9PQ4XRTN3HWE"
@@ -220,7 +221,7 @@ def test_S06_502_fournisseur_indisponible_sans_mode_degrade(client, actif):
     assert rep.status_code == 503 and "L'opérateur de paiement ne répond pas" in html and "Aucun montant n'a été débité" in html
     assert 'value="812 345 678"' in html
     assert cache.get("api:panne") is None  # le fournisseur n'est pas une panne de l'API
-    assert "bandeau-degrade" not in page(client.get("/"))
+    assert aucun_message_degrade(page(client.get("/")))
 
 
 def test_S06_503_indisponible_tarif_non_fixe(client, actif):

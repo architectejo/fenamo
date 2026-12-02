@@ -4,6 +4,8 @@ import json
 import re
 
 import pytest
+
+from tests.aide_degrade import aucun_message_degrade
 from django.core.cache import cache
 
 from services import api_client
@@ -91,7 +93,7 @@ def test_exemple_api_coupee_en_mode_reel_garde_la_copie(client, api):
     api_client.purger_cache()
     cache.delete("api:panne")
     html = lire(client, "/actualites/")
-    assert "Assemblée générale annuelle" in html and "bandeau-degrade" in html and "Données d'exemple" not in html
+    assert "Assemblée générale annuelle" in html and aucun_message_degrade(html) and "Données d'exemple" not in html
 
 
 def test_exemple_langues_actives_viennent_de_l_api_minimale(client, api):

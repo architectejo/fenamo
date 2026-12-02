@@ -7,6 +7,7 @@ import pytest
 from django.core.cache import cache
 
 from services import api_client
+from tests.aide_degrade import aucun_message_degrade, bandeau_ferme_present
 
 
 def vider_copies_fraiches():
@@ -16,15 +17,17 @@ def vider_copies_fraiches():
 
 # ---------- S-12 : panne ----------
 
-def test_S12_api_coupee_derniere_copie_et_bandeau(client, api):
-    assert "bandeau-degrade" not in client.get("/").content.decode()
+def test_S12_api_coupee_derniere_copie_sans_bandeau(client, api, caplog):
+    assert aucun_message_degrade(client.get("/").content.decode())
     api.coupee()
     vider_copies_fraiches()
     cache.delete("api:panne")
-    rep = client.get("/")
+    with caplog.at_level("INFO"):
+        rep = client.get("/")
     html = rep.content.decode()
-    assert rep.status_code == 200 and "bandeau-degrade" in html and "Service ralenti." in html
-    assert "Les pages affichent les informations du" in html
+    assert rep.status_code == 200 and aucun_message_degrade(html)
+    assert "Les pages affichent les informations du" not in html
+    assert any("Copie servie" in r.getMessage() for r in caplog.records)
     assert "Assemblée générale annuelle" in html  # contenu de la copie de secours
     assert "app.fenamordc.cd/media/article/exemple-1.webp" in html
 
@@ -47,7 +50,8 @@ def test_S12_delai_depasse_meme_comportement(client, api):
     client.get("/")
     api.mode = "lente"
     vider_copies_fraiches()
-    assert "bandeau-degrade" in client.get("/").content.decode()
+    html = client.get("/").content.decode()
+    assert aucun_message_degrade(html) and "Assemblée générale annuelle" in html
 
 
 def test_S12_cle_refusee_ou_limite_donnent_la_copie(client, api):
@@ -56,7 +60,7 @@ def test_S12_cle_refusee_ou_limite_donnent_la_copie(client, api):
     api.repondre("articles/", 429, {"detail": "Trop de requêtes."})
     api.repondre("config/", 401, {"detail": "Clé du site absente ou invalide."})
     rep = client.get("/")
-    assert rep.status_code == 200 and "bandeau-degrade" in rep.content.decode()
+    assert rep.status_code == 200 and aucun_message_degrade(rep.content.decode())
 
 
 def test_S12_api_coupee_sans_copie_etat_vide_soigne(client, api):
@@ -84,7 +88,7 @@ def test_F07_verrou_distinct_d_une_panne_copie_servie_sans_journal_d_erreur(clie
     with caplog.at_level("WARNING"):
         rep = client.get("/")
     html = rep.content.decode()
-    assert rep.status_code == 200 and "Plateforme momentanément fermée." in html and "Service ralenti." not in html
+    assert rep.status_code == 200 and bandeau_ferme_present(html) and "Service ralenti" not in html and "bandeau-degrade" not in html
     assert not [r for r in caplog.records if r.levelname in ("WARNING", "ERROR")]
 
 
@@ -144,7 +148,7 @@ def test_F07_503_sans_statut_suspendu_reste_une_panne(client, api):
     vider_copies_fraiches()
     api.repondre("config/", 503, {"detail": "Service indisponible"})
     rep = client.get("/")
-    assert "Service ralenti." in rep.content.decode()
+    assert aucun_message_degrade(rep.content.decode())
     assert cache.get(api_client._ETAT) is None
 
 
@@ -179,7 +183,7 @@ def test_purge_signature_acceptee_vide_les_copies_fraiches_garde_les_copies_de_s
     assert cache.get(api_client.cle_secours(api_client._cle("config/", None, None))) is not None
 
 
-def test_purge_en_tete_horodatage_de_web_app(client, secret):
+def test_purge_en_tete_horodatage_de_webapp(client, secret):
     horodatage = int(time.time())
     rep = client.post("/_purge/", HTTP_X_PURGE_HORODATAGE=str(horodatage), HTTP_X_PURGE_SIGNATURE=signer(horodatage))
     assert rep.status_code == 204

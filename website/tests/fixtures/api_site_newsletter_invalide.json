@@ -1,0 +1,6 @@
+{
+  "description": "POST /api/v1/site/newsletter/ : 400, erreurs par champ (mail, consentement) ; ouvert_le hors champ",
+  "status": 400,
+  "headers": {"Content-Type": "application/json", "Cache-Control": "no-cache"},
+  "body": {"mail": ["Saisissez une adresse e-mail valide."], "consentement": ["Le consentement est obligatoire."]}
+}

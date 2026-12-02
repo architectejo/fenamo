@@ -57,9 +57,9 @@
 <div class="section">
   <div class="enveloppe colonne">
     <form class="formulaire" action="preinscription-suivi.html" method="post" novalidate data-demo-si="cas=|introuvable|limite">
-      <div class="alerte alerte--danger" role="alert" data-demo-si="cas=introuvable"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-search-x"></use></svg><div><span class="alerte-titre">Aucun pré-enregistrement ne correspond</span><p>Vérifiez le code (PRE- puis deux groupes de 5 caractères, sans 0, O, 1 ni I) et le téléphone donné lors de l'envoi.</p></div></div>
+      <div class="alerte alerte--danger" role="alert" data-demo-si="cas=introuvable"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-search-x"></use></svg><div><span class="alerte-titre">Aucun pré-enregistrement ne correspond</span><p>Vérifiez le code (une lettre et 6 chiffres, par exemple K 482 915) et le téléphone donné lors de l'envoi.</p></div></div>
       <div class="alerte alerte--alerte" role="alert" data-demo-si="cas=limite"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-hourglass"></use></svg><div><span class="alerte-titre">Trop d'essais pour ce code</span><p>Réessayez dans une heure. Code perdu&nbsp;: présentez-vous au bureau de l'antenne avec votre pièce d'identité.</p></div></div>
-      <div class="champ espace-haut-4"><label class="champ-libelle" for="s-code">Code de suivi</label><input class="champ-saisie champ-saisie--numero" id="s-code" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="PRE-7KQ2M-9XHTP" aria-describedby="s-code-aide"><span class="champ-aide" id="s-code-aide">Les tirets sont facultatifs.</span></div>
+      <div class="champ espace-haut-4"><label class="champ-libelle" for="s-code">Code de suivi</label><input class="champ-saisie champ-saisie--numero" id="s-code" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="K482915" aria-describedby="s-code-aide"><span class="champ-aide" id="s-code-aide">Une lettre et 6 chiffres, par exemple K 482 915. Les espaces sont facultatifs.</span></div>
       <div class="champ espace-haut-5"><label class="champ-libelle" for="s-tel">Téléphone donné lors de l'envoi</label><div class="champ-prefixe"><span>+243</span><input class="champ-saisie" id="s-tel" name="telephone" inputmode="tel" autocomplete="tel-national"></div></div>
       <div class="champ-piege" aria-hidden="true"><label for="s-site">Ne pas remplir</label><input id="s-site" name="site_web" tabindex="-1" autocomplete="off"></div>
       <div class="formulaire-pied"><button class="bouton bouton--principal bouton--grand bouton--bloc" type="submit"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-search"></use></svg><span>Voir mon rendez-vous</span></button></div>
@@ -68,7 +68,7 @@
     <!-- Programmé -->
     <section class="suivi-etat" aria-labelledby="st-1" data-demo-si="cas=programme">
       <div class="alerte alerte--succes" role="status" data-demo-si="fait=report"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-circle-check"></use></svg><div><span class="alerte-titre">Nouvelle date obtenue</span><p>L'ancienne date est libérée. Imprimez de nouveau la convocation si vous l'aviez fait.</p></div></div>
-      <p class="meta espace-haut-4">Pré-enregistrement <span class="ident">PRE-7KQ2M-9XHTP</span></p>
+      <p class="meta espace-haut-4">Pré-enregistrement <span class="ident">K482915</span></p>
       <p class="espace-haut-2"><span class="preins-etat preins-etat--programme"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-calendar"></use></svg>Rendez-vous fixé</span></p>
       <div class="rdv">
         <div class="rdv-date"><span class="rdv-libelle">Présentez-vous le</span><h2 class="rdv-jour" id="st-1">jeudi 3&nbsp;décembre</h2><span class="rdv-lieu">Antenne de Lemba</span></div>
@@ -85,7 +85,7 @@
 
     <!-- Reprogrammé (fermeture exceptionnelle ou jour férié ajouté) -->
     <section class="suivi-etat" aria-labelledby="st-2" data-demo-si="cas=reprogramme">
-      <p class="meta sans-marge">Pré-enregistrement <span class="ident">PRE-7KQ2M-9XHTP</span></p>
+      <p class="meta sans-marge">Pré-enregistrement <span class="ident">K482915</span></p>
       <p class="espace-haut-2"><span class="preins-etat preins-etat--reprogramme"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-calendar-clock"></use></svg>Date changée par l'antenne</span></p>
       <div class="rdv">
         <div class="rdv-date"><span class="rdv-libelle">Nouvelle date</span><h2 class="rdv-jour" id="st-2">vendredi 4&nbsp;décembre</h2><span class="rdv-lieu">Antenne de Lemba</span></div>
@@ -98,7 +98,7 @@
 
     <!-- Confirmé : fiche de membre créée -->
     <section class="suivi-etat" aria-labelledby="st-3" data-demo-si="cas=confirme">
-      <p class="meta sans-marge">Pré-enregistrement <span class="ident">PRE-7KQ2M-9XHTP</span></p>
+      <p class="meta sans-marge">Pré-enregistrement <span class="ident">K482915</span></p>
       <p class="espace-haut-2"><span class="preins-etat preins-etat--confirme"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-circle-check"></use></svg>Reçu au bureau</span></p>
       <h2 class="espace-haut-3" id="st-3">Votre fiche de membre est créée</h2>
       <p>L'antenne de Lemba vous a reçu le jeudi 3&nbsp;décembre. Votre fiche suit maintenant le circuit de validation&nbsp;: antenne, puis coordination, puis national. L'antenne vous appelle quand la carte est prête.</p>
@@ -107,7 +107,7 @@
 
     <!-- Absent -->
     <section class="suivi-etat" aria-labelledby="st-4" data-demo-si="cas=absent">
-      <p class="meta sans-marge">Pré-enregistrement <span class="ident">PRE-7KQ2M-9XHTP</span></p>
+      <p class="meta sans-marge">Pré-enregistrement <span class="ident">K482915</span></p>
       <p class="espace-haut-2"><span class="preins-etat preins-etat--absent"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-user-x"></use></svg>Absent au rendez-vous</span></p>
       <h2 class="espace-haut-3" id="st-4">Vous n'êtes pas venu le jeudi 3&nbsp;décembre</h2>
       <div data-demo-si="reports=">
@@ -123,7 +123,7 @@
     <!-- Annulé -->
     <section class="suivi-etat suivi-etat--clos" aria-labelledby="st-5" data-demo-si="cas=annule">
       <div class="alerte alerte--succes" role="status" data-demo-si="fait=annule"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-circle-check"></use></svg><div><span class="alerte-titre">Rendez-vous annulé</span><p>Votre place du jeudi 3&nbsp;décembre est libérée.</p></div></div>
-      <p class="meta espace-haut-4">Pré-enregistrement <span class="ident">PRE-7KQ2M-9XHTP</span></p>
+      <p class="meta espace-haut-4">Pré-enregistrement <span class="ident">K482915</span></p>
       <p class="espace-haut-2"><span class="preins-etat preins-etat--annule"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-ban"></use></svg>Annulé</span></p>
       <h2 class="espace-haut-3" id="st-5">Ce pré-enregistrement est annulé</h2>
       <p>Annulé le 30/11/2026, par vous ou par l'antenne. Vos informations seront effacées.</p>
@@ -132,7 +132,7 @@
 
     <!-- Expiré -->
     <section class="suivi-etat suivi-etat--clos" aria-labelledby="st-6" data-demo-si="cas=expire">
-      <p class="meta sans-marge">Pré-enregistrement <span class="ident">PRE-7KQ2M-9XHTP</span></p>
+      <p class="meta sans-marge">Pré-enregistrement <span class="ident">K482915</span></p>
       <p class="espace-haut-2"><span class="preins-etat preins-etat--expire"><svg class="ic" aria-hidden="true" focusable="false"><use href="../../../static/img/icons.svg#i-hourglass"></use></svg>Expiré</span></p>
       <h2 class="espace-haut-3" id="st-6">Ce pré-enregistrement a expiré</h2>
       <p>Aucune nouvelle date n'a été demandée dans les 30 jours après le rendez-vous manqué. Pour une carte, pré-enregistrez-vous de nouveau ou passez au bureau de votre antenne.</p>

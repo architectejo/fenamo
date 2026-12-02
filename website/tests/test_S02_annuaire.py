@@ -10,6 +10,7 @@ from django.core.cache import cache
 from contenu_statique import exemple
 from services import api_client
 from tests.conftest import charger
+from tests.aide_degrade import aucun_message_degrade
 
 
 def page(rep):
@@ -160,13 +161,13 @@ def test_S02_fiche_sans_api_ni_copie_page_indisponible_sobre(client, api):
 
 # ---------- Mode dégradé ----------
 
-def test_S02_api_coupee_derniere_copie_servie_avec_bandeau(client, api):
+def test_S02_api_coupee_derniere_copie_servie_sans_bandeau(client, api):
     client.get("/associations/")
     api.coupee()
     api_client.purger_cache()
     cache.delete("api:panne")
     html = page(client.get("/associations/"))
-    assert "Alpha Motards" in html and "bandeau-degrade" in html
+    assert "Alpha Motards" in html and aucun_message_degrade(html)
 
 
 def test_S02_api_coupee_sans_copie_etat_indisponible(client, api):

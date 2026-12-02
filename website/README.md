@@ -38,11 +38,11 @@ Les langues proposées se règlent avec `ACTIVE_LANGUAGES` (le français est tou
 
 ## Purge du cache (contrat pour l'application web)
 
-`POST /_purge/` (hors préfixe de langue, sans CSRF). En-têtes : `X-Purge-Horodatage` (secondes Unix ; `X-Purge-Timestamp` reste accepté) et `X-Purge-Signature` = HMAC-SHA256 hexadécimal de cet horodatage avec `PURGE_SECRET` (le même secret que `SITE_PURGE_SECRET` de web_app, dont `SITE_PURGE_URL` vise `https://fenamordc.cd/_purge/`). Réponses : 204 (copies fraîches vidées, copies de secours conservées), 403 (signature fausse, absente, horodatage à plus de 300 s, signature déjà utilisée), 429 (plus de 10 appels par minute).
+`POST /_purge/` (hors préfixe de langue, sans CSRF). En-têtes : `X-Purge-Horodatage` (secondes Unix ; `X-Purge-Timestamp` reste accepté) et `X-Purge-Signature` = HMAC-SHA256 hexadécimal de cet horodatage avec `PURGE_SECRET` (le même secret que `SITE_PURGE_SECRET` de webapp, dont `SITE_PURGE_URL` vise `https://fenamordc.cd/_purge/`). Réponses : 204 (copies fraîches vidées, copies de secours conservées), 403 (signature fausse, absente, horodatage à plus de 300 s, signature déjà utilisée), 429 (plus de 10 appels par minute).
 
 ## Mode dégradé et verrou F-07
 
-Panne : dernière copie servie avec le bandeau « Service ralenti ». Verrou (503 `statut: suspendu`) : même copie, sans renouvellement, bandeau « Plateforme momentanément fermée », aucun appel de données pendant le verrou (une sonde de `/api/v1/sante/` toutes les `API_SANTE_INTERVALLE` secondes). Détails : `web_app/docs/api/erreurs.md`.
+Panne : dernière copie servie sans bandeau. Verrou (503 `statut: suspendu`) : même copie, sans renouvellement, bandeau « Plateforme momentanément fermée », aucun appel de données pendant le verrou (une sonde de `/api/v1/sante/` toutes les `API_SANTE_INTERVALLE` secondes). Détails : `webapp/docs/api/erreurs.md`.
 
 ## Lot 3 : annuaire, vérification, adhésion, suivi, paiement (S-02 à S-06)
 
@@ -60,12 +60,23 @@ Panne : dernière copie servie avec le bandeau « Service ralenti ». Verrou (50
 
 `docs/contenu/statuts-extraits.md` : extraits de la charte (références d'articles) d'où viennent les textes de la page « La FENAMO-RDC », du comité, de l'adhésion et des mentions. La page Confidentialité est un projet à valider par la FENAMO.
 
+## Administration technique (S-18)
+
+Config du site (adresse de l'application, délai d'appel, durées de cache, coordonnées, carte Google Maps de la page Contact) : `/gestion-technique/`, réservée au superutilisateur. Jamais `/admin/`, aucun lien depuis le site, pages `noindex`.
+
+```bash
+python manage.py migrate
+python manage.py createsuperuser   # le seul compte autorisé ; le créer en local sur le serveur (terminal cPanel), mot de passe long
+```
+
+Les champs vides de la Config retombent sur le `.env`. `SITE_API_KEY` reste dans `.env`. Le changement d'adresse de l'API s'applique en moins d'une minute, sans redémarrage.
+
 ## Production (cPanel, Passenger)
 
 - Réglages : `site_fenamo.settings.prod` (déjà choisi par `passenger_wsgi.py`).
 - `.env` : `SECRET_KEY` (50 caractères au moins), `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, `API_BASE_URL` en https, `SITE_API_KEY`, `PURGE_SECRET`. Le démarrage échoue si l'un d'eux est absent ou invalide.
-- `pip install -r requirements.txt`, puis `python manage.py migrate` et `python manage.py collectstatic --noinput`.
-- Fichiers statiques : servis par **WhiteNoise** depuis `staticfiles/` (même choix que `web_app`), sans configuration Apache particulière.
+- `pip install -r requirements.txt`, puis `python manage.py migrate`, `python manage.py createsuperuser` (administration technique, voir plus haut) et `python manage.py collectstatic --noinput`. `SESSION_COOKIE_SECURE` et `CSRF_COOKIE_SECURE` sont actifs en production.
+- Fichiers statiques : servis par **WhiteNoise** depuis `staticfiles/` (même choix que `webapp`), sans configuration Apache particulière.
 - `var/` (base SQLite des sessions et cache fichiers) est créé au démarrage et n'est pas versionné.
 
 ## Logo

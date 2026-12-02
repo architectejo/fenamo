@@ -1,14 +1,17 @@
+from django.conf import settings
 from django.conf.urls.i18n import i18n_patterns
 from django.urls import include, path, re_path
 from django.views.generic import RedirectView
 
 from pages import views
+from reglages.admin import site_technique
 
 handler404 = "pages.views.page_404"
 handler500 = "pages.views.page_500"
 
 # Hors préfixe de langue : purge, sitemap, robots et anciennes adresses du site « virtrine » (annexe B)
 urlpatterns = [
+    path(settings.GESTION_TECHNIQUE_URL, site_technique.urls),  # S-18 : hors i18n_patterns, sans lien public
     path("_purge/", views.purge, name="purge"),
     path("sitemap.xml", views.sitemap, name="sitemap"),
     path("robots.txt", views.robots, name="robots"),

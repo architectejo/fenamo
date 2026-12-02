@@ -1,5 +1,5 @@
 {
-  "description": "Réponse de toute route /api/ (toute méthode) quand l'application web est verrouillée (F-07). Voir web_app/docs/api/erreurs.md",
+  "description": "Réponse de toute route /api/ (toute méthode) quand l'application web est verrouillée (F-07). Voir webapp/docs/api/erreurs.md",
   "status": 503,
   "headers": {
     "Content-Type": "application/json",

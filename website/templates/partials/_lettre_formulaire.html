@@ -1,0 +1,42 @@
+{% load i18n site_tags %}
+{% if etat.cas == "envoye" %}
+<div class="alerte alerte--succes" tabindex="-1" data-focus-apres>{% icone "circle-check" %}<div><span class="alerte-titre">{% translate "Merci, c'est noté" %}</span><p>{% translate "Votre inscription est enregistrée. Vous recevrez nos prochaines actualités à l'adresse indiquée. Chaque message contient un lien pour vous désinscrire." %}</p></div></div>
+{% elif etat.cas == "exemple" or etat.cas == "suspendu" %}
+<div class="alerte alerte--info" tabindex="-1" data-focus-apres>{% icone "info" %}<div><span class="alerte-titre">{% if etat.cas == "suspendu" %}{{ etat.alerte }}{% else %}{% translate "Inscription indisponible pour le moment" %}{% endif %}</span><p>{% if etat.cas == "suspendu" %}{{ etat.detail }}{% else %}{% translate "L'inscription à la lettre d'information n'est pas encore ouverte." %}{% endif %}</p>{% if etat.message_verrou %}<p>{{ etat.message_verrou }}</p>{% endif %}</div></div>
+{% else %}
+<form class="formulaire" id="lettre-formulaire" action="{% url 'pages:lettre' %}" method="post" novalidate
+      hx-post="{% url 'pages:lettre' %}" hx-target="#lettre-zone" hx-swap="innerHTML" hx-disabled-elt="find button[type=submit]" hx-push-url="false"
+      data-texte-reseau="{% translate 'Connexion impossible. Vérifiez votre réseau : votre saisie est conservée, vous pouvez renvoyer.' %}">
+  {% csrf_token %}
+  <input type="hidden" name="ouverture" value="{{ etat.jeton }}">
+  <input type="hidden" name="source" value="{{ etat.source }}">
+  {% if etat.alerte or etat.erreurs or etat.globales %}
+  <div class="alerte alerte--danger" tabindex="-1" data-focus-apres>{% icone "triangle-alert" %}<div>
+    <span class="alerte-titre">{% if etat.alerte %}{{ etat.alerte }}{% else %}{% translate "L'inscription n'est pas encore envoyée" %}{% endif %}</span>
+    {% if etat.detail %}<p>{{ etat.detail }}</p>{% elif etat.erreurs %}<p>{% translate "Corrigez les champs signalés ci-dessous." %}</p>{% endif %}
+    {% if etat.globales %}<ul>{% for m in etat.globales %}<li>{{ m }}</li>{% endfor %}</ul>{% endif %}
+  </div></div>
+  {% endif %}
+  <div class="champ espace-haut-3{% if etat.erreurs.mail %} champ--erreur{% endif %}">
+    <label class="champ-libelle" for="l-mail">{% translate "Adresse e-mail" %}</label>
+    <input class="champ-saisie" id="l-mail" name="mail" type="email" inputmode="email" value="{{ etat.valeurs.mail }}" maxlength="254" autocomplete="email" required{% if etat.erreurs.mail %} aria-invalid="true" aria-describedby="l-mail-err"{% endif %}>
+    {% if etat.erreurs.mail %}<span class="champ-erreur" id="l-mail-err">{% icone "triangle-alert" "petite" %}<span>{{ etat.erreurs.mail|join:" " }}</span></span>{% endif %}
+  </div>
+  <div class="champ{% if etat.erreurs.consentement %} champ--erreur{% endif %}">
+    <label class="case case--cadre"><input type="checkbox" name="consentement" value="oui"{% if etat.valeurs.consentement %} checked{% endif %}{% if etat.erreurs.consentement %} aria-invalid="true" aria-describedby="l-consent-err"{% endif %}><span>{% translate "J'accepte de recevoir la lettre d'information de la FENAMO-RDC à cette adresse. Je peux me désinscrire à tout moment." %} <a href="{% url 'pages:confidentialite' %}#lettre" target="_blank" rel="noopener">{% translate "Confidentialité" %}</a></span></label>
+    {% if etat.erreurs.consentement %}<span class="champ-erreur" id="l-consent-err">{% icone "triangle-alert" "petite" %}<span>{{ etat.erreurs.consentement|join:" " }}</span></span>{% endif %}
+  </div>
+  {% if etat.captcha %}
+  <div class="champ{% if etat.captcha_erreur %} champ--erreur{% endif %}">
+    <span class="champ-libelle" id="l-captcha-titre">{% translate "Caractères de l'image" %}</span>
+    <div class="captcha-ligne" id="l-captcha-zone">{% include "partials/_lettre_captcha.html" %}</div>
+    <input class="champ-saisie champ-saisie--numero" id="l-captcha" name="captcha" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-labelledby="l-captcha-titre">
+    {% if etat.captcha_erreur %}<span class="champ-erreur">{% icone "triangle-alert" "petite" %}<span>{% translate "Les caractères ne correspondent pas. Recopiez ceux de la nouvelle image." %}</span></span>{% else %}<span class="champ-aide">{% translate "Trop d'inscriptions depuis votre connexion : recopiez les 6 caractères de l'image." %}</span>{% endif %}
+  </div>
+  {% endif %}
+  <div class="champ-piege" aria-hidden="true"><label for="l-site">{% translate "Ne pas remplir" %}</label><input id="l-site" name="site_web" type="text" tabindex="-1" autocomplete="off" value=""></div>
+  <div class="formulaire-pied">
+    <button class="bouton bouton--principal bouton--bloc-mobile" type="submit">{% icone "mail" %}<span>{% translate "Je m'inscris" %}</span></button>
+  </div>
+</form>
+{% endif %}

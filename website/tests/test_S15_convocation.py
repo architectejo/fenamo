@@ -20,7 +20,7 @@ def test_S15_convocation_apres_l_envoi(client, api):
     feuille = _feuille(html)
     assert 'class="feuille-a4"' in feuille and 'class="imprime-seulement" id="preins-impression">' in html
     plat = texte(rep)
-    assert f'<span class="conv-code-valeur">{CODE}</span>' in feuille
+    assert '<span class="conv-code-valeur">K 482 915</span>' in feuille
     assert "ILUNGA MBUYI Patience" in plat
     assert "lundi 7 décembre 2026" in plat and 'class="dossard-numero">3<' in feuille
     assert "Antenne fictive de Lubumbashi" in plat and "Coordination fictive" in plat and "12 avenue fictive" in plat

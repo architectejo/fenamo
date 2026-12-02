@@ -156,7 +156,7 @@
 
 @media print {
   html, body { background: var(--imp-papier) !important; }
-  .aller-contenu, .site-tete, .menu-site, .site-pied, .page-tete, .bandeau-degrade, [data-ecran-seulement] { display: none !important; }
+  .aller-contenu, .site-tete, .menu-site, .site-pied, .page-tete, .bandeau-ferme, [data-ecran-seulement] { display: none !important; }
   main, .section, .enveloppe { margin: 0 !important; padding: 0 !important; max-width: none !important; }
   .feuille-apercu { padding: 0; background: none; overflow: visible; }
   body:has(.imprime-seulement:not([hidden])) main > :not(.imprime-seulement) { display: none !important; }

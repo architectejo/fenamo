@@ -37,7 +37,6 @@ def test_pieces_code_inconnu_sans_libelle_jamais_affiche_et_ancienne_api_en_phra
 
 
 def test_alphabet_du_faux_code_identique_a_l_alphabet_reel():
-    assert preinscription.ALPHABET_CODE == "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
     assert all(preinscription.CODE.match(preinscription._code_fictif()) for _i in range(200))
     assert preinscription.CODE.match("PRE-LLLLL-LLLLL")
 

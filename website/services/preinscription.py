@@ -31,7 +31,7 @@ from django.utils import timezone
 from django.utils.safestring import mark_safe
 from django.utils.translation import gettext as _
 
-from . import api_client, captcha, champs, limites, site_api
+from . import api_client, captcha, champs, limites, reglages, site_api
 from .adhesion import type_reel
 from .api_client import ApiErreur, ApiInactif, ApiIndisponible, ApiSuspendu
 
@@ -39,9 +39,11 @@ logger = logging.getLogger(__name__)
 
 SEL_JETON = "fenamo.preinscription.ouverture"
 VALIDITE_JETON = 23 * 3600  # l'API refuse un formulaire ouvert depuis plus de 24 h
-CODE = re.compile(r"^PRE-[A-HJ-NP-Z2-9]{5}-[A-HJ-NP-Z2-9]{5}$")
+CODE_ANCIEN = re.compile(r"^PRE-[A-HJ-NP-Z2-9]{5}-[A-HJ-NP-Z2-9]{5}$")
+CODE_NOUVEAU = re.compile(r"^[A-Z][0-9]{6}$")  # première lettre du code officiel de la coordination + 6 chiffres (K482915)
+CODE = re.compile(rf"^(?:{CODE_ANCIEN.pattern[1:-1]}|{CODE_NOUVEAU.pattern[1:-1]})$")  # les deux formats sont acceptés
 CODE_SAISI = re.compile(r"^PRE-?([A-HJ-NP-Z2-9]{5})-?([A-HJ-NP-Z2-9]{5})$")
-ALPHABET_CODE = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # identique à ALPHABET_REFERENCE de l'application (avec « L », sans 0 O 1 I)
+CODE_NOUVEAU_SAISI = re.compile(r"^([A-Z])([0-9]{3})([0-9]{3})$")
 CODE_ANTENNE = re.compile(r"^[A-Za-z0-9_-]{1,20}$")
 NOM_VALIDE = re.compile(r"^[^\d\x00-\x1f<>@#$%^&*=+_{}\[\]|\\/~`]+$")  # identique au contrôle de l'API (nom, postnom, prénom)
 SLUG = re.compile(r"^[A-Za-z0-9_-]{1,100}$")
@@ -184,7 +186,7 @@ def lire_antennes() -> tuple[list | None, Etat | None]:
     if hors:
         return None, hors
     try:
-        reponse = api_client.get("preinscription/antennes/", ttl=settings.CACHE_TTL["preinscription"])
+        reponse = api_client.get("preinscription/antennes/", ttl="preinscription")
     except ApiInactif:
         site_api.signaler_inactif()
         return None, _hors_service() or _indisponible()
@@ -426,8 +428,10 @@ def lire_images(fichiers) -> tuple[dict, dict]:
 
 # ---------- Dépôt ----------
 
-def _code_fictif() -> str:
-    return "PRE-" + "".join(secrets.choice(ALPHABET_CODE) for _i in range(5)) + "-" + "".join(secrets.choice(ALPHABET_CODE) for _i in range(5))
+def _code_fictif(coordination: str = "") -> str:
+    """Code d'accusé du champ piège : même forme qu'un vrai code. La lettre est celle de la coordination choisie si elle est connue."""
+    lettre = coordination[:1].upper() if coordination[:1].isalpha() and coordination[:1].isascii() else ""
+    return (lettre or secrets.choice("ABCDEFGHIJKLMNOPQRSTUVWXYZ")) + "".join(secrets.choice("0123456789") for _i in range(6))
 
 
 def _prochain_jour_ouvre() -> date:
@@ -467,7 +471,7 @@ def _recu(code: str, rendez_vous: date, ordre: int, antenne: dict, antennes: lis
     coordination = liste["coordination"]["nom"] if liste and liste["coordination"] else ""
     nom = " ".join(p for p in (valeurs.get("nom", "").upper(), valeurs.get("postnom", "").upper(), valeurs.get("prenom", "")) if p)
     return {
-        "code": code, "rendez_vous": rendez_vous, "ordre": ordre,
+        "code": code, "code_lisible": code_lisible(code), "rendez_vous": rendez_vous, "ordre": ordre,
         "antenne": {
             "code": antenne.get("code", ""), "nom": _texte(antenne.get("nom"), 120),
             "adresse_bureau": _texte(antenne.get("adresse_bureau"), 300), "horaires": _texte(antenne.get("horaires"), 200),
@@ -544,7 +548,7 @@ def traiter(post, fichiers, ip: str, taille_corps: int = 0) -> Etat:
         # Champ piège rempli : accusé identique à un succès, rien n'est transmis (le robot ne sait pas qu'il est détecté)
         logger.info("Pré-enregistrement : champ piège rempli, dépôt écarté")
         choisie = antenne_de(antennes, valeurs["antenne"]) or (antennes[0] if antennes else {"code": "", "nom": "", "adresse_bureau": "", "horaires": ""})
-        return Etat(cas="envoye", status=201, recu=_recu(_code_fictif(), _prochain_jour_ouvre(), random.randint(1, 30), choisie, antennes, valeurs, [], ""))
+        return Etat(cas="envoye", status=201, recu=_recu(_code_fictif(valeurs["coordination"] or ((choisie or {}).get("coordination") or {}).get("code", "")), _prochain_jour_ouvre(), random.randint(1, 30), choisie, antennes, valeurs, [], ""))
 
     erreurs, envoi = valider(valeurs, antennes)
     images, erreurs_images = lire_images(fichiers)
@@ -711,11 +715,21 @@ def _jour_long(jour: date | None) -> str:
 
 # ---------- Suivi (S-16) ----------
 
+def code_lisible(code: str) -> str:
+    """K482915 -> « K 482 915 » (lecture à voix haute, copie sur papier) ; l'ancien format est rendu tel quel."""
+    m = CODE_NOUVEAU_SAISI.match(code or "")
+    return f"{m.group(1)} {m.group(2)} {m.group(3)}" if m else (code or "")
+
+
 def normaliser_code(brut) -> str:
-    """« pre 7kq2m 9xhtp » -> « PRE-7KQ2M-9XHTP » ; une saisie inexploitable est rendue en majuscules, tronquée."""
+    """« k 482-915 » -> « K482915 » ; « pre 7kq2m 9xhtp » -> « PRE-7KQ2M-9XHTP » (ancien format) ;
+    une saisie inexploitable est rendue en majuscules, tronquée."""
     if not isinstance(brut, str):
         return ""
     compact = "".join(brut.split()).upper()
+    sans_tirets = compact.replace("-", "")
+    if CODE_NOUVEAU.match(sans_tirets):
+        return sans_tirets
     m = CODE_SAISI.match(compact)
     return f"PRE-{m.group(1)}-{m.group(2)}" if m else compact[:20]
 
@@ -780,7 +794,7 @@ def traiter_suivi(post, ip: str) -> EtatSuivi:
         return _introuvable(etat)  # même réponse qu'un code inconnu : le robot ne sait pas qu'il est détecté
     if not CODE.match(code):
         etat.status = 400
-        etat.erreurs["code"] = [_("Code invalide : PRE- puis deux groupes de 5 caractères, sans 0, O, 1 ni I.")]
+        etat.erreurs["code"] = [_("Code invalide : une lettre suivie de 6 chiffres (par exemple K 482 915), ou l'ancien code commençant par PRE-.")]
     if not tel:
         etat.status = 400
         etat.erreurs["telephone"] = [_("Saisissez 9 chiffres après +243, par exemple 897 214 563.")]
@@ -793,8 +807,9 @@ def traiter_suivi(post, ip: str) -> EtatSuivi:
 
     corps = {"code": code, "telephone": "+243" + tel}
     appel = "voir" if action == "confirmer_annulation" else action
+    entetes = {"X-Visiteur": limites.visiteur(ip)} if limites.visiteur(ip) else None  # empreinte du visiteur (jamais son adresse)
     try:
-        reponse = api_client.post(ACTIONS[appel], corps, delai=settings.API_TIMEOUT)
+        reponse = api_client.post(ACTIONS[appel], corps, delai=reglages.delai_api(), entetes=entetes)
     except ApiInactif:
         site_api.signaler_inactif()
         return _hors_service_suivi() or _indisponible_suivi(etat)
@@ -803,7 +818,7 @@ def traiter_suivi(post, ip: str) -> EtatSuivi:
     except ApiIndisponible:
         return _indisponible_suivi(etat)
     except ApiErreur as exc:
-        return _erreur_suivi(exc, etat, corps, action)
+        return _erreur_suivi(exc, etat, corps, action, entetes)
     suivi = analyser_suivi(reponse)
     if suivi is None:
         logger.warning("Suivi du pré-enregistrement : réponse de l'API hors contrat")
@@ -819,7 +834,7 @@ def traiter_suivi(post, ip: str) -> EtatSuivi:
     return etat
 
 
-def _erreur_suivi(exc: ApiErreur, etat: EtatSuivi, corps: dict, action: str) -> EtatSuivi:
+def _erreur_suivi(exc: ApiErreur, etat: EtatSuivi, corps: dict, action: str, entetes: dict | None = None) -> EtatSuivi:
     if exc.status == 404:
         return _introuvable(etat)
     if exc.status == 429:
@@ -842,7 +857,7 @@ def _erreur_suivi(exc: ApiErreur, etat: EtatSuivi, corps: dict, action: str) -> 
         }[statut]
         # On montre l'état réel, avec l'explication au-dessus
         try:
-            suivi = analyser_suivi(api_client.post(ACTIONS["voir"], corps, delai=settings.API_TIMEOUT))
+            suivi = analyser_suivi(api_client.post(ACTIONS["voir"], corps, delai=reglages.delai_api(), entetes=entetes))
         except (ApiErreur, ApiIndisponible, ApiSuspendu, ApiInactif):
             suivi = None
         etat.alerte, etat.detail, etat.niveau, etat.icone, etat.status = textes[0], textes[1], "alerte", "triangle-alert", 409
@@ -858,7 +873,7 @@ def _introuvable(etat: EtatSuivi) -> EtatSuivi:
     etat.cas = "formulaire"
     etat.status = 404
     etat.alerte = _("Aucun pré-enregistrement ne correspond")
-    etat.detail = _("Vérifiez le code (PRE- puis deux groupes de 5 caractères, sans 0, O, 1 ni I) et le téléphone donné lors de l'envoi.")
+    etat.detail = _("Vérifiez le code (une lettre suivie de 6 chiffres, ou l'ancien code commençant par PRE-) et le téléphone donné lors de l'envoi.")
     return etat
 
 

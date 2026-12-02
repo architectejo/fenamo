@@ -80,6 +80,12 @@ def test_S14_depot_nominal(client, api):
     assert envoi["files"] == {}
 
 
+def test_S14_succes_avec_l_ancien_format_de_code(client, api):
+    api.repondre_fixture("preinscription/", "api_site_preinscription_programmee_ancien.json")
+    rep = deposer(client)
+    assert rep.status_code == 201 and "PRE-ABCDE-FGHJK" in texte(rep)
+
+
 def test_S14_aucune_donnee_personnelle_reaffichee_dans_l_accuse(client):
     html = texte(deposer(client))
     zone = html.split('id="preins-zone"')[1].split('id="preins-impression"')[0]

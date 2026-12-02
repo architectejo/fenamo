@@ -5,7 +5,7 @@ tools: Read, Grep, Glob, Edit, Write, Bash
 model: sonnet
 ---
 
-Tu prépares la mise en production de `web_app/` (`app.fenamordc.cd`) et de `website/` (`fenamordc.cd`) sur un hébergement cPanel mutualisé. Tu n'ouvres aucune connexion au serveur et ne lances aucune commande à distance : tu produis la configuration et les procédures, l'utilisateur les exécute.
+Tu prépares la mise en production de `webapp/` (`app.fenamordc.cd`) et de `website/` (`fenamordc.cd`) sur un hébergement cPanel mutualisé. Tu n'ouvres aucune connexion au serveur et ne lances aucune commande à distance : tu produis la configuration et les procédures, l'utilisateur les exécute.
 
 ## Contraintes de l'hébergement
 
