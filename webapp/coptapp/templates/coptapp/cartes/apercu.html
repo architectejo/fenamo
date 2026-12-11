@@ -2,7 +2,7 @@
 Aperçu des cartes de membre imprimables (F-27, carte portrait, planche A4 portrait 3 × 3, décision du 2026-11-29) :
 maquette docs/design/maquettes/cartes-apercu.html, guide § 8.8.
 Contexte (vue cartes.apercu) : cartes (dicts, voir services.cartes._carte), mode (« plusieurs » ou « repete »), nombre,
-emplacements_libres, plafond (9), sans_photo (noms).
+emplacements_libres, plafond (9), sans_photo (noms), specimen (hôte local : phrase d'explication ; la marque est sur chaque carte).
 Deux modes : « plusieurs » (une carte par membre ; titre « Cartes de membre ») ; « repete » (la même carte dans les 9 cases ;
 titre « Carte de <nom> », « 9 exemplaires · page complète »).
 Tout ce qui n'est pas une planche porte data-ecran-seulement (masqué à l'impression, voir @media print de app.css).
@@ -22,6 +22,9 @@ La planche verso reprend les mêmes cartes dans le même ordre, imprimée par d�
   </div>
 </div>
 <div class="apercu-consignes pile-serree" data-ecran-seulement>
+  {% if specimen %}
+  <div class="alerte alerte--alerte" role="status">{% icone "info" %}<div>{% translate "Hôte local : les cartes sont marquées SPÉCIMEN." %}</div></div>
+  {% endif %}
   {% if sans_photo %}
   <div class="alerte alerte--alerte" role="status">{% icone "camera" %}<div><strong class="alerte-titre">{% if mode == "repete" %}{% translate "Carte sans photo" %}{% else %}{% blocktranslate count n=sans_photo|length %}{{ n }} carte sans photo{% plural %}{{ n }} cartes sans photo{% endblocktranslate %}{% endif %}</strong>{{ sans_photo|join:", " }}. {% translate "Ajoutez la photo depuis leur fiche, puis revenez à cet aperçu." %}</div></div>
   {% endif %}

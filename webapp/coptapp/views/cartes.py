@@ -28,7 +28,7 @@ def apercu(request):
     membre en mode ``repete`` ou contient un membre dont la carte est indisponible ; 404 identique pour un identifiant inconnu ou hors
     périmètre ; 503 si segno manque.
     Contexte : ``cartes`` (liste de dicts, voir ``service._carte`` ; plus de clé ``logo_association``), ``mode`` (``plusieurs`` ou
-    ``repete``), ``nombre``, ``emplacements_libres``, ``plafond``, ``sans_photo`` (noms des membres sans photo, sans répétition).
+    ``repete``), ``nombre``, ``emplacements_libres``, ``plafond``, ``sans_photo`` (noms des membres sans photo, sans répétition), ``specimen`` (hôte local : cartes marquées « SPÉCIMEN », sans signature ; posé aussi sur chaque carte avec ``signature``).
     Chaque aperçu généré est journalisé (F-70 : mode, nombre, identifiants). En-têtes : no-store, private, noindex."""
     mode = request.GET.get('mode') or service.MODE_PLUSIEURS
     try:
@@ -41,9 +41,10 @@ def apercu(request):
         return _page_erreur(request, 404)
     except service.QrIndisponible as erreur:
         return HttpResponse(str(erreur), status=503, content_type='text/plain; charset=utf-8')
+    specimen = service.marquer(cartes, request)  # hôte local : « SPÉCIMEN », sans signature
     service.journaliser_impression(request.user, cartes, mode)
     reponse = render(request, 'coptapp/cartes/apercu.html', {
-        'cartes': cartes, 'mode': mode, 'nombre': len(cartes), 'plafond': service.PLAFOND,
+        'cartes': cartes, 'specimen': specimen, 'mode': mode, 'nombre': len(cartes), 'plafond': service.PLAFOND,
         'emplacements_libres': service.PLAFOND - len(cartes),
         'sans_photo': list(dict.fromkeys(c['nom'] for c in cartes if not c['photo'])),
     })

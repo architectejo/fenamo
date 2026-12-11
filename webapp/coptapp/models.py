@@ -1,6 +1,7 @@
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+from django.db.models import Q
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from compte.models import Compte
@@ -842,3 +843,25 @@ class Preinscription(models.Model):
     @property
     def nom_complet(self):
         return ' '.join(v for v in (self.nom, self.postnom, self.prenom) if v)
+
+
+class SignaturePresident(models.Model):
+    """Signature du président national imprimée sur la carte de membre (F-27, décision du 2026-12-11).
+
+    Déposée par le président (rôle PR) ; la plus récente ligne ``active`` sert. Les anciennes sont conservées (``active`` faux), jamais
+    effacées. Le fichier vit sous ``PRIVATE_MEDIA_ROOT`` et ne sort que par la vue ``cartes-signature`` (connexion + rôle VN, PR ou SU).
+    Sans ligne active, la carte retombe sur la signature par défaut (``CARTE_SIGNATURE_PRESIDENT``, fichier statique)."""
+    fichier = models.ImageField(upload_to='signature/', storage=stockage_prive)
+    nom = models.CharField(max_length=120, blank=True, default='', verbose_name=_('nom du président'))
+    active = models.BooleanField(default=True)
+    deposee_par = models.ForeignKey(Compte, on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
+    deposee_le = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        verbose_name = _('signature du président')
+        verbose_name_plural = _('signatures du président')
+        ordering = ['-deposee_le', '-id']
+        constraints = [models.UniqueConstraint(fields=['active'], condition=Q(active=True), name='une_signature_president_active')]
+
+    def __str__(self):
+        return f'Signature du {self.deposee_le:%Y-%m-%d} ({self.nom})'

@@ -264,6 +264,11 @@ NEWSLETTER_CHEMIN_DESINSCRIPTION = env('NEWSLETTER_CHEMIN_DESINSCRIPTION', defau
 # Vide : l'adresse est déduite de la requête (développement). Ne jamais y mettre le stockage privé.
 PUBLIC_MEDIA_BASE_URL = env('PUBLIC_MEDIA_BASE_URL', default='')
 # Adresse publique du site (QR des cartes de membre : <SITE_PUBLIC_URL>/v/<jeton_qr>/).
+# Carte de membre (F-27). Signature du président : fichier statique (image sans arrière-plan), la place reste vide tant qu'il manque.
+# Marque « SPÉCIMEN » : 'auto' (hôte local : localhost, 127.0.0.1, ::1, *.localhost, *.test), 'oui' (toujours), 'non' (jamais).
+CARTE_SIGNATURE_PRESIDENT = env('CARTE_SIGNATURE_PRESIDENT', default='img/signature-president.png')
+CARTE_SPECIMEN = env('CARTE_SPECIMEN', default='auto')
+
 SITE_PUBLIC_URL = env('SITE_PUBLIC_URL', default='https://fenamordc.cd')
 SITE_PURGE_URL = env('SITE_PURGE_URL', default='')
 SITE_PURGE_SECRET = env('SITE_PURGE_SECRET', default='')

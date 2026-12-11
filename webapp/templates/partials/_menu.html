@@ -44,6 +44,11 @@
     <a class="menu-lien" href="{% url 'jours-feries' %}" data-prefixe="/reglages/jours-feries/"{% if nom == 'jours-feries' %} aria-current="page"{% endif %}>{% icone "flag" %}<span>{% translate "Jours fériés" %}</span></a>
     {% endif %}
 
+    {% if fn_droits.peut_deposer_signature %}
+    <p class="menu-groupe">{% translate "Président" %}</p>
+    <a class="menu-lien" href="{% url 'cartes-signature-page' %}" data-prefixe="/membres/cartes/signature/"{% if nom == 'cartes-signature-page' %} aria-current="page"{% endif %}>{% icone "id-card" %}<span>{% translate "Signature sur les cartes" %}</span></a>
+    {% endif %}
+
     {% if fn_droits.est_su or fn_droits.peut_fixer_tarifs %}
     <p class="menu-groupe">{% translate "Administration" %}</p>
     <a class="menu-lien" href="{% url 'tarifs' %}" data-prefixe="/administration/tarifs/"{% if nom == 'tarifs' %} aria-current="page"{% endif %}>{% icone "list-filter" %}<span>{% translate "Tarifs des frais" %}</span></a>

@@ -1,0 +1,20 @@
+{% extends "components/modale_base.html" %}
+{% load i18n design %}{% comment %}
+Déposer la signature du président (F-27). Contexte : action, multipart, valeurs (nom), erreurs (fichier, nom).
+{% endcomment %}
+{% block titre %}{% translate "Déposer ma signature" %}{% endblock %}
+{% block sous_titre %}{% translate "Elle sera imprimée sur les cartes de membre" %}{% endblock %}
+{% block corps %}
+<div class="champ{% if erreurs.fichier %} champ--erreur{% endif %}">
+  <label class="champ-libelle" for="sg-fichier">{% translate "Image de la signature" %}</label>
+  <input id="sg-fichier" name="fichier" type="file" accept="image/png,image/webp" aria-describedby="sg-fichier-aide{% if erreurs.fichier %} sg-fichier-err{% endif %}"{% if erreurs.fichier %} aria-invalid="true"{% endif %}>
+  <p class="champ-aide u-mb-0" id="sg-fichier-aide">{% translate "PNG ou WebP, 2 Mo au plus, de préférence sans arrière-plan. Un fond blanc est rendu transparent automatiquement." %}</p>
+  {% if erreurs.fichier %}<p class="champ-erreur" id="sg-fichier-err" role="alert">{% icone "circle-alert" %}{{ erreurs.fichier }}</p>{% endif %}
+</div>
+<div class="champ{% if erreurs.nom %} champ--erreur{% endif %}">
+  <label class="champ-libelle" for="sg-nom">{% translate "Nom imprimé sous la signature" %} <span class="facultatif">({% translate "facultatif" %})</span></label>
+  <input class="champ-saisie" id="sg-nom" name="nom" maxlength="120" autocomplete="off" value="{{ valeurs.nom }}"{% if erreurs.nom %} aria-invalid="true" aria-describedby="sg-nom-err"{% endif %}>
+  {% if erreurs.nom %}<p class="champ-erreur" id="sg-nom-err" role="alert">{% icone "circle-alert" %}{{ erreurs.nom }}</p>{% endif %}
+</div>
+{% endblock %}
+{% block pied %}<button type="button" class="bouton" data-ferme-modale>{% translate "Annuler" %}</button><button type="submit" class="bouton bouton--principal"><span class="roue" aria-hidden="true"></span><span>{% translate "Enregistrer la signature" %}</span></button>{% endblock %}

@@ -11,7 +11,7 @@ from django.urls import path
 from coptapp.views import *
 from coptapp.views.mobile import definir_mot_de_passe_mobile
 from coptapp.views.fichiers import fichier_par_nom, fichier_prive
-from coptapp.views import preinscriptions as vues_pre, antennes as vues_antennes, cartes, deplacement as vues_deplacement, communiques, demandes_adhesion, tarifs as vues_tarifs
+from coptapp.views import preinscriptions as vues_pre, antennes as vues_antennes, cartes, deplacement as vues_deplacement, communiques, demandes_adhesion, tarifs as vues_tarifs, signature as vues_signature
 from coptapp.views.guide import guide as vue_guide
 from coptapp.views.tableau_bord import circuit_graphique, circuit_serie, tableau_bord
 from virtrine.views_newsletter import abonnes, abonnes_export
@@ -84,6 +84,10 @@ urlpatterns = [
     path('membres/deplacer/choisir/', vues_deplacement.choisir, name="membres-deplacer-choisir"),  # F-24 : GET modale, ?m=<pk>… (&liste=1&q= : associations)
     path('membres/deplacer/', vues_deplacement.deplacer, name="membres-deplacer"),  # F-24 : POST, m=… (plafond DEPLACEMENT_LOT_PLAFOND) + association
     path('membres/cartes/apercu/', cartes.apercu, name="cartes-apercu"),  # F-27 : GET lecture seule, ?m=KN-E/0000123 (9 au plus) ; VN, PR, SU
+    # Signature du président sur la carte (F-27) : page et dépôt (PR), image (VN, PR, SU)
+    path('membres/cartes/signature/', vues_signature.signature, name="cartes-signature-page"),
+    path('membres/cartes/signature/deposer/', vues_signature.signature_deposer, name="cartes-signature-deposer"),  # GET modale, POST multipart
+    path('membres/cartes/signature/image/', vues_signature.signature_image, name="cartes-signature"),
     path('membres/ajouter/', add_membre_from_fenamo, name="add-fenamo-membre"),
     path('membres/ajouter/choix-association/', membre_choix_association, name="add-membre-choix"),  # GET : modale de choix
     path('membres/ajouter/association/<int:id>/', addMembre, name="add-membre"),

@@ -554,7 +554,7 @@ def droits_menu(user):
     if profil.mode == 'aucun':
         return {'role': '', 'role_libelle': '', 'est_su': False, 'voit_membres': False, 'voit_associations': False,
                 'voit_geographie': False, 'peut_creer_membre': False, 'peut_ecrire_referentiel': False, 'est_editeur': False,
-                'peut_creer_association': False, 'peut_modifier_association': False, 'voit_journal': False, 'peut_nommer': False, 'voit_demandes': False, 'peut_fixer_tarifs': False,
+                'peut_creer_association': False, 'peut_modifier_association': False, 'voit_journal': False, 'peut_nommer': False, 'voit_demandes': False, 'peut_fixer_tarifs': False, 'peut_deposer_signature': False,
                 'voit_rendez_vous': False, 'peut_gerer_feries': False, 'voit_abonnes': False}
     role = profil.role
     en_general = droits_membre(user)
@@ -575,6 +575,7 @@ def droits_menu(user):
         # Lot 3 : demandes d'adhésion (VA et au-dessus) ; tarifs des frais (PR et SU).
         'voit_demandes': profil.mode == 'su' or (profil.mode == 'nomination' and role in (roles.VA, roles.VP, roles.VN, roles.PR)),
         'peut_fixer_tarifs': profil.mode == 'su' or (profil.mode == 'nomination' and role == roles.PR),
+        'peut_deposer_signature': profil.mode == 'nomination' and role == roles.PR,  # F-27 : signature du président sur la carte
         # Pré-enregistrements (F-17b, F-20d) : « Rendez-vous » pour AT et VA ; « Jours fériés » pour VN, PR, SU.
         'voit_rendez_vous': voit_rendez_vous_menu(user),
         'peut_gerer_feries': peut_gerer_feries(user),

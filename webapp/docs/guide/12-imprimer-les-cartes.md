@@ -58,3 +58,13 @@ Imprimante recto verso : retournement sur le **bord long**. Chaque logo tombe al
 ::: attention
 Chaque aperçu est noté au journal (votre nom, le nombre de cartes, les identifiants). N'imprimez que les cartes demandées.
 :::
+
+::: attention
+**Signature du président.** Le président dépose sa propre signature : menu « Président », « Signature sur les cartes », bouton « Déposer ma signature » (image PNG ou WebP de 2 Mo au plus ; un fond blanc est rendu transparent automatiquement) ; il peut corriger le nom imprimé sous la signature. La nouvelle signature remplace la précédente sur les impressions suivantes. Seul le président peut la déposer. Tant qu'il n'en a pas déposé, la carte porte la signature par défaut.
+
+**Spécimen.** Si l'application est ouverte sur l'adresse locale (localhost), toutes les cartes portent en grand « SPÉCIMEN » et la signature du président n'apparaît pas : ces cartes ne sont pas valables. Sur l'adresse officielle, la carte porte, en bas du recto, la signature du président au-dessus de « Président National ».
+:::
+
+::: astuce
+Coupez à l'intérieur des repères noirs épais, au bord de la carte.
+:::

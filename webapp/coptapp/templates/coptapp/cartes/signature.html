@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load i18n design %}{% comment %}
+Signature du président sur la carte de membre (F-27). PR seulement. Contexte : actuelle (SignaturePresident ou None), url (signature en usage), nom.
+La zone #signature-zone se rafraîchit après un dépôt (événement signatureModifiee) ; la modale est chargée par HTMX.
+{% endcomment %}
+{% block titre %}{% translate "Signature du président" %} - FENAMO-RDC{% endblock %}
+{% block contenu %}
+<div class="page-tete">
+  <div class="page-tete-texte">
+    <h1 class="page-titre">{% translate "Signature du président" %}</h1>
+    <p class="page-contexte">{% icone "id-card" %}<span>{% translate "Imprimée en bas de chaque carte de membre, avec le nom du président" %}</span></p>
+  </div>
+  <div class="page-actions"><button type="button" class="bouton bouton--principal" hx-get="{% url 'cartes-signature-deposer' %}" hx-target="#modale-contenu" hx-swap="innerHTML" hx-disabled-elt="this">{% icone "plus" %}<span>{% translate "Déposer ma signature" %}</span></button></div>
+</div>
+<div id="signature-zone" class="zone-rafraichie" tabindex="-1" hx-get="{% url 'cartes-signature-page' %}" hx-trigger="signatureModifiee from:body">
+  {% include "coptapp/cartes/partials/_signature_zone.html" %}
+</div>
+{% endblock %}

@@ -12,7 +12,12 @@ existent, il suffit d'implémenter leur corps et de les déplacer dans ``CONDITI
 
 Le QR encode ``<SITE_PUBLIC_URL>/v/<jeton_qr>/`` : jamais la clé interne ni l'identifiant de membre.
 """
+import logging
+import time
+
 from django.conf import settings
+from django.contrib.staticfiles import finders
+from django.contrib.staticfiles.storage import staticfiles_storage
 from django.http import Http404
 from django.urls import reverse
 from django.utils.safestring import mark_safe
@@ -23,7 +28,10 @@ from compte import roles
 from compte.models import JournalAction
 from compte.services.droits import associations_du_compte, membres_du_perimetre, profil_de
 from compte.services.journal import journaliser
+from coptapp.services import signature
 from coptapp.services.identifiants import coordination_du_membre, normaliser_identifiant
+
+journal = logging.getLogger(__name__)
 
 PLAFOND = 9              # cartes par planche A4 portrait (grille 3 × 3 pleine)
 MODE_PLUSIEURS = 'plusieurs'
@@ -110,6 +118,73 @@ def qr_svg(adresse):
     except ImportError as erreur:
         raise QrIndisponible("La bibliothèque segno est absente : installez requirements.txt. Aucune carte n'est produite sans QR fiable.") from erreur
     return mark_safe(segno.make(adresse, error="m", boost_error=False).svg_inline(border=2, omitsize=True, dark=COULEUR_QR))
+
+
+# ---------------------------------------------------------------- signature du président et marque « SPÉCIMEN » (décision du 2026-12-07)
+
+SIGNATURE_DUREE_CACHE = 60   # secondes : le fichier déposé en cours d'exécution apparaît au plus tard une minute après
+_cache_signature = {}        # {nom du fichier: (instant, URL ou '')}
+HOTES_LOCAUX = ('localhost', '127.0.0.1', '::1')
+SUFFIXES_LOCAUX = ('.localhost', '.test')
+
+
+def vider_cache_signature():
+    _cache_signature.clear()
+    finders.get_finder.cache_clear()  # les tests changent STATICFILES_DIRS
+
+
+def url_signature():
+    """URL de la signature du président : celle déposée par le président (vue protégée), sinon le fichier statique par défaut, ou '' tant que le fichier ``CARTE_SIGNATURE_PRESIDENT`` n'existe pas (résultat gardé
+    ``SIGNATURE_DUREE_CACHE`` secondes). La décision se prend ici, jamais dans le gabarit."""
+    deposee = signature.signature_active()
+    if deposee:  # déposée par le président : servie par la vue protégée ; ?v= renouvelle le cache du navigateur à chaque nouveau dépôt
+        return f"{reverse('cartes-signature')}?v={deposee.pk}"
+    nom = (getattr(settings, 'CARTE_SIGNATURE_PRESIDENT', '') or '').strip().lstrip('/')
+    if not nom:
+        return ''
+    maintenant = time.monotonic()
+    memo = _cache_signature.get(nom)
+    if memo and maintenant - memo[0] < SIGNATURE_DUREE_CACHE:
+        return memo[1]
+    url = ''
+    if finders.find(nom):
+        try:
+            url = staticfiles_storage.url(nom)
+        except ValueError:  # stockage à manifeste : fichier absent du manifeste (collectstatic à relancer)
+            journal.warning("Signature du président trouvée mais absente du manifeste statique : %s (lancez collectstatic).", nom)
+    _cache_signature[nom] = (maintenant, url)
+    return url
+
+
+def hote_local(hote):
+    """Vrai pour localhost, 127.0.0.1, ::1 et les noms en .localhost ou .test (port ignoré)."""
+    hote = (hote or '').strip().lower()
+    if hote.startswith('['):
+        hote = hote[1:].split(']', 1)[0]
+    elif hote.count(':') == 1:
+        hote = hote.split(':', 1)[0]
+    return hote in HOTES_LOCAUX or hote.endswith(SUFFIXES_LOCAUX)
+
+
+def est_specimen(request):
+    """Marque « SPÉCIMEN » : ``CARTE_SPECIMEN`` = 'oui' (toujours), 'non' (jamais) ou 'auto' (défaut, toute autre valeur) : hôte local.
+    Seul ``request.get_host()`` compte (validé par ALLOWED_HOSTS) ; jamais X-Forwarded-Host."""
+    reglage = str(getattr(settings, 'CARTE_SPECIMEN', 'auto') or 'auto').strip().lower()
+    if reglage in ('oui', 'non'):
+        return reglage == 'oui'
+    return hote_local(request.get_host())
+
+
+def marquer(cartes, request):
+    """Pose ``specimen`` et ``signature`` sur chaque carte. Un spécimen n'affiche jamais la signature. Renvoie ``specimen``."""
+    specimen = est_specimen(request)
+    url = '' if specimen else url_signature()
+    nom = signature.nom_du_president()
+    for carte in cartes:
+        carte['specimen'] = specimen
+        carte['signature'] = url
+        carte['signature_nom'] = nom
+    return specimen
 
 
 # ---------------------------------------------------------------- préparation

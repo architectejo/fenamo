@@ -1,0 +1,12 @@
+{% load i18n design %}{% comment %}
+Signature en usage sur les cartes. Contexte : actuelle (SignaturePresident ou None : alors la signature par défaut), url (adresse de l'image ou vide), nom.
+{% endcomment %}
+<section class="panneau" aria-labelledby="sg-titre">
+  <div class="panneau-tete"><h2 id="sg-titre">{% translate "Signature en usage" %}</h2>{% if actuelle %}<span class="meta pousse">{% translate "déposée le" %} {{ actuelle.deposee_le|date:"d/m/Y" }}</span>{% else %}<span class="meta pousse">{% translate "signature par défaut" %}</span>{% endif %}</div>
+  <div class="panneau-corps">
+    {% if url %}<p><img src="{{ url }}" alt="{% translate 'Signature du président' %}" width="320" style="max-width:100%;height:auto;background:var(--surface-2, #fff);border-bottom:1px solid currentColor"></p>
+    {% else %}<p class="doux">{% translate "Aucune signature : l'emplacement reste vide sur les cartes." %}</p>{% endif %}
+    <p><strong>{{ nom|default:"—" }}</strong><span class="meta bloc">{% translate "Président National" %}</span></p>
+  </div>
+  <div class="panneau-pied petit doux">{% translate "La nouvelle signature remplace la précédente sur les prochaines impressions. Elle n'apparaît pas tant que l'application tourne en local : les cartes y sont marquées « SPÉCIMEN »." %}</div>
+</section>

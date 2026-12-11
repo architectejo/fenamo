@@ -46,7 +46,7 @@ TROUS_CONNUS = {
     'application', 'deconnexion', 'adminer', 'add-user', 'securite', 'tableau-bord', 'circuit-graphique', 'circuit-serie', 'home-session', 'liste-membre',
     'delete-membre', 'view-user', 'recherche', 'notifys', 'fichier', 'fichier-nom', 'mot-de-passe-mobile',
     # écran Utilisateurs (2e) : matrice détaillée par rôle dans test_F21_matrice_roles.py ; ici, profils hérités (sans nomination)
-    'demandes-adhesion', 'demande-adhesion', 'demande-adhesion-piece', 'demande-adhesion-valider', 'demande-adhesion-renvoyer', 'tarifs', 'tarif-fixer', 'paiement-en-ligne', 'paiement-en-ligne-changer',
+    'demandes-adhesion', 'demande-adhesion', 'demande-adhesion-piece', 'demande-adhesion-valider', 'demande-adhesion-renvoyer', 'tarifs', 'tarif-fixer', 'cartes-signature-page', 'cartes-signature-deposer', 'cartes-signature', 'paiement-en-ligne', 'paiement-en-ligne-changer',
     'engin-liste', 'communique-lu', 'communique-compteur', 'donnees-reelles', 'donnees-reelles-etat', 'renvoyer-membre', 'valider-tous', 'verrou-application', 'verrou-verrouiller', 'verrou-deverrouiller', 'journal', 'utilisateurs', 'utilisateurs-nommer', 'utilisateurs-membres-nommables', 'utilisateurs-externe', 'utilisateurs-reinitialiser',
     'utilisateurs-desactiver', 'utilisateurs-reactiver', 'utilisateurs-role', 'utilisateurs-renouveler',
     # pré-enregistrements (F-17, F-17b, F-20d) : comptes sans nomination = aucun rôle d'accueil (403) ; matrice par rôle plus bas (AT, VA, VP, VN, VI, ED)
@@ -161,6 +161,11 @@ COMPLEMENT = [
     ('tarifs', 'get', {}, None, S(403, su=200)),
     ('tarif-fixer', 'get', {}, None, S(403, su=200)),
     ('tarif-fixer', 'post', {}, {}, S(403, su=422)),
+    # signature du président (F-27) : le dépôt est réservé au rôle PR (jamais SU) ; l'image au rôle d'impression des cartes (SU : 404 tant que rien n'est déposé)
+    ('cartes-signature-page', 'get', {}, None, S(403)),
+    ('cartes-signature-deposer', 'get', {}, None, S(403)),
+    ('cartes-signature-deposer', 'post', {}, {}, S(403)),
+    ('cartes-signature', 'get', {}, None, S(403, su=404)),
     ('paiement-en-ligne', 'get', {}, None, S(403, su=200)),
     ('paiement-en-ligne-changer', 'get', {}, None, S(403, su=200)),
     ('paiement-en-ligne-changer', 'post', {}, {}, S(403, su=422)),  # activation impossible (tarifs non fixés) : refusée
