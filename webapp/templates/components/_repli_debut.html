@@ -1,4 +1,4 @@
-{% load static i18n %}{% comment %}
+{% load static i18n design %}{% comment %}
 Repli en page complète d'un fragment de modale ouvert hors HTMX (lien suivi sans JavaScript, adresse collée, rechargement).
 Inclus au début de components/modale_base.html et modale_post.html quand la requête n'attend pas un fragment ; _repli_fin.html referme la page.
 {% endcomment %}<!DOCTYPE html>
@@ -11,8 +11,8 @@ Inclus au début de components/modale_base.html et modale_post.html quand la req
   <title>FENAMO-RDC</title>
   <link rel="icon" href="{% static 'img/favicon.png' %}" type="image/png">
   <script src="{% static 'js/theme.js' %}"></script>
-  <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
-  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <link rel="stylesheet" href="{% statique_v 'css/tokens.css' %}">
+  <link rel="stylesheet" href="{% statique_v 'css/app.css' %}">
 </head>
 <body class="repli" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
   <main class="repli-page" id="contenu">

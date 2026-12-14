@@ -122,12 +122,12 @@ def test_F27_specimen_selon_l_hote_recto_et_verso(client, monde, settings, hote,
     assert ('Hôte local : les cartes sont marquées SPÉCIMEN' in html) is attendu
 
 
-def test_F27_specimen_masque_la_signature(client, monde, settings, signature):
+def test_F27_specimen_garde_la_signature(client, monde, settings, signature):
     settings.CARTE_SPECIMEN = 'auto'
     settings.ALLOWED_HOSTS = ['localhost', 'app.fenamordc.cd', 'testserver']
     assert IMG in _get(client, monde, host='app.fenamordc.cd').content.decode()
     html = _get(client, monde, host='localhost').content.decode()
-    assert IMG not in html and ZONE in html
+    assert IMG in html and 'carte-imp-specimen' in html  # décision du 2026-12-14
 
 
 @pytest.mark.parametrize('reglage,hote,attendu', [
@@ -201,3 +201,8 @@ def test_F27_cadre_de_la_carte_imprime_au_moins_1px():
     assert not re.search(r'\.carte-imp \{[^}]*outline: 0; overflow', bloc)  # plus de règle qui supprime le cadre à l'impression
     mm = float(re.search(r'--carte-cadre-impression:\s*([0-9.]+)mm', jetons).group(1))
     assert mm >= 0.26
+
+
+def test_F27_feuilles_de_style_versionnees_pour_ne_pas_imprimer_l_ancienne(client, monde):
+    html = _get(client, monde).content.decode()
+    assert re.search(r'/static/css/app\.css\?v=\d+', html) and re.search(r'/static/css/tokens\.css\?v=\d+', html)

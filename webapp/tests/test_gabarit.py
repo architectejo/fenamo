@@ -39,7 +39,7 @@ def test_page_connexion_legere(client):
     """Poids de la page de connexion (HTML + ressources locales) < 500 Ko."""
     html = client.get(reverse('application')).content.decode()
     total = len(html.encode())
-    for chemin in set(re.findall(r'(?:src|href)="/static/([^"#]+)', html)):
+    for chemin in set(re.findall(r'(?:src|href)="/static/([^"#?]+)', html)):  # sans le ?v= de statique_v
         fichier = Path(settings.BASE_DIR) / 'static' / chemin
         if not fichier.exists():
             fichier = Path(settings.BASE_DIR) / 'coptapp' / 'static' / chemin

@@ -8,8 +8,10 @@ Chargement : ``{% load design %}`` (bibliothèque déclarée dans TEMPLATES['OPT
 - ``{% avatar nom photo 48 %}``            : photo ou initiales (avatar neutre).
 """
 import math
+import os
 
 from django import template
+from django.contrib.staticfiles import finders
 from django.templatetags.static import static
 from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
@@ -20,6 +22,15 @@ from coptapp.services.etats import ETATS, LIBELLES, etat_de
 from fenamo.htmx import veut_fragment as _veut_fragment
 
 register = template.Library()
+
+
+@register.simple_tag
+def statique_v(chemin):
+    """URL statique suivie de ``?v=<date du fichier>`` : le navigateur recharge la feuille de style dès qu'elle change (sinon il garde
+    l'ancienne, et l'impression des cartes avec)."""
+    fichier = finders.find(chemin)
+    url = static(chemin)
+    return f'{url}?v={int(os.path.getmtime(fichier))}' if fichier else url
 
 
 @register.simple_tag

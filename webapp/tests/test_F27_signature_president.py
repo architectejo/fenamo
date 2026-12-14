@@ -221,11 +221,11 @@ def test_F27_carte_nom_du_president_echappe(client, monde):
     assert '<script>x</script>' not in html and '&lt;script&gt;' in html
 
 
-def test_F27_specimen_cache_la_signature_mais_garde_le_nom(client, monde, settings):
+def test_F27_specimen_montre_la_signature_et_le_nom(client, monde, settings):
     _deposer(client, monde['comptes']['PR'], nom='Gaston Mbuyi')
     settings.CARTE_SPECIMEN = 'oui'
     html = _apercu(client, monde).content.decode()
-    assert 'carte-imp-signature-img' not in html and 'Gaston Mbuyi' in html
+    assert 'carte-imp-signature-img' in html and 'Gaston Mbuyi' in html
 
 
 def test_F27_nom_repli_sur_la_nomination_du_president(client, monde):
@@ -255,3 +255,9 @@ def test_F27_menu_lien_visible_pour_le_seul_president(client, monde):
 def test_F27_fichier_par_defaut_transparent_present():
     image = Image.open(RACINE / 'static' / 'img' / 'signature-president.png')
     assert image.mode == 'RGBA' and image.getchannel('A').getextrema()[0] == 0
+
+
+def test_F27_specimen_sans_depot_montre_la_signature_par_defaut(client, monde, settings):
+    settings.CARTE_SPECIMEN = 'oui'
+    html = _apercu(client, monde).content.decode()
+    assert 'carte-imp-specimen' in html and 'signature-president' in html

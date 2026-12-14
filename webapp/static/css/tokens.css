@@ -156,14 +156,14 @@
   --carte-ratio: 53.98 / 85.6;   /* largeur / hauteur sans unité (aspect-ratio n'accepte pas deux longueurs) : à garder égal à --carte-largeur / --carte-hauteur */
   --carte-marge: 2.5mm;          /* zone de sécurité : aucun texte plus près du bord de coupe */
   --carte-fond-perdu: 1mm;       /* le liseré du drapeau déborde de 1 mm : pas de filet blanc si la coupe dévie */
-  --carte-logo: 8.5mm;            /* logo FENAMO-RDC centré en tête (logo-160.webp : ~400 ppp) */
+  --carte-logo: 7mm;            /* logo FENAMO-RDC centré en tête (logo-160.webp : ~400 ppp) */
   --carte-photo: var(--carte-qr); /* photo CARRÉE, même côté que le QR (décision du 2026-12-02) */
-  --carte-qr: 21mm;              /* QR 4-M, 37 modules avec la marge : 0,59 mm par module ; jamais moins de 15 mm */
-  --carte-signature-hauteur: 7.5mm;  /* place de la signature du président (recto, en bas) : image sans arrière-plan, ~22 × 8 mm */
+  --carte-qr: 20mm;              /* QR 4-M, 37 modules avec la marge : 0,54 mm par module ; jamais moins de 15 mm */
+  --carte-signature-hauteur: 6mm;  /* place de la signature du président (recto, en bas) : image sans arrière-plan, ~22 × 8 mm */
   --carte-signature-largeur: 22mm;
   --carte-repere-epaisseur: .6;  /* repères de coupe de la planche : 0,6 mm (≈ 2,3 px, jamais moins de 2 px) ; SANS unité : le SVG est en millimètres (viewBox) */
-  --carte-cadre-impression: .35mm; /* cadre imprimé de chaque carte (recto et verso), ≈ 1 px : jamais moins */
-  --carte-contour: 2px;          /* contour d'écran de la carte quand les repères sont absents (cartes empilées) ; jamais imprimé */
+  --carte-cadre-impression: .265mm; /* cadre imprimé de chaque carte (recto et verso), ≈ 1 px : jamais moins */
+  --carte-contour: 1px;          /* contour d'écran de la carte quand les repères sont absents (cartes empilées) ; jamais imprimé */
   --carte-specimen-taille: 10mm; /* filigrane « SPÉCIMEN » (hôte local) */
   --carte-logo-verso: 46mm;      /* verso : logo en filigrane, centré derrière le sigle (opacité 0,12) */
   --ti-sigle-recto: 10pt;        /* recto : sigle « FENAMO RDC » sous le logo, gras */

@@ -1369,10 +1369,10 @@ a.puce { text-decoration: none; }
 .carte-imp {
   position: relative; box-sizing: border-box; width: var(--carte-largeur); height: var(--carte-hauteur); overflow: hidden;
   display: flex; flex-direction: column; grid-template: none; gap: 0;
-  padding: calc(var(--carte-marge) * 1.3) var(--carte-marge) var(--carte-marge);
+  padding: calc(var(--carte-marge) * 1.05) var(--carte-marge) var(--carte-marge);
   background: var(--imp-papier); color: var(--imp-encre);
   font-family: var(--police-texte); font-size: var(--ti-2); line-height: 1.12; text-align: left;
-  outline: var(--carte-contour) solid var(--imp-encre); outline-offset: 0; /* contour d'écran (2 px) ; à l'impression, les repères de coupe le remplacent */
+  outline: var(--carte-contour) solid var(--imp-encre); outline-offset: 0; /* contour d'écran (1 px) ; à l'impression, les repères de coupe le remplacent */
   -webkit-print-color-adjust: exact; print-color-adjust: exact;
 }
 /* Liseré du drapeau : seul aplat de couleur de la carte (ciel 60 %, jaune 10 %, rouge 30 %) */
@@ -1401,8 +1401,8 @@ a.puce { text-decoration: none; }
 
 /* N° : une plaque, comme l'autocollant vinyle des engins. Code de coordination en réserve (blanc sur encre), puis « /0000123 ».
    Le texte reste « KN-E/0000123 » d'un seul tenant pour la copie et le lecteur d'écran. */
-.carte-imp-numero { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--carte-marge) * .2); margin: calc(var(--carte-marge) * .3) 0 calc(var(--carte-marge) * .3); white-space: nowrap; }
-.carte-imp-libelle { font-size: var(--ti-2); font-weight: 700; color: var(--imp-encre); }
+.carte-imp-numero { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--carte-marge) * .08); margin: calc(var(--carte-marge) * .1) 0; white-space: nowrap; }
+.carte-imp-libelle { font-size: var(--ti-2); font-weight: 700; line-height: 1; color: var(--imp-encre); }
 .carte-imp-ident { display: inline-flex; align-items: stretch; overflow: hidden; border: calc(var(--carte-marge) * .12) solid var(--imp-encre); border-radius: calc(var(--carte-marge) * .4); font-family: var(--police-chiffres); font-weight: var(--graisse-chiffres); font-size: var(--ti-4); line-height: 1; letter-spacing: .03em; font-variant-numeric: tabular-nums; }
 .carte-imp-ident-code { padding: calc(var(--carte-marge) * .24) calc(var(--carte-marge) * .4) calc(var(--carte-marge) * .2); background: var(--imp-encre); color: var(--imp-papier); }
 .carte-imp-ident-suite { padding: calc(var(--carte-marge) * .24) calc(var(--carte-marge) * .48) calc(var(--carte-marge) * .2) calc(var(--carte-marge) * .16); }
@@ -1426,11 +1426,11 @@ a.puce { text-decoration: none; }
 
 /* Signature du président (décision du 2026-12-07) : en bas du recto, sous les infos. La signature (<img>, jamais un fond CSS : non imprimé)
    est posée sur un fin trait ; sans fichier, la place reste vide. Fond transparent : multiply garde le trait lisible sous l'encre. */
-.carte-imp-signature { margin-top: auto; align-self: center; display: flex; flex-direction: column; align-items: center; width: calc(var(--carte-signature-largeur) + var(--carte-marge)); }
+.carte-imp-signature { margin-top: auto; margin-bottom: 1mm; align-self: center; display: flex; flex-direction: column; align-items: center; width: calc(var(--carte-signature-largeur) + var(--carte-marge)); }
 .carte-imp-signature-zone { box-sizing: border-box; width: 100%; height: var(--carte-signature-hauteur); display: flex; align-items: flex-end; justify-content: center; border-bottom: .15mm solid var(--imp-encre); }
 .carte-imp-signature-img { display: block; width: var(--carte-signature-largeur); height: 100%; object-fit: contain; mix-blend-mode: multiply; }
 .carte-imp-signature-nom { margin: calc(var(--carte-marge) * .2) 0 0; font-size: var(--ti-1); font-weight: 700; line-height: 1; color: var(--imp-encre); white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
-.carte-imp-signature-libelle { margin: calc(var(--carte-marge) * .1) 0 0; font-size: var(--ti-1); line-height: 1; color: var(--imp-doux); white-space: nowrap; }
+.carte-imp-signature-libelle { margin: calc(var(--carte-marge) * .1) 0 0; font-size: var(--ti-1); font-weight: var(--graisse-normale); line-height: 1; color: var(--imp-encre); white-space: nowrap; }
 
 /* Filigrane « SPÉCIMEN » (hôte local, recto et verso) : texte réel, en diagonale, par-dessus la carte sans bloquer la lecture.
    Rouge translucide ; le contour plein garde la marque lisible sur une impression monochrome. */

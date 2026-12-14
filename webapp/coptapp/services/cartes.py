@@ -176,9 +176,9 @@ def est_specimen(request):
 
 
 def marquer(cartes, request):
-    """Pose ``specimen`` et ``signature`` sur chaque carte. Un spécimen n'affiche jamais la signature. Renvoie ``specimen``."""
+    """Pose ``specimen`` et ``signature`` sur chaque carte. La signature (déposée, sinon par défaut) figure aussi sur un spécimen (décision du 2026-12-14). Renvoie ``specimen``."""
     specimen = est_specimen(request)
-    url = '' if specimen else url_signature()
+    url = url_signature()
     nom = signature.nom_du_president()
     for carte in cartes:
         carte['specimen'] = specimen
